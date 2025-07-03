@@ -1,0 +1,984 @@
+<template>
+  <div class="create-action">
+    <button class="btn-create" @click="goToCreate">
+      <svg viewBox="0 0 24 24">
+        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+      </svg>
+      新建引文
+    </button>
+  </div>
+  <div class="quote-list-container">
+    <!-- 筛选区域 -->
+    <div class="filters-container">
+      <!-- 分类选择器 -->
+      <div class="filter-card">
+        <h3>分类</h3>
+        <div class="category-selector">
+          <div class="category-input-container">
+            <input 
+              v-model="categorySearch"
+              type="text" 
+              placeholder="搜索分类..."
+              @input="filterCategories"
+            >
+          </div>
+          <div class="category-cloud">
+            <div 
+              v-for="category in filteredCategories" 
+              :key="category.id"
+              class="category-item"
+              :class="{ selected: selectedCategoryId === category.id }"
+              @click="toggleCategory(category.id)"
+            >
+              {{ category.name }}
+              <span v-if="selectedCategoryId === category.id" class="checkmark">✓</span>
+            </div>
+          </div>
+          <div v-if="selectedCategoryId" class="selected-category">
+            <span>已选分类: </span>
+            <span class="selected-category-name">
+              {{ getCategoryName(selectedCategoryId) }}
+              <span class="remove-category" @click.stop="removeCategory">×</span>
+            </span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 标签选择器 -->
+      <div class="filter-card">
+        <h3>标签</h3>
+        <div class="tag-selector">
+          <div class="tag-input-container">
+            <input 
+              v-model="tagSearch"
+              type="text" 
+              placeholder="搜索标签..."
+              @input="filterTags"
+            >
+          </div>
+          <div class="tag-cloud">
+            <div 
+              v-for="tag in filteredTags" 
+              :key="tag.id"
+              class="tag-item"
+              :class="{ selected: selectedTags.has(tag.id) }"
+              @click="toggleTag(tag.id)"
+            >
+              {{ tag.name }}
+              <span v-if="selectedTags.has(tag.id)" class="checkmark">✓</span>
+            </div>
+          </div>
+          <div v-if="selectedTags.size > 0" class="selected-tags">
+            <span>已选标签: </span>
+            <span 
+              v-for="tagId in selectedTags" 
+              :key="tagId" 
+              class="selected-tag"
+            >
+              {{ getTagName(tagId) }}
+              <span class="remove-tag" @click.stop="removeTag(tagId)">×</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 引文列表 -->
+    <div class="quote-list">
+      <div v-if="loading" class="loading-container">
+        <div class="loading-spinner"></div>
+        <p>加载中，请稍候...</p>
+      </div>
+      
+      <div v-else-if="quotes.length === 0" class="empty-container">
+        <svg viewBox="0 0 24 24" class="empty-icon">
+          <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-8 14H7v-2h4v2zm0-4H7v-2h4v2zm0-4H7V7h4v2zm6 8h-4V7h4v10z"/>
+        </svg>
+        <h3>未找到匹配的引文</h3>
+        <p>请尝试其他分类或标签筛选条件</p>
+        <button class="btn-reset" @click="resetFilters">重置筛选条件</button>
+      </div>
+      
+      <div v-else>
+        <div v-for="quote in quotes" :key="quote.id" class="quote-card">
+          <div class="quote-header">
+            <div class="category-pill" v-if="quote.category">
+              {{ quote.category }}
+            </div>
+            <div class="created-time">
+              {{ formatDate(quote.createdTime) }}
+            </div>
+          </div>
+          
+          <div class="quote-content">"{{ quote.content }}"</div>
+          
+          <div class="quote-author">
+            - {{ quote.author || '佚名' }}
+            <span v-if="quote.source" class="quote-source">《{{ quote.source }}》</span>
+          </div>
+          
+          <div class="quote-tags">
+            <span 
+              v-for="tag in quote.tags" 
+              :key="tag.id" 
+              class="quote-tag"
+              @click="applyTag(tag.id)"
+            >
+              {{ tag.name }}
+            </span>
+          </div>
+          
+          <div class="quote-footer">
+            <div class="actions">
+              <button class="action-btn like-btn">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <span>{{ quote.likes || 0 }}</span>
+              </button>
+              
+              <button class="action-btn">
+                <svg viewBox="0 0 24 24">
+                  <path d="M16.53 11.06L15.47 10l-4.88 4.88-2.12-2.12-1.06 1.06L10.59 17l5.94-5.94z"/>
+                  <path d="M12 1c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-2 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-8-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                </svg>
+                <span>收藏</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 分页控件 -->
+        <div class="pagination">
+          <button 
+            :disabled="pageNo <= 1" 
+            class="pagination-btn prev"
+            @click="changePage(pageNo - 1)"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/>
+            </svg>
+            上一页
+          </button>
+          
+          <div class="page-info">
+            <span>第 {{ pageNo }} / {{ totalPages }} 页</span>
+            <span>共 {{ totalQuotes }} 条记录</span>
+          </div>
+          
+          <button 
+            :disabled="pageNo >= totalPages" 
+            class="pagination-btn next"
+            @click="changePage(pageNo + 1)"
+          >
+            下一页
+            <svg viewBox="0 0 24 24">
+              <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, watch, onMounted } from 'vue'
+import axios from '@/api'
+
+// 状态数据
+const quotes = ref([])
+const categories = ref([]) // 分类列表
+const tags = ref([]) // 标签列表
+const categorySearch = ref('') // 分类搜索词
+const tagSearch = ref('') // 标签搜索词
+const selectedCategoryId = ref(null) // 选中的分类ID
+const selectedTags = ref(new Set()) // 选中的标签ID集合
+const loading = ref(true)
+const pageNo = ref(1)
+const pageSize = ref(10)
+const totalQuotes = ref(0)
+
+// 防抖相关状态
+let categoryDebounceTimer = null
+let tagDebounceTimer = null
+
+// 计算属性
+const filteredCategories = computed(() => {
+  return categories.value.filter(category => 
+    category.name.toLowerCase().includes(categorySearch.value.toLowerCase())
+  )
+})
+
+const filteredTags = computed(() => {
+  return tags.value.filter(tag => 
+    tag.name.toLowerCase().includes(tagSearch.value.toLowerCase())
+  )
+})
+
+const totalPages = computed(() => {
+  return Math.ceil(totalQuotes.value / pageSize.value)
+})
+
+const goToCreate = () => {
+  router.push('/quotes/create')
+}
+
+// 初始化数据
+onMounted(() => {
+  fetchQuotes()
+  fetchCategories() // 加载所有分类
+  fetchTags() // 加载所有标签
+})
+
+// API请求
+const fetchQuotes = async () => {
+  loading.value = true
+  try {
+    const requestData = {
+      page: pageNo.value,
+      size: pageSize.value
+    }
+    
+    // 添加筛选条件
+    if (selectedCategoryId.value) {
+      requestData.categoryId = selectedCategoryId.value
+    }
+    
+    if (selectedTags.value.size > 0) {
+      requestData.tagIds = Array.from(selectedTags.value)
+    }
+    
+    const response = await axios.post('/quote/page', requestData)
+    
+    if (response.data.code === 200) {
+      quotes.value = response.data.data.records.map(quote => {
+        if (quote.tags && !Array.isArray(quote.tags)) {
+          quote.tags = Object.values(quote.tags)
+        }
+        return quote
+      })
+      totalQuotes.value = response.data.data.total
+    }
+  } catch (error) {
+    console.error('加载引文列表失败:', error)
+    if (error.response && error.response.data) {
+      console.error('后端错误详情:', error.response.data)
+    }
+  } finally {
+    loading.value = false
+  }
+}
+
+// 分类获取函数
+const fetchCategories = async (searchText = '') => {
+  try {
+    const response = await axios.get('/category/list', {
+      params: {
+        categoryName: searchText || undefined
+      }
+    })
+    
+    if (response.data.code === 200) {
+      categories.value = response.data.data
+    }
+  } catch (error) {
+    console.error('加载分类失败:', error)
+    if (error.response && error.response.data) {
+      console.error('后端错误详情:', error.response.data)
+    }
+  }
+}
+
+// 标签获取函数
+const fetchTags = async (searchText = '') => {
+  try {
+    const response = await axios.get('/tag/list', {
+      params: {
+        tagName: searchText || undefined
+      }
+    })
+    
+    if (response.data.code === 200) {
+      tags.value = response.data.data
+    }
+  } catch (error) {
+    console.error('加载标签失败:', error)
+    if (error.response && error.response.data) {
+      console.error('后端错误详情:', error.response.data)
+    }
+  }
+}
+
+// 分类操作
+const toggleCategory = (categoryId) => {
+  if (selectedCategoryId.value === categoryId) {
+    selectedCategoryId.value = null
+  } else {
+    selectedCategoryId.value = categoryId
+  }
+  refreshQuotes()
+}
+
+const removeCategory = () => {
+  selectedCategoryId.value = null
+  refreshQuotes()
+}
+
+const getCategoryName = (categoryId) => {
+  const category = categories.value.find(c => c.id === categoryId)
+  return category ? category.name : '未知分类'
+}
+
+// 标签操作
+const toggleTag = (tagId) => {
+  if (selectedTags.value.has(tagId)) {
+    selectedTags.value.delete(tagId)
+  } else {
+    selectedTags.value.add(tagId)
+  }
+  refreshQuotes()
+}
+
+const removeTag = (tagId) => {
+  selectedTags.value.delete(tagId)
+  refreshQuotes()
+}
+
+const applyTag = (tagId) => {
+  selectedTags.value.clear()
+  selectedTags.value.add(tagId)
+  refreshQuotes()
+}
+
+const getTagName = (tagId) => {
+  const tag = tags.value.find(t => t.id === tagId)
+  return tag ? tag.name : '未知标签'
+}
+
+// 筛选和分页
+const refreshQuotes = () => {
+  pageNo.value = 1
+  fetchQuotes()
+}
+
+const changePage = (newPage) => {
+  pageNo.value = newPage
+  fetchQuotes()
+}
+
+const resetFilters = () => {
+  selectedCategoryId.value = null
+  selectedTags.value.clear()
+  categorySearch.value = ''
+  tagSearch.value = ''
+  refreshQuotes()
+}
+
+// 工具函数
+const formatDate = (dateString) => {
+  const options = { year: 'numeric', month: 'short', day: 'numeric' }
+  return new Date(dateString).toLocaleDateString('zh-CN', options)
+}
+
+// 分类搜索防抖
+const handleCategorySearch = () => {
+  clearTimeout(categoryDebounceTimer)
+  categoryDebounceTimer = setTimeout(() => {
+    fetchCategories(categorySearch.value)
+  }, 500)
+}
+
+// 标签搜索防抖
+const handleTagSearch = () => {
+  clearTimeout(tagDebounceTimer)
+  tagDebounceTimer = setTimeout(() => {
+    fetchTags(tagSearch.value)
+  }, 500)
+}
+
+// 监听搜索输入变化
+watch(categorySearch, () => {
+  handleCategorySearch()
+})
+
+watch(tagSearch, () => {
+  handleTagSearch()
+})
+
+// 监听筛选条件变化
+watch([selectedCategoryId, selectedTags], () => {
+  refreshQuotes()
+})
+</script>
+
+<style scoped>
+/* 添加按钮样式 */
+.create-action {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+
+.btn-create {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: #1e80ff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-create:hover {
+  background: #1171ee;
+}
+
+.btn-create svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+/* 整体容器调整 */
+.quote-list-container {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+/* 筛选区域容器 - 修复显示问题 */
+.filters-container {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  height: calc(100vh - 48px);
+  overflow-y: auto;
+  width: 100%;
+  box-sizing: border-box;
+  scrollbar-width: none; /* 隐藏滚动条 */
+}
+
+.filters-container::-webkit-scrollbar {
+  display: none; /* 隐藏Webkit浏览器的滚动条 */
+}
+
+/* 筛选卡片 - 增加边距和圆角 */
+.filter-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  border: 1px solid #f0f2f5;
+  overflow: hidden;
+}
+
+/* 标题样式 - 匹配移动端设计 */
+.filter-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 14px;
+  color: #333;
+  border-left: 3px solid #1e80ff;
+  padding-left: 8px;
+}
+
+/* ----------------- 分类选择器 ----------------- */
+.category-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.category-input-container input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #606266;
+  background: #fff;
+  box-sizing: border-box;
+  transition: all 0.3s;
+}
+
+.category-input-container input:focus {
+  border-color: #1e80ff;
+  box-shadow: 0 0 0 2px rgba(30, 128, 255, 0.1);
+  outline: none;
+}
+
+.category-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.category-item {
+  padding: 8px 14px;
+  background: #f7f8fa;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-sizing: border-box;
+  border: 1px solid #ebeef5;
+  color: #606266;
+}
+
+.category-item:hover {
+  background: #ecf5ff;
+  border-color: #d9ecff;
+  color: #1e80ff;
+}
+
+.category-item.selected {
+  background: #1e80ff;
+  color: white;
+  font-weight: 500;
+  border-color: #1e80ff;
+}
+
+.category-item .checkmark {
+  margin-left: 4px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.selected-category {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed #f1f4f9;
+  font-size: 13px;
+  color: #909399;
+}
+
+.selected-category-name {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 4px 10px;
+  background: #ecf5ff;
+  border: 1px solid #d9ecff;
+  border-radius: 4px;
+  color: #1e80ff;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.remove-category {
+  cursor: pointer;
+  margin-left: 6px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+/* ----------------- 标签选择器 ----------------- */
+.tag-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tag-input-container input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #606266;
+  background: #fff;
+  box-sizing: border-box;
+  transition: all 0.3s;
+}
+
+.tag-input-container input:focus {
+  border-color: #1e80ff;
+  box-shadow: 0 0 0 2px rgba(30, 128, 255, 0.1);
+  outline: none;
+}
+
+.tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tag-item {
+  padding: 8px 14px;
+  background: #f7f8fa;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-sizing: border-box;
+  border: 1px solid #ebeef5;
+  color: #606266;
+}
+
+.tag-item:hover {
+  background: #ecf5ff;
+  border-color: #d9ecff;
+  color: #1e80ff;
+}
+
+.tag-item.selected {
+  background: #1e80ff;
+  color: white;
+  font-weight: 500;
+  border-color: #1e80ff;
+}
+
+.tag-item .checkmark {
+  margin-left: 4px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.selected-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed #f1f4f9;
+  font-size: 13px;
+  color: #909399;
+}
+
+.selected-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  background: #ecf5ff;
+  border: 1px solid #d9ecff;
+  border-radius: 4px;
+  color: #1e80ff;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.remove-tag {
+  cursor: pointer;
+  margin-left: 6px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+/* 引文列表样式 */
+.quote-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.quote-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  transition: transform 0.3s, box-shadow 0.3s;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  border: 1px solid #f1f4f9;
+}
+
+.quote-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+}
+
+.quote-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  color: #86909c;
+  font-size: 14px;
+}
+
+.category-pill {
+  background: rgba(30, 128, 255, 0.1);
+  color: #1e80ff;
+  padding: 4px 12px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.quote-content {
+  font-size: 18px;
+  line-height: 1.7;
+  margin-bottom: 16px;
+  color: #1d2129;
+}
+
+.quote-author {
+  font-size: 16px;
+  color: #4e5969;
+  margin-bottom: 16px;
+  padding-left: 20px;
+}
+
+.quote-source {
+  color: #86909c;
+  font-style: italic;
+}
+
+.quote-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.quote-tag {
+  padding: 4px 10px;
+  background: rgba(30, 128, 255, 0.1);
+  color: #1e80ff;
+  border-radius: 50px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.quote-tag:hover {
+  background: #1e80ff;
+  color: white;
+}
+
+.quote-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid #f7f8fa;
+}
+
+.actions {
+  display: flex;
+  gap: 16px;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #86909c;
+  font-size: 14px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.action-btn:hover {
+  background: #f7f8fa;
+  color: #1e80ff;
+}
+
+.action-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.like-btn:hover svg {
+  fill: #f53f3f;
+  color: #f53f3f;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px 0;
+  align-items: center;
+}
+
+.pagination-btn {
+  padding: 8px 20px;
+  background: #fff;
+  border: 1px solid #e5e6eb;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+
+.pagination-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pagination-btn:hover:not(:disabled) {
+  background: #1e80ff;
+  color: white;
+  border-color: #1e80ff;
+}
+
+.pagination-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.page-info {
+  font-size: 14px;
+  color: #86909c;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.loading-container,
+.empty-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  padding: 40px;
+  text-align: center;
+}
+
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #f1f4f9;
+  border-top-color: #1e80ff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20px;
+}
+
+.empty-icon {
+  width: 60px;
+  height: 60px;
+  margin-bottom: 16px;
+  fill: #86909c;
+}
+
+.empty-container h3 {
+  font-size: 20px;
+  margin-bottom: 8px;
+  color: #1d2129;
+}
+
+.empty-container p {
+  color: #86909c;
+  margin-bottom: 20px;
+}
+
+.btn-reset {
+  padding: 10px 20px;
+  background: #1e80ff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.btn-reset:hover {
+  background: #1171ee;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 响应式设计 */
+@media (max-width: 1024px) {
+  .quote-list-container {
+    grid-template-columns: 1fr;
+  }
+  
+  .filters-container {
+    position: static;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 10px;
+    overflow-y: visible;
+  }
+  
+  .filter-card {
+    min-width: 100%;
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .quote-list-container {
+    padding: 16px;
+  }
+  
+  .filters-container {
+    gap: 12px;
+  }
+  
+  .quote-header {
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  
+  .pagination {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .page-info {
+    text-align: center;
+  }
+  
+  /* 移动端优化 - 分类和标签网格 */
+  .category-cloud,
+  .tag-cloud {
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    display: grid;
+  }
+  
+  .category-item,
+  .tag-item {
+    text-align: center;
+    padding: 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .quote-content {
+    font-size: 16px;
+  }
+  
+  .quote-author {
+    font-size: 14px;
+  }
+  
+  .filter-card {
+    padding: 12px;
+  }
+  
+  .category-input-container input,
+  .tag-input-container input {
+    padding: 8px 12px;
+  }
+}
+</style>
