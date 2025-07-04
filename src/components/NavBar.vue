@@ -2,7 +2,7 @@
 <template>
   <nav class="navbar">
     <div class="navbar-container">
-      <router-link to="/" class="nav-logo">
+      <router-link to="/quotes" class="nav-logo">
         <span>Quote Manager</span>
       </router-link>
       

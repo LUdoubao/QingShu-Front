@@ -265,7 +265,7 @@ const fetchQuotes = async () => {
       requestData.tagIds = Array.from(selectedTags.value)
     }
     
-    const response = await axios.post('/quote/page', requestData)
+    const response = await axios.post('/quote/pageManager', requestData)
     
     if (response.data.code === 200) {
       quotes.value = response.data.data.records.map(quote => {

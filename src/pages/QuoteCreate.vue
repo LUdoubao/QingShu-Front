@@ -249,6 +249,7 @@ const createTag = async () => {
     const response = await axios.post('/tag/create', { name: tagSearch.value })
     if (response.data.code === 200) {
       const newTag = response.data.data
+      console.log(newTag)
       tags.value.push(newTag)
       form.value.tagIds.push(newTag.id)
       tagSearch.value = ''
@@ -257,7 +258,7 @@ const createTag = async () => {
   } catch (error) {
     console.error('创建标签失败:', error)
   }
-}
+} 
 
 // 分类操作
 const resetNewCategory = () => {
