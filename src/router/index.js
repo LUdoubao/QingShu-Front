@@ -7,6 +7,8 @@ import OrderList from '@/pages/OrderList.vue'
 import OrderDetail from '@/pages/OrderDetail.vue'
 import Quotes from '@/pages/Quotes.vue'
 import QuoteCreate from '@/pages/QuoteCreate.vue'
+import QuoteManager from '@/pages/QuoteManager.vue'
+import QuoteUpdate from '@/pages/QuoteUpdate.vue'
 
 const routes = [
   { path: '/', redirect: '/login' },
@@ -24,8 +26,16 @@ const routes = [
     component: Quotes
   },
   {
-    path: '/quoteCreate', // 动态路由参数
+    path: '/quotes/create', // 动态路由参数
     component: QuoteCreate
+  },
+  {
+    path: '/quotes/manager', // 动态路由参数
+    component: QuoteManager
+  },
+  {
+    path: '/quotes/edit/:id',
+    component: QuoteUpdate
   }
 ]
 

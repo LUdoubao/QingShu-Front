@@ -1,4 +1,5 @@
 <template>
+  <NavBar />
   <div class="create-action">
     <button class="btn-create" @click="goToCreate">
       <svg viewBox="0 0 24 24">
@@ -183,8 +184,11 @@
 </template>
 
 <script setup>
+import NavBar from '@/components/NavBar.vue'
 import { ref, computed, watch, onMounted } from 'vue'
 import axios from '@/api'
+import { useRouter } from 'vue-router'
+const router = useRouter()
 
 // 状态数据
 const quotes = ref([])
@@ -413,11 +417,25 @@ watch([selectedCategoryId, selectedTags], () => {
 </script>
 
 <style scoped>
+/* 新增页面容器样式 */
+.page-container {
+  padding-top: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* 调整quote-list-container的padding */
+.quote-list-container {
+  padding: 0 24px;
+}
+
 /* 添加按钮样式 */
 .create-action {
   display: flex;
+  padding: 0 24px;
   justify-content: flex-end;
   margin-bottom: 20px;
+  margin-top: 20px; /* 添加顶部外边距 */
 }
 
 .btn-create {

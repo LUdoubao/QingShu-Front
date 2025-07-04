@@ -1,4 +1,5 @@
 <template>
+  <NavBar />
   <div class="quote-create-container">
     <div class="quote-create-card">
       <!-- 头部 -->
@@ -143,6 +144,7 @@
 </template>
 
 <script setup>
+import NavBar from '@/components/NavBar.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from '@/api'
@@ -319,6 +321,11 @@ const cancelCreate = () => {
 </script>
 
 <style scoped>
+/* 调整容器padding以适配导航栏 */
+.quote-create-container {
+  padding-top: 80px; /* 给导航栏留出空间 */
+  min-height: calc(100vh - 80px);
+}
 /* 容器样式 */
 .quote-create-container {
   display: flex;
