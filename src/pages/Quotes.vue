@@ -107,7 +107,7 @@
               {{ quote.category }}
             </div>
             <div class="created-time">
-              {{ formatDate(quote.createdTime) }}
+              {{ formatDateTime(quote.createdTime) }}
             </div>
           </div>
           
@@ -257,6 +257,9 @@ const fetchQuotes = async () => {
     
     if (response.data.code === 200) {
       quotes.value = response.data.data.records.map(quote => {
+        if (!quote.category) {
+          quote.category = quote.categoryName || '';
+        }
         if (quote.tags && !Array.isArray(quote.tags)) {
           quote.tags = Object.values(quote.tags)
         }
@@ -414,6 +417,19 @@ watch(tagSearch, () => {
 watch([selectedCategoryId, selectedTags], () => {
   refreshQuotes()
 })
+
+const formatDateTime = (dateString) => {
+  const options = { 
+    year: 'numeric', 
+    month: '2-digit', 
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  }
+  return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
+}
 </script>
 
 <style scoped>
@@ -706,9 +722,22 @@ watch([selectedCategoryId, selectedTags], () => {
   background: #fff;
   border-radius: 12px;
   padding: 24px;
-  transition: transform 0.3s, box-shadow 0.3s;
+  margin-bottom: 20px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
   border: 1px solid #f1f4f9;
+  position: relative;
+}
+
+/* 新增分类样式 */
+.quote-category {
+  background: rgba(30, 128, 255, 0.1);
+  color: #1e80ff;
+  padding: 4px 12px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 12px;
+  display: inline-block;
 }
 
 .quote-card:hover {
@@ -716,14 +745,15 @@ watch([selectedCategoryId, selectedTags], () => {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
 }
 
+/* 修改头部样式 */
 .quote-header {
   display: flex;
-  justify-content: space-between;
+  justify-content: space-between; /* 左右两端对齐 */
+  align-items: center; /* 垂直居中 */
   margin-bottom: 16px;
-  color: #86909c;
-  font-size: 14px;
 }
 
+ /* 分类标签样式保持不变 */
 .category-pill {
   background: rgba(30, 128, 255, 0.1);
   color: #1e80ff;
@@ -731,6 +761,14 @@ watch([selectedCategoryId, selectedTags], () => {
   border-radius: 50px;
   font-size: 12px;
   font-weight: 500;
+}
+/* 新增时间样式 */
+.created-time {
+  color: #86909c;
+  font-size: 12px;
+  order: 2; /* 时间在右 */
+  text-align: right;
+  white-space: nowrap;
 }
 
 .quote-content {
