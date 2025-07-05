@@ -147,11 +147,13 @@
 </template>
 
 <script setup>
+import { useStore } from 'vuex'
 import axios from 'axios'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
+const store = useStore() 
 
 // 登录模式（密码/验证码）
 const loginMode = ref('password')
@@ -221,8 +223,17 @@ const login = async () => {
     })
 
     const result = response.data
+
     if (result.code === 200) {
+    console.log(result.data)
+
+      store.dispatch('login', {
+        id: result.data.id,
+        username: result.data.username,
+        isAdmin: result.data.id === 1
+      })
       localStorage.setItem('token', result.data.token)
+      localStorage.setItem('user', JSON.stringify(result.data))
       // 设置默认请求头
       axios.defaults.headers.common['Authorization'] = 'Bearer ' + result.data.token
       router.push('/quotes')
@@ -230,6 +241,7 @@ const login = async () => {
       errorMessage.value = result.msg || '登录失败'
     }
   } catch (err) {
+     console.error('登录错误详情:', err) // 打印具体错误
     errorMessage.value = '服务器异常，请稍后重试'
   } finally {
     isLoggingIn.value = false
