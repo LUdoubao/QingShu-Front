@@ -154,11 +154,15 @@ const handleVerify = async (quoteId, verifyAction) => {
   try {
     const currentQuote = quotes.value.find(q => q.id === quoteId)
     const tagIds = currentQuote?.tags?.map(tag => tag.id) || []
-    
+    const createdId = currentQuote.createdId
+    const content = currentQuote.content
+
     const response = await axios.post('/quote/verify', {
       id: quoteId,
       status: verifyAction === 'approve' ? 1 : 0, // 1通过 0拒绝
-      tagIds: tagIds // 添加标签ID集合
+      tagIds: tagIds, // 添加标签ID集合
+      createdId: createdId, // 创建人
+      content: content//内容
     })
     
     if (response.data.code === 200) {

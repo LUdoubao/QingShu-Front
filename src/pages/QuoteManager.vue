@@ -101,7 +101,7 @@
                 {{ quote.category }}
               </div>
               <div class="created-time">
-                {{ formatDate(quote.createdTime) }}
+                {{ formatDateTime(quote.createdTime) }}
               </div>
             </div>
             
@@ -269,6 +269,9 @@ const fetchQuotes = async () => {
     
     if (response.data.code === 200) {
       quotes.value = response.data.data.records.map(quote => {
+        if (!quote.category) {
+          quote.category = quote.categoryName || '';
+        }
         if (quote.tags && !Array.isArray(quote.tags)) {
           quote.tags = Object.values(quote.tags)
         }
@@ -430,6 +433,19 @@ const handleTagSearch = () => {
   tagDebounceTimer = setTimeout(() => {
     fetchTags(tagSearch.value)
   }, 500)
+}
+
+const formatDateTime = (dateString) => {
+  const options = { 
+    year: 'numeric', 
+    month: '2-digit', 
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  }
+  return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
 }
 
 // 监听器
@@ -727,6 +743,15 @@ watch([selectedCategoryId, selectedTags], refreshQuotes)
   border-radius: 50px;
   font-size: 12px;
   font-weight: 500;
+}
+
+/* 新增时间样式 */
+.created-time {
+  color: #86909c;
+  font-size: 12px;
+  order: 2; /* 时间在右 */
+  text-align: right;
+  white-space: nowrap;
 }
 
 .quote-content {

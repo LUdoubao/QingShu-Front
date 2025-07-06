@@ -26,19 +26,413 @@
           审核引文
         </router-link>
       </div>
+      <!-- 新增消息通知图标 -->
+      <div class="notification-bell">
+        <button class="bell-btn" @click="toggleNotifications">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+          </svg>
+          <span v-if="unreadCount > 0" class="badge">{{ unreadCount }}</span>
+        </button>
+        
+        <!-- 通知下拉菜单 -->
+        <div v-if="showNotifications" class="notification-dropdown">
+          <div class="dropdown-header">
+            <h3>通知</h3>
+            <button class="mark-all-read" 
+              @click="markAllAsRead"
+              :disabled="unreadCount === 0"
+            >全部标记为已读</button>
+          </div>
+          
+          <div v-if="loadingNotifications" class="loading-notifications">
+            <div class="spinner"></div>
+          </div>
+          
+          <div v-else>
+            <div v-if="notifications.length === 0" class="empty-notifications">
+              <p>没有新通知</p>
+            </div>
+            
+            <div 
+              v-for="notification in notifications" 
+              :key="notification.id"
+              class="notification-item"
+              :class="{ unread: notification?.status === 'UNREAD' }"
+              @click="viewNotification(notification)"
+            >
+              <div class="notification-icon">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+                </svg>
+              </div>
+              <div class="notification-content">
+                <div class="notification-title">{{ notification?.title || '无标题' }}</div>
+                <div class="notification-time">{{ formatTimeAgo(notification?.createdTime) }}</div>
+              </div>
+            </div>
+            
+            <div class="dropdown-footer">
+              <router-link to="/notifications" @click="showNotifications = false">查看所有通知</router-link>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </nav>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useStore } from 'vuex'
+import axios from '@/api'
+import { useRouter } from 'vue-router'
+import { useNotificationStore } from '@/store/notification'
+
+const notificationStore = useNotificationStore()
+const unreadCount = computed(() => notificationStore.unreadCount)
 
 const store = useStore()
-const isAdmin = computed(() => store.getters.isAdmin)
+const router = useRouter()
+
+const showNotifications = ref(false)
+const notifications = ref([])
+const loadingNotifications = ref(false)
+
+// 添加错误处理
+const isAdmin = computed(() => {
+  try {
+    return store.getters.isAdmin
+  } catch (error) {
+    console.error('获取管理员状态失败:', error)
+    return false
+  }
+})
+
+// 获取未读消息数量
+const fetchUnreadCount = async () => {
+  try {
+    // 从 store 中获取当前用户 ID
+    const userId = store.state.user?.id
+    if (!userId) return
+    
+    const response = await axios.get(`/notifications/unread-count/${userId}`)
+    if (response.data.code === 200) {
+      notificationStore.setUnreadCount(response.data.data.unreadCount)
+    }
+  } catch (error) {
+    notificationStore.setUnreadCount(0)
+    console.error('获取未读消息数量失败:', error)
+    unreadCount.value = 0 // 设置默认值
+  }
+}
+
+// 获取最新通知
+const fetchNotifications = async () => {
+  loadingNotifications.value = true
+  try {
+     // 从 store 中获取当前用户 ID
+    const userId = store.state.user?.id
+    if (!userId) return
+    const response = await axios.get(`/notifications/latest/${userId}`)
+    let notificationsData = []
+    if (response.data?.code === 200) {
+      notifications.value = (response.data.data?.records || [])
+        .filter(noti => noti?.id) // 过滤无效通知
+        .map(noti => ({
+          id: noti.id,
+          userId: noti.userId,
+          type: noti.type,
+          title: noti.title,
+          content: noti.content,
+          status: noti.status === 0 ? 'UNREAD' : 'READ', // 转换状态
+          sourceId: noti.sourceId,
+          sourceType: noti.sourceType,
+          createdTime: noti.createdTime
+        }))
+    }
+  } catch (error) {
+    console.error('获取通知失败:', error)
+    notifications.value = []
+  } finally {
+    loadingNotifications.value = false
+  }
+}
+
+// 切换通知显示
+const toggleNotifications = async () => {
+  showNotifications.value = !showNotifications.value
+  if (showNotifications.value) {
+    await fetchNotifications()
+  }
+}
+
+// 标记所有为已读
+const markAllAsRead = async () => {
+  try {
+    // 获取需要标记的ID数组
+    console.log(notifications.value)
+    const ids = notifications.value
+      .filter(n => n.status === 'UNREAD')
+      .map(n => n.id)
+    
+    await axios.post('/notifications/batch-read', ids)
+    // 更新本地状态
+    notifications.value.forEach(n => n.status = 'READ')
+    notificationStore.setUnreadCount(0)
+  } catch (error) {
+    console.error('标记全部为已读失败:', error)
+  }
+}
+
+// 查看通知详情
+const viewNotification = (notification) => {
+  if (!notification?.id) {
+    console.error('无效的通知对象:', notification)
+    return
+  }
+  
+
+  showNotifications.value = false
+  router.push(`/notifications/detail/${notification.id}`)
+  
+  // 如果未读，标记为已读
+  if (notification.status === 'UNREAD') {
+     axios.get(`/notifications/${notification.id}/read`)
+      .then((response) => {
+        notification.status = 'READ'
+         if (response.data?.code === 200 && response.data?.data?.unreadCount !== undefined) {
+          notificationStore.setUnreadCount(response.data.data.unreadCount)
+        } else {
+          // 如果响应结构不符合预期，手动减1
+          notificationStore.decrementUnreadCount()
+        }
+      })
+      .catch(error => {
+        console.error('标记为已读失败:', error)
+      })
+  }
+}
+
+// 格式化时间差
+const formatTimeAgo = (dateString) => {
+  const date = new Date(dateString)
+  const now = new Date()
+  const diffSeconds = Math.floor((now - date) / 1000)
+  
+  if (diffSeconds < 60) return '刚刚'
+  if (diffSeconds < 3600) return `${Math.floor(diffSeconds / 60)}分钟前`
+  if (diffSeconds < 86400) return `${Math.floor(diffSeconds / 3600)}小时前`
+  return `${Math.floor(diffSeconds / 86400)}天前`
+}
+
+// 初始化
+onMounted(() => {
+  fetchUnreadCount()
+})
+
 </script>
 
 <style scoped>
+/* 新增通知图标样式 */
+.notification-bell {
+  position: relative;
+  margin-left: auto;
+}
+.bell-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  padding: 8px;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.bell-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.bell-btn svg {
+  width: 24px;
+  height: 24px;
+  fill: white;
+}
+
+.badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: #f53f3f;
+  color: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 通知下拉菜单 */
+.notification-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: 360px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  margin-top: 8px;
+  z-index: 1000;
+  max-height: 500px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.dropdown-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid #f1f4f9;
+}
+
+.dropdown-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.mark-all-read {
+  background: transparent;
+  border: none;
+  color: #1e80ff;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.mark-all-read:hover {
+  background: #f1f8ff;
+}
+
+.loading-notifications {
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #f1f4f9;
+  border-top-color: #1e80ff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.empty-notifications {
+  padding: 20px;
+  text-align: center;
+  color: #86909c;
+}
+
+.notification-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.notification-item {
+  display: flex;
+  padding: 12px 16px;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-bottom: 1px solid #f7f8fa;
+}
+
+.notification-item:hover {
+  background: #f7f8fa;
+}
+
+.notification-item.unread {
+  background: #f0f7ff;
+}
+
+.notification-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f1f4f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notification-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: #1e80ff;
+}
+
+.notification-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1d2129;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notification-time {
+  font-size: 12px;
+  color: #86909c;
+  margin-top: 4px;
+}
+
+.dropdown-footer {
+  padding: 12px 16px;
+  border-top: 1px solid #f1f4f9;
+  text-align: center;
+}
+
+.dropdown-footer a {
+  color: #1e80ff;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.dropdown-footer a:hover {
+  text-decoration: underline;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .notification-dropdown {
+    width: 300px;
+    right: -10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .notification-dropdown {
+    width: 280px;
+  }
+}
+
 .navbar {
   background: #1e80ff;
   color: white;

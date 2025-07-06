@@ -12,6 +12,9 @@ import QuoteCreate from '@/pages/QuoteCreate.vue'
 import QuoteManager from '@/pages/QuoteManager.vue'
 import QuoteUpdate from '@/pages/QuoteUpdate.vue'
 import QuoteVerify from '@/pages/QuoteVerify.vue'
+import NotificationList from '@/pages/NotificationList.vue'
+import NotificationDetail from '@/pages/NotificationDetail.vue'
+
 
 const routes = [
   { path: '/', redirect: '/login' },
@@ -48,6 +51,18 @@ const routes = [
       requiresAuth: true,
       requiresAdmin: true // 添加管理员标记
     }
+  },
+  {
+    path: '/notifications',
+    name: 'NotificationList',
+    component: NotificationList,
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/notifications/detail/:id',
+    name: 'NotificationDetail',
+    component: NotificationDetail,
+    meta: { requiresAuth: true }
   }
 ]
 

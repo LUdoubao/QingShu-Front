@@ -119,9 +119,11 @@
       </div>
     </div>
   </div>
+  <div v-if="toast.visible" class="toast" :class="toast.type">{{ toast.message }}</div>
 </template>
 
 <script setup>
+import { reactive } from 'vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '@/api'
@@ -130,6 +132,21 @@ import { ElMessage } from 'element-plus'
 
 const route = useRoute()
 const router = useRouter()
+
+const toast = reactive({
+  visible: false,
+  message: '',
+  type: 'success' // or 'error'
+})
+
+const showToast = (message, type = 'success') => {
+  toast.message = message
+  toast.type = type
+  toast.visible = true
+  setTimeout(() => {
+    toast.visible = false
+  }, 3000)
+}
 
 // 表单数据
 const form = ref({
@@ -262,32 +279,30 @@ const getTagName = (tagId) => {
 // 表单提交
 const submitForm = async () => {
   if (!form.value.content.trim()) {
-    ElMessage.warning('请填写引文内容')
+    showToast('内容不能为空', 'error')
     return
   }
-  
+
   submitting.value = true
   try {
-     const updateDto = {
+    const updateDto = {
       quoteId: form.value.id,
       beforeQuoteVo: buildBeforeQuoteVo(),
       afterQuoteVo: buildAfterQuoteVo()
     }
+
     const response = await axios.post('/quote/update', updateDto)
     if (response.data.code === 200) {
-      ElMessage.success({
-        message: '提交更新成功，请关注审核消息',
-        duration: 2000
-      })
+      showToast('提交更新成功，请耐心等待审核', 'success')
       setTimeout(() => {
         router.push('/quotes/manager')
       }, 1000)
     } else {
-      ElMessage.error(response.data.message || '提交更新失败')
+      showToast(response.data.message || '更新失败', 'error')
     }
   } catch (error) {
     console.error('提交更新引文失败:', error)
-    ElMessage.error('更新失败，请稍后重试')
+    showToast('请求失败，请稍后重试', 'error')
   } finally {
     submitting.value = false
   }
@@ -312,6 +327,28 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: #333;
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 8px;
+  z-index: 9999;
+  opacity: 0.95;
+  font-size: 16px;
+  min-width: 200px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+.toast.success {
+  background-color: #4caf50;
+}
+.toast.error {
+  background-color: #f44336;
+}
 .page-container {
   max-width: 1200px;
   margin: 0 auto;

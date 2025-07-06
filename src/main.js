@@ -12,3 +12,8 @@ app.mount('#app')
 app.use(store)
 app.use(ElementPlus)
 
+app.config.errorHandler = (err, vm, info) => {
+  console.error('全局错误捕获:', err)
+  // 可以在这里添加错误上报或用户提示
+}
+
