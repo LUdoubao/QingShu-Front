@@ -76,7 +76,7 @@
                 v-model="tagSearch"
                 type="text" 
                 placeholder="搜索标签..."
-                @input="filterTags"
+                @input="handleTagSearch"
               >
             </div>
             <div class="tag-cloud">
@@ -93,14 +93,15 @@
             </div>
             <div v-if="form.tagIds.length > 0" class="selected-tags">
               <span>已选标签: </span>
-              <span 
-                v-for="tagId in form.tagIds" 
-                :key="tagId" 
-                class="selected-tag"
-              >
-                {{ getTagName(tagId) }}
-                <span class="remove-tag" @click.stop="removeTag(tagId)">×</span>
-              </span>
+              <template v-for="tagId in form.tagIds" :key="tagId">
+                <span 
+                  v-if="getTagName(tagId)" 
+                  class="selected-tag"
+                >
+                  {{ getTagName(tagId) }}
+                  <span class="remove-tag" @click.stop="removeTag(tagId)">×</span>
+                </span>
+              </template>
             </div>
           </div>
         </div>
@@ -166,6 +167,8 @@ const submitting = ref(false)
 const categories = ref([])
 const tags = ref([])
 const tagSearch = ref('')
+const allSelectedTags = ref([])  // 保存所有已选标签详情
+let tagDebounceTimer = null
 
 // 获取引文详情
 const fetchQuoteDetail = async (id) => {
@@ -182,6 +185,7 @@ const fetchQuoteDetail = async (id) => {
         categoryId: quote.categoryId || '',
         tagIds: quote.tags ? quote.tags.map(tag => tag.id) : []
       }
+      allSelectedTags.value = quote.tags || []
     } else {
       ElMessage.error(response.data.message || '获取引文详情失败')
       router.push('/quotes')
@@ -207,16 +211,27 @@ const fetchCategories = async () => {
   }
 }
 
-// 获取标签列表
-const fetchTags = async () => {
+// 获取标签列表（带搜索功能）
+const fetchTags = async (searchText = '') => {
   try {
-    const response = await axios.get('/tag/list')
+    const response = await axios.get('/tag/list', {
+      params: {
+        tagName: searchText || undefined
+      }
+    })
     if (response.data.code === 200) {
       tags.value = response.data.data
     }
   } catch (error) {
     console.error('加载标签失败:', error)
   }
+}
+// 标签搜索防抖处理
+const handleTagSearch = () => {
+  clearTimeout(tagDebounceTimer)
+  tagDebounceTimer = setTimeout(() => {
+    fetchTags(tagSearch.value)
+  }, 500)
 }
 
 // 过滤标签
@@ -229,24 +244,31 @@ const filteredTags = computed(() => {
 // 标签操作
 const toggleTag = (tagId) => {
   const index = form.value.tagIds.indexOf(tagId)
+   const selectedTag = tags.value.find(tag => tag.id === tagId)
   if (index === -1) {
     form.value.tagIds.push(tagId)
+    if (selectedTag && !allSelectedTags.value.some(tag => tag.id === tagId)) {
+      allSelectedTags.value.push(selectedTag)
+    }
   } else {
     form.value.tagIds.splice(index, 1)
+    allSelectedTags.value = allSelectedTags.value.filter(tag => tag.id !== tagId)
   }
 }
 
 // 构建更新前的引文对象
 const buildBeforeQuoteVo = () => {
   if (!originalQuote.value) return null
-  
+
+  const category = categories.value.find(c => c.id === originalQuote.value.categoryId)
+
   return {
     id: originalQuote.value.id,
     content: originalQuote.value.content,
     author: originalQuote.value.author || '',
     source: originalQuote.value.source || '',
-    categoryName: originalQuote.value.category || '',
     categoryId: originalQuote.value.categoryId || '',
+    categoryName: category ? category.name : '',
     tags: originalQuote.value.tags || []
   }
 }
@@ -254,7 +276,7 @@ const buildBeforeQuoteVo = () => {
 // 构建更新后的引文对象
 const buildAfterQuoteVo = () => {
   const selectedCategory = categories.value.find(c => c.id === form.value.categoryId)
-  
+
   return {
     id: form.value.id,
     content: form.value.content,
@@ -262,7 +284,7 @@ const buildAfterQuoteVo = () => {
     source: form.value.source || '',
     categoryName: selectedCategory ? selectedCategory.name : '',
     categoryId: form.value.categoryId || '',
-    tags: tags.value.filter(tag => form.value.tagIds.includes(tag.id))
+    tags: allSelectedTags.value.filter(tag => form.value.tagIds.includes(tag.id))
   }
 }
 
@@ -272,14 +294,20 @@ const removeTag = (tagId) => {
 }
 
 const getTagName = (tagId) => {
-  const tag = tags.value.find(t => t.id === tagId)
-  return tag ? tag.name : '未知标签'
+ const tag = allSelectedTags.value.find(t => t.id === tagId)
+  return tag ? tag.name : ''
 }
 
 // 表单提交
 const submitForm = async () => {
   if (!form.value.content.trim()) {
     showToast('内容不能为空', 'error')
+    return
+  }
+
+   // 新增：检查是否有选中的标签
+  if (form.value.tagIds.length === 0) {
+    showToast('请至少选择一个标签', 'error')
     return
   }
 
