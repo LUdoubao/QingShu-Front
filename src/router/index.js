@@ -14,6 +14,7 @@ import QuoteUpdate from '@/pages/QuoteUpdate.vue'
 import QuoteVerify from '@/pages/QuoteVerify.vue'
 import NotificationList from '@/pages/NotificationList.vue'
 import NotificationDetail from '@/pages/NotificationDetail.vue'
+import HotContentPage from '@/pages/QuoteHot.vue'
 
 
 const routes = [
@@ -63,6 +64,12 @@ const routes = [
     name: 'NotificationDetail',
     component: NotificationDetail,
     meta: { requiresAuth: true }
+  },
+   {
+    path: '/like/hot',
+    name: 'HotContent',
+    component: HotContentPage,
+    meta: { title: '热门排行榜' }
   }
 ]
 
