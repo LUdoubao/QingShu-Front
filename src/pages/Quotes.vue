@@ -131,11 +131,15 @@
           
           <div class="quote-footer">
             <div class="actions">
-              <button class="action-btn like-btn">
+              <button 
+                class="action-btn like-btn"
+                :class="{ liked: quote.isLiked }"
+                @click="toggleLike(quote)"
+              >
                 <svg viewBox="0 0 24 24">
-                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                  <path :class="{ 'fill-red': quote.isLiked }" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                 </svg>
-                <span>{{ quote.likes || 0 }}</span>
+                <span>{{ quote.likeCount || 0 }}</span>
               </button>
               
               <button class="action-btn">
@@ -188,7 +192,11 @@ import NavBar from '@/components/NavBar.vue'
 import { ref, computed, watch, onMounted } from 'vue'
 import axios from '@/api'
 import { useRouter } from 'vue-router'
+import { useStore } from 'vuex'
+
 const router = useRouter()
+
+const store = useStore()
 
 // 状态数据
 const quotes = ref([])
@@ -235,6 +243,75 @@ onMounted(() => {
   fetchTags() // 加载所有标签
 })
 
+// 在原有代码中添加点赞方法
+const toggleLike = async (quote) => {
+  try {
+    // 立即更新UI（乐观更新）
+    const wasLiked = quote.isLiked
+    quote.isLiked = !wasLiked
+    quote.likeCount = wasLiked ? quote.likeCount - 1 : quote.likeCount + 1
+    const operatorUserId = store.state.user?.id
+    // 调用后端接口
+    console.log(quote.createdId)
+    const response = await axios.post('/like/toggle', {
+      userId: quote.createdId,        // 文案作者ID
+      operatorUserId: operatorUserId, // 当前用户ID（需从store获取）
+      entityType: 0,               // 0表示文案
+      entityId: quote.id,          // 文案ID
+      content: quote.content       // 文案内容（可选）
+    })
+    
+    // 如果请求失败，回滚UI状态
+    if (response.data.code !== 200) {
+      quote.isLiked = wasLiked
+      quote.likeCount = wasLiked ? quote.likeCount + 1 : quote.likeCount - 1
+      throw new Error(response.data.message || '操作失败')
+    }
+    
+    // 更新最新数据（确保一致性）
+    quote.likeCount = response.data.data.currentCount
+  } catch (error) {
+    console.error('点赞操作失败:', error)
+    // 可以添加Toast提示
+    showToast(error.message || '点赞失败，请重试')
+  }
+}
+
+// 初始化时批量获取点赞状态
+const fetchLikeStatus = async () => {
+  try {
+    const contentIds = quotes.value.map(q => q.id)
+    if (contentIds.length === 0) return
+    const operatorUserId = store.state.user?.id
+    console.log('当前用户ID:', operatorUserId)
+    const response = await axios.post('/like/status', {
+      userId: operatorUserId,
+      entities: contentIds.map(id => ({
+        entityType: 0, // 0表示文案
+        entityId: id
+      }))
+    })
+    if (response.data.code === 200) {
+      // 创建快速查找映射
+      const statusMap = new Map(
+        response.data.data.results.map(item => [
+          item.entityId, 
+          { liked: item.liked, count: item.count }
+        ])
+      )
+      console.log('获取到的点赞状态:', Array.from(statusMap.entries()))
+      // 更新引文数据
+      quotes.value = quotes.value.map(quote => ({
+        ...quote,
+        isLiked: statusMap.get(quote.id)?.liked || false,
+        likeCount: statusMap.get(quote.id)?.count || 0
+      }))
+    }
+  } catch (error) {
+    console.error('获取点赞状态失败:', error)
+  }
+}
+
 // API请求
 const fetchQuotes = async () => {
   loading.value = true
@@ -256,16 +333,15 @@ const fetchQuotes = async () => {
     const response = await axios.post('/quote/page', requestData)
     
     if (response.data.code === 200) {
-      quotes.value = response.data.data.records.map(quote => {
-        if (!quote.category) {
-          quote.category = quote.categoryName || '';
-        }
-        if (quote.tags && !Array.isArray(quote.tags)) {
-          quote.tags = Object.values(quote.tags)
-        }
-        return quote
-      })
+      quotes.value = response.data.data.records.map(quote => ({
+        ...quote,
+        isLiked: false,  // 初始化为false
+        likeCount: 0,    // 初始化为0
+        category: quote.categoryName || '',
+        tags: Array.isArray(quote.tags) ? quote.tags : Object.values(quote.tags || {})
+      }))
       totalQuotes.value = response.data.data.total
+      await fetchLikeStatus()
     }
   } catch (error) {
     console.error('加载引文列表失败:', error)
@@ -433,6 +509,20 @@ const formatDateTime = (dateString) => {
 </script>
 
 <style scoped>
+/* 新增点赞按钮样式 */
+.like-btn.liked,
+.like-btn:hover {
+  color: #f53f3f;
+}
+
+.like-btn.liked svg,
+.like-btn:hover svg {
+  fill: #f53f3f;
+}
+
+.fill-red {
+  fill: #f53f3f;
+}
 /* 新增页面容器样式 */
 .page-container {
   padding-top: 20px;

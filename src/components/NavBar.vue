@@ -83,36 +83,49 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useStore } from 'vuex'
 import axios from '@/api'
 import { useRouter } from 'vue-router'
 import { useNotificationStore } from '@/store/notification'
 
 const notificationStore = useNotificationStore()
-const unreadCount = computed(() => notificationStore.unreadCount)
-
 const store = useStore()
 const router = useRouter()
 
 const showNotifications = ref(false)
 const notifications = ref([])
 const loadingNotifications = ref(false)
+const pollInterval = ref(null)
+const pollingIntervalTime = 3000 // 3秒
 
-// 添加错误处理
-const isAdmin = computed(() => {
-  try {
-    return store.getters.isAdmin
-  } catch (error) {
-    console.error('获取管理员状态失败:', error)
-    return false
+const unreadCount = computed(() => notificationStore.unreadCount)
+const isAdmin = computed(() => store.getters.isAdmin)
+
+// 启动轮询
+const startPolling = () => {
+  // 先立即获取一次
+  fetchUnreadCount()
+  
+  // 设置定时器
+  if (!pollInterval.value) {
+    pollInterval.value = setInterval(() => {
+      fetchUnreadCount()
+    }, pollingIntervalTime)
   }
-})
+}
+
+// 停止轮询
+const stopPolling = () => {
+  if (pollInterval.value) {
+    clearInterval(pollInterval.value)
+    pollInterval.value = null
+  }
+}
 
 // 获取未读消息数量
 const fetchUnreadCount = async () => {
   try {
-    // 从 store 中获取当前用户 ID
     const userId = store.state.user?.id
     if (!userId) return
     
@@ -121,9 +134,7 @@ const fetchUnreadCount = async () => {
       notificationStore.setUnreadCount(response.data.data.unreadCount)
     }
   } catch (error) {
-    notificationStore.setUnreadCount(0)
     console.error('获取未读消息数量失败:', error)
-    unreadCount.value = 0 // 设置默认值
   }
 }
 
@@ -131,21 +142,20 @@ const fetchUnreadCount = async () => {
 const fetchNotifications = async () => {
   loadingNotifications.value = true
   try {
-     // 从 store 中获取当前用户 ID
     const userId = store.state.user?.id
     if (!userId) return
+    
     const response = await axios.get(`/notifications/latest/${userId}`)
-    let notificationsData = []
     if (response.data?.code === 200) {
       notifications.value = (response.data.data?.records || [])
-        .filter(noti => noti?.id) // 过滤无效通知
+        .filter(noti => noti?.id)
         .map(noti => ({
           id: noti.id,
           userId: noti.userId,
           type: noti.type,
           title: noti.title,
           content: noti.content,
-          status: noti.status === 0 ? 'UNREAD' : 'READ', // 转换状态
+          status: noti.status === 0 ? 'UNREAD' : 'READ',
           sourceId: noti.sourceId,
           sourceType: noti.sourceType,
           createdTime: noti.createdTime
@@ -170,14 +180,11 @@ const toggleNotifications = async () => {
 // 标记所有为已读
 const markAllAsRead = async () => {
   try {
-    // 获取需要标记的ID数组
-    console.log(notifications.value)
     const ids = notifications.value
       .filter(n => n.status === 'UNREAD')
       .map(n => n.id)
     
     await axios.post('/notifications/batch-read', ids)
-    // 更新本地状态
     notifications.value.forEach(n => n.status = 'READ')
     notificationStore.setUnreadCount(0)
   } catch (error) {
@@ -187,24 +194,18 @@ const markAllAsRead = async () => {
 
 // 查看通知详情
 const viewNotification = (notification) => {
-  if (!notification?.id) {
-    console.error('无效的通知对象:', notification)
-    return
-  }
+  if (!notification?.id) return
   
-
   showNotifications.value = false
   router.push(`/notifications/detail/${notification.id}`)
   
-  // 如果未读，标记为已读
   if (notification.status === 'UNREAD') {
-     axios.get(`/notifications/${notification.id}/read`)
+    axios.get(`/notifications/${notification.id}/read`)
       .then((response) => {
         notification.status = 'READ'
-         if (response.data?.code === 200 && response.data?.data?.unreadCount !== undefined) {
+        if (response.data?.code === 200 && response.data?.data?.unreadCount !== undefined) {
           notificationStore.setUnreadCount(response.data.data.unreadCount)
         } else {
-          // 如果响应结构不符合预期，手动减1
           notificationStore.decrementUnreadCount()
         }
       })
@@ -228,9 +229,23 @@ const formatTimeAgo = (dateString) => {
 
 // 初始化
 onMounted(() => {
-  fetchUnreadCount()
+  startPolling()
 })
 
+// 清理
+onUnmounted(() => {
+  stopPolling()
+})
+
+// 监听用户登录状态
+watch(() => store.state.user, (newUser) => {
+  if (newUser) {
+    startPolling()
+  } else {
+    stopPolling()
+    notificationStore.setUnreadCount(0)
+  }
+}, { immediate: true })
 </script>
 
 <style scoped>

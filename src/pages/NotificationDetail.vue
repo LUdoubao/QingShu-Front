@@ -150,7 +150,9 @@ const formattedContent = computed(() => {
 
   try {
     const contentMap = parsedContent.value
-    const { target, result, action, id, status, content } = contentMap
+    console.log(contentMap)
+
+    const { target, result, action, id, status, entityType, content, userName } = contentMap
     
     // 特定类型的消息格式化
     if (target === 'quote' && result === 'SUCCESS' && action === 'QUOTE_UPDATED' && id) {
@@ -189,6 +191,18 @@ const formattedContent = computed(() => {
         isCustom: true,
         title: '审核结果',
         message: '审核通过',
+        contentText: content,
+        linkText: '查看原引文',
+        link: `http://localhost:5173/quote/detail/${id}`
+      }
+    }
+
+    console.log(target,entityType, action, id, userName)
+    if(target === 'like' && entityType === 0 && id) {
+      return {
+        isCustom: true,
+        title: '  点赞通知',
+        message: userName + (action ? "点赞了您的引文" : "取消点赞您的引文"),
         contentText: content,
         linkText: '查看原引文',
         link: `http://localhost:5173/quote/detail/${id}`
@@ -242,17 +256,29 @@ const formatDateTime = (dateString) => {
 }
 
 const formatKey = (key) => {
-  const keyMap = {
-    'quote_id': '引文ID',
-    'status': '状态',
-    'reason': '原因',
-    'action_time': '操作时间',
-    'action': '操作',
-    'target': '目标',
-    'id': 'ID',
-    'result': '结果'
+  try {
+    if (key == null) return '未知字段' // 处理null/undefined
+    
+    const strKey = String(key).trim() // 转为字符串并去空格
+    if (!strKey) return '未知字段' // 处理空字符串
+    
+    const keyMap = {
+      'quote_id': '引文ID',
+      'status': '状态',
+      'reason': '原因',
+      'action_time': '操作时间',
+      'action': '操作',
+      'target': '目标',
+      'id': 'ID',
+      'result': '结果'
+    }
+    
+    // 优先返回映射值，否则转换下划线格式
+    return keyMap[strKey] || strKey.replace(/_/g, ' ')
+  } catch (error) {
+    console.error('格式化key失败:', error)
+    return '字段解析错误'
   }
-  return keyMap[key] || key.replace(/_/g, ' ').toUpperCase()
 }
 </script>
 
