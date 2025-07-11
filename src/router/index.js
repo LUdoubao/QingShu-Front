@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import axios from '@/api' // 添加这行
 import store from '@/store' // 添加这行
 import Login from '@/pages/Login.vue'
+import Register from '@/pages/Register.vue'
 import Quotes from '@/pages/Quotes.vue'
 import QuoteCreate from '@/pages/QuoteCreate.vue'
 import QuoteManager from '@/pages/QuoteManager.vue'
@@ -13,8 +14,18 @@ import HotContentPage from '@/pages/QuoteHot.vue'
 
 
 const routes = [
-  { path: '/', redirect: '/login' },
-  { path: '/login', component: Login },
+  { 
+    path: '/', 
+    redirect: '/login' 
+  },
+  { 
+    path: '/login', 
+    component: Login 
+  },
+  { 
+    path: '/register', 
+    component: Register 
+  },
   {
     path: '/quotes', // 动态路由参数
     component: Quotes

@@ -11,10 +11,10 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      '/auth': {
+      '/user': {
         target: 'http://localhost:9005',
         changeOrigin: true,
-        rewrite: path => path.replace(/^\/auth/, '/auth')
+        rewrite: path => path.replace(/^\/user/, '/user')
       }
     }
   }
