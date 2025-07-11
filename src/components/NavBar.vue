@@ -101,7 +101,7 @@ const pollingIntervalTime = 60000 // 一分钟
 
 const unreadCount = computed(() => notificationStore.unreadCount)
 const isAdmin = computed(() => store.getters.isAdmin)
-console.log("1111" + store.getters.isAdmin)
+console.log("isAdmin",isAdmin.value)
 // 启动轮询
 const startPolling = () => {
   // 先立即获取一次

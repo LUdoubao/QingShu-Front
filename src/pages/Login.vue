@@ -117,7 +117,7 @@ const login = async () => {
       store.dispatch('login', {
         id: result.data.id,
         username: result.data.username,
-        isAdmin: result.data.id === "1"
+        isAdmin: result.data.id === 1
       })
       localStorage.setItem('token', result.data.token)
       localStorage.setItem('user', JSON.stringify(result.data))
@@ -132,9 +132,10 @@ const login = async () => {
     }
   } catch (err) {
     console.error('登录错误详情:', err.response)
-    if(err.response.data.errorCode === "USER_003") {
+    if(err.response.data.errorCode !== "") {
       errorMessage.value = err.response.data.message
-    } else {
+    } 
+    else {
       errorMessage.value = '服务器异常，请稍后重试'
     }
   } finally {

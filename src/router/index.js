@@ -28,19 +28,23 @@ const routes = [
   },
   {
     path: '/quotes', // 动态路由参数
-    component: Quotes
+    component: Quotes,
+    meta: { requiresAuth: true }
   },
   {
     path: '/quotes/create', // 动态路由参数
-    component: QuoteCreate
+    component: QuoteCreate,
+    meta: { requiresAuth: true }
   },
   {
     path: '/quotes/manager', // 动态路由参数
-    component: QuoteManager
+    component: QuoteManager,
+    meta: { requiresAuth: true }
   },
   {
     path: '/quotes/edit/:id',
-    component: QuoteUpdate
+    component: QuoteUpdate,
+    meta: { requiresAuth: true }
   },
   {
     path: '/quotes/verify',
@@ -63,11 +67,14 @@ const routes = [
     component: NotificationDetail,
     meta: { requiresAuth: true }
   },
-   {
+  {
     path: '/like/hot',
     name: 'HotContent',
     component: HotContentPage,
-    meta: { title: '热门排行榜' }
+    meta: { 
+      title: '热门排行榜',
+      meta: { requiresAuth: true }
+    }
   }
 ]
 
@@ -79,38 +86,45 @@ const router = createRouter({
 // 添加导航守卫
 router.beforeEach(async (to, from, next) => {
   const token = localStorage.getItem('token')
+  const user = JSON.parse(localStorage.getItem('user') || 'null')
   
-  // 1. 检查是否需要登录
-  if (to.meta.requiresAuth && !token) {
-    next('/login')
-    return
+  // 1. 检查认证页面（登录/注册）
+  const isAuthRoute = ['/login', '/register'].includes(to.path)
+  if (isAuthRoute) {
+    if (token && user) {
+      // 已登录用户访问认证页面，重定向到首页
+      return next('/quotes')
+    }
+    // 未登录用户访问认证页面，直接放行
+    return next()
   }
 
-  // 2. 检查是否需要管理员权限
+  // 2. 检查受保护路由
+  const isProtectedRoute = to.matched.some(record => record.meta.requiresAuth)
+  if (isProtectedRoute && !token) {
+    // 未登录用户访问受保护路由，重定向到登录页
+    return next({
+      path: '/login',
+      query: { redirect: to.fullPath } // 保存原始路径以便登录后跳转
+    })
+  }
+
+  // 3. 检查管理员权限
   if (to.meta.requiresAdmin) {
     try {
-      // 方案A：直接从本地存储检查（推荐）
-      const user = JSON.parse(localStorage.getItem('user'))
-      console.log(user)
-      if (user?.id === "1" && user?.username === 'admin') {
-        next()
+      // 验证管理员身份
+      if (user?.id === 1 && user?.username === 'admin') {
+        return next() // 是管理员，放行
       } else {
-        next('/')
+        return next('/') // 非管理员，重定向到首页
       }
-      // 或者方案B：调用API验证（需要后端配合）
-      // const response = await axios.get('/auth/check-admin')
-      // if (response.data.isAdmin) {
-      //   next()
-      // } else {
-      //   next('/')
-      // }
     } catch (error) {
       console.error('验证管理员失败:', error)
-      next('/login')
+      return next('/login')
     }
-  } else {
-    next() // 普通路由直接放行
   }
-})
 
+  // 4. 默认放行
+  next()
+})
 export default router
