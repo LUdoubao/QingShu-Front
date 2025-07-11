@@ -9,9 +9,7 @@
           :class="{ active: filterStatus === 'UNREAD' }"
           @click="toggleFilter"
         >
-          <svg viewBox="0 0 24 24">
-            <path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/>
-          </svg>
+          <i class="iconfont icon-weidu"></i>
           只看未读
         </button>
         <button 
@@ -19,9 +17,7 @@
           @click="markAllAsRead"
           :disabled="unreadCount === 0"
         >
-          <svg viewBox="0 0 24 24">
-            <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>
-          </svg>
+          <i class="iconfont icon-yidu"></i>
           全部标记为已读
         </button>
       </div>
@@ -45,9 +41,7 @@
       </div>
       
       <div v-else-if="notifications.length === 0" class="empty-container">
-        <svg viewBox="0 0 24 24" class="empty-icon">
-          <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-8 14H7v-2h4v2zm0-4H7v-2h4v2zm0-4H7V7h4v2zm6 8h-4V7h4v10z"/>
-        </svg>
+        <i class="iconfont icon-kongshuju"></i>
         <h3>没有找到消息</h3>
         <p v-if="filterStatus === 'UNREAD'">您没有未读消息</p>
         <p v-else>您还没有收到任何消息</p>
@@ -62,9 +56,7 @@
           @click="viewNotification(notification)"
         >
           <div class="notification-icon">
-            <svg viewBox="0 0 24 24">
-              <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
-            </svg>
+            <i class="iconfont icon-tongzhi"></i>
           </div>
           
           <div class="notification-content">
@@ -91,9 +83,7 @@
           class="pagination-btn prev"
           @click="changePage(pageNo - 1)"
         >
-          <svg viewBox="0 0 24 24">
-            <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/>
-          </svg>
+          <i class="iconfont icon-shangyiyeqianyiye"></i>
           上一页
         </button>
         
@@ -108,9 +98,7 @@
           @click="changePage(pageNo + 1)"
         >
           下一页
-          <svg viewBox="0 0 24 24">
-            <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
-          </svg>
+          <i class="iconfont icon-xiayiyehouyiye"></i>
         </button>
       </div>
     </div>
@@ -266,6 +254,9 @@ const getPreviewContent = (content) => {
 </script>
 
 <style scoped>
+.icon-kongshuju{
+  font-size: 50px;
+}
 .notification-list-container {
   max-width: 900px;
   margin: 0 auto;

@@ -2,9 +2,7 @@
   <NavBar />
   <div class="create-action">
     <button class="btn-create" @click="goToCreate">
-      <svg viewBox="0 0 24 24">
-        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
-      </svg>
+      <i class="iconfont icon-xinzeng"></i>
       新建引文
     </button>
   </div>
@@ -92,9 +90,7 @@
       </div>
       
       <div v-else-if="quotes.length === 0" class="empty-container">
-        <svg viewBox="0 0 24 24" class="empty-icon">
-          <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-8 14H7v-2h4v2zm0-4H7v-2h4v2zm0-4H7V7h4v2zm6 8h-4V7h4v10z"/>
-        </svg>
+        <i class="iconfont icon-kongshuju"></i>
         <h3>未找到匹配的引文</h3>
         <p>请尝试其他分类或标签筛选条件</p>
         <button class="btn-reset" @click="resetFilters">重置筛选条件</button>
@@ -136,6 +132,7 @@
                 :class="{ liked: quote.isLiked }"
                 @click="toggleLike(quote)"
               >
+              <!--TODO -->
                 <svg viewBox="0 0 24 24">
                   <path :class="{ 'fill-red': quote.isLiked }" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                 </svg>
@@ -143,10 +140,7 @@
               </button>
               
               <button class="action-btn">
-                <svg viewBox="0 0 24 24">
-                  <path d="M16.53 11.06L15.47 10l-4.88 4.88-2.12-2.12-1.06 1.06L10.59 17l5.94-5.94z"/>
-                  <path d="M12 1c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-2 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-8-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                </svg>
+                <i class="iconfont icon-shoucang"></i>
                 <span>收藏</span>
               </button>
             </div>
@@ -160,9 +154,7 @@
             class="pagination-btn prev"
             @click="changePage(pageNo - 1)"
           >
-            <svg viewBox="0 0 24 24">
-              <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/>
-            </svg>
+           <i class="iconfont icon-shangyiyeqianyiye"></i>
             上一页
           </button>
           
@@ -177,9 +169,7 @@
             @click="changePage(pageNo + 1)"
           >
             下一页
-            <svg viewBox="0 0 24 24">
-              <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
-            </svg>
+          <i class="iconfont icon-xiayiyehouyiye"></i>
           </button>
         </div>
       </div>
@@ -509,6 +499,9 @@ const formatDateTime = (dateString) => {
 </script>
 
 <style scoped>
+.icon-kongshuju{
+  font-size: 50px;
+}
 /* 新增点赞按钮样式 */
 .like-btn.liked,
 .like-btn:hover {

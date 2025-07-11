@@ -17,9 +17,7 @@
         
         <div class="filter-item">
           <button class="refresh-btn" @click="fetchHotContents">
-            <svg viewBox="0 0 24 24">
-              <path d="M17.65 6.35A8 8 0 106.3 17.7h.01a7.95 7.95 0 008.34 1.69 8 8 0 003.3-13z"/>
-            </svg>
+            <i class="iconfont icon-shuaxin"></i>
             刷新
           </button>
         </div>
@@ -31,17 +29,13 @@
       </div>
       
       <div v-else-if="error" class="error-container">
-        <svg viewBox="0 0 24 24" class="error-icon">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
-        </svg>
+        <i class="iconfont icon-cuowutishi"></i>
         <p>{{ error }}</p>
         <button class="retry-btn" @click="fetchHotContents">重试</button>
       </div>
       
       <div v-else-if="hotContents.length === 0" class="empty-container">
-        <svg viewBox="0 0 24 24" class="empty-icon">
-          <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-8 14H7v-2h4v2zm0-4H7v-2h4v2zm0-4H7V7h4v2zm6 8h-4V7h4v10z"/>
-        </svg>
+        <i class="iconfont icon-kongshuju"></i>
         <p>暂无热门文案</p>
       </div>
       
@@ -72,9 +66,7 @@
                 <router-link :to="`/quotes/detail/${item.id}`">{{ item.content }}</router-link>
               </h3>
               <div class="like-count">
-                <svg viewBox="0 0 24 24">
-                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                </svg>
+                <i class="iconfont icon-dianzanshu"></i>
                 <span>{{ item.likeCount }}</span>
               </div>
             </div>
@@ -128,7 +120,8 @@ const fetchHotContents = async () => {
       throw new Error(response.data.message || '获取数据失败')
     }
   } catch (err) {
-    error.value = err.message || '加载热门排行榜失败'
+    console.log(err.message)
+    error.value = '加载热门排行榜失败'
     console.error('获取热门排行榜失败:', err)
   } finally {
     loading.value = false
@@ -141,6 +134,13 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.icon-kongshuju{
+  font-size: 50px;
+}
+.icon-cuowutishi {
+  font-size: 50px;
+  color: red;
+}
 .hot-content-page {
   background-color: #f8f9fa;
   min-height: 100vh;

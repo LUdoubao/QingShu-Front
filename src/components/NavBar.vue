@@ -2,14 +2,16 @@
   <nav class="navbar">
     <div class="navbar-container">
       <router-link to="/quotes" class="nav-logo">
-        <span>Quote Manager</span>
+        <span>青崖集</span>
       </router-link>
       
       <div class="nav-links">
         <router-link to="/quotes" class="nav-link" exact-active-class="active">
+          <i class="iconfont icon-shouye"></i>
           首页
         </router-link>
         <router-link to="/quotes/manager" class="nav-link" active-class="active">
+          <i class="iconfont icon-guanliyuan_guanliyuanrizhi"></i>
           引文管理
         </router-link>
         <router-link 
@@ -19,25 +21,19 @@
           active-class="active"
         >
           <span class="verify-icon">
-            <svg viewBox="0 0 24 24">
-              <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
-            </svg>
+            <i class="iconfont icon-shenhe"></i>
           </span>
           审核引文
         </router-link>
         <router-link to="/like/hot" class="nav-link" active-class="active">
-          <svg class="hot-icon" viewBox="0 0 1024 1024">
-            <path d="M834.1 469.2A347.49 347.49 0 00751.2 354l-29.1-26.7a8.09 8.09 0 00-13 3.3l-13 37.3c-8.1 23.4-23 47.3-44.1 70.8-1.4 1.5-3 1.9-4.1 2-1.1.1-2.8-.1-4.3-1.5-1.4-1.2-2.1-3-2-4.8 3.7-60.2-14.3-128.1-53.7-202C555.3 171 510 123.1 453.4 89.7l-41.3-24.3c-5.4-3.2-12.3 1-12 7.3l2.2 48c1.5 32.8-2.3 61.8-11.3 85.9-11 29.5-26.8 56.9-47 80.8a473.91 473.91 0 01-47.5 46.3 352.1 352.1 0 00-100.3 121.5A347.75 347.75 0 0014 559.9l-8 39.8c0 2 .7 4 2 5.5 1.4 1.5 3.1 2.3 5.1 2.3h48.1c4.2 0 7.6-3.3 7.9-7.6 2.8-50.2 16.7-97.3 40.2-138.7 26.7-47.5 64.4-85.1 108-108.9 34.8-19.3 75.8-34.1 119.9-43.7 9.6-2.1 19.7-3.8 29.8-4.8-6.6 18.2-10 37.8-9.7 58.2 1.7 77.9 31.9 152.2 87.2 208.3 56.1 57.9 130.6 89.5 209.4 89.5 3.9 0 7.8 0 11.7-.2 2.1-.1 4.1-.3 6.1-.5 2.6-.3 4.6-2.2 5-4.8l13.4-45.2c2.6-8.9-2.5-17.9-11.4-20.4zM373.5 828.1c-73.2 0-138.8-33.4-182.3-86.3-43.5-52.9-63.3-120.8-56.5-191.9l-25.3-5.3c-8.1 86.5 14.5 170.1 64.3 237.3 49.8 67.2 120.5 112.4 197.8 125.6l14.7 2.8-2.8-14.7c-9.2-46.3-3.1-93.6 18-135.9 13.4-26.8 31.1-50 52.1-68.3-24.9 6.6-50.5 10.4-76.9 10.4z" fill="currentColor"/>
-          </svg>
+          <i class="iconfont icon-remen hot-icon "></i>
           热门排行榜
         </router-link>
       </div>
       <!-- 新增消息通知图标 -->
       <div class="notification-bell">
         <button class="bell-btn" @click="toggleNotifications">
-          <svg viewBox="0 0 24 24">
-            <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
-          </svg>
+          <i class="iconfont icon-tongzhi"></i>
           <span v-if="unreadCount > 0" class="badge">{{ unreadCount }}</span>
         </button>
         
@@ -68,9 +64,7 @@
               @click="viewNotification(notification)"
             >
               <div class="notification-icon">
-                <svg viewBox="0 0 24 24">
-                  <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
-                </svg>
+                <i class="iconfont icon-tongzhi"></i>
               </div>
               <div class="notification-content">
                 <div class="notification-title">{{ notification?.title || '无标题' }}</div>
@@ -103,11 +97,11 @@ const showNotifications = ref(false)
 const notifications = ref([])
 const loadingNotifications = ref(false)
 const pollInterval = ref(null)
-const pollingIntervalTime = 3000 // 3秒
+const pollingIntervalTime = 60000 // 一分钟
 
 const unreadCount = computed(() => notificationStore.unreadCount)
 const isAdmin = computed(() => store.getters.isAdmin)
-
+console.log("1111" + store.getters.isAdmin)
 // 启动轮询
 const startPolling = () => {
   // 先立即获取一次
@@ -255,11 +249,11 @@ watch(() => store.state.user, (newUser) => {
 </script>
 
 <style scoped>
+.icon-tongzhi {
+  font-size: 25px;
+}
 .hot-icon {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-  margin-right: 6px;
+  color: #f53f3f;
 }
 /* 新增通知图标样式 */
 .notification-bell {
@@ -475,7 +469,7 @@ watch(() => store.state.user, (newUser) => {
   justify-content: space-between;
   align-items: center;
   max-width: 1400px;
-  margin: 0 auto;
+  margin: 0 60px;
   height: 60px;
 }
 
@@ -486,6 +480,7 @@ watch(() => store.state.user, (newUser) => {
   text-decoration: none;
   display: flex;
   align-items: center;
+  margin-right: 40px; /* 增加右侧间距 */
 }
 
 .nav-logo span {

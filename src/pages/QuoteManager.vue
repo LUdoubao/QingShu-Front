@@ -86,9 +86,7 @@
         </div>
         
         <div v-else-if="quotes.length === 0" class="empty-container">
-          <svg viewBox="0 0 24 24" class="empty-icon">
-            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-8 14H7v-2h4v2zm0-4H7v-2h4v2zm0-4H7V7h4v2zm6 8h-4V7h4v10z"/>
-          </svg>
+          <i class="iconfont icon-kongshuju"></i>
           <h3>未找到匹配的引文</h3>
           <p>请尝试其他分类或标签筛选条件</p>
           <button class="btn-reset" @click="resetFilters">重置筛选条件</button>
@@ -126,16 +124,12 @@
             <div class="quote-footer">
               <div class="actions">
                 <button class="action-btn edit-btn" @click="editQuote(quote.id)">
-                  <svg viewBox="0 0 24 24">
-                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
-                  </svg>
+                  <i class="iconfont icon-bianji"></i>
                   <span>编辑</span>
                 </button>
                 
                 <button class="action-btn delete-btn" @click="confirmDelete(quote.id)">
-                  <svg viewBox="0 0 24 24">
-                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
-                  </svg>
+                  <i class="iconfont icon-shanchu"></i>
                   <span>删除</span>
                 </button>
               </div>
@@ -149,9 +143,7 @@
               class="pagination-btn prev"
               @click="changePage(pageNo - 1)"
             >
-              <svg viewBox="0 0 24 24">
-                <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/>
-              </svg>
+              <i class="iconfont icon-shangyiyeqianyiye"></i>
               上一页
             </button>
             
@@ -166,9 +158,7 @@
               @click="changePage(pageNo + 1)"
             >
               下一页
-              <svg viewBox="0 0 24 24">
-                <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
-              </svg>
+              <i class="iconfont icon-xiayiyehouyiye"></i>
             </button>
           </div>
         </div>
@@ -455,6 +445,9 @@ watch([selectedCategoryId, selectedTags], refreshQuotes)
 </script>
 
 <style scoped>
+.icon-kongshuju{
+  font-size: 50px;
+}
 /* 新增删除中状态样式 */
 .loading-spinner {
   display: inline-block;

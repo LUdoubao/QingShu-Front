@@ -2,11 +2,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 import axios from '@/api' // 添加这行
 import store from '@/store' // 添加这行
 import Login from '@/pages/Login.vue'
-import ProductList from '@/pages/ProductList.vue'
-import OrderCreate from '@/pages/OrderCreate.vue'
-import PayOrder from '@/pages/PayOrder.vue'
-import OrderList from '@/pages/OrderList.vue'
-import OrderDetail from '@/pages/OrderDetail.vue'
 import Quotes from '@/pages/Quotes.vue'
 import QuoteCreate from '@/pages/QuoteCreate.vue'
 import QuoteManager from '@/pages/QuoteManager.vue'
@@ -20,14 +15,6 @@ import HotContentPage from '@/pages/QuoteHot.vue'
 const routes = [
   { path: '/', redirect: '/login' },
   { path: '/login', component: Login },
-  { path: '/products', name: 'ProductList', component: ProductList },
-  { path: '/order/create', component: OrderCreate },
-  { path: '/order/pay', component: PayOrder },
-  { path: '/orders', component: OrderList },
-  {
-    path: '/order/detail/:orderId', // 动态路由参数
-    component: OrderDetail
-  },
   {
     path: '/quotes', // 动态路由参数
     component: Quotes
@@ -94,7 +81,7 @@ router.beforeEach(async (to, from, next) => {
       // 方案A：直接从本地存储检查（推荐）
       const user = JSON.parse(localStorage.getItem('user'))
       console.log(user)
-      if (user?.id === 1 && user?.username === 'admin') {
+      if (user?.id === "1" && user?.username === 'admin') {
         next()
       } else {
         next('/')

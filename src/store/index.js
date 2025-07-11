@@ -22,7 +22,7 @@ export default createStore({
   },
   getters: {
     isAdmin: state => {
-      return state.user?.id === 1 && state.user?.username === 'admin'
+      return state.user?.id === "1" && state.user?.username === 'admin'
     }
   },
   plugins: [

@@ -14,9 +14,7 @@
         </div>
         
         <div v-else-if="quotes.length === 0" class="empty-container">
-          <svg viewBox="0 0 24 24" class="empty-icon">
-            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-8 14H7v-2h4v2zm0-4H7v-2h4v2zm0-4H7V7h4v2zm6 8h-4V7h4v10z"/>
-          </svg>
+          <i class="iconfont icon-kongshuju"></i>
           <h3>暂无待审核引文</h3>
           <p>当前没有需要审核的引文内容</p>
         </div>
@@ -75,9 +73,7 @@
               class="pagination-btn prev"
               @click="changePage(pageNo - 1)"
             >
-              <svg viewBox="0 0 24 24">
-                <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/>
-              </svg>
+              <i class="iconfont icon-shangyiyeqianyiye"></i>
               上一页
             </button>
             
@@ -92,9 +88,7 @@
               @click="changePage(pageNo + 1)"
             >
               下一页
-              <svg viewBox="0 0 24 24">
-                <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
-              </svg>
+              <i class="iconfont icon-xiayiyehouyiye"></i>
             </button>
           </div>
         </div>
@@ -197,6 +191,9 @@ const totalPages = computed(() => {
 </script>
 
 <style scoped>
+.icon-kongshuju{
+  font-size: 50px;
+}
 .page-container {
   padding-top: 20px;
   max-width: 1400px;
