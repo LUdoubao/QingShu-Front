@@ -4,7 +4,6 @@
       <router-link to="/quotes" class="nav-logo">
         <span>青崖集</span>
       </router-link>
-      
       <div class="nav-links">
         <router-link to="/quotes" class="nav-link" exact-active-class="active">
           <i class="iconfont icon-shouye"></i>
@@ -78,6 +77,38 @@
           </div>
         </div>
       </div>
+
+      <!-- 添加用户菜单 -->
+      <div class="user-menu">
+        <div class="user-display" @click="toggleUserMenu">
+          <button class="user-avatar">
+            <img :src="userAvatar" alt="用户头像">
+          </button>
+          <span class="display-name">{{ displayName || '用户' }}</span>
+
+        </div>
+        <div v-if="showUserMenu" class="user-dropdown">
+          <div class="user-info">
+            <img :src="userAvatar" alt="用户头像" class="avatar">
+            <div class="user-details">
+              <h2>{{ displayName || '未命名用户' }}</h2>
+              <p v-if="email">{{ email }}</p>
+            </div>
+          </div>
+          
+          <div class="dropdown-divider"></div>
+          
+          <router-link to="/personalCenter" class="dropdown-item" @click="showUserMenu = false">
+            <i class="iconfont icon-user"></i> 个人中心
+          </router-link>
+          
+          <div class="dropdown-divider"></div>
+          
+          <button class="dropdown-item logout-btn" @click="logout">
+            <i class="iconfont icon-logout"></i> 退出登录
+          </button>
+        </div>
+      </div>
     </div>
   </nav>
 </template>
@@ -101,7 +132,73 @@ const pollingIntervalTime = 60000 // 一分钟
 
 const unreadCount = computed(() => notificationStore.unreadCount)
 const isAdmin = computed(() => store.getters.isAdmin)
-console.log("isAdmin",isAdmin.value)
+
+// 用户菜单状态
+const showUserMenu = ref(false)
+
+// 用户信息
+const userAvatar = computed(() => store.state.user?.avatar || '/images/default-avatar.jpg')
+const email = computed(() => store.state.user?.email || '')
+  console.log(store.state.user)
+
+const displayName = computed(() => {
+  // 1. 优先获取昵称
+  const nickname = store.state.user?.nickname
+  if (nickname && nickname.trim() !== '') {
+    return nickname
+  }
+  
+  // 2. 昵称为空时获取用户名
+  const username = store.state.user?.username
+  if (username && username.trim() !== '') {
+    return username
+  }
+  
+  // 3. 都为空时返回空字符串
+  return ''
+})
+
+// 切换用户菜单
+const toggleUserMenu = () => {
+  showUserMenu.value = !showUserMenu.value
+}
+
+// 退出登录
+const logout = async () => {
+  try {
+    // 调用后端退出接口
+    await axios.post('/user/logout')
+    
+    // 清除本地存储
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    localStorage.removeItem('refreshToken')
+    
+    // 重置axios请求头
+    delete axios.defaults.headers.common['Authorization']
+    delete axios.defaults.headers.common['X-User-Id']
+    delete axios.defaults.headers.common['X-User-Role']
+    
+    // 重置Vuex状态
+    store.dispatch('logout')
+    
+    // 关闭用户菜单
+    showUserMenu.value = false
+    
+    // 跳转到登录页
+    router.push('/login')
+    
+  } catch (error) {
+    console.error('退出登录失败:', error)
+    // 即使API调用失败，也要清除本地状态
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    localStorage.removeItem('refreshToken')
+    store.dispatch('logout')
+    router.push('/login')
+  }
+}
+
 // 启动轮询
 const startPolling = () => {
   // 先立即获取一次
@@ -249,6 +346,167 @@ watch(() => store.state.user, (newUser) => {
 </script>
 
 <style scoped>
+
+.user-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 20px;
+  transition: all 0.2s;
+}
+
+.user-display:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.display-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: white;
+  max-width: 100px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 响应式调整 - 在小屏幕上隐藏显示名称 */
+@media (max-width: 768px) {
+  .display-name {
+    display: none;
+  }
+}
+
+/* 用户菜单样式 */
+
+.avatar-container {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.user-details h2 {
+  margin: 0;
+  font-size: 16px;
+  color: #333;
+}
+
+.user-details p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #666;
+}
+
+.user-menu {
+  position: relative;
+  margin-left: 20px;
+}
+
+.user-avatar {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  width: 40px;
+  height: 40px;
+}
+
+.user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.user-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: 240px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  margin-top: 8px;
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+}
+
+.user-info img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  margin-right: 12px;
+}
+
+.username {
+  font-weight: 600;
+  margin: 0;
+  color: #1d2129;
+}
+
+.email {
+  color: #86909c;
+  font-size: 13px;
+  margin: 4px 0 0;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background: #f1f4f9;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  color: #1d2129;
+  text-decoration: none;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.dropdown-item:hover {
+  background: #f7f8fa;
+}
+
+.dropdown-item i {
+  margin-right: 8px;
+  font-size: 16px;
+  color: #86909c;
+}
+
+.logout-btn {
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  color: #f53f3f;
+}
+
+.logout-btn:hover {
+  background: #fff0f0;
+}
+
+.logout-btn i {
+  color: #f53f3f;
+}
+
 .icon-tongzhi {
   font-size: 25px;
 }

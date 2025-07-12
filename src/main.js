@@ -4,6 +4,7 @@ import router from './router'
 import { createPinia } from 'pinia'
 import ElementPlus from 'element-plus'
 import store from './store'
+import axios from '@/api'
 
 const app = createApp(App)
 app.use(router)
@@ -16,4 +17,3 @@ app.config.errorHandler = (err, vm, info) => {
   console.error('全局错误捕获:', err)
   // 可以在这里添加错误上报或用户提示
 }
-

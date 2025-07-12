@@ -11,7 +11,7 @@ import QuoteVerify from '@/pages/QuoteVerify.vue'
 import NotificationList from '@/pages/NotificationList.vue'
 import NotificationDetail from '@/pages/NotificationDetail.vue'
 import HotContentPage from '@/pages/QuoteHot.vue'
-
+import PersonalCenter from '@/pages/PersonalCenter.vue'
 
 const routes = [
   { 
@@ -75,6 +75,12 @@ const routes = [
       title: '热门排行榜',
       meta: { requiresAuth: true }
     }
+  },
+  {
+    path: '/personalCenter',
+    name: 'PersonalCenter',
+    component: PersonalCenter,
+    meta: { requiresAuth: true }
   }
 ]
 

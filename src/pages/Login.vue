@@ -117,7 +117,10 @@ const login = async () => {
       store.dispatch('login', {
         id: result.data.id,
         username: result.data.username,
-        isAdmin: result.data.id === 1
+        isAdmin: result.data.id === 1,
+        nickname: result.data.nickname,
+        email: result.data.email,
+        avatar: result.data.avatarUrl
       })
       localStorage.setItem('token', result.data.token)
       localStorage.setItem('user', JSON.stringify(result.data))
@@ -131,10 +134,10 @@ const login = async () => {
       errorMessage.value = result.msg || '登录失败'
     }
   } catch (err) {
-    console.error('登录错误详情:', err.response)
-    if(err.response.data.errorCode !== "") {
+    console.error('登录错误详情:', err)
+    if(err.response.data.errorCode !== "" && err.response.data.errorCode) {
       errorMessage.value = err.response.data.message
-    } 
+    }
     else {
       errorMessage.value = '服务器异常，请稍后重试'
     }
