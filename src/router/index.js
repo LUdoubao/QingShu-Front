@@ -1,6 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import axios from '@/api' // 添加这行
-import store from '@/store' // 添加这行
 import Login from '@/pages/Login.vue'
 import Register from '@/pages/Register.vue'
 import Quotes from '@/pages/Quotes.vue'
@@ -12,6 +10,7 @@ import NotificationList from '@/pages/NotificationList.vue'
 import NotificationDetail from '@/pages/NotificationDetail.vue'
 import HotContentPage from '@/pages/QuoteHot.vue'
 import PersonalCenter from '@/pages/PersonalCenter.vue'
+import FavoriteList from '@/pages/FavoriteList.vue'
 
 const routes = [
   { 
@@ -81,6 +80,14 @@ const routes = [
     name: 'PersonalCenter',
     component: PersonalCenter,
     meta: { requiresAuth: true }
+  },
+  {
+    path: '/favorites',
+    name: 'FavoriteList',
+    component: FavoriteList,
+    meta: {
+      requiresAuth: true
+    }
   }
 ]
 

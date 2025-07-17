@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const instance = axios.create({
-  baseURL: 'http://192.168.179.129:9005', // 网关地址
+  baseURL: 'http://localhost:9005', // 网关地址
   headers: {
     'Content-Type': 'application/json'
   }

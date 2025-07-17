@@ -13,15 +13,10 @@
           <i class="iconfont icon-guanliyuan_guanliyuanrizhi"></i>
           引文管理
         </router-link>
-        <router-link 
-          v-if="isAdmin"
-          to="/quotes/verify" 
-          class="nav-link"
-          active-class="active"
-        >
+        <router-link v-if="isAdmin" to="/quotes/verify" class="nav-link" active-class="active">
           <span class="verify-icon">
             <i class="iconfont icon-shenhe"></i>
-          </span>
+          </span> 
           审核引文
         </router-link>
         <router-link to="/like/hot" class="nav-link" active-class="active">
@@ -99,9 +94,15 @@
           <div class="dropdown-divider"></div>
           
           <router-link to="/personalCenter" class="dropdown-item" @click="showUserMenu = false">
-            <i class="iconfont icon-user"></i> 个人中心
+            <i class="iconfont icon-iconuser"></i> 个人中心
           </router-link>
-          
+          <router-link to="/favorites" class="dropdown-item" @click="showUserMenu = false">
+            <div class="favorite-menu-item">
+              <i class="iconfont icon-shoucang"></i>
+              <span>我的收藏</span>
+              <span class="favorite-badge" v-if="favoriteCount > 0">{{ favoriteCount }}</span>
+            </div>
+          </router-link>
           <div class="dropdown-divider"></div>
           
           <button class="dropdown-item logout-btn" @click="logout">
@@ -139,7 +140,27 @@ const showUserMenu = ref(false)
 // 用户信息
 const userAvatar = computed(() => store.state.user?.avatar || '/images/default-avatar.jpg')
 const email = computed(() => store.state.user?.email || '')
-  console.log(store.state.user)
+
+
+const favoriteCount = ref(0)
+
+onMounted(() => {
+  fetchFavoriteCount()
+})
+
+const fetchFavoriteCount = async () => {
+  if (!store.state.isLoggedIn) return
+  
+  try {
+    const response = await axios.get('/favorite/count')
+    
+    if (response.data.code === 200) {
+      favoriteCount.value = response.data.data
+    }
+  } catch (error) {
+    console.error('获取收藏数量失败:', error)
+  }
+}
 
 const displayName = computed(() => {
   // 1. 优先获取昵称
@@ -346,6 +367,47 @@ watch(() => store.state.user, (newUser) => {
 </script>
 
 <style scoped>
+
+/* 新增收藏菜单项样式 */
+.favorite-menu-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  position: relative;
+}
+
+.favorite-menu-item .iconfont {
+  font-size: 16px;
+  margin-right: 8px;
+}
+
+.favorite-badge {
+  position: absolute;
+  right: 16px;
+  background: #1e80ff;
+  color: white;
+  border-radius: 10px;
+  min-width: 20px;
+  height: 20px;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+  padding: 0 4px;
+}
+
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .favorite-menu-item span {
+    font-size: 14px;
+  }
+  
+  .favorite-badge {
+    min-width: 18px;
+    height: 18px;
+    line-height: 18px;
+  }
+}
 
 .user-display {
   display: flex;

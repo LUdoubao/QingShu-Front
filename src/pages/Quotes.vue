@@ -139,10 +139,27 @@
                 <span>{{ quote.likeCount || 0 }}</span>
               </button>
               
-              <button class="action-btn">
-                <i class="iconfont icon-shoucang"></i>
-                <span>收藏</span>
+              <!-- 修改收藏按钮 -->
+              <button 
+                class="action-btn favorite-btn"
+                :class="[quote.isFavorited ? 'favorited' : '', folderLoading ? 'loading' : '']"
+                @click.stop.prevent="handleFavoriteClick(quote)"
+                title="收藏"
+              >
+                <span class="btn-icon">
+                  <i 
+                    v-if="!quote.isFavorited"
+                    class="iconfont icon-shoucang"
+                  ></i>
+                  <i 
+                    v-else
+                    class="iconfont icon-shoucang1"
+                  ></i>
+                </span>
+                <span v-if="!folderLoading">{{ quote.favoriteCount || 0 }}</span>
+                <i v-else class="iconfont icon-jiazai animate-spin"></i>
               </button>
+              
             </div>
           </div>
         </div>
@@ -175,18 +192,266 @@
       </div>
     </div>
   </div>
+  <!-- 修改FavoritePanel用法：移除v-if，仅依赖内部条件 -->
+  <FavoritePanel 
+    v-show="showFavoritePanel" 
+    :favoriteFolders="favoriteFolders"
+    :currentQuote="selectedQuote"
+    :show="showFavoritePanel" 
+    @close="closeFavoritePanel"
+    @confirm="handleFavoriteConfirm"
+    @create="handleCreateFolder"
+    @refresh="fetchFavoriteFolders"
+  />
 </template>
 
 <script setup>
 import NavBar from '@/components/NavBar.vue'
+import FavoritePanel from '@/components/FavoritePanel.vue'
 import { ref, computed, watch, onMounted } from 'vue'
 import axios from '@/api'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
+import { showToast } from '@/utils/toast'
 
 const router = useRouter()
 
 const store = useStore()
+onMounted(() => {
+  console.log('FavoritePanel组件:', FavoritePanel)
+})
+// 状态数据
+const showFavoritePanel = ref(false)
+const selectedQuote = ref(null)
+const favoriteFolders = ref([])
+const folderLoading = ref(false)
+
+// 关闭面板方法
+const closeFavoritePanel = () => {
+  console.log('关闭收藏面板') // 调试日志
+  showFavoritePanel.value = false
+  selectedQuote.value = null
+}
+
+const handleFavoriteClick = async (quote) => {
+  console.group('收藏操作日志')
+  console.log('当前用户:', store.state.user)
+  console.log('引文状态:', { 
+    id: quote.id, 
+    isFavorited: quote.isFavorited 
+  })
+  
+  if (!store.state.user) {
+    console.log('用户未登录，跳转登录')
+    showToast('请先登录')
+    return router.push('/login')
+  }
+  
+  try {
+    if (quote.isFavorited) {
+      console.log('执行取消收藏')
+      await removeFavorite(quote)
+      showToast('已取消收藏')
+    } else {
+      console.log('准备显示收藏面板', {
+        quoteId: quote.id,
+        prevPanelState: showFavoritePanel.value
+      })
+      selectedQuote.value = quote
+      showFavoritePanel.value = true
+      console.log('更新后面板状态:', showFavoritePanel.value)
+    }
+  } catch (error) {
+    console.error('收藏操作异常:', error)
+    showToast(error.response?.data?.message || '操作失败，请重试')
+  } finally {
+    console.groupEnd()
+  }
+
+}
+
+// 处理收藏确认
+const handleFavoriteConfirm = ({ quoteId, folderId }) => {
+  addToFavorite(quoteId, folderId)
+}
+
+// 创建新收藏夹
+const handleCreateFolder = async (folderName) => {
+  if (!folderName?.trim()) {
+    showToast('收藏夹名称不能为空')
+    return
+  }
+  folderLoading.value = true
+  try {
+    const response = await axios.post('/favorite/folder/create', null, {
+      params: { // 将参数作为URL查询参数传递
+        userId: store.state.user.id,
+        folderName: folderName
+      }
+    })
+    if (response.data.code === 200) {
+      showToast('收藏夹创建成功')
+      await fetchFavoriteFolders()
+    }
+  } catch (error) {
+    console.error('创建收藏夹失败:', error)
+    showToast('创建失败，请重试')
+  } finally {
+    folderLoading.value = false
+  }
+}
+
+// 收藏API调用
+const addToFavorite = async (quoteId, folderId) => {
+  try {
+    const response = await axios.post('/favorite/add', null, {
+      params: { // 将参数作为URL查询参数传递
+        userId: store.state.user.id,
+        quoteId: quoteId,
+        folderId: folderId
+      }
+    })
+    
+    if (response.data.code === 200) {
+      const quote = quotes.value.find(q => q.id === quoteId)
+      if (quote) {
+        quote.isFavorited = true
+        // 重新获取该引文的收藏数量
+        await fetchFavoriteCountsForQuote(quoteId)
+      }
+      showToast('收藏成功', 'success')
+      closeFavoritePanel() // 关闭面板
+    }
+  } catch (error) {
+    console.error('收藏失败:', error)
+    showToast('收藏失败，请重试')
+  }
+}
+
+// 修改取消收藏方法
+const removeFavorite = async (quote) => {
+  try {
+    const response = await axios.post('/favorite/remove', null, {
+      params: { // 将参数作为URL查询参数传递
+        quoteId: quote.id,
+        userId: store.state.user.id // 添加当前用户ID
+      }
+    })
+    
+    if (response.data.code === 200) {
+      quote.isFavorited = false
+     // 重新获取该引文的收藏数量
+      await fetchFavoriteCountsForQuote(quote.id)
+      showToast('已取消收藏')
+    }
+  } catch (error) {
+    console.error('取消收藏失败:', error)
+    throw error // 抛出错误给上层处理
+  }
+}
+
+// 新增：获取单个引文的收藏数量
+const fetchFavoriteCountsForQuote = async (quoteId) => {
+  try {
+    const response = await axios.post('/favorite/quote/count', [quoteId])
+    
+    if (response.data.code === 200) {
+      const count = response.data.data[quoteId] || 0
+      const quote = quotes.value.find(q => q.id === quoteId)
+      if (quote) {
+        quote.favoriteCount = count
+      }
+    }
+  } catch (error) {
+    console.error('获取收藏数量失败:', error)
+  }
+}
+
+// 获取用户收藏夹
+const fetchFavoriteFolders = async () => {
+  try {
+    const userId = store.state.user?.id
+    const response = await axios.get('/favorite/folder/list', {
+      params: {  // 添加userId参数
+        userId: userId
+      }
+    })
+    
+    if (response.data.code === 200) {
+      favoriteFolders.value = response.data.data
+    }
+  } catch (error) {
+    console.error('获取收藏夹失败:', error)
+  }
+}
+
+// 初始化时获取收藏状态和收藏夹
+onMounted(async () => {
+  // 获取收藏夹
+  fetchFavoriteFolders()
+})
+
+// 初始化时获取收藏状态
+const fetchFavoriteStatus = async () => {
+  if (!store.state.user) return
+  try {
+    const contentIds = quotes.value.map(q => q.id)
+
+    if (contentIds.length === 0) return
+    const response = await axios.post('/favorite/status', 
+    contentIds, // 直接传数组作为请求体
+      {
+        params: { // userId作为查询参数
+          userId: store.state.user.id
+        }
+      }
+    )
+    
+    if (response.data.code === 200) {
+     const statusMap = new Map(
+        Object.entries(response.data.data).map(([quoteId, favorited]) => [
+          Number(quoteId), // 将字符串键转为数字
+          Boolean(favorited) // 确保是布尔值
+        ])
+      )
+      quotes.value = quotes.value.map(quote => ({
+        ...quote,
+        isFavorited: statusMap.get(quote.id) || false
+      }))
+    }
+  } catch (error) {
+    console.error('获取收藏状态失败:', error)
+  }
+}
+
+// 新增方法：批量获取收藏数量
+const fetchFavoriteCounts = async () => {
+  try {
+    const quoteIds = quotes.value.map(q => q.id)
+    if (quoteIds.length === 0) return
+    
+    const response = await axios.post('/favorite/quote/count', quoteIds)
+    
+    if (response.data.code === 200) {
+      // 创建快速查找映射
+      const countsMap = new Map(
+        Object.entries(response.data.data).map(([quoteId, count]) => [
+          Number(quoteId), 
+          Number(count)
+        ])
+      )
+      
+      // 更新引文数据
+      quotes.value = quotes.value.map(quote => ({
+        ...quote,
+        favoriteCount: countsMap.get(quote.id) || 0
+      }))
+    }
+  } catch (error) {
+    console.error('获取收藏数量失败:', error)
+  }
+}
+
 
 // 状态数据
 const quotes = ref([])
@@ -327,11 +592,18 @@ const fetchQuotes = async () => {
         ...quote,
         isLiked: false,  // 初始化为false
         likeCount: 0,    // 初始化为0
+        isFavorited: false, // 初始化为false
+        favoriteCount: 0,   // 初始化为0
         category: quote.categoryName || '',
         tags: Array.isArray(quote.tags) ? quote.tags : Object.values(quote.tags || {})
       }))
       totalQuotes.value = response.data.data.total
-      await fetchLikeStatus()
+      // 并行获取所有状态
+      await Promise.all([
+        fetchLikeStatus(),
+        fetchFavoriteStatus(),
+        fetchFavoriteCounts() // 新增：获取收藏数量
+      ])
     }
   } catch (error) {
     console.error('加载引文列表失败:', error)
@@ -499,6 +771,87 @@ const formatDateTime = (dateString) => {
 </script>
 
 <style scoped>
+
+/* 新增收藏按钮样式 */
+/* 确保按钮可点击 */
+.action-btn {
+  position: relative;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+/* 防止事件被拦截 */
+.quote-footer {
+  pointer-events: auto;
+}
+
+/* 面板z-index */
+.favorite-panel-overlay {
+  z-index: 1000;
+}
+
+/* 收藏按钮基本样式 */
+.favorite-btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* 未收藏状态 */
+.favorite-btn .icon-shoucang {
+  font-size: 18px;
+  color: #86909c;
+  transition: transform 0.3s ease;
+}
+
+/* 已收藏状态 */
+.favorite-btn.favorited .icon-shoucang1 {
+  font-size: 18px;
+  color: #FFC107;
+  position: relative;
+  top: -1px;
+}
+
+/* 收藏按钮悬停效果 */
+.favorite-btn:hover {
+  background: rgba(255, 193, 7, 0.1);
+}
+.favorite-btn:hover .icon-shoucang {
+  color: #FFC107;
+  transform: scale(1.1);
+}
+
+/* 收藏动画效果 */
+.favorite-btn:active .btn-icon {
+  transform: scale(0.95);
+}
+.favorite-btn.favorited .btn-icon {
+  animation: favoritePop 0.4s ease;
+}
+
+/* 收藏加载动画 */
+.favorite-btn.loading .icon-jiazai {
+  font-size: 16px;
+  color: #FFC107;
+}
+@keyframes favoritePop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* 更醒目的黄色 */
+.fill-yellow {
+  color: #FFC107 !important;
+}
+
 .icon-kongshuju{
   font-size: 50px;
 }
