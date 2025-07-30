@@ -36,9 +36,11 @@
               type="text" 
               v-model="newFolderName" 
               placeholder="输入收藏夹名称"
+              maxlength="20" 
               @keyup.enter="createFolder"
               ref="folderInput"
             >
+            <span class="char-count">{{ newFolderName.length }}/20</span> <!-- 添加字符计数 -->
             <button class="save-btn" @click="createFolder" :disabled="!newFolderName">创建</button>
           </div>
         </div>
@@ -79,6 +81,11 @@ const folderInput = ref(null)
 const createFolder = async () => {
   if (!newFolderName.value.trim()) {
     showToast('收藏夹名称不能为空')
+    return
+  }
+  
+  if (newFolderName.value.length > 20) {
+    showToast('收藏夹名称不能超过20个字符')
     return
   }
   
@@ -124,6 +131,36 @@ watch(() => props.favoriteFolders, (newFolders) => {
 </script>
 
 <style scoped>
+/* 添加字符计数样式 */
+.char-count {
+  font-size: 12px;
+  color: #86909c;
+  margin-left: 8px;
+}
+
+.create-folder {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  border-top: 1px solid #f1f4f9;
+}
+
+.create-folder input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+}
+
+.create-folder button {
+  margin-left: 8px;
+  padding: 8px 16px;
+  background: #1e80ff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
 .favorite-panel-overlay {
   position: fixed;
   top: 0;

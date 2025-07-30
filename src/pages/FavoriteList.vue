@@ -5,7 +5,7 @@
       <div class="favorite-header">
         <h1>我的收藏</h1>
         
-        <!-- 添加收藏夹选择器 -->
+        <!-- 收藏夹选择器 -->
         <div class="folder-selector">
           <div class="current-folder" @click="showFolderList = !showFolderList">
             <span>{{ folderName || '选择收藏夹' }}</span>
@@ -18,11 +18,42 @@
               :key="folder.id"
               class="folder-item"
               :class="{ active: folderId === folder.id }"
-              @click="selectFolder(folder)"
             >
-              <i class="iconfont icon-wenjianjia"></i>
-              <span>{{ folder.name }}</span>
-              <i v-if="folder.isDefault" class="iconfont icon-icon_moren"></i>
+              <!-- 编辑状态 -->
+              <div v-if="folder.editing" class="folder-edit">
+                <input 
+                  v-model="folder.editName" 
+                  type="text" 
+                  maxlength="50"
+                  @keyup.enter="saveFolderName(folder)"
+                  @keyup.esc="cancelEdit(folder)"
+                >
+                <div class="char-count">{{ folder.editName.length }}/50</div>
+                <div class="edit-actions">
+                  <button class="confirm-btn" @click="saveFolderName(folder)">
+                    <i class="iconfont icon-duigou"></i>
+                  </button>
+                  <button class="cancel-btn" @click="cancelEdit(folder)">
+                    <i class="iconfont icon-guanbi"></i>
+                  </button>
+                </div>
+              </div>
+              
+              <!-- 正常状态 -->
+              <div v-else @click="selectFolder(folder)">
+                <i class="iconfont icon-wenjianjia"></i>
+                <span>{{ folder.name }}</span>
+                <i v-if="folder.isDefault" class="iconfont icon-icon_moren"></i>
+                
+                <!-- 重命名按钮（非默认收藏夹显示） -->
+                <button 
+                  v-if="!folder.isDefault"
+                  class="rename-btn"
+                  @click.stop="startEdit(folder)"
+                >
+                  <i class="iconfont icon-bianji"></i>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -98,13 +129,14 @@
 <script setup>
 import NavBar from '@/components/NavBar.vue'
 import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import axios from '@/api'
 import { showToast } from '@/utils/toast'
 import { useStore } from 'vuex'
 
 const store = useStore()
 const route = useRoute()
+const router = useRouter()
 
 // 状态数据
 const favorites = ref([])
@@ -156,13 +188,15 @@ const fetchFavoriteFolders = async () => {
     });
 
     if (response.data.code === 200) {
-      // 规范化数据格式
+      // 规范化数据格式，添加编辑状态
       const folders = (response.data.data || []).map(folder => ({
         id: folder.id,
         name: folder.name,
-        isDefault: Boolean(folder.isDefault), // 将1/0转为true/false
+        isDefault: Boolean(folder.isDefault),
         orderNum: folder.orderNum || 0,
-        rawData: folder // 保留原始数据
+        rawData: folder,
+        editing: false, // 编辑状态
+        editName: folder.name // 编辑中的名称
       }));
 
       favoriteFolders.value = folders;
@@ -185,7 +219,6 @@ const fetchFavoriteFolders = async () => {
 
 // 获取默认收藏夹ID
 const getDefaultFolderId = () => {
-  
   // 防御性检查
   if (!Array.isArray(favoriteFolders.value)) {
     console.error('❌ favoriteFolders.value 不是数组');
@@ -238,7 +271,6 @@ const getDefaultFolderId = () => {
 
 // 获取收藏列表
 const fetchFavorites = async () => {
-
   // 如果没有指定folderId，则使用默认收藏夹
   if (!folderId.value) {
     folderId.value = getDefaultFolderId()
@@ -249,7 +281,6 @@ const fetchFavorites = async () => {
     loading.value = false
     return
   }
-
 
   loading.value = true
   try {
@@ -307,6 +338,7 @@ const removeFavorite = async (favorite) => {
     showToast('操作失败，请重试')
   }
 }
+
 // 选择收藏夹
 const selectFolder = (folder) => {
   folderId.value = folder.id
@@ -314,6 +346,70 @@ const selectFolder = (folder) => {
   showFolderList.value = false
   pageNo.value = 1 // 重置页码
   fetchFavorites() // 重新加载收藏内容
+}
+
+// 开始编辑收藏夹名称
+const startEdit = (folder) => {
+  // 重置所有编辑状态
+  favoriteFolders.value.forEach(f => {
+    f.editing = false
+  })
+  
+  // 设置当前收藏夹为编辑状态
+  folder.editing = true
+  folder.editName = folder.name
+}
+
+// 取消编辑
+const cancelEdit = (folder) => {
+  folder.editing = false
+  folder.editName = folder.name
+}
+
+// 保存收藏夹名称
+const saveFolderName = async (folder) => {
+  const newName = folder.editName.trim()
+  
+  // 验证名称
+  if (!newName) {
+    showToast('收藏夹名称不能为空')
+    return
+  }
+  
+  if (newName.length > 50) {
+    showToast('收藏夹名称不能超过50个字符')
+    return
+  }
+  
+  if (newName === folder.name) {
+    folder.editing = false
+    return
+  }
+  
+  try {
+    // 调用后端重命名接口
+    const response = await axios.get(`/favorite/folder/rename/${folder.id}`, {
+      params: {
+        newName: newName
+      }
+    })
+    
+    if (response.data.code === 200) {
+      console.log('准备显示toast:');
+      showToast('重命名成功')
+      console.log('toast已调用');
+      folder.name = newName
+      folder.editing = false
+      
+      // 如果当前选中的是这个收藏夹，更新显示的名称
+      if (folderId.value === folder.id) {
+        folderName.value = newName
+      }
+    }
+  } catch (error) {
+    console.error('重命名失败:', error)
+    showToast('操作失败，请重试')
+  }
 }
 
 // 格式化时间
@@ -339,14 +435,6 @@ onMounted(() => {
     }
   })
 })
-
-// 监听路由变化
-// watch(() => route.query.folderId, (newFolderId) => {
-//   if (newFolderId) {
-//     folderId.value = newFolderId
-//     fetchFavorites()
-//   }
-// })
 </script>
 
 <style scoped>
@@ -410,6 +498,12 @@ onMounted(() => {
   border-bottom: 1px solid #f1f4f9;
 }
 
+.folder-item > div {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
 .folder-item:last-child {
   border-bottom: none;
 }
@@ -445,7 +539,143 @@ onMounted(() => {
   text-overflow: ellipsis;
 }
 
-/* 响应式调整 */
+/* 编辑状态样式 */
+.folder-edit {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 12px;
+  background: #f8fafc;
+  border-radius: 8px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.folder-edit input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid #dcdfe6;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: all 0.3s;
+}
+
+.folder-edit input:focus {
+  border-color: #1e80ff;
+  box-shadow: 0 0 0 2px rgba(30, 128, 255, 0.1);
+  outline: none;
+}
+
+.char-count {
+  font-size: 12px;
+  color: #86909c;
+  text-align: right;
+  margin-top: 4px;
+}
+
+/* 编辑操作容器样式 */
+.edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px dashed #e5e7eb;
+}
+
+/* 确认按钮样式 */
+.confirm-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1e80ff;
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 2px 6px rgba(30, 128, 255, 0.3);
+  position: relative;
+}
+
+.confirm-btn:hover {
+  background: #1171ee;
+  transform: scale(1.05);
+}
+
+.confirm-btn:active {
+  transform: scale(0.95);
+}
+
+.confirm-btn .iconfont {
+  font-size: 18px;
+  transition: transform 0.2s;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.confirm-btn:hover .iconfont {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+/* 取消按钮样式 */
+.cancel-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0f2f5;
+  color: #606266;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.cancel-btn:hover {
+  background: #e5e7eb;
+  transform: scale(1.05);
+}
+
+.cancel-btn:active {
+  transform: scale(0.95);
+}
+
+.cancel-btn .iconfont {
+  font-size: 18px;
+  transition: transform 0.2s;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.cancel-btn:hover .iconfont {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+.rename-btn {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  color: #86909c;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.rename-btn:hover {
+  color: #1e80ff;
+  background: rgba(30, 128, 255, 0.1);
+}
+
+/* 响应式设计 */
 @media (max-width: 768px) {
   .folder-selector {
     max-width: 100%;
@@ -464,23 +694,19 @@ onMounted(() => {
 .favorite-list-container {
   max-width: 800px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 24px;
 }
 
 .favorite-header {
-  margin-bottom: 30px;
+  margin-bottom: 24px;
   text-align: center;
 }
 
 .favorite-header h1 {
   font-size: 28px;
+  font-weight: 600;
   color: #1d2129;
-  margin-bottom: 10px;
-}
-
-.folder-info {
-  font-size: 16px;
-  color: #86909c;
+  margin-bottom: 8px;
 }
 
 .loading-container,
@@ -489,7 +715,7 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 300px;
+  min-height: 400px;
   padding: 40px;
   text-align: center;
 }
@@ -546,19 +772,20 @@ onMounted(() => {
   background: #fff;
   border-radius: 12px;
   padding: 24px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+  margin-bottom: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
   border: 1px solid #f1f4f9;
-  transition: all 0.2s;
+  position: relative;
 }
 
 .favorite-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
 }
 
 .quote-content {
   font-size: 18px;
-  line-height: 1.7;
+  line-height: 1.8;
   margin-bottom: 16px;
   color: #1d2129;
 }
@@ -570,7 +797,7 @@ onMounted(() => {
   padding-left: 20px;
 }
 
-.quotesource {
+.quote-source {
   color: #86909c;
   font-style: italic;
 }
@@ -688,7 +915,6 @@ onMounted(() => {
   .pagination {
     flex-direction: column;
     gap: 10px;
-
   }
 }
 
