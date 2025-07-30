@@ -128,6 +128,7 @@ import { useRoute, useRouter } from 'vue-router'
 import axios from '@/api'
 import NavBar from '@/components/NavBar.vue'
 import { ElMessage } from 'element-plus'
+import { showToast } from '@/utils/toast'
 
 const route = useRoute()
 const router = useRouter()
@@ -137,15 +138,6 @@ const toast = reactive({
   message: '',
   type: 'success' // or 'error'
 })
-
-const showToast = (message, type = 'success') => {
-  toast.message = message
-  toast.type = type
-  toast.visible = true
-  setTimeout(() => {
-    toast.visible = false
-  }, 3000)
-}
 
 // 表单数据
 const form = ref({
@@ -299,13 +291,13 @@ const getTagName = (tagId) => {
 // 表单提交
 const submitForm = async () => {
   if (!form.value.content.trim()) {
-    showToast('内容不能为空', 'error')
+    showToast('内容不能为空')
     return
   }
 
    // 新增：检查是否有选中的标签
   if (form.value.tagIds.length === 0) {
-    showToast('请至少选择一个标签', 'error')
+    showToast('请至少选择一个标签')
     return
   }
 
@@ -319,16 +311,15 @@ const submitForm = async () => {
 
     const response = await axios.post('/quote/update', updateDto)
     if (response.data.code === 200) {
-      showToast('提交更新成功，请耐心等待审核', 'success')
+      showToast('提交更新成功，请耐心等待审核')
       setTimeout(() => {
         router.push('/quotes/manager')
       }, 1000)
     } else {
-      showToast(response.data.message || '更新失败', 'error')
+      showToast(response.data.message || '更新失败')
     }
   } catch (error) {
-    console.error('提交更新引文失败:', error)
-    showToast('请求失败，请稍后重试', 'error')
+    showToast('请求失败，请稍后重试')
   } finally {
     submitting.value = false
   }

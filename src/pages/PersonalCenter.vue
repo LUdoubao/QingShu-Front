@@ -40,78 +40,87 @@
         <router-view></router-view>
         
         <!-- 默认显示个人信息 -->
-        <div v-if="$route.matched.length === 1" class="profile-info">
-          <div class="avatar-section">
-            <div class="avatar-container">
-              <img :src="avatarUrl" :alt="displayName" class="avatar">
-              <button class="edit-avatar" @click="showAvatarModal = true">
-                <i class="iconfont icon-icon_camera"></i>
-              </button>
-            </div>
-            <h2>{{ displayName }}</h2>
-            <p class="member-since">加入时间: {{ formatDate(user.createdTime) }}</p>
+        <div v-if="$route.matched.length === 1">
+          <!-- 加载状态 -->
+          <div v-if="loading" class="loading-container">
+            <div class="loading-spinner"></div>
+            <p>加载中，请稍候...</p>
           </div>
-
-          <div class="info-section">
-            <div class="info-card">
-              <h3>基本信息</h3>
-              <div class="info-row">
-                <span class="info-label">用户名</span>
-                <span class="info-value">{{ user.username }}</span>
+          
+          <!-- 个人信息内容 -->
+          <div v-else class="profile-info">
+            <div class="avatar-section">
+              <div class="avatar-container">
+                <img :src="avatarUrl" :alt="displayName" class="avatar">
+                <button class="edit-avatar" @click="showAvatarModal = true">
+                  <i class="iconfont icon-icon_camera"></i>
+                </button>
               </div>
-              <div class="info-row">
-                <span class="info-label">昵称</span>
-                <div class="editable-field">
-                  <span v-if="!editingNickname">{{ user.nickname || '未设置' }}</span>
-                  <input 
-                    v-else
-                    v-model="editedNickname"
-                    type="text"
-                    placeholder="输入新昵称"
-                  >
-                  <button 
-                    class="edit-btn"
-                    @click="toggleEditNickname"
-                  >
-                    <i :class="['iconfont', editingNickname ? 'icon-icon-check' : 'icon-bianji']"></i>
-                  </button>
-                </div>
-              </div>
-              <div class="info-row">
-                <span class="info-label">角色</span>
-                <span class="info-value role-badge" :class="user.role.toLowerCase()">
-                  {{ formatRole(user.role) }}
-                </span>
-              </div>
+              <h2>{{ displayName }}</h2>
+              <p class="member-since">加入时间: {{ formatDate(user.createdTime) }}</p>
             </div>
 
-            <div class="info-card">
-              <h3>联系信息</h3>
-              <div class="info-row">
-                <span class="info-label">电子邮箱</span>
-                <div class="editable-field">
-                  <span>{{ user.email }}</span>
-                  <button class="edit-btn" @click="showEmailModal = true">
-                    <i class="iconfont icon-bianji"></i>
-                  </button>
+            <div class="info-section">
+              <div class="info-card">
+                <h3>基本信息</h3>
+                <div class="info-row">
+                  <span class="info-label">用户名</span>
+                  <span class="info-value">{{ user.username }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">昵称</span>
+                  <div class="editable-field">
+                    <span v-if="!editingNickname">{{ user.nickname || '未设置' }}</span>
+                    <input 
+                      v-else
+                      v-model="editedNickname"
+                      type="text"
+                      placeholder="输入新昵称"
+                    >
+                    <button 
+                      class="edit-btn"
+                      @click="toggleEditNickname"
+                    >
+                      <i :class="['iconfont', editingNickname ? 'icon-icon-check' : 'icon-bianji']"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">角色</span>
+                  <span class="info-value role-badge" :class="user.role.toLowerCase()">
+                    {{ formatRole(user.role) }}
+                  </span>
                 </div>
               </div>
-              <div class="info-row">
-                <span class="info-label">个性签名</span>
-                <div class="editable-field">
-                  <span v-if="!editingSignature">{{ user.signature || '未设置' }}</span>
-                  <textarea
-                    v-else
-                    v-model="editedSignature"
-                    placeholder="输入个性签名"
-                    rows="2"
-                  ></textarea>
-                  <button 
-                    class="edit-btn"
-                    @click="toggleEditSignature"
-                  >
-                    <i :class="['iconfont', editingSignature ? 'icon-icon-check' : 'icon-bianji']"></i>
-                  </button>
+
+              <div class="info-card">
+                <h3>联系信息</h3>
+                <div class="info-row">
+                  <span class="info-label">电子邮箱</span>
+                  <div class="editable-field">
+                    <span>{{ user.email }}</span>
+                    <button class="edit-btn" @click="showEmailModal = true">
+                      <i class="iconfont icon-bianji"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">个性签名</span>
+                  <div class="editable-field">
+                    <span v-if="!editingSignature">{{ user.signature || '未设置' }}</span>
+                    <textarea
+                      v-else
+                      v-model="editedSignature"
+                      placeholder="输入个性签名"
+                      rows="2"
+                    ></textarea>
+                    <button 
+                      class="edit-btn"
+                      @click="toggleEditSignature"
+                    >
+                      <i :class="['iconfont', editingSignature ? 'icon-icon-check' : 'icon-bianji']"></i>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -159,6 +168,9 @@ const user = ref({
   role: 'USER'
 })
 
+// 加载状态
+const loading = ref(true)
+
 const avatarUrl = computed(() => {
   return user.value.avatarUrl || '/images/default-avatar.jpg'
 })
@@ -180,6 +192,7 @@ const displayName = computed(() => {
 
 // 获取用户信息
 const fetchUserProfile = async () => {
+  loading.value = true
   try {
     // 从store中获取当前用户ID
     const userId = store.state.user?.id
@@ -199,6 +212,8 @@ const fetchUserProfile = async () => {
     }
   } catch (error) {
     console.error('获取用户信息失败:', error)
+  } finally {
+    loading.value = false
   }
 }
 
@@ -278,6 +293,32 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* 新增加载样式 */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  padding: 40px;
+  text-align: center;
+}
+
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #f1f4f9;
+  border-top-color: #1e80ff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 原有样式保持不变 */
 .personal-center {
   max-width: 1200px;
   margin: 0 auto;

@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const instance = axios.create({
-  baseURL: 'http://localhost:9005', // 网关地址
+  baseURL: 'http://49.233.21.30/api',
   headers: {
     'Content-Type': 'application/json'
   }
@@ -13,7 +13,7 @@ instance.interceptors.request.use(config => {
   console.log("Token",token)
   console.log("请求路径:",config.url)
   // 登录接口不需要 Authorization
-  if (token && config.url !== '/auth/login') {
+  if (token && config.url !== '/user/login') {
     config.headers['Authorization'] = 'Bearer ' + token
   }
   return config

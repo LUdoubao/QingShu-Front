@@ -11,6 +11,7 @@ import NotificationDetail from '@/pages/NotificationDetail.vue'
 import HotContentPage from '@/pages/QuoteHot.vue'
 import PersonalCenter from '@/pages/PersonalCenter.vue'
 import FavoriteList from '@/pages/FavoriteList.vue'
+import QuoteDetail from '@/pages/QuoteDetail.vue'
 
 const routes = [
   { 
@@ -85,6 +86,15 @@ const routes = [
     path: '/favorites',
     name: 'FavoriteList',
     component: FavoriteList,
+    meta: {
+      requiresAuth: true
+    }
+  },
+  {
+    path: '/quotes/:id',
+    name: 'QuoteDetail',
+    component: QuoteDetail,
+    props: true, // 将路由参数传递为组件的props
     meta: {
       requiresAuth: true
     }

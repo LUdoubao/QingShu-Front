@@ -326,13 +326,10 @@ const cancelCreate = () => {
 .quote-create-container {
   padding-top: 80px; /* 给导航栏留出空间 */
   min-height: calc(100vh - 80px);
-}
-/* 容器样式 */
-.quote-create-container {
   display: flex;
   justify-content: center;
+  align-items: center;
   padding: 24px;
-  min-height: calc(100vh - 48px);
   background: linear-gradient(135deg, #f7f9fc 0%, #e6ecf0 100%);
 }
 
@@ -397,6 +394,7 @@ select {
   border-radius: 6px;
   font-size: 14px;
   transition: all 0.2s;
+  box-sizing: border-box;
 }
 
 textarea:focus,
@@ -460,10 +458,12 @@ textarea {
 
 .tag-input-container {
   position: relative;
+  display: flex;
 }
 
 .tag-input-container input {
   padding-right: 70px;
+  flex: 1;
 }
 
 .add-tag-btn {
@@ -535,6 +535,7 @@ textarea {
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
+  font-size: 14px;
 }
 
 .btn-cancel {
@@ -611,6 +612,40 @@ textarea {
   .btn-cancel,
   .btn-submit {
     width: 100%;
+  }
+  
+  .tag-input-container {
+    flex-direction: column;
+  }
+  
+  .add-tag-btn {
+    position: relative;
+    margin-top: 8px;
+    width: 100%;
+    transform: none;
+    top: auto;
+    right: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .quote-create-card {
+    padding: 16px;
+  }
+  
+  .create-header h2 {
+    font-size: 20px;
+  }
+  
+  .form-group label {
+    font-size: 13px;
+  }
+  
+  textarea,
+  input,
+  select {
+    padding: 10px 12px;
+    font-size: 13px;
   }
 }
 </style>

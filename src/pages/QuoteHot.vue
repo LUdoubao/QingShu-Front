@@ -63,7 +63,7 @@
           <div class="content-info">
             <div class="content-header">
               <h3 class="content-title">
-                <router-link :to="`/quotes/detail/${item.id}`">{{ item.content }}</router-link>
+                <router-link :to="`/quotes/${item.id}`">{{ item.content }}</router-link>
               </h3>
               <div class="like-count">
                 <i class="iconfont icon-dianzanshu"></i>

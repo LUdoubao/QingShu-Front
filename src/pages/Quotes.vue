@@ -97,45 +97,50 @@
       </div>
       
       <div v-else>
-        <div v-for="quote in quotes" :key="quote.id" class="quote-card">
-          <div class="quote-header">
-            <div class="category-pill" v-if="quote.category">
+        <div v-for="quote in quotes" :key="quote.id" class="quote-card"
+          @click="viewQuoteDetail(quote.id)"
+        >
+          <div class="quote-content-area">
+            <div class="quote-header">
+            <div class="category-pill" v-if="quote.category"  @click.stop>
               {{ quote.category }}
             </div>
             <div class="created-time">
               {{ formatDateTime(quote.createdTime) }}
             </div>
+            </div>
+          
+            <div class="quote-content">"{{ quote.content }}"</div>
+          
+            <div class="quote-author">
+              - {{ quote.author || '佚名' }}
+              <span v-if="quote.source" class="quote-source">《{{ quote.source }}》</span>
+            </div>
+            
+            <div class="quote-tags">
+              <span 
+                v-for="tag in quote.tags" 
+                :key="tag.id" 
+                class="quote-tag"
+                 @click.stop
+              >
+                {{ tag.name }}
+              </span>
+            </div>
           </div>
           
-          <div class="quote-content">"{{ quote.content }}"</div>
-          
-          <div class="quote-author">
-            - {{ quote.author || '佚名' }}
-            <span v-if="quote.source" class="quote-source">《{{ quote.source }}》</span>
-          </div>
-          
-          <div class="quote-tags">
-            <span 
-              v-for="tag in quote.tags" 
-              :key="tag.id" 
-              class="quote-tag"
-              @click="applyTag(tag.id)"
-            >
-              {{ tag.name }}
-            </span>
-          </div>
           
           <div class="quote-footer">
             <div class="actions">
               <button 
                 class="action-btn like-btn"
                 :class="{ liked: quote.isLiked }"
-                @click="toggleLike(quote)"
+                 @click.stop="toggleLike(quote)" 
               >
-              <!--TODO -->
-                <svg viewBox="0 0 24 24">
-                  <path :class="{ 'fill-red': quote.isLiked }" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                </svg>
+                <span class="btn-icon">
+                  <i v-if="!quote.isLiked" class="iconfont icon-icon"></i>
+                  <i v-else class="iconfont icon-icon fill-red"></i>
+                </span>
                 <span>{{ quote.likeCount || 0 }}</span>
               </button>
               
@@ -226,6 +231,11 @@ const selectedQuote = ref(null)
 const favoriteFolders = ref([])
 const folderLoading = ref(false)
 
+// 添加查看引文详情方法
+const viewQuoteDetail = (quoteId) => {
+  router.push(`/quotes/${quoteId}`)
+}
+
 // 关闭面板方法
 const closeFavoritePanel = () => {
   console.log('关闭收藏面板') // 调试日志
@@ -234,32 +244,18 @@ const closeFavoritePanel = () => {
 }
 
 const handleFavoriteClick = async (quote) => {
-  console.group('收藏操作日志')
-  console.log('当前用户:', store.state.user)
-  console.log('引文状态:', { 
-    id: quote.id, 
-    isFavorited: quote.isFavorited 
-  })
-  
   if (!store.state.user) {
-    console.log('用户未登录，跳转登录')
     showToast('请先登录')
     return router.push('/login')
   }
   
   try {
     if (quote.isFavorited) {
-      console.log('执行取消收藏')
       await removeFavorite(quote)
       showToast('已取消收藏')
     } else {
-      console.log('准备显示收藏面板', {
-        quoteId: quote.id,
-        prevPanelState: showFavoritePanel.value
-      })
       selectedQuote.value = quote
       showFavoritePanel.value = true
-      console.log('更新后面板状态:', showFavoritePanel.value)
     }
   } catch (error) {
     console.error('收藏操作异常:', error)
@@ -281,12 +277,17 @@ const handleCreateFolder = async (folderName) => {
     showToast('收藏夹名称不能为空')
     return
   }
+   // 添加长度限制检查
+  if (folderName.length > 20) {
+    showToast('收藏夹名称不能超过20个字符')
+    return
+  }
   folderLoading.value = true
   try {
     const response = await axios.post('/favorite/folder/create', null, {
       params: { // 将参数作为URL查询参数传递
         userId: store.state.user.id,
-        folderName: folderName
+        folderName: folderName.trim()
       }
     })
     if (response.data.code === 200) {
@@ -319,7 +320,7 @@ const addToFavorite = async (quoteId, folderId) => {
         // 重新获取该引文的收藏数量
         await fetchFavoriteCountsForQuote(quoteId)
       }
-      showToast('收藏成功', 'success')
+      showToast('收藏成功')
       closeFavoritePanel() // 关闭面板
     }
   } catch (error) {
@@ -771,6 +772,20 @@ const formatDateTime = (dateString) => {
 </script>
 
 <style scoped>
+/* 添加点击区域样式 */
+.quote-content-area {
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.quote-content-area:hover {
+  opacity: 0.9;
+}
+
+/* 确保操作按钮区域不继承点击效果 */
+.quote-footer {
+  pointer-events: auto;
+}
 
 /* 新增收藏按钮样式 */
 /* 确保按钮可点击 */
@@ -1241,11 +1256,6 @@ const formatDateTime = (dateString) => {
   font-size: 12px;
   cursor: pointer;
   transition: all 0.2s;
-}
-
-.quote-tag:hover {
-  background: #1e80ff;
-  color: white;
 }
 
 .quote-footer {

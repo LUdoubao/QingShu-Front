@@ -75,7 +75,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
-import axios from 'axios'
+import axios from '@/api'
 
 const router = useRouter()
 const store = useStore()

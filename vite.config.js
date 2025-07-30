@@ -12,7 +12,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/user': {
-        target: 'http://localhost:9005',
+        target: 'http://49.233.21.30:9005',
         changeOrigin: true,
         rewrite: path => path.replace(/^\/user/, '/user')
       }
