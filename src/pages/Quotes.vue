@@ -513,7 +513,7 @@ const toggleLike = async (quote) => {
       userId: quote.createdId,        // 文案作者ID
       operatorUserId: operatorUserId, // 当前用户ID（需从store获取）
       entityType: 0,               // 0表示文案
-      entityId: quote.id,          // 文案ID
+      entityId: String(quote.id),          // 文案ID
       content: quote.content       // 文案内容（可选）
     })
     
@@ -544,7 +544,7 @@ const fetchLikeStatus = async () => {
       userId: operatorUserId,
       entities: contentIds.map(id => ({
         entityType: 0, // 0表示文案
-        entityId: id
+        entityId: String(id)
       }))
     })
     if (response.data.code === 200) {
@@ -559,8 +559,8 @@ const fetchLikeStatus = async () => {
       // 更新引文数据
       quotes.value = quotes.value.map(quote => ({
         ...quote,
-        isLiked: statusMap.get(quote.id)?.liked || false,
-        likeCount: statusMap.get(quote.id)?.count || 0
+        isLiked: statusMap.get(String(quote.id))?.liked || false,
+        likeCount: statusMap.get(String(quote.id))?.count || 0
       }))
     }
   } catch (error) {

@@ -149,14 +149,14 @@
                   <div class="comment-username">{{ comment.user.nickname || '匿名用户' }}</div>
                   <div class="comment-time">{{ formatDateTime(comment.createdTime) }}</div>
                 </div>
-                <div v-if="isCurrentUser(comment.userId)" class="comment-actions">
+                <!-- <div v-if="isCurrentUser(comment.userId)" class="comment-actions">
                   <button 
                     class="delete-comment-btn"
                     @click.stop="deleteComment(comment.commentId)"
                   >
                     <i class="iconfont icon-shanchu"></i>
                   </button>
-                </div>
+                </div> -->
               </div>
               
               <div class="comment-content">{{ comment.content }}</div>
@@ -164,10 +164,10 @@
               <div class="comment-actions-bar">
                 <button 
                   class="comment-action-btn like-comment"
-                  :class="{ liked: comment.isLiked }"
+                  :class="{ liked: comment.like }"
                   @click.stop="toggleCommentLike(comment.commentId)"
                 >
-                  <i v-if="!comment.isLiked" class="iconfont icon-icon"></i>
+                  <i v-if="!comment.like" class="iconfont icon-icon"></i>
                   <i v-else class="iconfont icon-icon fill-red"></i>
                   <span>{{ comment.likeCount || 0 }}</span>
                 </button>
@@ -247,10 +247,10 @@
                     <div class="reply-actions-bar">
                       <button 
                         class="reply-action-btn like-reply"
-                        :class="{ liked: reply.isLiked }"
-                        @click.stop="toggleReplyLike(reply.id)"
+                        :class="{ liked: reply.liked }"
+                        @click.stop="toggleReplyLike(reply.replyId)"
                       >
-                        <i v-if="!reply.isLiked" class="iconfont icon-icon"></i>
+                        <i v-if="!reply.liked" class="iconfont icon-icon"></i>
                         <i v-else class="iconfont icon-icon fill-red"></i>
                         <span>{{ reply.likeCount || 0 }}</span>
                       </button>
@@ -639,28 +639,23 @@ const toggleCommentLike = async (commentId) => {
   }
   
   try {
-    const commentIndex = comments.value.findIndex(c => c.id === commentId)
+    const commentIndex = comments.value.findIndex(c => c.commentId === commentId)
     if (commentIndex === -1) return
     
     const comment = comments.value[commentIndex]
-    const wasLiked = comment.isLiked
-    
+    const wasLiked = comment.like
     // 先更新UI
-    comment.isLiked = !wasLiked
+    comment.like = !wasLiked
     comment.likeCount = wasLiked 
       ? (comment.likeCount || 0) - 1 
       : (comment.likeCount || 0) + 1
     
     // 调用API
-    const response = await axios.post('/comment/like', {
-      commentId,
-      userId: store.state.user.id,
-      action: wasLiked ? 'cancel' : 'like'
-    })
+    const response = await axios.post(`/comment/${commentId}/like`)
     
     if (response.data.code !== 200) {
       // 回滚UI
-      comment.isLiked = wasLiked
+      comment.like = wasLiked
       comment.likeCount = wasLiked 
         ? (comment.likeCount || 0) + 1 
         : (comment.likeCount || 0) - 1
@@ -686,7 +681,7 @@ const toggleReplyLike = async (replyId) => {
     for (let i = 0; i < comments.value.length; i++) {
       const comment = comments.value[i]
       if (comment.replyList) {
-        const idx = comment.replyList.findIndex(r => r.id === replyId)
+        const idx = comment.replyList.findIndex(r => r.replyId === replyId)
         if (idx !== -1) {
           commentIndex = i
           replyIndex = idx
@@ -698,24 +693,19 @@ const toggleReplyLike = async (replyId) => {
     if (commentIndex === -1 || replyIndex === -1) return
     
     const reply = comments.value[commentIndex].replyList[replyIndex]
-    const wasLiked = reply.isLiked
+    const wasLiked = reply.liked
     
     // 先更新UI
-    reply.isLiked = !wasLiked
+    reply.liked = !wasLiked
     reply.likeCount = wasLiked 
       ? (reply.likeCount || 0) - 1 
       : (reply.likeCount || 0) + 1
     
     // 调用API
-    const response = await axios.post('/comment/reply/like', {
-      replyId,
-      userId: store.state.user.id,
-      action: wasLiked ? 'cancel' : 'like'
-    })
-    
+    const response = await axios.post(`/comment/${replyId}/like`)
     if (response.data.code !== 200) {
       // 回滚UI
-      reply.isLiked = wasLiked
+      reply.liked = wasLiked
       reply.likeCount = wasLiked 
         ? (reply.likeCount || 0) + 1 
         : (reply.likeCount || 0) - 1
@@ -1070,7 +1060,7 @@ const fetchLikeStatus = async () => {
       userId: store.state.user.id,
       entities: contentIds.map(id => ({
         entityType: 0, // 0表示文案
-        entityId: id
+        entityId: String(id)
       }))
     })
     
@@ -1081,7 +1071,7 @@ const fetchLikeStatus = async () => {
           { liked: item.liked, count: item.count }
         ])
       )
-      const status = statusMap.get(quote.value.id)
+      const status = statusMap.get(String(quote.value.id))
       if (status) {
         quote.value.isLiked = status.liked
         quote.value.likeCount = status.count
@@ -1137,7 +1127,7 @@ const toggleLike = async () => {
       userId: quote.value.createdId, // 文案作者ID
       operatorUserId: store.state.user.id, // 当前用户ID
       entityType: 0, // 0表示文案
-      entityId: quote.value.id,
+      entityId: String(quote.value.id),
       content: quote.value.content
     })
     
