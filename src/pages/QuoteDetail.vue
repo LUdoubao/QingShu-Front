@@ -354,6 +354,7 @@ import { showToast } from '@/utils/toast'
 import { useStore } from 'vuex'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
+import { da } from 'element-plus/es/locales.mjs'
 
 const route = useRoute()
 const router = useRouter()
@@ -446,7 +447,7 @@ const fetchComments = async (reset = false) => {
         }
       })
       
-      if (records.length < commentPageSize.value) {
+      if (data.total <= commentPageSize.value*commentPage.value) {
         hasMoreComments.value = false
       }
       comments.value.push(...records)
@@ -586,7 +587,7 @@ const replyToReply = (commentId, reply) => {
   // 显示回复框
   showReplyBox.value = commentId
   // 预填回复内容，包含@用户
-  replyContent.value[commentId] = `@${reply.nickname} `
+  // replyContent.value[commentId] = `@${reply.user.nickname} `
   // 滚动到回复框
   setTimeout(() => {
     const replyInput = document.querySelector(`.reply-input-container textarea`)
@@ -799,7 +800,7 @@ const deleteReply = (commentId, replyId) => {
 
 // 监听切换到评论标签时加载评论
 watch(activeTab, (newTab) => {
-  if (newTab === 'comments' && comments.value.length === 0) {
+  if (newTab === 'comments') {
     fetchComments(true)
   }
 })
@@ -1007,6 +1008,7 @@ const fetchQuoteDetail = async () => {
         await fetchLikeStatus()
         await fetchFavoriteCountsForQuote()
         await fetchViewCount()
+        await fetchComments(true)
       }
     } else {
       showToast('加载引文详情失败')
