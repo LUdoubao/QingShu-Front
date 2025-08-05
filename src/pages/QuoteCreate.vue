@@ -157,7 +157,8 @@ const form = ref({
   author: '',
   source: '',
   categoryId: '',
-  tagIds: []
+  tagIds: [],
+  selectTags: []
 })
 
 // 分类相关
@@ -192,9 +193,13 @@ const fetchCategories = async () => {
 }
 
 // 获取标签
-const fetchTags = async () => {
+const fetchTags = async (searchText = '') => {
   try {
-    const response = await axios.get('/tag/list')
+    const response = await axios.get('/tag/list', {
+      params: {
+        tagName: searchText || undefined
+      }
+    })
     if (response.data.code === 200) {
       tags.value = response.data.data
       filteredTags.value = tags.value
@@ -204,20 +209,35 @@ const fetchTags = async () => {
   }
 }
 
-// 标签过滤
+// 在filterTags函数中添加对空结果的处理逻辑
 const filterTags = () => {
-  if (!tagSearch.value) {
-    filteredTags.value = tags.value
+  const searchTerm = tagSearch.value.trim().toLowerCase()
+  
+  // 当前端本地无匹配结果时
+  if (!searchTerm) {
+    filteredTags.value = [...tags.value]
     return
   }
-  filteredTags.value = tags.value.filter(tag => 
-    tag.name.toLowerCase().includes(tagSearch.value.toLowerCase())
+  
+  // 本地过滤
+  const localFiltered = tags.value.filter(tag => 
+    tag.name.toLowerCase().includes(searchTerm)
   )
+  
+  // 如果本地找不到匹配项，触发API搜索
+  if (localFiltered.length === 0) {
+    console.log('本地无匹配标签，发起API搜索...')
+    fetchTags(searchTerm)
+  } else {
+    filteredTags.value = localFiltered
+  }
 }
 
 // 标签操作
 const toggleTag = (tagId) => {
   const index = form.value.tagIds.indexOf(tagId)
+  const selectTag = tags.value.filter(tag => tag.id == tagId);
+  form.value.selectTags.push(selectTag);
   if (index === -1) {
     form.value.tagIds.push(tagId)
   } else {
@@ -229,10 +249,12 @@ const toggleTag = (tagId) => {
 
 const removeTag = (tagId) => {
   form.value.tagIds = form.value.tagIds.filter(id => id !== tagId)
+  form.value.selectTags.push(selectTag);
 }
 
 const getTagName = (tagId) => {
-  const tag = tags.value.find(t => t.id === tagId)
+  const tags = form.value.selectTags.flat()
+  const tag = tags.find(t => t.id === tagId)
   return tag ? tag.name : '未知标签'
 }
 
