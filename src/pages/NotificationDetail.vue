@@ -27,7 +27,8 @@
             <div class="custom-message">
               <p>标题：{{ formattedContent.title }}</p>
               <p>消息：{{ formattedContent.message }}</p>
-              <p>内容：{{ formattedContent.contentText }}</p>
+              <p>原文内容：{{ formattedContent.contentText }}</p>
+              <p v-if="formattedContent.commentContentText">评论内容：{{ formattedContent.commentContentText }}</p>
               <a 
                 :href="formattedContent.link" 
                 target="_blank"
@@ -148,7 +149,7 @@ const formattedContent = computed(() => {
     const contentMap = parsedContent.value
     console.log(contentMap)
 
-    const { target, result, action, id, status, entityType, content, userName } = contentMap
+    const { target, result, action, id, status, entityType, content, userName, commentContent } = contentMap
     
     // 特定类型的消息格式化
     if (target === 'quote' && result === 'SUCCESS' && action === 'QUOTE_UPDATED' && id) {
@@ -193,13 +194,37 @@ const formattedContent = computed(() => {
       }
     }
 
-    console.log(target,entityType, action, id, userName)
     if(target === 'like' && entityType === 0 && id) {
       return {
         isCustom: true,
         title: '  点赞通知',
         message: userName + (action ? "点赞了您的引文" : "取消点赞您的引文"),
         contentText: content,
+        linkText: '查看原引文',
+        link: `http://localhost:5173/quote/detail/${id}`
+      }
+    }
+    console.log(target,entityType, action, id, userName)
+
+    if(target === 'comment' && action === true && id) {
+      return {
+        isCustom: true,
+        title: '评论通知',
+        message: userName + "评论了您的引文",
+        contentText: content,
+        commentContentText: commentContent,
+        linkText: '查看原引文',
+        link: `http://localhost:5173/quote/detail/${id}`
+      }
+    }
+
+    if(target === 'comment' && action === false && id) {
+      return {
+        isCustom: true,
+        title: '回复通知',
+        message: userName + "回复了您的评论",
+        contentText: content,
+        commentContentText: commentContent,
         linkText: '查看原引文',
         link: `http://localhost:5173/quote/detail/${id}`
       }
