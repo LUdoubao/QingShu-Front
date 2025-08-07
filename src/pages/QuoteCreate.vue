@@ -44,6 +44,34 @@
           </div>
         </div>
         
+        <!-- 是否原创选择 -->
+        <div class="form-group">
+          <label>是否为原创 *</label>
+          <div class="original-selector">
+            <label class="original-option">
+              <input
+                type="radio"
+                value="1"
+                v-model="form.original"
+                required
+              >
+              <span class="option-text">原创</span>
+            </label>
+            <label class="original-option">
+              <input
+                type="radio"
+                value="0"
+                v-model="form.original"
+                required
+              >
+              <span class="option-text">非原创</span>
+            </label>
+          </div>
+          <p class="original-hint">
+            原创内容可设置更精细的分享权限控制，非原创内容默认公开分享
+          </p>
+        </div>
+        
         <!-- 分类选择 -->
         <div class="form-group">
           <label>分类 *</label>
@@ -151,14 +179,15 @@ import axios from '@/api'
 
 const router = useRouter()
 
-// 表单数据
+// 表单数据 - 增加original字段
 const form = ref({
   content: '',
   author: '',
   source: '',
   categoryId: '',
   tagIds: [],
-  selectTags: []
+  selectTags: [],
+  original: '0'  // 默认非原创
 })
 
 // 分类相关
@@ -209,11 +238,10 @@ const fetchTags = async (searchText = '') => {
   }
 }
 
-// 在filterTags函数中添加对空结果的处理逻辑
+// 过滤标签
 const filterTags = () => {
   const searchTerm = tagSearch.value.trim().toLowerCase()
   
-  // 当前端本地无匹配结果时
   if (!searchTerm) {
     filteredTags.value = [...tags.value]
     return
@@ -249,7 +277,7 @@ const toggleTag = (tagId) => {
 
 const removeTag = (tagId) => {
   form.value.tagIds = form.value.tagIds.filter(id => id !== tagId)
-  form.value.selectTags.push(selectTag);
+  form.value.selectTags = form.value.selectTags.filter(tag => tag.id !== tagId);
 }
 
 const getTagName = (tagId) => {
@@ -303,7 +331,7 @@ const createCategory = async () => {
   }
 }
 
-// 表单提交
+// 表单提交 - 包含original参数
 const submitForm = async () => {
   if (isSubmitting.value) return
   isSubmitting.value = true
@@ -317,14 +345,14 @@ const submitForm = async () => {
         return
       }
     }
-    
-    // 提交引文
+    // 提交引文，包含original参数
     const response = await axios.post('/quote/create', {
       content: form.value.content,
       author: form.value.author,
       source: form.value.source,
       categoryId: form.value.categoryId,
-      tagIds: form.value.tagIds
+      tagIds: form.value.tagIds,
+      original: form.value.original === '1' ? 1 : 0
     })
     
     if (response.data.code === 200) {
@@ -430,6 +458,36 @@ select:focus {
 textarea {
   resize: vertical;
   min-height: 100px;
+}
+
+/* 是否原创选择器样式 */
+.original-selector {
+  display: flex;
+  gap: 20px;
+  margin-top: 8px;
+}
+
+.original-option {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.original-option input {
+  width: auto;
+  margin-right: 8px;
+}
+
+.option-text {
+  font-size: 14px;
+  color: #1d2129;
+}
+
+.original-hint {
+  margin: 8px 0 0 0;
+  font-size: 12px;
+  color: #86909c;
+  line-height: 1.5;
 }
 
 /* 分类选择 */
