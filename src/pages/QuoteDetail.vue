@@ -65,9 +65,13 @@
             <i v-else class="iconfont icon-jiazai animate-spin"></i>
           </button>
           
+          <!-- 浏览量组件（核心修改点） -->
           <div class="stat-item">
-            <i class="iconfont icon-icon1"></i>
-            <span>{{ viewCount || 0 }}</span>
+            <ViewCount 
+              :contentId="quote.id" 
+              :fromList="false" 
+              :author="isAuthor" 
+            />
           </div>
           
           <div class="stat-item" @click="switchToComments">
@@ -355,6 +359,14 @@ import { useStore } from 'vuex'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import { da } from 'element-plus/es/locales.mjs'
+import ViewCount from '@/components/ViewCount.vue'  // 引入浏览量组件
+
+
+// 新增：判断是否为作者本人
+const isAuthor = computed(() => {
+  return store.state.user && quote.value && 
+    store.state.user.id === quote.value.createdId
+})
 
 const route = useRoute()
 const router = useRouter()
@@ -383,7 +395,6 @@ const deleteDialogContent = ref('')
 const deleteTarget = ref({ type: '', commentId: null, replyId: null })
 
 const quote = ref(null) // 引文详情
-const viewCount = ref(0) // 浏览量
 const showFavoritePanel = ref(false)
 const folderLoading = ref(false)
 const favoriteFolders = ref([]) // 收藏夹列表
@@ -1007,7 +1018,6 @@ const fetchQuoteDetail = async () => {
         await fetchFavoriteStatus()
         await fetchLikeStatus()
         await fetchFavoriteCountsForQuote()
-        await fetchViewCount()
         await fetchComments(true)
       }
     } else {
@@ -1019,19 +1029,6 @@ const fetchQuoteDetail = async () => {
   }
 }
 
-// 获取浏览量
-const fetchViewCount = async () => {
-  try {
-    const response = await axios.get(`/quote/viewCount/${quote.value.id}`)
-    if (response.data.code === 200) {
-      viewCount.value = response.data.data || 0
-    }
-  } catch (error) {
-    console.error('获取浏览量失败:', error)
-    // 使用随机数作为 fallback
-    viewCount.value = Math.floor(Math.random() * 100) + 50
-  }
-}
 
 // 获取收藏状态
 const fetchFavoriteStatus = async () => {
