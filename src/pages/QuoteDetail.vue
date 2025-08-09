@@ -1,5 +1,6 @@
 <template>
-  <NavBar />
+  <div>
+    <NavBar />
   <div class="quote-detail-container">
     <div class="back-container">
       <button class="back-btn" @click="goBack">
@@ -78,6 +79,17 @@
             <i class="iconfont icon-pinglun"></i>
             <span>{{ totalCommentCount || 0 }}</span>
           </div>
+          <!-- 分享按钮 -->
+          <button 
+            class="action-btn share-btn"
+            @click.stop="showShareModal = true"
+            title="分享"
+          >
+            <span class="btn-icon">
+              <i class="iconfont icon-a-xianxingfenxiang"></i>
+            </span>
+            <span>分享</span>
+          </button>
         </div>
       </div>
     </div>
@@ -345,6 +357,13 @@
     @confirm="confirmDelete"
     @cancel="cancelDelete"
   />
+  <ShareLink 
+    v-if="showShareModal"
+    :visible="showShareModal"
+    :quote="quote"
+    @close="showShareModal = false"
+  />
+  </div>
 </template>
 
 <script setup>
@@ -358,16 +377,15 @@ import { showToast } from '@/utils/toast'
 import { useStore } from 'vuex'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
-import { da } from 'element-plus/es/locales.mjs'
 import ViewCount from '@/components/ViewCount.vue'  // 引入浏览量组件
-
+import ShareLink from '@/components/ShareLink.vue'
 
 // 新增：判断是否为作者本人
 const isAuthor = computed(() => {
   return store.state.user && quote.value && 
     store.state.user.id === quote.value.createdId
 })
-
+const showShareModal = ref(false)
 const route = useRoute()
 const router = useRouter()
 const store = useStore()
@@ -1290,6 +1308,11 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.share-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 /* 评论模块样式 */
 .comments-section {
   margin-top: 20px;

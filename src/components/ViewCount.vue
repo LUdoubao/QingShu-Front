@@ -1,10 +1,10 @@
 <template>
   <span class="view-count" :class="{ 'loading': loading }">
-    <i class="iconfont icon-icon1" v-if="!loading && !error"></i>
+    <i class="iconfont icon-icon1"></i>
     <i class="iconfont icon-loading" v-if="loading"></i>
     <!-- 优化显示条件：加载中不显示数字，避免0的闪烁 -->
     <span v-if="!loading && !error">{{ count }}</span>
-    <span v-if="error" class="error-text" @click="retry">数据加载失败</span>
+    <span v-if="error">0</span>
   </span>
 </template>
 
