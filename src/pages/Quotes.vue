@@ -1,203 +1,243 @@
 <template>
   <NavBar />
-  <div class="create-action">
-    <button class="btn-create" @click="goToCreate">
-      <i class="iconfont icon-xinzeng"></i>
-      新建引文
-    </button>
-  </div>
-  <div class="quote-list-container">
-    <!-- 筛选区域 -->
-    <div class="filters-container">
-      <!-- 分类选择器 -->
-      <div class="filter-card">
-        <h3>分类</h3>
-        <div class="category-selector">
-          <div class="category-input-container">
-            <input 
-              v-model="categorySearch"
-              type="text" 
-              placeholder="搜索分类..."
-              @input="filterCategories"
-            >
-          </div>
-          <div class="category-cloud">
-            <div 
-              v-for="category in filteredCategories" 
-              :key="category.id"
-              class="category-item"
-              :class="{ selected: selectedCategoryId === category.id }"
-              @click="toggleCategory(category.id)"
-            >
-              {{ category.name }}
-              <span v-if="selectedCategoryId === category.id" class="checkmark">✓</span>
-            </div>
-          </div>
-          <div v-if="selectedCategoryId" class="selected-category">
-            <span>已选分类: </span>
-            <span class="selected-category-name">
-              {{ getCategoryName(selectedCategoryId) }}
-              <span class="remove-category" @click.stop="removeCategory">×</span>
-            </span>
-          </div>
-        </div>
-      </div>
-      
-      <!-- 标签选择器 -->
-      <div class="filter-card">
-        <h3>标签</h3>
-        <div class="tag-selector">
-          <div class="tag-input-container">
-            <input 
-              v-model="tagSearch"
-              type="text" 
-              placeholder="搜索标签..."
-              @input="filterTags"
-            >
-          </div>
-          <div class="tag-cloud">
-            <div 
-              v-for="tag in filteredTags" 
-              :key="tag.id"
-              class="tag-item"
-              :class="{ selected: selectedTags.has(tag.id) }"
-              @click="toggleTag(tag.id)"
-            >
-              {{ tag.name }}
-              <span v-if="selectedTags.has(tag.id)" class="checkmark">✓</span>
-            </div>
-          </div>
-          <div v-if="selectedTags.size > 0" class="selected-tags">
-            <span>已选标签: </span>
-            <span 
-              v-for="tagId in selectedTags" 
-              :key="tagId" 
-              class="selected-tag"
-            >
-              {{ getTagName(tagId) }}
-              <span class="remove-tag" @click.stop="removeTag(tagId)">×</span>
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-    
-    <!-- 引文列表 -->
-    <div class="quote-list">
-      <div v-if="loading" class="loading-container">
-        <div class="loading-spinner"></div>
-        <p>加载中，请稍候...</p>
-      </div>
-      
-      <div v-else-if="quotes.length === 0" class="empty-container">
-        <i class="iconfont icon-kongshuju"></i>
-        <h3>未找到匹配的引文</h3>
-        <p>请尝试其他分类或标签筛选条件</p>
-        <button class="btn-reset" @click="resetFilters">重置筛选条件</button>
-      </div>
-      
-      <div v-else>
-        <div v-for="quote in quotes" :key="quote.id" class="quote-card"
-          @click="viewQuoteDetail(quote.id)"
-        >
-          <div class="quote-content-area">
-            <div class="quote-header">
-            <div class="category-pill" v-if="quote.category"  @click.stop>
-              {{ quote.category }}
-            </div>
-            <div class="created-time">
-              {{ formatDateTime(quote.createdTime) }}
-            </div>
-            </div>
-          
-            <div class="quote-content">"{{ quote.content }}"</div>
-          
-            <div class="quote-author">
-              - {{ quote.author || '佚名' }}
-              <span v-if="quote.source" class="quote-source">《{{ quote.source }}》</span>
-            </div>
+  <div class="container mx-auto px-4 py-6 mt-14">
+    <!-- 主内容区 -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      <!-- 筛选侧边栏 -->
+      <div class="lg:col-span-1">
+        <div class="sticky top-24 space-y-6">
+          <!-- 分类筛选 -->
+          <div class="bg-gray-200/60 backdrop-blur-sm rounded-xl p-5 border border-gray-800 shadow-lg">
+            <h3 class="text-amber-400 font-serif text-lg mb-4 flex items-center">
+              <i class="iconfont icon-fenlei mr-2"></i>分类
+            </h3>
             
-            <div class="quote-tags">
-              <span 
-                v-for="tag in quote.tags" 
-                :key="tag.id" 
-                class="quote-tag"
-                 @click.stop
-              >
-                {{ tag.name }}
-              </span>
+            <div class="space-y-4">
+              <!-- 分类搜索 -->
+              <div>
+                <input 
+                  v-model="categorySearch"
+                  type="text" 
+                  placeholder="搜索分类..."
+                  @input="filterCategories"
+                  class="w-full bg-gray-200 border border-gray-700 rounded-lg px-3 py-2 text-gray-300 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-light/50 transition-all"
+                >
+              </div>
+              
+              <!-- 分类列表 -->
+              <div class="flex flex-wrap gap-2 max-h-60 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-transparent">
+                <div 
+                  v-for="category in filteredCategories" 
+                  :key="category.id"
+                  class="px-3 py-1.5 rounded-full text-sm cursor-pointer transition-all hover:bg-cyan-light/20 hover:text-cyan-400"
+                  :class="{ 
+                    'bg-cyan-light text-deep-cyan': selectedCategoryId === category.id 
+                  }"
+                  @click="toggleCategory(category.id)"
+                >
+                  {{ category.name }}
+                  <span v-if="selectedCategoryId === category.id" class="ml-1">✓</span>
+                </div>
+              </div>
+              
+              <!-- 已选分类 -->
+              <div v-if="selectedCategoryId" class="pt-2 border-t border-gray-800">
+                <div class="text-gray-400 text-sm">已选分类:</div>
+                <div class="mt-1 inline-flex items-center bg-cyan-400/10 text-cyan-400 px-3 py-1 rounded-full text-sm">
+                  {{ getCategoryName(selectedCategoryId) }}
+                  <span 
+                    class="ml-2 cursor-pointer hover:text-red-400 transition-colors" 
+                    @click.stop="removeCategory"
+                  >×</span>
+                </div>
+              </div>
             </div>
           </div>
           
-          
-          <div class="quote-footer">
-            <div class="actions">
-              <button 
-                class="action-btn like-btn"
-                :class="{ liked: quote.isLiked }"
-                 @click.stop="toggleLike(quote)" 
-              >
-                <span class="btn-icon">
-                  <i v-if="!quote.isLiked" class="iconfont icon-icon"></i>
-                  <i v-else class="iconfont icon-icon fill-red"></i>
-                </span>
-                <span>{{ quote.likeCount || 0 }}</span>
-              </button>
+          <!-- 标签筛选 -->
+          <div class="bg-gray-200/60 backdrop-blur-sm rounded-xl p-5 border border-gray-800 shadow-lg">
+            <h3 class="text-amber-400 font-serif text-lg mb-4 flex items-center">
+              <i class="iconfont icon-biaoqian mr-2"></i>标签
+            </h3>
+            
+            <div class="space-y-4">
+              <!-- 标签搜索 -->
+              <div>
+                <input 
+                  v-model="tagSearch"
+                  type="text" 
+                  placeholder="搜索标签..."
+                  @input="filterTags"
+                  class="w-full bg-gray-200 border border-gray-700 rounded-lg px-3 py-2 text-gray-300 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-light/50 transition-all"
+                >
+              </div>
               
-              <!-- 修改收藏按钮 -->
-              <button 
-                class="action-btn favorite-btn"
-                :class="[quote.isFavorited ? 'favorited' : '', folderLoading ? 'loading' : '']"
-                @click.stop.prevent="handleFavoriteClick(quote)"
-                title="收藏"
-              >
-                <span class="btn-icon">
-                  <i 
-                    v-if="!quote.isFavorited"
-                    class="iconfont icon-shoucang"
-                  ></i>
-                  <i 
-                    v-else
-                    class="iconfont icon-shoucang1"
-                  ></i>
-                </span>
-                <span v-if="!folderLoading">{{ quote.favoriteCount || 0 }}</span>
-                <i v-else class="iconfont icon-jiazai animate-spin"></i>
-              </button>
+              <!-- 标签列表 -->
+              <div class="flex flex-wrap gap-2 max-h-60 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-transparent">
+                <div 
+                  v-for="tag in filteredTags" 
+                  :key="tag.id"
+                  class="px-3 py-1.5 rounded-full text-sm cursor-pointer transition-all hover:bg-cyan-light/20 hover:text-cyan-400"
+                  :class="{ 
+                    'bg-cyan-light text-deep-cyan': selectedTags.has(tag.id) 
+                  }"
+                  @click="toggleTag(tag.id)"
+                >
+                  {{ tag.name }}
+                  <span v-if="selectedTags.has(tag.id)" class="ml-1">✓</span>
+                </div>
+              </div>
               
+              <!-- 已选标签 -->
+              <div v-if="selectedTags.size > 0" class="pt-2 border-t border-gray-800">
+                <div class="text-gray-400 text-sm mb-2">已选标签:</div>
+                <div class="flex flex-wrap gap-2">
+                  <div 
+                    v-for="tagId in selectedTags" 
+                    :key="tagId" 
+                    class="inline-flex items-center bg-cyan-400/10 text-cyan-400 px-3 py-1 rounded-full text-sm"
+                  >
+                    {{ getTagName(tagId) }}
+                    <span 
+                      class="ml-2 cursor-pointer hover:text-red-400 transition-colors" 
+                      @click.stop="removeTag(tagId)"
+                    >×</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
+        </div>
+      </div>
+      
+      <!-- 引文列表 -->
+      <div class="lg:col-span-2">
+        <!-- 加载状态 -->
+        <div v-if="loading" class="flex flex-col items-center justify-center py-20">
+          <div class="w-12 h-12 border-4 border-gray-700 border-t-gold-light rounded-full animate-spin mb-4"></div>
+          <p class="text-gray-400">加载中，请稍候...</p>
         </div>
         
-        <!-- 分页控件 -->
-        <div class="pagination">
+        <!-- 空状态 -->
+        <div v-else-if="quotes.length === 0" class="flex flex-col items-center justify-center py-20 text-center">
+          <i class="iconfont icon-kongshuju text-6xl text-gray-600 mb-4"></i>
+          <h3 class="text-gray-300 text-xl mb-2">未找到匹配的引文</h3>
+          <p class="text-gray-500 mb-6">请尝试其他分类或标签筛选条件</p>
           <button 
-            :disabled="pageNo <= 1" 
-            class="pagination-btn prev"
-            @click="changePage(pageNo - 1)"
+            class="bg-gold-light/20 hover:bg-gold-light/30 text-amber-400 px-4 py-2 rounded-lg transition-all"
+            @click="resetFilters"
           >
-           <i class="iconfont icon-shangyiyeqianyiye"></i>
-            上一页
+            重置筛选条件
           </button>
-          
-          <div class="page-info">
-            <span>第 {{ pageNo }} / {{ totalPages }} 页</span>
-            <span>共 {{ totalQuotes }} 条记录</span>
+        </div>
+        
+        <!-- 引文列表 -->
+        <div v-else class="space-y-6">
+          <div 
+            v-for="quote in quotes" 
+            :key="quote.id" 
+            class="bg-gray-200/60 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-800 shadow-lg hover:shadow-xl hover:border-gray-700 transition-all duration-300 transform hover:-translate-y-1"
+            @click="viewQuoteDetail(quote.id)"
+          >
+            <div class="p-6">
+              <!-- 分类和时间 -->
+              <div class="flex justify-between items-center mb-4">
+                <div 
+                  v-if="quote.category" 
+                  class="bg-gray-800/50 text-cyan-100 px-3 py-1 rounded-full text-xs font-medium"
+                  @click.stop
+                >
+                  {{ quote.category }}
+                </div>
+                <div class="text-black-200 text-sm">
+                  {{ formatDateTime(quote.createdTime) }}
+                </div>
+              </div>
+              
+              <!-- 引文内容 -->
+              <div class="text-black-200 text-lg md:text-xl italic mb-4 leading-relaxed">
+                "{{ quote.content }}"
+              </div>
+              
+              <!-- 作者和来源 -->
+              <div class="text-blue-400 mb-6">
+                - {{ quote.author || '佚名' }}
+                <span v-if="quote.source" class="text-pink-500 italic ml-2">《{{ quote.source }}》</span>
+              </div>
+              
+              <!-- 标签 -->
+              <div class="flex flex-wrap gap-2 mb-6">
+                <span 
+                  v-for="tag in quote.tags" 
+                  :key="tag.id" 
+                  class="bg-gray-800/50 text-cyan-100 px-3 py-1 rounded-full text-xs"
+                  @click.stop
+                >
+                  {{ tag.name }}
+                </span>
+              </div>
+              
+              <!-- 操作按钮 -->
+              <div class="flex justify-between items-center pt-4 border-t border-gray-800">
+                <div class="flex gap-4">
+                  <!-- 点赞按钮 -->
+                  <button 
+                    class="flex items-center gap-2 text-gray-400 hover:text-red-500 transition-colors"
+                    :class="{ 'text-red-500': quote.isLiked }"
+                    @click.stop="toggleLike(quote)"
+                  >
+                    <i v-if="!quote.isLiked" class="iconfont icon-icon"></i>
+                    <i v-else class="iconfont icon-icon"></i>
+                    <span>{{ quote.likeCount || 0 }}</span>
+                  </button>
+                  
+                  <!-- 收藏按钮 -->
+                  <button 
+                    class="flex items-center gap-2 text-gray-400 hover:text-amber-400 transition-colors"
+                    :class="[quote.isFavorited ? 'text-amber-400' : '', folderLoading ? 'opacity-70' : '']"
+                    @click.stop.prevent="handleFavoriteClick(quote)"
+                    title="收藏"
+                  >
+                    <i v-if="!quote.isFavorited" class="iconfont icon-shoucang"></i>
+                    <i v-else class="iconfont icon-shoucang1"></i>
+                    <span v-if="!folderLoading">{{ quote.favoriteCount || 0 }}</span>
+                    <i v-else class="iconfont icon-jiazai animate-spin"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
           
-          <button 
-            :disabled="pageNo >= totalPages" 
-            class="pagination-btn next"
-            @click="changePage(pageNo + 1)"
-          >
-            下一页
-          <i class="iconfont icon-xiayiyehouyiye"></i>
-          </button>
+          <!-- 分页 -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4">
+            <div class="text-gray-400 text-sm">
+              共 {{ totalQuotes }} 条记录，第 {{ pageNo }} / {{ totalPages }} 页
+            </div>
+            <div class="flex gap-2">
+              <button 
+                :disabled="pageNo <= 1" 
+                class="flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-700 text-gray-400 hover:bg-gray-400/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                @click="changePage(pageNo - 1)"
+              >
+                <i class="iconfont icon-shangyiyeqianyiye"></i>
+                上一页
+              </button>
+              <button 
+                :disabled="pageNo >= totalPages" 
+                class="flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-700 text-gray-400 hover:bg-gray-400/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                @click="changePage(pageNo + 1)"
+              >
+                下一页
+                <i class="iconfont icon-xiayiyehouyiye"></i>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
-  <!-- 修改FavoritePanel用法：移除v-if，仅依赖内部条件 -->
+  
+  <!-- 收藏面板 -->
   <FavoritePanel 
     v-show="showFavoritePanel" 
     :favoriteFolders="favoriteFolders"
@@ -209,6 +249,7 @@
     @refresh="fetchFavoriteFolders"
   />
 </template>
+
 
 <script setup>
 import NavBar from '@/components/NavBar.vue'
@@ -488,9 +529,6 @@ const totalPages = computed(() => {
   return Math.ceil(totalQuotes.value / pageSize.value)
 })
 
-const goToCreate = () => {
-  router.push('/quotes/create')
-}
 
 // 初始化数据
 onMounted(() => {
@@ -770,717 +808,3 @@ const formatDateTime = (dateString) => {
   return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
 }
 </script>
-
-<style scoped>
-/* 添加点击区域样式 */
-.quote-content-area {
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.quote-content-area:hover {
-  opacity: 0.9;
-}
-
-/* 确保操作按钮区域不继承点击效果 */
-.quote-footer {
-  pointer-events: auto;
-}
-
-/* 新增收藏按钮样式 */
-/* 确保按钮可点击 */
-.action-btn {
-  position: relative;
-  z-index: 10;
-  pointer-events: auto;
-}
-
-/* 防止事件被拦截 */
-.quote-footer {
-  pointer-events: auto;
-}
-
-/* 面板z-index */
-.favorite-panel-overlay {
-  z-index: 1000;
-}
-
-/* 收藏按钮基本样式 */
-.favorite-btn {
-  position: relative;
-  overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-/* 未收藏状态 */
-.favorite-btn .icon-shoucang {
-  font-size: 18px;
-  color: #86909c;
-  transition: transform 0.3s ease;
-}
-
-/* 已收藏状态 */
-.favorite-btn.favorited .icon-shoucang1 {
-  font-size: 18px;
-  color: #FFC107;
-  position: relative;
-  top: -1px;
-}
-
-/* 收藏按钮悬停效果 */
-.favorite-btn:hover {
-  background: rgba(255, 193, 7, 0.1);
-}
-.favorite-btn:hover .icon-shoucang {
-  color: #FFC107;
-  transform: scale(1.1);
-}
-
-/* 收藏动画效果 */
-.favorite-btn:active .btn-icon {
-  transform: scale(0.95);
-}
-.favorite-btn.favorited .btn-icon {
-  animation: favoritePop 0.4s ease;
-}
-
-/* 收藏加载动画 */
-.favorite-btn.loading .icon-jiazai {
-  font-size: 16px;
-  color: #FFC107;
-}
-@keyframes favoritePop {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.3); }
-  100% { transform: scale(1); }
-}
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-.animate-spin {
-  animation: spin 1s linear infinite;
-}
-
-/* 更醒目的黄色 */
-.fill-yellow {
-  color: #FFC107 !important;
-}
-
-.icon-kongshuju{
-  font-size: 50px;
-}
-/* 新增点赞按钮样式 */
-.like-btn.liked,
-.like-btn:hover {
-  color: #f53f3f;
-}
-
-.like-btn.liked svg,
-.like-btn:hover svg {
-  fill: #f53f3f;
-}
-
-.fill-red {
-  fill: #f53f3f;
-}
-/* 新增页面容器样式 */
-.page-container {
-  padding-top: 20px;
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-/* 调整quote-list-container的padding */
-.quote-list-container {
-  padding: 0 24px;
-}
-
-/* 添加按钮样式 */
-.create-action {
-  display: flex;
-  padding: 0 24px;
-  justify-content: flex-end;
-  margin-bottom: 20px;
-  margin-top: 20px; /* 添加顶部外边距 */
-}
-
-.btn-create {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  background: #1e80ff;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btn-create:hover {
-  background: #1171ee;
-}
-
-.btn-create svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-}
-/* 整体容器调整 */
-.quote-list-container {
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 24px;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 24px;
-}
-
-/* 筛选区域容器 - 修复显示问题 */
-.filters-container {
-  position: sticky;
-  top: 24px;
-  align-self: start;
-  height: calc(100vh - 48px);
-  overflow-y: auto;
-  width: 100%;
-  box-sizing: border-box;
-  scrollbar-width: none; /* 隐藏滚动条 */
-}
-
-.filters-container::-webkit-scrollbar {
-  display: none; /* 隐藏Webkit浏览器的滚动条 */
-}
-
-/* 筛选卡片 - 增加边距和圆角 */
-.filter-card {
-  background: #fff;
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  border: 1px solid #f0f2f5;
-  overflow: hidden;
-}
-
-/* 标题样式 - 匹配移动端设计 */
-.filter-card h3 {
-  font-size: 16px;
-  font-weight: 600;
-  margin-bottom: 14px;
-  color: #333;
-  border-left: 3px solid #1e80ff;
-  padding-left: 8px;
-}
-
-/* ----------------- 分类选择器 ----------------- */
-.category-selector {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.category-input-container input {
-  width: 100%;
-  padding: 10px 14px;
-  border: 1px solid #dcdfe6;
-  border-radius: 4px;
-  font-size: 14px;
-  color: #606266;
-  background: #fff;
-  box-sizing: border-box;
-  transition: all 0.3s;
-}
-
-.category-input-container input:focus {
-  border-color: #1e80ff;
-  box-shadow: 0 0 0 2px rgba(30, 128, 255, 0.1);
-  outline: none;
-}
-
-.category-cloud {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.category-item {
-  padding: 8px 14px;
-  background: #f7f8fa;
-  border-radius: 4px;
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.2s;
-  box-sizing: border-box;
-  border: 1px solid #ebeef5;
-  color: #606266;
-}
-
-.category-item:hover {
-  background: #ecf5ff;
-  border-color: #d9ecff;
-  color: #1e80ff;
-}
-
-.category-item.selected {
-  background: #1e80ff;
-  color: white;
-  font-weight: 500;
-  border-color: #1e80ff;
-}
-
-.category-item .checkmark {
-  margin-left: 4px;
-  font-weight: bold;
-  font-size: 14px;
-}
-
-.selected-category {
-  display: flex;
-  align-items: center;
-  margin-top: 10px;
-  padding-top: 12px;
-  border-top: 1px dashed #f1f4f9;
-  font-size: 13px;
-  color: #909399;
-}
-
-.selected-category-name {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 8px;
-  padding: 4px 10px;
-  background: #ecf5ff;
-  border: 1px solid #d9ecff;
-  border-radius: 4px;
-  color: #1e80ff;
-  font-weight: 500;
-  font-size: 12px;
-}
-
-.remove-category {
-  cursor: pointer;
-  margin-left: 6px;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-/* ----------------- 标签选择器 ----------------- */
-.tag-selector {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.tag-input-container input {
-  width: 100%;
-  padding: 10px 14px;
-  border: 1px solid #dcdfe6;
-  border-radius: 4px;
-  font-size: 14px;
-  color: #606266;
-  background: #fff;
-  box-sizing: border-box;
-  transition: all 0.3s;
-}
-
-.tag-input-container input:focus {
-  border-color: #1e80ff;
-  box-shadow: 0 0 0 2px rgba(30, 128, 255, 0.1);
-  outline: none;
-}
-
-.tag-cloud {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.tag-item {
-  padding: 8px 14px;
-  background: #f7f8fa;
-  border-radius: 4px;
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.2s;
-  box-sizing: border-box;
-  border: 1px solid #ebeef5;
-  color: #606266;
-}
-
-.tag-item:hover {
-  background: #ecf5ff;
-  border-color: #d9ecff;
-  color: #1e80ff;
-}
-
-.tag-item.selected {
-  background: #1e80ff;
-  color: white;
-  font-weight: 500;
-  border-color: #1e80ff;
-}
-
-.tag-item .checkmark {
-  margin-left: 4px;
-  font-weight: bold;
-  font-size: 14px;
-}
-
-.selected-tags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-  padding-top: 12px;
-  border-top: 1px dashed #f1f4f9;
-  font-size: 13px;
-  color: #909399;
-}
-
-.selected-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  background: #ecf5ff;
-  border: 1px solid #d9ecff;
-  border-radius: 4px;
-  color: #1e80ff;
-  font-weight: 500;
-  font-size: 12px;
-}
-
-.remove-tag {
-  cursor: pointer;
-  margin-left: 6px;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-/* 引文列表样式 */
-.quote-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.quote-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 24px;
-  margin-bottom: 20px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  border: 1px solid #f1f4f9;
-  position: relative;
-}
-
-/* 新增分类样式 */
-.quote-category {
-  background: rgba(30, 128, 255, 0.1);
-  color: #1e80ff;
-  padding: 4px 12px;
-  border-radius: 50px;
-  font-size: 12px;
-  font-weight: 500;
-  margin-bottom: 12px;
-  display: inline-block;
-}
-
-.quote-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
-}
-
-/* 修改头部样式 */
-.quote-header {
-  display: flex;
-  justify-content: space-between; /* 左右两端对齐 */
-  align-items: center; /* 垂直居中 */
-  margin-bottom: 16px;
-}
-
- /* 分类标签样式保持不变 */
-.category-pill {
-  background: rgba(30, 128, 255, 0.1);
-  color: #1e80ff;
-  padding: 4px 12px;
-  border-radius: 50px;
-  font-size: 12px;
-  font-weight: 500;
-}
-/* 新增时间样式 */
-.created-time {
-  color: #86909c;
-  font-size: 12px;
-  order: 2; /* 时间在右 */
-  text-align: right;
-  white-space: nowrap;
-}
-
-.quote-content {
-  font-size: 18px;
-  line-height: 1.7;
-  margin-bottom: 16px;
-  color: #1d2129;
-}
-
-.quote-author {
-  font-size: 16px;
-  color: #4e5969;
-  margin-bottom: 16px;
-  padding-left: 20px;
-}
-
-.quote-source {
-  color: #86909c;
-  font-style: italic;
-}
-
-.quote-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-
-.quote-tag {
-  padding: 4px 10px;
-  background: rgba(30, 128, 255, 0.1);
-  color: #1e80ff;
-  border-radius: 50px;
-  font-size: 12px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.quote-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 12px;
-  border-top: 1px solid #f7f8fa;
-}
-
-.actions {
-  display: flex;
-  gap: 16px;
-}
-
-.action-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #86909c;
-  font-size: 14px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 4px;
-  transition: all 0.2s;
-}
-
-.action-btn:hover {
-  background: #f7f8fa;
-  color: #1e80ff;
-}
-
-.action-btn svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-}
-
-.like-btn:hover svg {
-  fill: #f53f3f;
-  color: #f53f3f;
-}
-
-.pagination {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  padding: 24px 0;
-  align-items: center;
-}
-
-.pagination-btn {
-  padding: 8px 20px;
-  background: #fff;
-  border: 1px solid #e5e6eb;
-  border-radius: 8px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: all 0.2s;
-  font-weight: 500;
-}
-
-.pagination-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.pagination-btn:hover:not(:disabled) {
-  background: #1e80ff;
-  color: white;
-  border-color: #1e80ff;
-}
-
-.pagination-btn svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-}
-
-.page-info {
-  font-size: 14px;
-  color: #86909c;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.loading-container,
-.empty-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 400px;
-  padding: 40px;
-  text-align: center;
-}
-
-.loading-spinner {
-  width: 50px;
-  height: 50px;
-  border: 4px solid #f1f4f9;
-  border-top-color: #1e80ff;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-bottom: 20px;
-}
-
-.empty-icon {
-  width: 60px;
-  height: 60px;
-  margin-bottom: 16px;
-  fill: #86909c;
-}
-
-.empty-container h3 {
-  font-size: 20px;
-  margin-bottom: 8px;
-  color: #1d2129;
-}
-
-.empty-container p {
-  color: #86909c;
-  margin-bottom: 20px;
-}
-
-.btn-reset {
-  padding: 10px 20px;
-  background: #1e80ff;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: 500;
-  transition: all 0.2s;
-}
-
-.btn-reset:hover {
-  background: #1171ee;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-/* 响应式设计 */
-@media (max-width: 1024px) {
-  .quote-list-container {
-    grid-template-columns: 1fr;
-  }
-  
-  .filters-container {
-    position: static;
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding-bottom: 10px;
-    overflow-y: visible;
-  }
-  
-  .filter-card {
-    min-width: 100%;
-    margin-bottom: 0;
-  }
-}
-
-@media (max-width: 768px) {
-  .quote-list-container {
-    padding: 16px;
-  }
-  
-  .filters-container {
-    gap: 12px;
-  }
-  
-  .quote-header {
-    flex-direction: column;
-    gap: 8px;
-    align-items: flex-start;
-  }
-  
-  .pagination {
-    flex-direction: column;
-    gap: 10px;
-  }
-  
-  .page-info {
-    text-align: center;
-  }
-  
-  /* 移动端优化 - 分类和标签网格 */
-  .category-cloud,
-  .tag-cloud {
-    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-    display: grid;
-  }
-  
-  .category-item,
-  .tag-item {
-    text-align: center;
-    padding: 6px;
-  }
-}
-
-@media (max-width: 480px) {
-  .quote-content {
-    font-size: 16px;
-  }
-  
-  .quote-author {
-    font-size: 14px;
-  }
-  
-  .filter-card {
-    padding: 12px;
-  }
-  
-  .category-input-container input,
-  .tag-input-container input {
-    padding: 8px 12px;
-  }
-}
-</style>

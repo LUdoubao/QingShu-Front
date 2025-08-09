@@ -30,7 +30,7 @@
         <div class="flex items-center space-x-4">
           <!-- 未登录状态显示登录注册按钮 -->
           <template v-if="!user">
-            <button @click="openLoginModal" class="login-btn hidden md:block px-5 py-2 rounded-full border border-gold-light text-gold-light hover:bg-gold-light hover:text-deep-cyan transition-all duration-300">
+            <button @click="openLoginModal" class="md:block px-5 py-2 rounded-full border border-gold-light text-gold-light hover:bg-gold-light hover:text-deep-cyan transition-all duration-300">
               登录
             </button>
             <button @click="openRegisterModal" class="px-5 py-2 rounded-full bg-gold-light text-deep-cyan font-medium hover:bg-gold-dark transition-all duration-300">
@@ -81,12 +81,12 @@
       <div id="mobile-menu" class="md:hidden mt-4" :class="{ 'hidden': !isMobileMenuOpen }">
         <div class="bg-ink-dark/90 backdrop-blur-md rounded-lg p-4">
           <div class="flex flex-col space-y-4">
-            <a href="#" class="hover:text-gold-light transition-colors duration-300">首页</a>
-            <a href="#discover" class="hover:text-gold-light transition-colors duration-300">发现</a>
-            <a href="#categories" class="hover:text-gold-light transition-colors duration-300">分类</a>
-            <a href="#about" class="hover:text-gold-light transition-colors duration-300">关于</a>
+            <a href="#" class="hover:text-gold-light transition-colors duration-300 text-gray-300">首页</a>
+            <a href="#discover" class="text-gray-300 hover:text-gold-light transition-colors duration-300">发现</a>
+            <a href="#categories" class="text-gray-300 hover:text-gold-light transition-colors duration-300">分类</a>
+            <a href="#about" class="text-gray-300 hover:text-gold-light transition-colors duration-300">关于</a>
             
-            <!-- 移动端登录状态显示 -->
+            <!-- 移动端未登录状态显示 -->
             <template v-if="!user">
               <button @click="openLoginModal" class="px-5 py-2 rounded-full border border-gold-light text-gold-light hover:bg-gold-light hover:text-deep-cyan transition-all duration-300">
                 登录
@@ -99,24 +99,8 @@
             
             <!-- 移动端已登录状态菜单 -->
             <template v-else>
-              <div class="flex items-center space-x-3 p-2 border-t border-gray-700">
-                <img 
-                  :src="user.avatar || 'https://picsum.photos/id/1005/100'" 
-                  :alt="user.nickname || '用户头像'" 
-                  class="w-10 h-10 rounded-full border-2 border-gold-light"
-                >
-                <span class="text-gray-300">{{ user.nickname || '用户' }}</span>
-              </div>
-              <!-- <a href="/profile" class="hover:text-gold-light transition-colors pl-2">
-                <i class="fa fa-user-o mr-2"></i>个人中心
-              </a>
-              <a href="/my-collections" class="hover:text-gold-light transition-colors pl-2">
-                <i class="fa fa-bookmark-o mr-2"></i>我的收藏
-              </a>
-              <a href="/my-posts" class="hover:text-gold-light transition-colors pl-2">
-                <i class="fa fa-pencil mr-2"></i>我的发布
-              </a> -->
-              <button @click="logout" class="text-left hover:text-gold-light transition-colors pl-2">
+              
+              <button @click="logout" class="text-gray-300 text-left hover:text-gold-light transition-colors pl-2">
                 <i class="fa fa-sign-out mr-2"></i>退出登录
               </button>
             </template>
@@ -578,6 +562,9 @@ const gotoRegister = () => {
 
 const moreQuote = () => {
   console.log('moreQuote');
+  if(user) {
+    router.push('/quotes')
+  }
   openLoginModal()
 };
 

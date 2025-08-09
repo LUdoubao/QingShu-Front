@@ -642,15 +642,40 @@ defineExpose({
   opacity: 0;
 }
 
-/* 响应式设计 */
+/* 移动端样式优化 - 解决高度过大问题 */
 @media (max-width: 480px) {
   .register-card {
-    height: 100vh;
-    border-radius: 0;
-    padding: 40px 20px 20px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    /* 移除100vh高度，改为自适应内容 */
+    height: auto;
+    min-height: auto;
+    max-height: 90vh; /* 限制最大高度为视口的90% */
+    overflow-y: auto; /* 内容过多时可滚动 */
+    border-radius: 12px 12px 0 0; /* 底部无边框圆角 */
+    padding: 30px 20px 24px; /* 调整内边距 */
+    margin-top: auto; /* 推到屏幕底部 */
+  }
+  
+  .modal-container {
+    /* 让容器占满屏幕底部 */
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-width: none;
+    padding: 0;
+  }
+  
+  .register-header {
+    margin-bottom: 24px; /* 减少头部间距 */
+  }
+  
+  .form-wrapper {
+    margin-bottom: 20px; /* 减少表单间距 */
+  }
+  
+  .login-link {
+    margin-top: 16px; /* 减少登录链接间距 */
+    margin-bottom: 8px; /* 增加底部间距 */
   }
   
   .input-field {
