@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import HomePage from '@/pages/HomePage.vue'
 import Login from '@/pages/Login.vue'
 import Register from '@/pages/Register.vue'
 import Quotes from '@/pages/Quotes.vue'
@@ -12,15 +13,18 @@ import HotContentPage from '@/pages/QuoteHot.vue'
 import PersonalCenter from '@/pages/PersonalCenter.vue'
 import FavoriteList from '@/pages/FavoriteList.vue'
 import QuoteDetail from '@/pages/QuoteDetail.vue'
-
+import QuoteCard from '@/components/card/QuoteCard.vue'
+import ShareCard from '@/components/card/ShareCard.vue'
+import Card1 from '@/components/card/1.vue'
+import Card2 from '@/components/card/2.vue'
 const routes = [
   { 
     path: '/', 
-    redirect: '/login' 
+    component: HomePage
   },
   { 
     path: '/login', 
-    component: Login 
+    component: Login  
   },
   { 
     path: '/register', 
@@ -98,6 +102,16 @@ const routes = [
     meta: {
       requiresAuth: true
     }
+  },
+  {
+    path: '/public/share/:type/:id/:hash',
+    name: 'QuoteShare',
+    component: ShareCard,
+    props: route => ({
+      shareType: route.params.type,
+      resourceId: route.params.id,
+      shareHash: route.params.hash
+    })
   }
 ]
 

@@ -1,14 +1,52 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="//at.alicdn.com/t/c/font_4971968_1de3lz3cknx.css">
-    <title>豆包社区</title>
-  </head>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>飞文 - 文案分享平台</title>
+  <!-- 引入外部资源 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="//at.alicdn.com/t/c/font_4971968_vhnzz850ue.css">
+  
+  <!-- Tailwind 配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'deep-cyan': '#0A2342',      // 玄青色背景
+            'ink-dark': '#051428',       // 墨色
+            'ink-medium': '#14325C',     // 中等墨色
+            'gold-light': '#FFD700',     // 金色
+            'gold-dark': '#D4AF37',      // 深金色
+            'cyan-light': '#2C5F8F',     // 浅青色
+          },
+          fontFamily: {
+            'serif': ['"Noto Serif SC"', 'serif'],
+            'sans': ['"Noto Sans SC"', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  
+  <!-- 自定义工具类 -->
+  <style type="text/tailwindcss">
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+  </style>
   <body>
     <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
+</head>
 </html>
+    

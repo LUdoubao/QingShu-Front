@@ -12,9 +12,13 @@
       
       <!-- 桌面端导航链接 -->
       <div class="nav-links" :class="{ 'mobile-visible': mobileMenuOpen && isMobile }">
-        <router-link to="/quotes" class="nav-link" exact-active-class="active">
+        <router-link to="/" class="nav-link" exact-active-class="active">
           <i class="iconfont icon-shouye"></i>
           首页
+        </router-link>
+        <router-link to="/quotes" class="nav-link" exact-active-class="active">
+          <i class="iconfont icon-shouye"></i>
+          发现
         </router-link>
         <router-link to="/quotes/manager" class="nav-link" active-class="active">
           <i class="iconfont icon-guanliyuan_guanliyuanrizhi"></i>
@@ -272,7 +276,7 @@ const logout = async () => {
     showUserMenu.value = false
     
     // 跳转到登录页
-    router.push('/login')
+    router.push('/')
     
   } catch (error) {
     console.error('退出登录失败:', error)

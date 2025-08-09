@@ -1,84 +1,106 @@
 <template>
-  <div class="login-container">
-    <div class="login-card">
-      <!-- 登录卡片头部 -->
-      <div class="login-header">
-        <p class="login-subtitle">欢迎来到豆包社区！</p>
-      </div>
-      
-      <!-- 登录表单主体 -->
-      <div class="login-body">
-        <!-- 密码登录表单 -->
-        <div v-if="loginMode === 'password'" class="form-wrapper">
-          <div class="form-group">
-            <svg class="input-icon" viewBox="0 0 24 24">
-              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path>
-            </svg>
-            <input 
-              v-model="username" 
-              type="text" 
-              placeholder="请输入手机号或邮箱" 
-              @focus="clearError"
-              class="input-field"
-            >
+  <!-- 遮罩层 -->
+  <div 
+    v-if="visible" 
+    class="modal-backdrop"
+    @click="handleBackdropClick"
+    :class="{ 'modal-backdrop-visible': isEntering }"
+  >
+    <!-- 弹窗容器 -->
+    <div class="modal-container" :class="{ 'modal-enter': isEntering, 'modal-leave': isLeaving }">
+      <!-- 登录卡片 -->
+      <div class="login-card">
+        <!-- 关闭按钮 -->
+        <button class="close-btn" @click="closeModal">
+          <i class="fa fa-times"></i>
+        </button>
+        
+        <!-- 登录卡片头部 -->
+        <div class="login-header">
+          <div class="w-12 h-12 mx-auto mb-4">
+            
           </div>
-          
-          <div class="form-group">
-            <svg class="input-icon" viewBox="0 0 24 24">
-              <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"></path>
-            </svg>
-            <input 
-              v-model="password" 
-              type="password" 
-              placeholder="请输入密码" 
-              @keyup.enter="login"
-              @focus="clearError"
-              class="input-field"
-            >
-          </div>
+          <h2 class="login-title text-gold-light">飞文</h2>
+          <p class="login-subtitle">欢迎回来，请登录您的账号</p>
         </div>
         
-        <!-- 登录按钮 -->
-        <button class="btn-primary" @click="login" :disabled="isLoggingIn">
-          <span v-if="isLoggingIn" class="loading">
-            <span class="loading-spinner"></span> 登录中...
-          </span>
-          <span v-else>登录</span>
-        </button>
-        
-        <!-- 错误提示 -->
-        <transition name="fade">
-          <p v-if="errorMessage" class="error-message">
-            <svg width="16" height="16" viewBox="0 0 24 24" class="error-icon">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"></path>
-            </svg>
-            {{ errorMessage }}
-          </p>
-        </transition>
-        
-        <!-- 注册按钮 -->
-        <button class="btn-secondary" @click="gotoRegister">
-          注册账号
-        </button>
+        <!-- 登录表单主体 -->
+        <div class="login-body">
+          <!-- 密码登录表单 -->
+          <div v-if="loginMode === 'password'" class="form-wrapper">
+            <div class="form-group">
+              <svg class="input-icon" viewBox="0 0 24 24">
+                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" fill="#86909c"></path>
+              </svg>
+              <input 
+                v-model="username" 
+                type="text" 
+                placeholder="请输入手机号或邮箱" 
+                @focus="clearError"
+                class="input-field"
+              >
+            </div>
+            
+            <div class="form-group">
+              <svg class="input-icon" viewBox="0 0 24 24">
+                <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" fill="#86909c"></path>
+              </svg>
+              <input 
+                v-model="password" 
+                type="password" 
+                placeholder="请输入密码" 
+                @keyup.enter="login"
+                @focus="clearError"
+                class="input-field"
+              >
+            </div>
+            
+            <div class="form-actions">
+              <a href="#" class="forgot-password hover:text-gold-light transition-colors">忘记密码?</a>
+            </div>
+          </div>
+          
+          <!-- 登录按钮 -->
+          <button class="btn-primary" @click="login" :disabled="isLoggingIn">
+            <span v-if="isLoggingIn" class="loading">
+              <span class="loading-spinner"></span> 登录中...
+            </span>
+            <span v-else>登录</span>
+          </button>
+          
+          <!-- 错误提示 -->
+          <transition name="fade">
+            <p v-if="errorMessage" class="error-message">
+              <svg width="16" height="16" viewBox="0 0 24 24" class="error-icon">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" fill="#f53f3f"></path>
+              </svg>
+              {{ errorMessage }}
+            </p>
+          </transition>
+          
+          <!-- 注册按钮 -->
+          <div class="register-section">
+            <span class="register-text">还没有账号?</span>
+            <button class="btn-secondary" @click="gotoRegister">
+              立即注册
+            </button>
+          </div>
+        </div>
       </div>
-      
-      <!-- 登录页脚 -->
     </div>
-    
-    <!-- 背景装饰元素 -->
-    <div class="decorator decorator-1"></div>
-    <div class="decorator decorator-2"></div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, watch, nextTick } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { useStore } from 'vuex'
 import axios from '@/api'
 
-const router = useRouter()
-const store = useStore()
+// 弹窗控制
+const visible = ref(false)
+const isEntering = ref(false)
+const isLeaving = ref(false)
 
 // 登录模式（密码/验证码）
 const loginMode = ref('password')
@@ -90,6 +112,58 @@ const password = ref('')
 // 状态管理
 const isLoggingIn = ref(false)
 const errorMessage = ref('')
+
+// 路由和状态管理
+const router = useRouter()
+const route = useRoute();
+const store = useStore()
+
+// 监听弹窗显示状态，添加动画
+watch(visible, (newVal) => {
+  if (newVal) {
+    isLeaving.value = false
+    // 使用nextTick确保DOM已更新
+    nextTick(() => {
+      // 触发进入动画
+      setTimeout(() => {
+        isEntering.value = true
+      }, 10)
+    })
+    // 阻止页面滚动
+    document.body.style.overflow = 'hidden'
+  } else {
+    isEntering.value = false
+    // 触发离开动画
+    isLeaving.value = true
+    // 恢复页面滚动
+    document.body.style.overflow = ''
+  }
+})
+
+// 打开弹窗
+const openModal = () => {
+  visible.value = true
+  // 重置表单
+  username.value = ''
+  password.value = ''
+  errorMessage.value = ''
+}
+
+// 关闭弹窗
+const closeModal = () => {
+  visible.value = false
+  // 清除动画状态
+  setTimeout(() => {
+    isLeaving.value = false
+  }, 300)
+}
+
+// 点击遮罩层关闭
+const handleBackdropClick = (e) => {
+  if (e.target === e.currentTarget) {
+    closeModal()
+  }
+}
 
 // 执行登录
 const login = async () => {
@@ -114,6 +188,7 @@ const login = async () => {
     const result = response.data
 
     if (result.code === 200) {
+      // 保存用户信息到store
       store.dispatch('login', {
         id: result.data.id,
         username: result.data.username,
@@ -122,23 +197,28 @@ const login = async () => {
         email: result.data.email,
         avatar: result.data.avatarUrl
       })
+      
+      // 保存到本地存储
       localStorage.setItem('token', result.data.token)
       localStorage.setItem('user', JSON.stringify(result.data))
       
+      // 设置请求头
       axios.defaults.headers.common['Authorization'] = 'Bearer ' + result.data.token
       axios.defaults.headers.common['X-User-Id'] = result.data.id
       axios.defaults.headers.common['X-User-Role'] = result.data.role
       
-      router.push('/quotes')
+      // 关闭弹窗并跳转
+      closeModal()
+      const redirectPath = route.query.redirect || '/quotes';
+      router.push(redirectPath)
     } else {
       errorMessage.value = result.msg || '登录失败'
     }
   } catch (err) {
     console.error('登录错误详情:', err)
-    if(err.response.data.errorCode !== "" && err.response.data.errorCode) {
+    if(err.response?.data?.errorCode) {
       errorMessage.value = err.response.data.message
-    }
-    else {
+    } else {
       errorMessage.value = '服务器异常，请稍后重试'
     }
   } finally {
@@ -153,102 +233,125 @@ const clearError = () => {
 
 // 跳转注册
 const gotoRegister = () => {
-  router.push('/register')
+  closeModal()
+  // 发送事件通知父组件打开注册弹窗
+  emit('showRegister')
 }
+// 定义emit事件
+const emit = defineEmits(['showRegister'])
+// 暴露方法给父组件
+defineExpose({
+  openModal,
+  closeModal
+})
 </script>
 
 <style scoped>
-/* 基础样式 */
-:root {
-  --primary-color: #1e80ff;
-  --primary-hover: #1171ee;
-  --error-color: #f53f3f;
-  --text-primary: #1d2129;
-  --text-secondary: #4e5969;
-  --text-tertiary: #86909c;
-  --border-color: #e4e6eb;
-  --bg-color: #f7f9fc;
-  --card-bg: #ffffff;
-  --shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  --transition: all 0.3s ease;
-}
-
-/* 重置默认边距和滚动条 */
-html, body {
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  height: 100%;
-}
-
-/* 布局样式 */
-.login-container {
+/* 遮罩层 */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 10, 25, 0.7);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
-  padding: 20px;
-  background-color: var(--bg-color);
-  position: relative;
-  overflow: hidden;
-  box-sizing: border-box;
+  z-index: 1000; /* 提高z-index确保在最上层 */
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none; /* 默认不可点击 */
 }
 
-.login-card {
-  background: var(--card-bg);
-  border-radius: 12px;
-  box-shadow: var(--shadow);
+/* 遮罩层可见状态 */
+.modal-backdrop-visible {
+  opacity: 1;
+  pointer-events: auto; /* 可见时可点击 */
+}
+
+/* 弹窗容器动画 */
+.modal-container {
+  transform: translateY(20px) scale(0.98);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   width: 100%;
   max-width: 420px;
-  overflow: hidden;
+  padding: 0 20px;
+  opacity: 0; /* 初始透明 */
+}
+
+/* 弹窗进入动画 */
+.modal-enter {
+  transform: translateY(0) scale(1);
+  opacity: 1; /* 显示弹窗 */
+}
+
+/* 弹窗离开动画 */
+.modal-leave {
+  transform: translateY(20px) scale(0.98);
+  opacity: 0;
+}
+
+/* 登录卡片 */
+.login-card {
+  background-color: rgba(15, 52, 96, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 215, 0, 0.15);
+  border-radius: 12px;
+  padding: 24px;
   position: relative;
-  z-index: 10;
-  animation: slideIn 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  margin: 0 auto;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
 }
 
-/* 头部样式 */
-.login-header {
-  padding: 28px 32px 20px;
-  text-align: center;
-  background: var(--card-bg);
-  border-bottom: 1px solid var(--border-color);
-}
-
-.logo {
-  color: var(--primary-color);
-  font-size: 32px;
-  font-weight: 700;
-  margin-bottom: 12px;
+/* 其他样式保持不变... */
+.close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  color: #86909c;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   display: flex;
-  justify-content: center;
   align-items: center;
-  letter-spacing: -1px;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
 
-.logo-main {
-  font-weight: 800;
+.close-btn:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #FFD700;
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.login-title {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  font-family: serif;
 }
 
 .login-subtitle {
-  color: var(--text-tertiary);
-  font-size: 30px;
-  margin-bottom: 0;
-}
-
-/* 表单主体 */
-.login-body {
-  padding: 20px 32px;
+  color: #86909c;
+  font-size: 14px;
+  margin: 0;
 }
 
 .form-wrapper {
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .form-group {
   margin-bottom: 16px;
   position: relative;
-  transition: var(--transition);
 }
 
 .input-icon {
@@ -256,43 +359,56 @@ html, body {
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--text-tertiary);
   width: 18px;
   height: 18px;
-  fill: currentColor;
-  transition: var(--transition);
-  z-index: 2;
+  transition: all 0.3s ease;
 }
 
 .input-field {
   width: 100%;
   height: 48px;
   padding: 0 20px 0 42px;
-  border: 1px solid var(--border-color);
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 215, 0, 0.2);
   border-radius: 8px;
   font-size: 15px;
+  color: #f2f3f5;
   outline: none;
-  transition: var(--transition);
-  background-color: #fafbfc;
-  position: relative;
-  z-index: 1;
+  transition: all 0.3s ease;
   box-sizing: border-box;
 }
 
+.input-field::placeholder {
+  color: #86909c;
+}
+
 .input-field:focus {
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(30, 128, 255, 0.15);
-  background-color: #fff;
+  border-color: #FFD700;
+  box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 .input-field:focus + .input-icon {
-  color: var(--primary-color);
+  fill: #FFD700;
 }
 
-/* 按钮样式 */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -8px;
+  margin-bottom: 12px;
+}
+
+.forgot-password {
+  color: #86909c;
+  font-size: 14px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
 .btn-primary {
-  background: var(--primary-color);
-  color: blue;
+  background: #FFD700;
+  color: #0F3460;
   border: none;
   border-radius: 8px;
   height: 48px;
@@ -300,87 +416,56 @@ html, body {
   font-weight: 600;
   cursor: pointer;
   width: 100%;
-  transition: var(--transition);
+  transition: all 0.3s ease;
   margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .btn-primary:hover {
-  background: var(--primary-hover);
+  background: #e6c200;
   transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.2);
 }
 
-.btn-primary:active {
-  transform: translateY(0);
+.register-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
 }
 
-.btn-primary:disabled {
-  background: #a0c6ff;
-  cursor: not-allowed;
-  transform: none;
+.register-text {
+  color: #86909c;
+  font-size: 14px;
 }
 
 .btn-secondary {
-  background: white;
-  color: var(--primary-color);
-  border: 1px solid var(--primary-color);
+  background: transparent;
+  color: #FFD700;
+  border: 1px solid #FFD700;
   border-radius: 8px;
-  height: 48px;
-  font-size: 16px;
+  height: 44px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  width: 100%;
-  margin-top: 16px;
-  transition: var(--transition);
+  padding: 0 16px;
+  transition: all 0.3s ease;
 }
 
-.btn-secondary:hover {
-  background: #f0f8ff;
-  transform: translateY(-1px);
-}
-
-.btn-secondary:active {
-  transform: translateY(0);
-}
-
-/* 错误提示 */
 .error-message {
-  color: var(--error-color);
+  color: #f53f3f;
   font-size: 14px;
   margin: 12px 0 4px;
   display: flex;
   align-items: center;
   padding: 8px 12px;
-  background-color: rgba(245, 63, 63, 0.08);
+  background-color: rgba(245, 63, 63, 0.1);
   border-radius: 6px;
 }
 
-.error-icon {
-  margin-right: 8px;
-  flex-shrink: 0;
-}
-
-/* 页脚样式 */
-.login-footer {
-  padding: 16px 32px 20px;
-  text-align: center;
-  color: var(--text-tertiary);
-  font-size: 13px;
-  background: #fafbfc;
-  border-top: 1px solid var(--border-color);
-  line-height: 1.6;
-}
-
-.footer-link {
-  color: var(--primary-color);
-  text-decoration: none;
-  transition: var(--transition);
-}
-
-.footer-link:hover {
-  text-decoration: underline;
-}
-
-/* 加载动画 */
 .loading {
   display: flex;
   align-items: center;
@@ -391,44 +476,10 @@ html, body {
 .loading-spinner {
   width: 18px;
   height: 18px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  border: 2px solid rgba(15, 52, 96, 0.3);
   border-radius: 50%;
-  border-top-color: white;
+  border-top-color: #0F3460;
   animation: spin 1s linear infinite;
-}
-
-/* 装饰元素 */
-.decorator {
-  position: absolute;
-  border-radius: 50%;
-  background: linear-gradient(135deg, rgba(30, 128, 255, 0.1) 0%, rgba(30, 128, 255, 0.05) 100%);
-  z-index: 1;
-}
-
-.decorator-1 {
-  width: 300px;
-  height: 300px;
-  top: -100px;
-  left: -100px;
-}
-
-.decorator-2 {
-  width: 200px;
-  height: 200px;
-  bottom: -50px;
-  right: -50px;
-}
-
-/* 动画效果 */
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @keyframes spin {
@@ -445,55 +496,14 @@ html, body {
   opacity: 0;
 }
 
-/* 响应式设计 */
 @media (max-width: 480px) {
-  html, body {
-    overflow: auto;
-  }
-  
-  .login-container {
-    padding: 0;
-    background: var(--card-bg);
-    min-height: 100%;
-    display: block;
-  }
-  
   .login-card {
+    height: 100vh;
     border-radius: 0;
-    min-height: 100vh;
-    max-width: none;
-    box-shadow: none;
+    padding: 40px 20px 20px;
     display: flex;
     flex-direction: column;
-  }
-  
-  .login-header {
-    padding-top: 40px;
-    flex-shrink: 0;
-  }
-  
-  .login-body {
-    padding: 24px;
-    flex-grow: 1;
-  }
-  
-  .login-footer {
-    flex-shrink: 0;
-  }
-  
-  .decorator {
-    display: none;
-  }
-  
-  .input-field {
-    height: 44px;
-    font-size: 14px;
-  }
-  
-  .btn-primary,
-  .btn-secondary {
-    height: 44px;
-    font-size: 15px;
+    justify-content: center;
   }
 }
-</style>
+</style> 
