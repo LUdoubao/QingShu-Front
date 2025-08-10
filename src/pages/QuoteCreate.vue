@@ -1,85 +1,99 @@
 <template>
   <NavBar />
-  <div class="quote-create-container">
-    <div class="quote-create-card">
-      <!-- 头部 -->
-      <div class="create-header">
-        <h2>创建新引文</h2>
-        <p>分享您喜欢的名言佳句</p>
+  <div class="min-h-screen bg-amber-50 py-12 px-4 md:px-6 lg:px-8 mt-10">
+    <!-- 信纸容器 -->
+    <div class="max-w-2xl mx-auto bg-white/90 backdrop-blur-sm rounded-lg shadow-md overflow-hidden transform transition-all duration-300 hover:shadow-lg border border-amber-100">
+      <!-- 信纸顶部装饰 -->
+      <div class="h-4 bg-gradient-to-r from-amber-100 via-amber-200 to-amber-100"></div>
+      
+      <!-- 信头 -->
+      <div class="p-6 md:p-8 border-b border-amber-100">
+        <div class="flex items-center justify-center mb-2">
+          <div class="h-px bg-amber-200 flex-grow max-w-xs"></div>
+          <h1 class="text-amber-800 font-serif text-xl md:text-2xl mx-4 text-center">执翎</h1>
+          <div class="h-px bg-amber-200 flex-grow max-w-xs"></div>
+        </div>
+        <p class="text-amber-600/80 text-center text-sm md:text-base italic">记录那些触动心灵的文字</p>
       </div>
       
       <!-- 表单主体 -->
-      <form @submit.prevent="submitForm" class="quote-form">
+      <form @submit.prevent="submitForm" class="p-6 md:p-8 space-y-6">
         <!-- 内容输入 -->
-        <div class="form-group">
-          <label for="content">引文内容 *</label>
+        <div class="space-y-2">
+          <label for="content" class="block text-amber-800 font-medium text-sm">引文内容 <span class="text-red-500">*</span></label>
           <textarea
             id="content"
             v-model="form.content"
-            placeholder="请输入引文内容..."
-            rows="4"
+            placeholder="请输入您想记录的引文内容..."
+            rows="5"
             required
+            class="w-full px-4 py-3 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all resize-y font-serif"
           ></textarea>
         </div>
         
         <!-- 作者和来源 -->
-        <div class="form-row">
-          <div class="form-group">
-            <label for="author">作者</label>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label for="author" class="block text-amber-800 font-medium text-sm">作者</label>
             <input
               id="author"
               v-model="form.author"
               type="text"
-              placeholder="请输入作者"
+              placeholder="写下作者的名字"
+              class="w-full px-4 py-2 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all"
             >
           </div>
-          <div class="form-group">
-            <label for="source">来源</label>
+          <div class="space-y-2">
+            <label for="source" class="block text-amber-800 font-medium text-sm">来源</label>
             <input
               id="source"
               v-model="form.source"
               type="text"
-              placeholder="如书籍、电影等"
+              placeholder="如书籍、文章或演讲"
+              class="w-full px-4 py-2 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all"
             >
           </div>
         </div>
         
         <!-- 是否原创选择 -->
-        <div class="form-group">
-          <label>是否为原创 *</label>
-          <div class="original-selector">
-            <label class="original-option">
+        <div class="space-y-2">
+          <label class="block text-amber-800 font-medium text-sm">是否为原创 <span class="text-red-500">*</span></label>
+          <div class="flex gap-6 pt-1">
+            <label class="inline-flex items-center cursor-pointer">
               <input
                 type="radio"
                 value="1"
                 v-model="form.original"
                 required
+                class="w-4 h-4 text-amber-600 focus:ring-amber-200 border-amber-300"
               >
-              <span class="option-text">原创</span>
+              <span class="ml-2 text-gray-700">原创</span>
             </label>
-            <label class="original-option">
+            <label class="inline-flex items-center cursor-pointer">
               <input
                 type="radio"
                 value="0"
                 v-model="form.original"
                 required
+                class="w-4 h-4 text-amber-600 focus:ring-amber-200 border-amber-300"
               >
-              <span class="option-text">非原创</span>
+              <span class="ml-2 text-gray-700">非原创</span>
             </label>
           </div>
-          <p class="original-hint">
+          <p class="text-xs text-amber-600/70 mt-1 italic">
             原创内容可设置更精细的分享权限控制，非原创内容默认公开分享
           </p>
         </div>
         
         <!-- 分类选择 -->
-        <div class="form-group">
-          <label>分类 *</label>
-          <div class="select-with-create">
+        <div class="space-y-2">
+          <label class="block text-amber-800 font-medium text-sm">分类 <span class="text-red-500">*</span></label>
+          <div class="space-y-3">
             <select 
               v-model="form.categoryId"
               required
               @change="resetNewCategory"
+              class="w-full px-4 py-2 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all  bg-no-repeat bg-right bg-center pr-8"
             >
               <option value="" disabled>选择分类</option>
               <option 
@@ -89,7 +103,7 @@
               >
                 {{ category.name }}
               </option>
-              <option value="new">+ 新建分类</option>
+              
             </select>
             <input
               v-if="showNewCategoryInput"
@@ -97,76 +111,92 @@
               type="text"
               placeholder="输入新分类名称"
               required
-              class="create-input"
+              class="w-full px-4 py-2 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all"
             >
           </div>
         </div>
         
         <!-- 标签选择 -->
-        <div class="form-group">
-          <label>标签</label>
-          <div class="tags-selector">
-            <div class="selected-tags">
+        <div class="space-y-2">
+          <label class="block text-amber-800 font-medium text-sm">标签</label>
+          <div class="space-y-3">
+            <!-- 已选标签 -->
+            <div class="flex flex-wrap gap-2 min-h-[40px]">
               <span 
                 v-for="tagId in form.tagIds" 
                 :key="tagId"
-                class="tag-pill"
+                class="inline-flex items-center px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-xs"
               >
                 {{ getTagName(tagId) }}
-                <span @click="removeTag(tagId)" class="remove-tag">×</span>
+                <span @click="removeTag(tagId)" class="ml-2 cursor-pointer hover:text-red-500 transition-colors">×</span>
               </span>
             </div>
-            <div class="tag-input-container">
+            
+            <!-- 标签输入 -->
+            <div class="relative">
               <input
                 v-model="tagSearch"
                 type="text"
                 placeholder="搜索或创建标签..."
                 @input="filterTags"
                 @keydown.enter.prevent="handleTagInput"
+                class="w-full px-4 py-2 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all pr-24"
               >
               <button 
                 v-if="tagSearch && !filteredTags.some(t => t.name === tagSearch)"
                 type="button"
-                class="add-tag-btn"
+                class="absolute right-2 top-1/2 -translate-y-1/2 bg-amber-600 hover:bg-amber-700 text-white text-xs px-3 py-1 rounded-full transition-colors"
                 @click="createTag"
               >
                 添加
               </button>
             </div>
-            <div v-if="filteredTags.length > 0" class="tag-options">
+            
+            <!-- 标签选项 -->
+            <div v-if="filteredTags.length > 0" class="flex flex-wrap gap-2 max-h-40 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-amber-200">
               <div 
                 v-for="tag in filteredTags" 
                 :key="tag.id"
-                class="tag-option"
-                :class="{ selected: form.tagIds.includes(tag.id) }"
+                class="px-3 py-1.5 rounded-full text-sm cursor-pointer transition-all hover:bg-amber-100/50 hover:text-amber-700 border border-amber-100"
+                :class="{ 
+                  'bg-amber-100 text-amber-800': form.tagIds.includes(tag.id) 
+                }"
                 @click="toggleTag(tag.id)"
               >
                 {{ tag.name }}
-                <span v-if="form.tagIds.includes(tag.id)" class="checkmark">✓</span>
+                <span v-if="form.tagIds.includes(tag.id)" class="ml-1">✓</span>
               </div>
             </div>
           </div>
         </div>
         
         <!-- 表单操作 -->
-        <div class="form-actions">
+        <div class="flex justify-end gap-4 pt-4 border-t border-amber-100 mt-4">
           <button 
             type="button" 
-            class="btn-cancel"
+            class="px-5 py-2 border border-amber-200 text-amber-700 rounded-md hover:bg-amber-50 transition-colors"
             @click="cancelCreate"
           >
             取消
           </button>
           <button 
             type="submit" 
-            class="btn-submit"
+            class="px-5 py-2 bg-amber-600 text-white rounded-md hover:bg-amber-700 transition-colors flex items-center gap-2"
             :disabled="isSubmitting"
           >
-            <span v-if="isSubmitting" class="loading-spinner"></span>
+            <span v-if="isSubmitting" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
             {{ isSubmitting ? '提交中...' : '创建引文' }}
           </button>
         </div>
       </form>
+      
+      <!-- 信纸底部装饰 -->
+      <div class="h-4 bg-gradient-to-r from-amber-100 via-amber-200 to-amber-100"></div>
+    </div>
+    
+    <!-- 装饰元素 - 增加书信感 -->
+    <div class="max-w-2xl mx-auto mt-8 text-center text-amber-700 text-sm italic">
+      <p>写下那些值得被记住的话语</p>
     </div>
   </div>
 </template>
@@ -179,7 +209,7 @@ import axios from '@/api'
 
 const router = useRouter()
 
-// 表单数据 - 增加original字段
+// 表单数据
 const form = ref({
   content: '',
   author: '',
@@ -299,7 +329,6 @@ const createTag = async () => {
     const response = await axios.post('/tag/create', { name: tagSearch.value })
     if (response.data.code === 200) {
       const newTag = response.data.data
-      console.log(newTag)
       tags.value.push(newTag)
       form.value.tagIds.push(newTag.id)
       tagSearch.value = ''
@@ -331,7 +360,7 @@ const createCategory = async () => {
   }
 }
 
-// 表单提交 - 包含original参数
+// 表单提交
 const submitForm = async () => {
   if (isSubmitting.value) return
   isSubmitting.value = true
@@ -345,7 +374,7 @@ const submitForm = async () => {
         return
       }
     }
-    // 提交引文，包含original参数
+    // 提交引文
     const response = await axios.post('/quote/create', {
       content: form.value.content,
       author: form.value.author,
@@ -370,362 +399,4 @@ const cancelCreate = () => {
   router.go(-1)
 }
 </script>
-
-<style scoped>
-/* 调整容器padding以适配导航栏 */
-.quote-create-container {
-  padding-top: 80px; /* 给导航栏留出空间 */
-  min-height: calc(100vh - 80px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 24px;
-  background: linear-gradient(135deg, #f7f9fc 0%, #e6ecf0 100%);
-}
-
-.quote-create-card {
-  background: white;
-  border-radius: 12px;
-  width: 100%;
-  max-width: 700px;
-  padding: 32px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  animation: slideIn 0.3s ease-out;
-}
-
-.create-header {
-  margin-bottom: 24px;
-  text-align: center;
-}
-
-.create-header h2 {
-  font-size: 24px;
-  font-weight: 600;
-  color: #1d2129;
-  margin-bottom: 8px;
-}
-
-.create-header p {
-  color: #86909c;
-  font-size: 14px;
-}
-
-/* 表单样式 */
-.quote-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.form-group label {
-  font-size: 14px;
-  font-weight: 500;
-  color: #4e5969;
-}
-
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-textarea,
-input,
-select {
-  width: 100%;
-  padding: 12px 16px;
-  border: 1px solid #e4e6eb;
-  border-radius: 6px;
-  font-size: 14px;
-  transition: all 0.2s;
-  box-sizing: border-box;
-}
-
-textarea:focus,
-input:focus,
-select:focus {
-  border-color: #1e80ff;
-  box-shadow: 0 0 0 2px rgba(30, 128, 255, 0.1);
-  outline: none;
-}
-
-textarea {
-  resize: vertical;
-  min-height: 100px;
-}
-
-/* 是否原创选择器样式 */
-.original-selector {
-  display: flex;
-  gap: 20px;
-  margin-top: 8px;
-}
-
-.original-option {
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-}
-
-.original-option input {
-  width: auto;
-  margin-right: 8px;
-}
-
-.option-text {
-  font-size: 14px;
-  color: #1d2129;
-}
-
-.original-hint {
-  margin: 8px 0 0 0;
-  font-size: 12px;
-  color: #86909c;
-  line-height: 1.5;
-}
-
-/* 分类选择 */
-.select-with-create {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.create-input {
-  margin-top: 8px;
-}
-
-/* 标签选择器 */
-.tags-selector {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.selected-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  min-height: 32px;
-}
-
-.tag-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 12px;
-  background: rgba(30, 128, 255, 0.1);
-  color: #1e80ff;
-  border-radius: 50px;
-  font-size: 13px;
-}
-
-.remove-tag {
-  margin-left: 6px;
-  cursor: pointer;
-  font-weight: bold;
-  transition: color 0.2s;
-}
-
-.remove-tag:hover {
-  color: #f53f3f;
-}
-
-.tag-input-container {
-  position: relative;
-  display: flex;
-}
-
-.tag-input-container input {
-  padding-right: 70px;
-  flex: 1;
-}
-
-.add-tag-btn {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: #1e80ff;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  padding: 4px 10px;
-  font-size: 12px;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.add-tag-btn:hover {
-  background: #1171ee;
-}
-
-.tag-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.tag-option {
-  padding: 6px 14px;
-  background: #f7f8fa;
-  border-radius: 4px;
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.2s;
-  border: 1px solid #ebeef5;
-}
-
-.tag-option:hover {
-  background: #ecf5ff;
-  border-color: #d9ecff;
-}
-
-.tag-option.selected {
-  background: #1e80ff;
-  color: white;
-  border-color: #1e80ff;
-}
-
-.checkmark {
-  margin-left: 6px;
-  font-weight: bold;
-}
-
-/* 表单操作按钮 */
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 16px;
-  margin-top: 24px;
-  padding-top: 24px;
-  border-top: 1px solid #f1f4f9;
-}
-
-.btn-cancel,
-.btn-submit {
-  padding: 10px 24px;
-  border-radius: 6px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-size: 14px;
-}
-
-.btn-cancel {
-  background: white;
-  border: 1px solid #e5e6eb;
-  color: #4e5969;
-}
-
-.btn-cancel:hover {
-  background: #f7f8fa;
-}
-
-.btn-submit {
-  background: #1e80ff;
-  border: none;
-  color: white;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.btn-submit:hover:not(:disabled) {
-  background: #1171ee;
-}
-
-.btn-submit:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
-.loading-spinner {
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top-color: white;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-/* 动画 */
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .quote-create-container {
-    padding: 16px;
-  }
-  
-  .quote-create-card {
-    padding: 24px;
-  }
-  
-  .form-row {
-    grid-template-columns: 1fr;
-  }
-  
-  .form-actions {
-    flex-direction: column;
-  }
-  
-  .btn-cancel,
-  .btn-submit {
-    width: 100%;
-  }
-  
-  .tag-input-container {
-    flex-direction: column;
-  }
-  
-  .add-tag-btn {
-    position: relative;
-    margin-top: 8px;
-    width: 100%;
-    transform: none;
-    top: auto;
-    right: auto;
-  }
-}
-
-@media (max-width: 480px) {
-  .quote-create-card {
-    padding: 16px;
-  }
-  
-  .create-header h2 {
-    font-size: 20px;
-  }
-  
-  .form-group label {
-    font-size: 13px;
-  }
-  
-  textarea,
-  input,
-  select {
-    padding: 10px 12px;
-    font-size: 13px;
-  }
-}
-</style>
+    

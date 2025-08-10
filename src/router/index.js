@@ -164,4 +164,20 @@ router.beforeEach(async (to, from, next) => {
   // 4. 默认放行
   next()
 })
+// 路由配置中添加全局后置守卫
+router.afterEach((to, from) => {
+  // 当跳转到quotes页面时
+  if (to.path === '/quotes') {
+    // 确保页面加载后重置滚动相关样式
+    setTimeout(() => {
+      // 重置body的overflow属性
+      document.body.style.overflow = 'auto';
+      // 重置html的overflow属性
+      document.documentElement.style.overflow = 'auto';
+      // 触发一次滚动事件刷新
+      window.dispatchEvent(new Event('scroll'));
+    }, 0);
+  }
+});
+
 export default router

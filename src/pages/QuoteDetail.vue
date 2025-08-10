@@ -1,368 +1,403 @@
 <template>
   <div>
     <NavBar />
-  <div class="quote-detail-container">
-    <div class="back-container">
-      <button class="back-btn" @click="goBack">
-        <i class="iconfont icon-fanhui"></i>
-        返回引文列表
-      </button>
-    </div>
-    
-    <!-- 引文详情卡片 -->
-    <div class="quote-card" v-if="quote">
-      <div class="quote-header">
-        <div class="category-pill">{{ quote.categoryName }}</div>
-        <div class="created-time">
-          {{ formatDateTime(quote.createdTime) }}
-        </div>
-      </div>
-      
-      <div class="quote-content">"{{ quote.content }}"</div>
-      
-      <div class="quote-author">
-        - {{ quote.author || '佚名' }}
-        <span v-if="quote.source" class="quote-source">《{{ quote.source }}》</span>
-      </div>
-      
-      <div class="quote-tags">
-        <span 
-          v-for="tag in quote.tags" 
-          :key="tag.id" 
-          class="quote-tag"
-          @click="showRelatedByTag(tag.id)"
+    <div class="max-w-4xl bg-amber-50 mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-16">
+      <!-- 返回按钮 -->
+      <div class="mb-6">
+        <button 
+          class="flex items-center gap-2 px-4 py-2 bg-amber-50 text-amber-800 rounded-md hover:bg-amber-100 transition-colors"
+          @click="goBack"
         >
-          {{ tag.name }}
-        </span>
+          <i class="iconfont icon-fanhui"></i>
+          返回引文列表
+        </button>
       </div>
       
-      <div class="quote-meta">
-        <div class="quote-stats">
-          <!-- 点赞按钮 -->
-          <button 
-            class="action-btn like-btn"
-            :class="{ liked: quote.isLiked }"
-            @click.stop="toggleLike"
-          >
-            <span class="btn-icon">
+      <!-- 引文详情卡片 -->
+      <div class="bg-white rounded-xl shadow-sm border border-amber-100 overflow-hidden mb-6" v-if="quote">
+        <div class="p-6 sm:p-8">
+          <!-- 分类和时间 -->
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3">
+            <span class="bg-amber-50 text-amber-700 px-4 py-1.5 rounded-full text-sm font-medium">
+              {{ quote.categoryName }}
+            </span>
+            <span class="text-gray-500 text-sm">
+              {{ formatDateTime(quote.createdTime) }}
+            </span>
+          </div>
+          
+          <!-- 引文内容 -->
+          <div class="text-xl sm:text-2xl font-serif text-gray-800 italic text-center py-4 px-4 mb-6 border-y border-amber-50">
+            "{{ quote.content }}"
+          </div>
+          
+          <!-- 作者和来源 -->
+          <div class="text-right text-gray-600 mb-6">
+            <span class="block text-lg">- {{ quote.author || '佚名' }}</span>
+            <span v-if="quote.source" class="text-gray-500 text-sm italic">《{{ quote.source }}》</span>
+          </div>
+          
+          <!-- 标签 -->
+          <div class="flex flex-wrap gap-2 mb-8">
+            <span 
+              v-for="tag in quote.tags" 
+              :key="tag.id" 
+              class="px-3 py-1.5 bg-amber-50 text-amber-700 rounded-full text-sm cursor-pointer hover:bg-amber-100 transition-colors"
+              @click="showRelatedByTag(tag.id)"
+            >
+              {{ tag.name }}
+            </span>
+          </div>
+          
+          <!-- 操作按钮 -->
+          <div class="flex justify-center gap-6 pt-4 border-t border-amber-50">
+            <!-- 点赞按钮 -->
+            <button 
+              class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-amber-50 transition-colors"
+              :class="{ 'text-red-500': quote.isLiked }"
+              @click.stop="toggleLike"
+            >
               <i v-if="!quote.isLiked" class="iconfont icon-icon"></i>
               <i v-else class="iconfont icon-icon fill-red"></i>
-            </span>
-            <span>{{ quote.likeCount || 0 }}</span>
-          </button>
-          
-          <!-- 收藏按钮 -->
-          <button 
-            class="action-btn favorite-btn"
-            :class="[quote.isFavorited ? 'favorited' : '', folderLoading ? 'loading' : '']"
-            @click.stop.prevent="handleFavoriteClick"
-            title="收藏"
-          >
-            <span class="btn-icon">
+              <span>{{ quote.likeCount || 0 }}</span>
+            </button>
+            
+            <!-- 收藏按钮 -->
+            <button 
+              class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-amber-50 transition-colors"
+              :class="{ 'text-amber-500': quote.isFavorited }"
+              @click.stop.prevent="handleFavoriteClick"
+              title="收藏"
+            >
               <i v-if="!quote.isFavorited" class="iconfont icon-shoucang"></i>
               <i v-else class="iconfont icon-shoucang1"></i>
-            </span>
-            <span v-if="!folderLoading">{{ quote.favoriteCount || 0 }}</span>
-            <i v-else class="iconfont icon-jiazai animate-spin"></i>
-          </button>
-          
-          <!-- 浏览量组件（核心修改点） -->
-          <div class="stat-item">
-            <ViewCount 
-              :contentId="quote.id" 
-              :fromList="false" 
-              :author="isAuthor" 
-            />
-          </div>
-          
-          <div class="stat-item" @click="switchToComments">
-            <i class="iconfont icon-pinglun"></i>
-            <span>{{ totalCommentCount || 0 }}</span>
-          </div>
-          <!-- 分享按钮 -->
-          <button 
-            class="action-btn share-btn"
-            @click.stop="showShareModal = true"
-            title="分享"
-          >
-            <span class="btn-icon">
+              <span v-if="!folderLoading">{{ quote.favoriteCount || 0 }}</span>
+              <i v-else class="iconfont icon-jiazai animate-spin"></i>
+            </button>
+            
+            <!-- 浏览量组件 -->
+            <div class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-amber-50 transition-colors cursor-pointer">
+              <ViewCount 
+                :contentId="quote.id" 
+                :fromList="false" 
+                :author="isAuthor" 
+              />
+            </div>
+            
+            <!-- 评论按钮 -->
+            <div class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-amber-50 transition-colors cursor-pointer" @click="switchToComments">
+              <i class="iconfont icon-pinglun"></i>
+              <span>{{ totalCommentCount || 0 }}</span>
+            </div>
+            
+            <!-- 分享按钮 -->
+            <button 
+              class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-amber-50 transition-colors"
+              @click.stop="showShareModal = true"
+              title="分享"
+            >
               <i class="iconfont icon-a-xianxingfenxiang"></i>
-            </span>
-            <span>分享</span>
-          </button>
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 引文拓展区域 -->
+      <div class="bg-white rounded-xl shadow-sm border border-amber-100 overflow-hidden">
+        <!-- 拓展区域标题和标签页 -->
+        <div class="p-6 border-b border-amber-50">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <h3 class="text-lg font-medium text-amber-800 flex items-center">
+              <div class="w-1 h-5 bg-amber-500 rounded-full mr-2"></div>
+              引文拓展
+            </h3>
+            <div class="flex flex-wrap gap-2">
+              <button 
+                v-for="tab in extensionTabs" 
+                :key="tab.id"
+                class="px-4 py-2 text-sm rounded-md transition-colors"
+                :class="{ 
+                  'bg-amber-100 text-amber-800': activeTab === tab.id,
+                  'bg-amber-50 text-amber-700 hover:bg-amber-100': activeTab !== tab.id
+                }"
+                @click="changeTab(tab.id)"
+              >
+                {{ tab.name }}
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 空状态 -->
+        <div v-if="extensions.length === 0 && aiError" class="py-16 flex flex-col items-center justify-center text-gray-500">
+          <i class="iconfont icon-kongshuju text-4xl mb-4 text-amber-200"></i>
+          <p class="mb-1">暂无拓展内容</p>
+          <p class="text-sm text-gray-400">相关内容将在此处展示</p>
+        </div>
+        
+        <!-- 内容区域 -->
+        <div v-else class="p-6">
+          <!-- 相关内容区域 -->
+          <div v-show="activeTab === 'related'" class="space-y-4">
+            <!-- 相关内容将在这里显示 -->
+            <div class="py-16 flex flex-col items-center justify-center text-gray-500" v-if="relatedQuotes.length === 0">
+              <i class="iconfont icon-kongshuju text-4xl mb-4 text-amber-200"></i>
+              <p>暂无相关内容</p>
+            </div>
+          </div>
+          
+          <!-- 背景信息区域 -->
+          <div v-show="activeTab === 'context'" class="space-y-4">
+            <div class="py-16 flex flex-col items-center justify-center text-gray-500">
+              <i class="iconfont icon-kongshuju text-4xl mb-4 text-amber-200"></i>
+              <p>暂无背景信息</p>
+            </div>
+          </div>
+          
+          <!-- 评论区域 -->
+          <div v-show="activeTab === 'comments'" class="space-y-6">
+            <!-- 评论输入框 -->
+            <div class="bg-amber-50 p-4 rounded-lg">
+              <textarea 
+                v-model="newComment" 
+                placeholder="发表你的评论..." 
+                rows="3"
+                maxlength="500"
+                class="w-full bg-white border border-amber-100 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent resize-none"
+              ></textarea>
+              <div class="flex justify-between items-center mt-3">
+                <span class="text-xs text-gray-500">{{ newComment.length }}/500</span>
+                <button 
+                  class="px-4 py-2 bg-amber-100 text-amber-800 rounded-md hover:bg-amber-200 transition-colors text-sm font-medium"
+                  :disabled="submittingComment || !newComment.trim()"
+                  @click="submitComment"
+                >
+                  {{ submittingComment ? '发布中...' : '发表评论' }}
+                </button>
+              </div>
+            </div>
+
+            <!-- 评论列表 -->
+            <div v-if="comments.length > 0" class="space-y-5">
+              <div 
+                class="border border-amber-100 rounded-lg p-5 hover:shadow-sm transition-shadow" 
+                v-for="comment in comments" 
+                :key="comment.commentId"
+              >
+                <div class="flex justify-between items-start mb-3">
+                  <div class="flex items-center gap-3">
+                    <img 
+                      :src="comment.user.avatarUrl || defaultAvatar" 
+                      alt="用户头像" 
+                      class="w-10 h-10 rounded-full object-cover"
+                    >
+                    <div>
+                      <div class="font-medium text-gray-800">{{ comment.user.nickname || '匿名用户' }}</div>
+                      <div class="text-xs text-gray-500">{{ formatDateTime(comment.createdTime) }}</div>
+                    </div>
+                  </div>
+                  
+                </div>
+                
+                <div class="text-gray-700 mb-4">
+                  {{ comment.content }}
+                </div>
+                
+                <div class="flex gap-4 text-sm">
+                  <button 
+                    class="flex items-center gap-1.5 text-gray-500 hover:text-red-500 transition-colors"
+                    :class="{ 'text-red-500': comment.like }"
+                    @click.stop="toggleCommentLike(comment.commentId)"
+                  >
+                    <i v-if="!comment.like" class="iconfont icon-icon"></i>
+                    <i v-else class="iconfont icon-icon fill-red"></i>
+                    <span>{{ comment.likeCount || 0 }}</span>
+                  </button>
+                  
+                  <button 
+                    class="flex items-center gap-1.5 text-gray-500 hover:text-amber-600 transition-colors"
+                    @click.stop="toggleReplyBox(comment.commentId)"
+                  >
+                    <i class="iconfont icon-icon_reply"></i>
+                    <span>回复</span>
+                  </button>
+                </div>
+                
+                <!-- 回复输入框 -->
+                <div 
+                  class="mt-4 pt-4 border-t border-amber-50" 
+                  v-if="showReplyBox === comment.commentId"
+                >
+                  <textarea 
+                    v-model="replyContent[comment.commentId]" 
+                    :placeholder="`回复 @${comment.user.nickname || '匿名用户'}...`" 
+                    rows="2"
+                    maxlength="300"
+                    class="w-full bg-white border border-amber-100 rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent resize-none"
+                  ></textarea>
+                  <div class="flex justify-between items-center mt-2">
+                    <span class="text-xs text-gray-500">{{ (replyContent[comment.commentId] || '').length }}/300</span>
+                    <div class="flex gap-2">
+                      <button 
+                        class="px-3 py-1 text-sm border border-amber-200 text-amber-700 rounded-md hover:bg-amber-50 transition-colors"
+                        @click.stop="toggleReplyBox(null)"
+                      >
+                        取消
+                      </button>
+                      <button 
+                        class="px-3 py-1 text-sm bg-amber-100 text-amber-800 rounded-md hover:bg-amber-200 transition-colors"
+                        :disabled="submittingReply[comment.commentId] || !(replyContent[comment.commentId]?.trim())"
+                        @click.stop="submitReply(comment.commentId, comment.postId, comment.userId)"
+                      >
+                        {{ submittingReply[comment.commentId] ? '回复中...' : '回复' }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- 回复列表 -->
+                <div class="mt-4 space-y-4" v-if="comment.replyList && comment.replyList.length > 0">
+                  <div 
+                    class="bg-amber-50 p-3 rounded-md" 
+                    v-for="reply in comment.replyList" 
+                    :key="reply.replyId"
+                  >
+                    <div class="flex gap-2">
+                      <img 
+                        :src="reply.user.avatarUrl || defaultAvatar" 
+                        alt="用户头像" 
+                        class="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                      >
+                      <div class="flex-1">
+                        <div class="flex flex-wrap gap-2 items-center mb-1">
+                          <span class="font-medium text-gray-800 text-sm">{{ reply.user.nickname || '匿名用户' }}</span>
+                          <span class="text-xs text-gray-500">{{ formatDateTime(reply.createdTime) }}</span>
+                          <!-- <div v-if="isCurrentUser(reply.userId)" class="ml-auto">
+                            <button 
+                              class="text-gray-400 hover:text-red-500 text-xs transition-colors"
+                              @click.stop="deleteReply(comment.commentId, reply.replyId)"
+                            >
+                              <i class="iconfont icon-shanchu"></i>
+                            </button>
+                          </div> -->
+                        </div>
+                        <div class="text-gray-700 text-sm mb-2">
+                          <span v-if="reply.repliedNickname" class="text-amber-600">
+                            回复 @{{ reply.repliedNickname }}：
+                          </span>
+                          {{ reply.content }}
+                        </div>
+                        <div class="flex gap-4 text-xs">
+                          <button 
+                            class="flex items-center gap-1 text-gray-500 hover:text-red-500 transition-colors"
+                            :class="{ 'text-red-500': reply.liked }"
+                            @click.stop="toggleReplyLike(reply.replyId)"
+                          >
+                            <i v-if="!reply.liked" class="iconfont icon-icon"></i>
+                            <i v-else class="iconfont icon-icon fill-red"></i>
+                            <span>{{ reply.likeCount || 0 }}</span>
+                          </button>
+                          
+                          <button 
+                            class="flex items-center gap-1 text-gray-500 hover:text-amber-600 transition-colors"
+                            @click.stop="replyToReply(comment.commentId, reply)"
+                          >
+                            <i class="iconfont icon-icon_reply"></i>
+                            <span>回复</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <button 
+                    v-if="comment.replyCount > comment.replyList.length"
+                    class="text-amber-600 text-sm hover:underline w-full text-center py-2"
+                    @click="loadMoreReplies(comment.commentId)"
+                  >
+                    查看更多回复 ({{ comment.replyCount - comment.replyList.length }})
+                  </button>
+                </div>
+              </div>
+
+              <!-- 加载更多评论 -->
+              <div v-if="hasMoreComments" class="text-center py-4">
+                <button 
+                  class="px-6 py-2 border border-amber-200 text-amber-700 rounded-md hover:bg-amber-50 transition-colors text-sm"
+                  @click="loadMoreComments"
+                  :disabled="loadingMoreComments"
+                >
+                  {{ loadingMoreComments ? '加载中...' : '加载更多评论' }}
+                </button>
+              </div>
+            </div>
+
+            <div v-else class="py-16 flex flex-col items-center justify-center text-gray-500">
+              <i class="iconfont icon-kongshuju text-4xl mb-4 text-amber-200"></i>
+              <p>暂无评论，快来抢沙发吧~</p>
+            </div>
+          </div>
+          
+          <!-- AI解读区域 -->
+          <div v-show="activeTab === 'ai'">
+            <div class="bg-amber-50 rounded-lg p-6">
+              <div v-if="aiLoading" class="flex flex-col items-center justify-center py-10">
+                <div class="w-10 h-10 border-4 border-amber-200 border-t-amber-600 rounded-full animate-spin mb-4"></div>
+                <p class="text-gray-500">AI正在思考中，请稍候...</p>
+              </div>
+              
+              <div v-else-if="aiError" class="flex flex-col items-center justify-center py-10 text-center">
+                <i class="iconfont icon-cuowu text-4xl mb-4 text-red-400"></i>
+                <p class="text-gray-600 mb-4">获取AI解读失败</p>
+                <button 
+                  class="px-4 py-2 bg-amber-100 text-amber-800 rounded-md hover:bg-amber-200 transition-colors text-sm"
+                  @click="fetchAIAnalysis"
+                >
+                  重试
+                </button>
+              </div>
+              
+              <div v-else>
+                <div class="flex items-center gap-3 mb-6">
+                  <i class="iconfont icon-zhinengsuanfa text-amber-500 text-xl"></i>
+                  <h4 class="text-lg font-medium text-amber-800">AI解读</h4>
+                </div>
+                <div class="bg-white p-5 rounded-md border border-amber-100 markdown-content" :key="renderKey" v-html="renderedMarkdown"></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
     
-    <!-- 引文拓展区域 -->
-    <div class="quote-extension">
-      <div class="extension-header">
-        <h3>引文拓展</h3>
-        <div class="extension-tabs">
-          <button 
-            v-for="tab in extensionTabs" 
-            :key="tab.id"
-            :class="{ active: activeTab === tab.id }"
-            @click="changeTab(tab.id)"
-          >
-            {{ tab.name }}
-          </button>
-        </div>
-      </div>
-      
-      <div v-if="extensions.length === 0 && aiError" class="empty-extension">
-        <i class="iconfont icon-kongshuju"></i>
-        <p>暂无拓展内容</p>
-        <p class="hint">相关内容将在此处展示</p>
-      </div>
-      
-      <div v-else>
-        <div v-show="activeTab === 'related'" class="extension-content">
-          <!-- 相关内容区域 -->
-        </div>
-        
-        <!-- 背景信息标签页 -->
-        <div v-show="activeTab === 'context'" class="extension-content">
-          <!-- 背景信息区域 -->
-        </div>
-        
-        <!-- 评论标签页 -->
-        <div v-show="activeTab === 'comments'" class="extension-content comments-section">
-          <!-- 评论输入框 -->
-          <div class="comment-input">
-            <textarea 
-              v-model="newComment" 
-              placeholder="发表你的评论..." 
-              rows="3"
-              maxlength="500"
-            ></textarea>
-            <div class="comment-input-footer">
-              <span class="char-count">{{ newComment.length }}/500</span>
-              <button 
-                class="comment-submit-btn"
-                :disabled="submittingComment || !newComment.trim()"
-                @click="submitComment"
-              >
-                {{ submittingComment ? '发布中...' : '发表评论' }}
-              </button>
-            </div>
-          </div>
-
-          <!-- 评论列表 -->
-          <div class="comment-list" v-if="comments.length > 0">
-            <div 
-              class="comment-item" 
-              v-for="comment in comments" 
-              :key="comment.commentId"
-            >
-              <div class="comment-header">
-                <img 
-                  :src="comment.user.avatarUrl || defaultAvatar" 
-                  alt="用户头像" 
-                  class="comment-avatar"
-                >
-                <div class="comment-user-info">
-                  <div class="comment-username">{{ comment.user.nickname || '匿名用户' }}</div>
-                  <div class="comment-time">{{ formatDateTime(comment.createdTime) }}</div>
-                </div>
-                <!-- <div v-if="isCurrentUser(comment.userId)" class="comment-actions">
-                  <button 
-                    class="delete-comment-btn"
-                    @click.stop="deleteComment(comment.commentId)"
-                  >
-                    <i class="iconfont icon-shanchu"></i>
-                  </button>
-                </div> -->
-              </div>
-              
-              <div class="comment-content">{{ comment.content }}</div>
-              
-              <div class="comment-actions-bar">
-                <button 
-                  class="comment-action-btn like-comment"
-                  :class="{ liked: comment.like }"
-                  @click.stop="toggleCommentLike(comment.commentId)"
-                >
-                  <i v-if="!comment.like" class="iconfont icon-icon"></i>
-                  <i v-else class="iconfont icon-icon fill-red"></i>
-                  <span>{{ comment.likeCount || 0 }}</span>
-                </button>
-                
-                <button 
-                  class="comment-action-btn reply-comment"
-                  @click.stop="toggleReplyBox(comment.commentId)"
-                >
-                  <i class="iconfont icon-icon_reply"></i>
-                  <span>回复</span>
-                </button>
-              </div>
-              
-              <!-- 回复输入框 -->
-              <div 
-                class="reply-input-container" 
-                v-if="showReplyBox === comment.commentId"
-              >
-                <textarea 
-                  v-model="replyContent[comment.commentId]" 
-                  :placeholder="`回复 @${comment.user.nickname || '匿名用户'}...`" 
-                  rows="2"
-                  maxlength="300"
-                ></textarea>
-                <div class="reply-input-footer">
-                  <span class="reply-char-count">{{ (replyContent[comment.commentId] || '').length }}/300</span>
-                  <div class="reply-buttons">
-                    <button 
-                      class="cancel-reply-btn"
-                      @click.stop="toggleReplyBox(null)"
-                    >
-                      取消
-                    </button>
-                    <button 
-                      class="submit-reply-btn"
-                      :disabled="submittingReply[comment.commentId] || !(replyContent[comment.commentId]?.trim())"
-                      @click.stop="submitReply(comment.commentId, comment.postId, comment.userId)"
-                    >
-                      {{ submittingReply[comment.commentId] ? '回复中...' : '回复' }}
-                    </button>
-                  </div>
-                </div>
-              </div>
-              
-              <!-- 回复列表 -->
-              <div class="reply-list" v-if="comment.replyList && comment.replyList.length > 0">
-                <div 
-                  class="reply-item" 
-                  v-for="reply in comment.replyList" 
-                  :key="reply.replyId"
-                >
-                  <img 
-                    :src="reply.user.avatarUrl || defaultAvatar" 
-                    alt="用户头像" 
-                    class="reply-avatar"
-                  >
-                  <div class="reply-content-wrapper">
-                    <div class="reply-header">
-                      <span class="reply-username">{{ reply.user.nickname || '匿名用户' }}</span>
-                      <span class="reply-time">{{ formatDateTime(reply.createdTime) }}</span>
-                      <!-- <div v-if="isCurrentUser(reply.userId)" class="reply-actions">
-                        <button 
-                          class="delete-reply-btn"
-                          @click.stop="deleteReply(comment.commentId, reply.replyId)"
-                        >
-                          <i class="iconfont icon-shanchu"></i>
-                        </button>
-                      </div> -->
-                    </div>
-                    <div class="reply-content">
-                      <!-- reply.parentUserId &&  -->
-                      <span v-if="reply.repliedNickname">
-                        回复 <span class="reply-target">@{{ reply.repliedNickname }}</span>：
-                      </span>
-                      {{ reply.content }}
-                    </div>
-                    <div class="reply-actions-bar">
-                      <button 
-                        class="reply-action-btn like-reply"
-                        :class="{ liked: reply.liked }"
-                        @click.stop="toggleReplyLike(reply.replyId)"
-                      >
-                        <i v-if="!reply.liked" class="iconfont icon-icon"></i>
-                        <i v-else class="iconfont icon-icon fill-red"></i>
-                        <span>{{ reply.likeCount || 0 }}</span>
-                      </button>
-                      
-                      <button 
-                        class="reply-action-btn reply-to-reply"
-                        @click.stop="replyToReply(comment.commentId, reply)"
-                      >
-                        <i class="iconfont icon-icon_reply"></i>
-                        <span>回复</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                
-                <button 
-                  v-if="comment.replyCount > comment.replyList.length"
-                  class="load-more-replies"
-                  @click="loadMoreReplies(comment.commentId)"
-                >
-                  查看更多回复 ({{ comment.replyCount - comment.replyList.length }})
-                </button>
-              </div>
-            </div>
-
-            <!-- 分页加载 -->
-            <div v-if="hasMoreComments" class="load-more-comments">
-              <button 
-                class="load-more-btn"
-                @click="loadMoreComments"
-                :disabled="loadingMoreComments"
-              >
-                {{ loadingMoreComments ? '加载中...' : '加载更多评论' }}
-              </button>
-            </div>
-          </div>
-
-          <div v-else class="empty-comments">
-            <i class="iconfont icon-kongshuju"></i>
-            <p>暂无评论，快来抢沙发吧~</p>
-          </div>
-        </div>
-        
-        <!-- AI解读标签页 -->
-        <div v-show="activeTab === 'ai'" class="extension-content">
-          <div class="ai-analysis">
-            <div v-if="aiLoading" class="ai-loading">
-              <div class="loading-spinner"></div>
-              <p>AI正在思考中，请稍候...</p>
-            </div>
-            
-            <div v-else-if="aiError" class="ai-error">
-              <i class="iconfont icon-cuowu"></i>
-              <p>获取AI解读失败</p>
-              <button class="retry-btn" @click="fetchAIAnalysis">重试</button>
-            </div>
-            
-            <div v-else class="ai-content">
-              <div class="ai-header">
-                <i class="iconfont icon-zhinengsuanfa"></i>
-                <h4>AI解读</h4>
-              </div>
-              <div class="markdown-content" :key="renderKey" v-html="renderedMarkdown"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  
-  <!-- 收藏面板 -->
-  <FavoritePanel 
-    v-show="showFavoritePanel" 
-    :favoriteFolders="favoriteFolders"
-    :currentQuote="selectedQuote"
-    :show="showFavoritePanel" 
-    @close="closeFavoritePanel"
-    @confirm="handleFavoriteConfirm"
-    @create="handleCreateFolder"
-    @refresh="fetchFavoriteFolders"
-  />
-  
-  <!-- 确认删除对话框 -->
-  <ConfirmDialog
-    v-if="showDeleteConfirm"
-    :title="deleteDialogTitle"
-    :content="deleteDialogContent"
-    @confirm="confirmDelete"
-    @cancel="cancelDelete"
-  />
-  <ShareLink 
-    v-if="showShareModal"
-    :visible="showShareModal"
-    :quote="quote"
-    @close="showShareModal = false"
-  />
+    <!-- 收藏面板 -->
+    <FavoritePanel 
+      v-show="showFavoritePanel" 
+      :favoriteFolders="favoriteFolders"
+      :currentQuote="selectedQuote"
+      :show="showFavoritePanel" 
+      @close="closeFavoritePanel"
+      @confirm="handleFavoriteConfirm"
+      @create="handleCreateFolder"
+      @refresh="fetchFavoriteFolders"
+    />
+    
+    <!-- 确认删除对话框 -->
+    <ConfirmDialog
+      v-if="showDeleteConfirm"
+      :title="deleteDialogTitle"
+      :content="deleteDialogContent"
+      @confirm="confirmDelete"
+      @cancel="cancelDelete"
+    />
+    
+    <!-- 分享组件 -->
+    <ShareLink 
+      v-if="showShareModal"
+      :visible="showShareModal"
+      :quote="quote"
+      @close="showShareModal = false"
+    />
   </div>
 </template>
 
@@ -377,10 +412,10 @@ import { showToast } from '@/utils/toast'
 import { useStore } from 'vuex'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
-import ViewCount from '@/components/ViewCount.vue'  // 引入浏览量组件
+import ViewCount from '@/components/ViewCount.vue'
 import ShareLink from '@/components/ShareLink.vue'
 
-// 新增：判断是否为作者本人
+// 判断是否为作者本人
 const isAuthor = computed(() => {
   return store.state.user && quote.value && 
     store.state.user.id === quote.value.createdId
@@ -560,7 +595,6 @@ const toggleReplyBox = (commentId) => {
 
 // 回复评论
 const submitReply = async (parentId, postId, repliedUserId) => {
-  console.log(replyContent.value);
   if (!store.state.user) {
     showToast('请先登录')
     return router.push('/login')
@@ -573,7 +607,6 @@ const submitReply = async (parentId, postId, repliedUserId) => {
   }
 
   submittingReply.value[parentId] = true
-  console.log(parentId);
   try {
     const response = await axios.post('/comment/create', {
       parentId,
@@ -615,8 +648,6 @@ const replyToReply = (commentId, reply) => {
   
   // 显示回复框
   showReplyBox.value = commentId
-  // 预填回复内容，包含@用户
-  // replyContent.value[commentId] = `@${reply.user.nickname} `
   // 滚动到回复框
   setTimeout(() => {
     const replyInput = document.querySelector(`.reply-input-container textarea`)
@@ -1308,1137 +1339,50 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.share-btn {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-/* 评论模块样式 */
-.comments-section {
-  margin-top: 20px;
-}
-
-.comment-input {
-  margin-bottom: 20px;
-}
-
-.comment-input textarea {
-  width: 100%;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 10px;
-  resize: vertical;
-  font-size: 14px;
-  transition: border-color 0.2s;
-}
-
-.comment-input textarea:focus {
-  outline: none;
-  border-color: #1e80ff;
-}
-
-.comment-input-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.char-count {
-  font-size: 12px;
-  color: #86909c;
-  margin-top: 8px;
-}
-
-.comment-submit-btn {
-  margin-top: 10px;
-  background-color: #1e80ff;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.comment-submit-btn:disabled {
-  background-color: #c9cdd4;
-  cursor: not-allowed;
-}
-
-.comment-submit-btn:not(:disabled):hover {
-  background-color: #0e70e0;
-}
-
-.comment-list {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.comment-item {
-  background: #f7f8fa;
-  border-radius: 8px;
-  padding: 16px;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.comment-item:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-}
-
-.comment-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.comment-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  object-fit: cover;
-  margin-right: 12px;
-}
-
-.comment-user-info {
-  flex: 1;
-}
-
-.comment-username {
-  font-weight: 500;
-  color: #1d2129;
-  margin-bottom: 4px;
-}
-
-.comment-time {
-  font-size: 12px;
-  color: #86909c;
-}
-
-.comment-actions {
-  margin-left: 10px;
-}
-
-.delete-comment-btn {
-  background: transparent;
-  border: none;
-  color: #86909c;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  transition: color 0.2s, background-color 0.2s;
-}
-
-.delete-comment-btn:hover {
-  color: #f53f3f;
-  background-color: rgba(245, 63, 63, 0.1);
-}
-
-.comment-content {
-  font-size: 15px;
-  color: #1d2129;
-  margin-bottom: 12px;
-  line-height: 1.6;
-}
-
-.comment-actions-bar {
-  display: flex;
-  gap: 15px;
-  margin-top: 8px;
-}
-
-.comment-action-btn {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  background: transparent;
-  border: none;
-  color: #86909c;
-  font-size: 13px;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 4px;
-  transition: all 0.2s;
-}
-
-.comment-action-btn:hover {
-  color: #1e80ff;
-  background-color: rgba(30, 128, 255, 0.1);
-}
-
-.comment-action-btn.liked {
-  color: #f53f3f;
-}
-
-.reply-input-container {
-  margin-top: 12px;
-  padding: 12px;
-  background-color: rgba(0, 0, 0, 0.02);
-  border-radius: 6px;
-}
-
-.reply-input-container textarea {
-  width: 100%;
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  padding: 8px 12px;
-  resize: vertical;
-  font-size: 13px;
-  min-height: 60px;
-}
-
-.reply-input-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 8px;
-}
-
-.reply-char-count {
-  font-size: 12px;
-  color: #86909c;
-}
-
-.reply-buttons {
-  display: flex;
-  gap: 10px;
-}
-
-.cancel-reply-btn {
-  background: transparent;
-  border: 1px solid #e5e7eb;
-  color: #86909c;
-  padding: 4px 12px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 13px;
-  transition: all 0.2s;
-}
-
-.cancel-reply-btn:hover {
-  background-color: #f7f8fa;
-}
-
-.submit-reply-btn {
-  background-color: #1e80ff;
-  color: white;
-  border: none;
-  padding: 4px 12px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 13px;
-  transition: background-color 0.2s;
-}
-
-.submit-reply-btn:disabled {
-  background-color: #c9cdd4;
-  cursor: not-allowed;
-}
-
-.submit-reply-btn:not(:disabled):hover {
-  background-color: #0e70e0;
-}
-
-.reply-list {
-  margin-top: 15px;
-  padding-left: 16px;
-  border-left: 2px solid #e5e7eb;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.reply-item {
-  display: flex;
-  padding: 8px 0;
-  animation: fadeIn 0.3s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.reply-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  object-fit: cover;
-  margin-right: 10px;
-  flex-shrink: 0;
-}
-
-.reply-content-wrapper {
-  flex: 1;
-}
-
-.reply-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 4px;
-}
-
-.reply-username {
-  font-weight: 500;
-  color: #1d2129;
-  font-size: 13px;
-}
-
-.reply-time {
-  font-size: 11px;
-  color: #86909c;
-  margin-left: 8px;
-}
-
-.reply-actions {
-  margin-left: 10px;
-}
-
-.delete-reply-btn {
-  background: transparent;
-  border: none;
-  color: #86909c;
-  cursor: pointer;
-  padding: 2px;
-  border-radius: 4px;
-  font-size: 12px;
-  transition: color 0.2s;
-}
-
-.delete-reply-btn:hover {
-  color: #f53f3f;
-}
-
-.reply-content {
-  font-size: 13px;
-  color: #4e5969;
-  line-height: 1.5;
-  margin-bottom: 6px;
-}
-
-.reply-target {
-  color: #1e80ff;
-  font-weight: 500;
-}
-
-.reply-actions-bar {
-  display: flex;
-  gap: 12px;
-}
-
-.reply-action-btn {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  background: transparent;
-  border: none;
-  color: #86909c;
-  font-size: 12px;
-  cursor: pointer;
-  padding: 2px 6px;
-  border-radius: 3px;
-  transition: all 0.2s;
-}
-
-.reply-action-btn:hover {
-  color: #1e80ff;
-  background-color: rgba(30, 128, 255, 0.1);
-}
-
-.reply-action-btn.liked {
-  color: #f53f3f;
-}
-
-.load-more-replies {
-  margin-top: 8px;
-  background: transparent;
-  border: none;
-  color: #1e80ff;
-  font-size: 12px;
-  cursor: pointer;
-  padding: 4px 0;
-  text-align: left;
-}
-
-.load-more-replies:hover {
-  text-decoration: underline;
-}
-
-.load-more-comments {
-  text-align: center;
-  margin-top: 20px;
-  padding: 10px 0;
-}
-
-.load-more-btn {
-  background: white;
-  color: #1e80ff;
-  border: 1px solid #1e80ff;
-  padding: 8px 20px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-size: 14px;
-}
-
-.load-more-btn:hover:not(:disabled) {
-  background: #f0f7ff;
-}
-
-.load-more-btn:disabled {
-  color: #c9cdd4;
-  border-color: #c9cdd4;
-  cursor: not-allowed;
-}
-
-.empty-comments {
-  text-align: center;
-  color: #86909c;
-  padding: 40px 0;
-}
-
-.empty-comments .iconfont {
-  font-size: 50px;
-  margin-bottom: 16px;
-  color: #c9cdd4;
-}
-
-
-/* 自定义格式样式 */
+/* 仅保留必要的自定义样式，其他都使用Tailwind */
 .markdown-content h2 {
-  font-size: 1.5em;
-  margin-top: 1.5em;
-  margin-bottom: 0.8em;
-  padding-bottom: 0.3em;
-  border-bottom: 1px solid #eaecef;
+  @apply text-xl font-semibold mt-6 mb-4 pb-2 border-b border-gray-200 text-gray-800;
 }
 
 .markdown-content h3 {
-  font-size: 1.3em;
-  margin-top: 1.3em;
-  margin-bottom: 0.7em;
+  @apply text-lg font-semibold mt-5 mb-3 text-gray-800;
 }
 
-.markdown-content ul {
-  list-style-type: disc;
-  padding-left: 2em;
-  margin-bottom: 1em;
-}
-
-.markdown-content li {
-  margin-bottom: 0.5em;
-}
-
-.markdown-content strong {
-  font-weight: 600;
-}
-
-/* 引文块样式 */
-.markdown-content blockquote {
-  border-left: 3px solid #1e80ff;
-  padding-left: 1em;
-  margin-left: 0;
-  color: #4e5969;
-  font-style: italic;
-}
-
-/* 响应式调整 */
-@media (max-width: 768px) {
-  .markdown-content h2 {
-    font-size: 1.4em;
-  }
-  
-  .markdown-content h3 {
-    font-size: 1.2em;
-  }
-}
-/* 添加 Markdown 内容样式 */
-.markdown-content {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  line-height: 1.6;
-  color: #333;
-}
-
-/* 标题样式 */
-.markdown-content h1,
-.markdown-content h2,
-.markdown-content h3,
-.markdown-content h4,
-.markdown-content h5,
-.markdown-content h6 {
-  margin-top: 24px;
-  margin-bottom: 16px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.markdown-content h1 {
-  font-size: 2em;
-  border-bottom: 1px solid #eaecef;
-  padding-bottom: 0.3em;
-}
-
-.markdown-content h2 {
-  font-size: 1.5em;
-  border-bottom: 1px solid #eaecef;
-  padding-bottom: 0.3em;
-}
-
-.markdown-content h3 {
-  font-size: 1.25em;
-}
-
-.markdown-content h4 {
-  font-size: 1em;
-}
-
-.markdown-content h5 {
-  font-size: 0.875em;
-}
-
-.markdown-content h6 {
-  font-size: 0.85em;
-  color: #6a737d;
-}
-
-/* 段落样式 */
 .markdown-content p {
-  margin-top: 0;
-  margin-bottom: 16px;
-}
-
-/* 列表样式 */
-.markdown-content ul,
-.markdown-content ol {
-  padding-left: 2em;
-  margin-top: 0;
-  margin-bottom: 16px;
+  @apply my-4 text-gray-700 leading-relaxed;
 }
 
 .markdown-content ul {
-  list-style-type: disc;
-}
-
-.markdown-content ol {
-  list-style-type: decimal;
+  @apply list-disc pl-6 my-4 text-gray-700;
 }
 
 .markdown-content li {
-  margin-bottom: 0.5em;
+  @apply my-2;
 }
 
-.markdown-content li > p {
-  margin-top: 16px;
-}
-
-/* 代码块样式 */
-.markdown-content pre {
-  background-color: #f6f8fa;
-  border-radius: 6px;
-  padding: 16px;
-  overflow: auto;
-  margin-bottom: 16px;
-  font-size: 85%;
-  line-height: 1.45;
-}
-
-.markdown-content code {
-  font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
-  background-color: rgba(27,31,35,0.05);
-  border-radius: 3px;
-  padding: 0.2em 0.4em;
-  font-size: 85%;
-}
-
-.markdown-content pre code {
-  background: none;
-  padding: 0;
-  font-size: 100%;
-}
-
-/* 引用样式 */
 .markdown-content blockquote {
-  margin: 0;
-  padding: 0 1em;
-  color: #6a737d;
-  border-left: 0.25em solid #dfe2e5;
+  @apply border-l-4 border-amber-300 pl-4 italic text-gray-600 my-4;
 }
 
-/* 表格样式 */
-.markdown-content table {
-  display: block;
-  width: 100%;
-  overflow: auto;
-  margin-bottom: 16px;
-  border-collapse: collapse;
-}
-
-.markdown-content table th {
-  font-weight: 600;
-}
-
-.markdown-content table th,
-.markdown-content table td {
-  padding: 6px 13px;
-  border: 1px solid #dfe2e5;
-}
-
-.markdown-content table tr {
-  background-color: #fff;
-  border-top: 1px solid #c6cbd1;
-}
-
-.markdown-content table tr:nth-child(2n) {
-  background-color: #f6f8fa;
-}
-
-/* 分隔线样式 */
-.markdown-content hr {
-  height: 0.25em;
-  padding: 0;
-  margin: 24px 0;
-  background-color: #e1e4e8;
-  border: 0;
-}
-
-/* 链接样式 */
-.markdown-content a {
-  color: #0366d6;
-  text-decoration: none;
-}
-
-.markdown-content a:hover {
-  text-decoration: underline;
-}
-
-/* 强调样式 */
 .markdown-content strong {
-  font-weight: 600;
+  @apply font-semibold text-gray-800;
 }
 
-.markdown-content em {
-  font-style: italic;
-}
-
-/* 内联代码样式 */
-.markdown-content :not(pre) > code {
-  background-color: rgba(27,31,35,0.05);
-  border-radius: 3px;
-  padding: 0.2em 0.4em;
-  font-size: 85%;
-}
-
-/* 图片样式 */
-.markdown-content img {
-  max-width: 100%;
-  box-sizing: content-box;
-  background-color: #fff;
-}
-
-/* 响应式调整 */
-@media (max-width: 768px) {
-  .markdown-content {
-    font-size: 15px;
-  }
-  
-  .markdown-content h1 {
-    font-size: 1.75em;
-  }
-  
-  .markdown-content h2 {
-    font-size: 1.5em;
-  }
-  
-  .markdown-content h3 {
-    font-size: 1.25em;
-  }
-  
-  .markdown-content pre {
-    padding: 12px;
-    font-size: 80%;
-  }
-}
-/* AI解读区域样式 */
-.ai-analysis {
-  background: #f8fafc;
-  border-radius: 12px;
-  padding: 24px;
-  border: 1px solid #e5e7eb;
-}
-
-.ai-loading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 30px 0;
-}
-
-.ai-loading .loading-spinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid #f1f4f9;
-  border-top-color: #1e80ff;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-bottom: 16px;
-}
-
-.ai-loading p {
-  color: #86909c;
-  font-size: 14px;
-}
-
-.ai-error {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 30px 0;
-  color: #f53f3f;
-}
-
-.ai-error .iconfont {
-  font-size: 40px;
-  margin-bottom: 16px;
-}
-
-.ai-error p {
-  margin-bottom: 16px;
-}
-
-.retry-btn {
-  padding: 8px 20px;
-  background: #fff0f0;
-  color: #f53f3f;
-  border: 1px solid #ffd0d0;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.retry-btn:hover {
-  background: #ffe0e0;
-}
-
-.ai-content {
-  background: white;
-  border-radius: 8px;
-  padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.ai-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #f1f4f9;
-}
-
-.ai-header .iconfont {
-  font-size: 24px;
-  color: #1e80ff;
-}
-
-.ai-header h4 {
-  font-size: 18px;
-  color: #1d2129;
-  margin: 0;
-}
-
-.ai-text {
-  font-size: 16px;
-  line-height: 1.8;
-  color: #4e5969;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .ai-analysis {
-    padding: 16px;
-  }
-  
-  .ai-content {
-    padding: 16px;
-  }
-  
-  .ai-text {
-    font-size: 15px;
-  }
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-/* 点赞和收藏按钮样式 */
-.action-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #86909c;
-  font-size: 14px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 4px;
-  transition: all 0.2s;
-}
-
-.action-btn:hover {
-  background: #f7f8fa;
-  color: #1e80ff;
-}
-
-.like-btn:hover {
-  color: #f53f3f;
-}
-
-.like-btn:hover svg {
-  fill: #f53f3f;
-}
-
-.like-btn.liked {
-  color: #f53f3f;
-}
-
-.like-btn.liked svg {
-  fill: #f53f3f;
-}
-
-.favorite-btn:hover {
-  color: #FFC107;
-}
-
-.favorite-btn:hover .iconfont {
-  color: #FFC107;
-}
-
-.favorite-btn.favorited {
-  color: #FFC107;
-}
-
-.favorite-btn.favorited .iconfont {
-  color: #FFC107;
+.markdown-content a {
+  @apply text-amber-600 hover:underline;
 }
 
 .fill-red {
-  fill: #f53f3f;
+  fill: #ef4444;
 }
 
-/* 详情页容器 */
-.quote-detail-container {
-  max-width: 800px;
-  margin: 24px auto;
-  padding: 0 24px;
+/* 动画效果 */
+.animate-spin {
+  animation: spin 1s linear infinite;
 }
 
-/* 返回按钮 */
-.back-container {
-  margin-bottom: 24px;
-}
-
-.back-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #f0f2f5;
-  border: none;
-  border-radius: 6px;
-  padding: 10px 20px;
-  font-size: 14px;
-  color: #606266;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.back-btn:hover {
-  background: #e5e7eb;
-}
-
-/* 卡片样式 */
-.quote-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 32px;
-  margin-bottom: 24px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  border: 1px solid #f1f4f9;
-  position: relative;
-}
-
-.quote-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-}
-
-.category-pill {
-  background: rgba(30, 128, 255, 0.1);
-  color: #1e80ff;
-  padding: 6px 14px;
-  border-radius: 50px;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.created-time {
-  color: #86909c;
-  font-size: 14px;
-}
-
-.quote-content {
-  font-size: 22px;
-  line-height: 1.8;
-  margin-bottom: 24px;
-  color: #1d2129;
-  font-style: italic;
-  text-align: center;
-  padding: 0 40px;
-}
-
-.quote-author {
-  font-size: 18px;
-  color: #4e5969;
-  margin-bottom: 24px;
-  text-align: right;
-  padding-right: 40px;
-}
-
-.quote-source {
-  color: #86909c;
-  font-style: italic;
-}
-
-.quote-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-
-.quote-tag {
-  padding: 6px 16px;
-  background: rgba(30, 128, 255, 0.1);
-  color: #1e80ff;
-  border-radius: 50px;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.quote-tag:hover {
-  background: rgba(30, 128, 255, 0.2);
-}
-
-.quote-meta {
-  margin-bottom: 24px;
-}
-
-.quote-stats {
-  display: flex;
-  justify-content: center;
-  gap: 30px;
-  color: #86909c;
-}
-
-.stat-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.stat-item:hover {
-  color: #1e80ff;
-}
-
-/* 引文拓展区域 */
-.quote-extension {
-  background: #fff;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  border: 1px solid #f1f4f9;
-}
-
-.extension-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  border-bottom: 1px solid #f1f4f9;
-  padding-bottom: 15px;
-}
-
-.extension-header h3 {
-  font-size: 18px;
-  color: #1d2129;
-  border-left: 3px solid #1e80ff;
-  padding-left: 12px;
-  margin: 0;
-}
-
-.extension-tabs {
-  display: flex;
-  gap: 10px;
-}
-
-.extension-tabs button {
-  padding: 6px 15px;
-  background: #f7f8fa;
-  border: 1px solid #e5e7eb;
-  border-radius: 4px;
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.extension-tabs button:hover,
-.extension-tabs button.active {
-  background: #1e80ff;
-  color: white;
-  border-color: #1e80ff;
-}
-
-.empty-extension {
-  text-align: center;
-  padding: 40px 0;
-  color: #86909c;
-}
-
-.empty-extension .iconfont {
-  font-size: 50px;
-  margin-bottom: 16px;
-  color: #c9cdd4;
-}
-
-.hint {
-  font-size: 14px;
-  margin-top: 8px;
-  color: #a8abb2;
-}
-
-/* 相关引文列表 */
-.extension-content {
-  padding: 15px;
-}
-
-.related-quotes h4 {
-  font-size: 16px;
-  margin-bottom: 15px;
-  color: #1d2129;
-  padding-left: 8px;
-  border-left: 2px solid #1e80ff;
-}
-
-.related-quotes ul {
-  list-style-type: none;
-  padding: 0;
-  margin: 0;
-}
-
-.related-quotes li {
-  padding: 10px 0;
-  border-bottom: 1px solid #f0f2f5;
-}
-
-.related-quotes li:last-child {
-  border-bottom: none;
-}
-
-.related-quotes a {
-  color: #1e80ff;
-  text-decoration: none;
-  display: block;
-  padding: 8px 12px;
-  border-radius: 4px;
-  transition: all 0.2s;
-}
-
-.related-quotes a:hover {
-  background: #f0f7ff;
-  text-decoration: underline;
-}
-
-.empty-content {
-  text-align: center;
-  padding: 30px 0;
-  color: #86909c;
-  font-size: 14px;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .quote-detail-container {
-    padding: 0 16px;
-  }
-  
-  .quote-card {
-    padding: 24px;
-  }
-  
-  .quote-content {
-    font-size: 20px;
-    padding: 0 10px;
-  }
-  
-  .quote-author {
-    padding-right: 10px;
-  }
-  
-  .quote-tag {
-    padding: 4px 12px;
-  }
-  
-  .quote-actions {
-    flex-direction: column;
-    gap: 12px;
-  }
-  
-  .action-btn {
-    justify-content: center;
-  }
-  
-  .extension-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 15px;
-  }
-  
-  .extension-tabs {
-    width: 100%;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-}
-
-@media (max-width: 480px) {
-  .quote-content {
-    font-size: 18px;
-  }
-  
-  .quote-author {
-    font-size: 16px;
-  }
-  
-  .quote-actions {
-    gap: 10px;
-  }
-  
-  .action-btn {
-    padding: 8px 16px;
-    font-size: 14px;
-  }
-  
-  .extension-tabs button {
-    padding: 5px 10px;
-    font-size: 12px;
-  }
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 </style>

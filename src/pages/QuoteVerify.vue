@@ -1,95 +1,121 @@
 <template>
   <NavBar />
-  <div class="page-container">
-    <div class="quote-verify-header">
-      <h2>引文审核</h2>
-      <p>管理员专属 - 审核用户提交的引文</p>
-    </div>
-
-    <div class="quote-list-container">
-      <div class="quote-list">
-        <div v-if="loading" class="loading-container">
-          <div class="loading-spinner"></div>
-          <p>加载中，请稍候...</p>
+  <div class="min-h-screen bg-amber-50 py-8 px-4 md:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <!-- 页面标题 -->
+      <div class="mb-8 text-center">
+        <div class="flex items-center justify-center mb-2">
+          <div class="h-px bg-amber-200 flex-grow max-w-xs"></div>
+          <h2 class="text-amber-800 font-serif text-2xl md:text-3xl mx-4">引文审核</h2>
+          <div class="h-px bg-amber-200 flex-grow max-w-xs"></div>
+        </div>
+        <p class="text-amber-600/80 text-sm md:text-base italic">管理员专属 - 审核用户提交的引文</p>
+      </div>
+      
+      <!-- 引文列表 -->
+      <div class="space-y-6">
+        <!-- 加载状态 -->
+        <div v-if="loading" class="flex flex-col items-center justify-center py-20 bg-white/90 backdrop-blur-sm rounded-lg shadow-sm border border-amber-100">
+          <div class="w-12 h-12 border-4 border-amber-200 border-t-amber-600 rounded-full animate-spin mb-4"></div>
+          <p class="text-gray-500">加载中，请稍候...</p>
         </div>
         
-        <div v-else-if="quotes.length === 0" class="empty-container">
-          <i class="iconfont icon-kongshuju"></i>
-          <h3>暂无待审核引文</h3>
-          <p>当前没有需要审核的引文内容</p>
+        <!-- 空状态 -->
+        <div v-else-if="quotes.length === 0" class="flex flex-col items-center justify-center py-20 bg-white/90 backdrop-blur-sm rounded-lg shadow-sm border border-amber-100 text-center">
+          <i class="iconfont icon-kongshuju text-6xl text-amber-200 mb-4"></i>
+          <h3 class="text-gray-700 text-xl mb-2">暂无待审核引文</h3>
+          <p class="text-gray-500">当前没有需要审核的引文内容</p>
         </div>
         
-        <div v-else>
-          <div v-for="quote in quotes" :key="quote.id" class="quote-card">
-            <div class="quote-header">
-              <div class="category-pill" v-if="quote.categoryName">
-                {{ quote.categoryName }}
+        <!-- 引文列表 -->
+        <div v-else class="space-y-6">
+          <div 
+            v-for="quote in quotes" 
+            :key="quote.id" 
+            class="bg-white/90 backdrop-blur-sm rounded-lg shadow-sm overflow-hidden border border-amber-100 transition-all duration-300 hover:shadow-md transform hover:-translate-y-1"
+          >
+            <div class="p-6">
+              <!-- 分类和时间 -->
+              <div class="flex justify-between items-center mb-4">
+                <div 
+                  v-if="quote.categoryName" 
+                  class="bg-amber-100/50 text-amber-800 px-3 py-1 rounded-full text-xs font-medium"
+                >
+                  {{ quote.categoryName }}
+                </div>
+                <div class="text-gray-500 text-sm">
+                  {{ formatDate(quote.createdTime) }}
+                </div>
               </div>
-              <div class="created-time">
-                {{ formatDate(quote.createdTime) }}
+              
+              <!-- 引文内容 -->
+              <div class="text-gray-800 text-lg md:text-xl italic mb-4 leading-relaxed font-serif">
+                "{{ quote.content }}"
               </div>
-            </div>
-            
-            <div class="quote-content">"{{ quote.content }}"</div>
-            
-            <div class="quote-author">
-              - {{ quote.author || '佚名' }}
-              <span v-if="quote.source" class="quote-source">《{{ quote.source }}》</span>
-            </div>
-            
-            <div class="quote-tags">
-              <span 
-                v-for="tag in quote.tags" 
-                :key="tag.id" 
-                class="quote-tag"
-              >
-                {{ tag.name }}
-              </span>
-            </div>
-            
-            <div class="verify-actions">
-              <button 
-                class="btn-reject"
-                @click="handleVerify(quote.id, 'reject')"
-                :disabled="isProcessing"
-              >
-                <span v-if="isProcessing && processingId === quote.id && action === 'reject'" class="loading-spinner"></span>
-                拒绝
-              </button>
-              <button 
-                class="btn-approve"
-                @click="handleVerify(quote.id, 'approve')"
-                :disabled="isProcessing"
-              >
-                <span v-if="isProcessing && processingId === quote.id && action === 'approve'" class="loading-spinner"></span>
-                通过
-              </button>
+              
+              <!-- 作者和来源 -->
+              <div class="text-blue-700 mb-6 font-medium">
+                - {{ quote.author || '佚名' }}
+                <span v-if="quote.source" class="text-pink-600 italic ml-2">《{{ quote.source }}》</span>
+              </div>
+              
+              <!-- 标签 -->
+              <div class="flex flex-wrap gap-2 mb-6">
+                <span 
+                  v-for="tag in quote.tags" 
+                  :key="tag.id" 
+                  class="bg-amber-100/50 text-amber-800 px-3 py-1 rounded-full text-xs"
+                >
+                  {{ tag.name }}
+                </span>
+              </div>
+              
+              <!-- 审核操作按钮 -->
+              <div class="flex justify-end pt-4 border-t border-amber-100 gap-3">
+                <button 
+                  class="px-4 py-2 border border-red-200 text-red-700 rounded-md hover:bg-red-50 transition-colors text-sm"
+                  @click="handleVerify(quote.id, 'reject')"
+                  :disabled="isProcessing"
+                >
+                  <span v-if="isProcessing && processingId === quote.id && action === 'reject'" class="w-3 h-3 border-2 border-red-700 border-t-transparent rounded-full animate-spin mr-1"></span>
+                  拒绝
+                </button>
+                
+                <button 
+                  class="px-4 py-2 border border-green-200 bg-green-50 text-green-700 rounded-md hover:bg-green-100 transition-colors text-sm"
+                  @click="handleVerify(quote.id, 'approve')"
+                  :disabled="isProcessing"
+                >
+                  <span v-if="isProcessing && processingId === quote.id && action === 'approve'" class="w-3 h-3 border-2 border-green-700 border-t-transparent rounded-full animate-spin mr-1"></span>
+                  通过
+                </button>
+              </div>
             </div>
           </div>
           
-          <div class="pagination">
-            <button 
-              :disabled="pageNo <= 1" 
-              class="pagination-btn prev"
-              @click="changePage(pageNo - 1)"
-            >
-              <i class="iconfont icon-shangyiyeqianyiye"></i>
-              上一页
-            </button>
-            
-            <div class="page-info">
-              <span>第 {{ pageNo }} / {{ totalPages }} 页</span>
-              <span>共 {{ totalQuotes }} 条记录</span>
+          <!-- 分页 -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 bg-white/90 backdrop-blur-sm rounded-lg shadow-sm p-4 border border-amber-100">
+            <div class="text-gray-500 text-sm">
+              共 {{ totalQuotes }} 条记录，第 {{ pageNo }} / {{ totalPages }} 页
             </div>
-            
-            <button 
-              :disabled="pageNo >= totalPages" 
-              class="pagination-btn next"
-              @click="changePage(pageNo + 1)"
-            >
-              下一页
-              <i class="iconfont icon-xiayiyehouyiye"></i>
-            </button>
+            <div class="flex gap-2">
+              <button 
+                :disabled="pageNo <= 1" 
+                class="flex items-center gap-2 px-4 py-2 rounded-md border border-amber-200 text-amber-700 hover:bg-amber-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                @click="changePage(pageNo - 1)"
+              >
+                <i class="iconfont icon-shangyiyeqianyiye"></i>
+                上一页
+              </button>
+              <button 
+                :disabled="pageNo >= totalPages" 
+                class="flex items-center gap-2 px-4 py-2 rounded-md border border-amber-200 text-amber-700 hover:bg-amber-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                @click="changePage(pageNo + 1)"
+              >
+                下一页
+                <i class="iconfont icon-xiayiyehouyiye"></i>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -189,269 +215,4 @@ const totalPages = computed(() => {
   return Math.ceil(totalQuotes.value / pageSize.value)
 })
 </script>
-
-<style scoped>
-.icon-kongshuju{
-  font-size: 50px;
-}
-.page-container {
-  padding-top: 20px;
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-.quote-verify-header {
-  text-align: center;
-  margin-bottom: 32px;
-  padding: 0 24px;
-}
-
-.quote-verify-header h2 {
-  font-size: 24px;
-  font-weight: 600;
-  color: #1d2129;
-  margin-bottom: 8px;
-}
-
-.quote-verify-header p {
-  color: #86909c;
-  font-size: 14px;
-}
-
-.quote-list-container {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 24px;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 24px;
-}
-
-/* 引文卡片样式 */
-.quote-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 24px;
-  margin-bottom: 20px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  border: 1px solid #f1f4f9;
-  transition: transform 0.3s, box-shadow 0.3s;
-}
-
-.quote-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
-}
-
-.quote-header {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 16px;
-  color: #86909c;
-  font-size: 14px;
-}
-
-.category-pill {
-  background: rgba(30, 128, 255, 0.1);
-  color: #1e80ff;
-  padding: 4px 12px;
-  border-radius: 50px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.quote-content {
-  font-size: 18px;
-  line-height: 1.7;
-  margin-bottom: 16px;
-  color: #1d2129;
-}
-
-.quote-author {
-  font-size: 16px;
-  color: #4e5969;
-  margin-bottom: 16px;
-  padding-left: 20px;
-}
-
-.quote-source {
-  color: #86909c;
-  font-style: italic;
-}
-
-.quote-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-
-.quote-tag {
-  padding: 4px 10px;
-  background: rgba(30, 128, 255, 0.1);
-  color: #1e80ff;
-  border-radius: 50px;
-  font-size: 12px;
-  transition: all 0.2s;
-}
-
-/* 审核操作按钮 */
-.verify-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 16px;
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid #f7f8fa;
-}
-
-.btn-approve,
-.btn-reject {
-  padding: 8px 24px;
-  border-radius: 6px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.btn-approve {
-  background: #1e80ff;
-  color: white;
-  border: none;
-}
-
-.btn-approve:hover:not(:disabled) {
-  background: #1171ee;
-}
-
-.btn-reject {
-  background: #fff;
-  color: #f53f3f;
-  border: 1px solid #f53f3f;
-}
-
-.btn-reject:hover:not(:disabled) {
-  background: #fff6f6;
-}
-
-/* 分页控件 */
-.pagination {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  padding: 24px 0;
-  align-items: center;
-}
-
-.pagination-btn {
-  padding: 8px 20px;
-  background: #fff;
-  border: 1px solid #e5e6eb;
-  border-radius: 8px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: all 0.2s;
-  font-weight: 500;
-}
-
-.pagination-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.pagination-btn:hover:not(:disabled) {
-  background: #1e80ff;
-  color: white;
-  border-color: #1e80ff;
-}
-
-.pagination-btn svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-}
-
-.page-info {
-  font-size: 14px;
-  color: #86909c;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-/* 加载状态 */
-.loading-container,
-.empty-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 400px;
-  padding: 40px;
-  text-align: center;
-}
-
-.loading-spinner {
-  width: 50px;
-  height: 50px;
-  border: 4px solid #f1f4f9;
-  border-top-color: #1e80ff;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-bottom: 20px;
-}
-
-.empty-icon {
-  width: 60px;
-  height: 60px;
-  margin-bottom: 16px;
-  fill: #86909c;
-}
-
-.empty-container h3 {
-  font-size: 20px;
-  margin-bottom: 8px;
-  color: #1d2129;
-}
-
-.empty-container p {
-  color: #86909c;
-  margin-bottom: 20px;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .quote-list-container {
-    padding: 0 16px;
-  }
-  
-  .verify-actions {
-    flex-direction: column;
-  }
-  
-  .btn-approve,
-  .btn-reject {
-    width: 100%;
-  }
-  
-  .pagination {
-    flex-direction: column;
-    gap: 10px;
-  }
-  
-  .quote-header {
-    flex-direction: column;
-    gap: 8px;
-    align-items: flex-start;
-  }
-}
-</style>
+    

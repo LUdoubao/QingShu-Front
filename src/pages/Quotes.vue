@@ -1,130 +1,126 @@
 <template>
   <NavBar />
-  <div class="container mx-auto px-4 py-6 mt-14">
+  <div class="container bg-amber-50 mx-auto px-4 py-6 mt-14">
     <!-- 主内容区 -->
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
       <!-- 筛选侧边栏 -->
       <div class="lg:col-span-1">
-        <div class="sticky top-24 space-y-6">
-          <!-- 分类筛选 -->
-          <div class="bg-gray-200/60 backdrop-blur-sm rounded-xl p-5 border border-gray-800 shadow-lg">
-            <h3 class="text-amber-400 font-serif text-lg mb-4 flex items-center">
-              <i class="iconfont icon-fenlei mr-2"></i>分类
-            </h3>
-            
-            <div class="space-y-4">
-              <!-- 分类搜索 -->
-              <div>
-                <input 
-                  v-model="categorySearch"
-                  type="text" 
-                  placeholder="搜索分类..."
-                  @input="filterCategories"
-                  class="w-full bg-gray-200 border border-gray-700 rounded-lg px-3 py-2 text-gray-300 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-light/50 transition-all"
-                >
-              </div>
+          <div class="sticky top-24 space-y-6">
+            <!-- 分类筛选 -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-lg shadow-sm p-5 border border-amber-100">
+              <h3 class="text-amber-800 font-serif text-lg mb-4 flex items-center">
+                <i class="iconfont icon-fenlei mr-2"></i>分类
+              </h3>
               
-              <!-- 分类列表 -->
-              <div class="flex flex-wrap gap-2 max-h-60 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-transparent">
-                <div 
-                  v-for="category in filteredCategories" 
-                  :key="category.id"
-                  class="px-3 py-1.5 rounded-full text-sm cursor-pointer transition-all hover:bg-cyan-light/20 hover:text-cyan-400"
-                  :class="{ 
-                    'bg-cyan-light text-deep-cyan': selectedCategoryId === category.id 
-                  }"
-                  @click="toggleCategory(category.id)"
-                >
-                  {{ category.name }}
-                  <span v-if="selectedCategoryId === category.id" class="ml-1">✓</span>
-                </div>
-              </div>
-              
-              <!-- 已选分类 -->
-              <div v-if="selectedCategoryId" class="pt-2 border-t border-gray-800">
-                <div class="text-gray-400 text-sm">已选分类:</div>
-                <div class="mt-1 inline-flex items-center bg-cyan-400/10 text-cyan-400 px-3 py-1 rounded-full text-sm">
-                  {{ getCategoryName(selectedCategoryId) }}
-                  <span 
-                    class="ml-2 cursor-pointer hover:text-red-400 transition-colors" 
-                    @click.stop="removeCategory"
-                  >×</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <!-- 标签筛选 -->
-          <div class="bg-gray-200/60 backdrop-blur-sm rounded-xl p-5 border border-gray-800 shadow-lg">
-            <h3 class="text-amber-400 font-serif text-lg mb-4 flex items-center">
-              <i class="iconfont icon-biaoqian mr-2"></i>标签
-            </h3>
-            
-            <div class="space-y-4">
-              <!-- 标签搜索 -->
-              <div>
-                <input 
-                  v-model="tagSearch"
-                  type="text" 
-                  placeholder="搜索标签..."
-                  @input="filterTags"
-                  class="w-full bg-gray-200 border border-gray-700 rounded-lg px-3 py-2 text-gray-300 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-light/50 transition-all"
-                >
-              </div>
-              
-              <!-- 标签列表 -->
-              <div class="flex flex-wrap gap-2 max-h-60 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-transparent">
-                <div 
-                  v-for="tag in filteredTags" 
-                  :key="tag.id"
-                  class="px-3 py-1.5 rounded-full text-sm cursor-pointer transition-all hover:bg-cyan-light/20 hover:text-cyan-400"
-                  :class="{ 
-                    'bg-cyan-light text-deep-cyan': selectedTags.has(tag.id) 
-                  }"
-                  @click="toggleTag(tag.id)"
-                >
-                  {{ tag.name }}
-                  <span v-if="selectedTags.has(tag.id)" class="ml-1">✓</span>
-                </div>
-              </div>
-              
-              <!-- 已选标签 -->
-              <div v-if="selectedTags.size > 0" class="pt-2 border-t border-gray-800">
-                <div class="text-gray-400 text-sm mb-2">已选标签:</div>
-                <div class="flex flex-wrap gap-2">
-                  <div 
-                    v-for="tagId in selectedTags" 
-                    :key="tagId" 
-                    class="inline-flex items-center bg-cyan-400/10 text-cyan-400 px-3 py-1 rounded-full text-sm"
+              <div class="space-y-4">
+                <!-- 分类搜索 -->
+                <div>
+                  <input 
+                    v-model="categorySearch"
+                    type="text" 
+                    placeholder="搜索分类..."
+                    @input="filterCategories"
+                    class="w-full px-4 py-2 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all"
                   >
-                    {{ getTagName(tagId) }}
+                </div>
+                
+                <!-- 分类列表 -->
+                <div class="flex flex-wrap gap-2 max-h-60 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-amber-200">
+                  <div 
+                    v-for="category in filteredCategories" 
+                    :key="category.id"
+                    class="px-3 py-1.5 rounded-full text-sm cursor-pointer transition-all hover:bg-amber-100/50 hover:text-amber-700 border border-amber-100"
+                    :class="{ 'bg-amber-100 text-amber-800': selectedCategoryId === category.id }"
+                    @click="toggleCategory(category.id)"
+                  >
+                    {{ category.name }}
+                    <span v-if="selectedCategoryId === category.id" class="ml-1">✓</span>
+                  </div>
+                </div>
+                
+                <!-- 已选分类 -->
+                <div v-if="selectedCategoryId" class="pt-2 border-t border-amber-100">
+                  <div class="text-gray-500 text-sm">已选分类:</div>
+                  <div class="mt-1 inline-flex items-center bg-amber-100/30 text-amber-700 px-3 py-1 rounded-full text-sm">
+                    {{ getCategoryName(selectedCategoryId) }}
                     <span 
-                      class="ml-2 cursor-pointer hover:text-red-400 transition-colors" 
-                      @click.stop="removeTag(tagId)"
+                      class="ml-2 cursor-pointer hover:text-red-500 transition-colors" 
+                      @click.stop="removeCategory"
                     >×</span>
                   </div>
                 </div>
               </div>
             </div>
+            
+            <!-- 标签筛选 -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-lg shadow-sm p-5 border border-amber-100">
+              <h3 class="text-amber-800 font-serif text-lg mb-4 flex items-center">
+                <i class="iconfont icon-biaoqian mr-2"></i>标签
+              </h3>
+              
+              <div class="space-y-4">
+                <!-- 标签搜索 -->
+                <div>
+                  <input 
+                    v-model="tagSearch"
+                    type="text" 
+                    placeholder="搜索标签..."
+                    @input="filterTags"
+                    class="w-full px-4 py-2 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all"
+                  >
+                </div>
+                
+                <!-- 标签列表 -->
+                <div class="flex flex-wrap gap-2 max-h-60 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-amber-200">
+                  <div 
+                    v-for="tag in filteredTags" 
+                    :key="tag.id"
+                    class="px-3 py-1.5 rounded-full text-sm cursor-pointer transition-all hover:bg-amber-100/50 hover:text-amber-700 border border-amber-100"
+                    :class="{ 'bg-amber-100 text-amber-800': selectedTags.has(tag.id) }"
+                    @click="toggleTag(tag.id)"
+                  >
+                    {{ tag.name }}
+                    <span v-if="selectedTags.has(tag.id)" class="ml-1">✓</span>
+                  </div>
+                </div>
+                
+                <!-- 已选标签 -->
+                <div v-if="selectedTags.size > 0" class="pt-2 border-t border-amber-100">
+                  <div class="text-gray-500 text-sm mb-2">已选标签:</div>
+                  <div class="flex flex-wrap gap-2">
+                    <div 
+                      v-for="tagId in selectedTags" 
+                      :key="tagId" 
+                      class="inline-flex items-center bg-amber-100/30 text-amber-700 px-3 py-1 rounded-full text-sm"
+                    >
+                      {{ getTagName(tagId) }}
+                      <span 
+                        class="ml-2 cursor-pointer hover:text-red-500 transition-colors" 
+                        @click.stop="removeTag(tagId)"
+                      >×</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
       </div>
       
       <!-- 引文列表 -->
       <div class="lg:col-span-2">
         <!-- 加载状态 -->
         <div v-if="loading" class="flex flex-col items-center justify-center py-20">
-          <div class="w-12 h-12 border-4 border-gray-700 border-t-gold-light rounded-full animate-spin mb-4"></div>
-          <p class="text-gray-400">加载中，请稍候...</p>
+          <div class="w-12 h-12 border-4 border-amber-200 border-t-amber-600 rounded-full animate-spin mb-4"></div>
+          <p class="text-gray-500">加载中，请稍候...</p>
         </div>
         
         <!-- 空状态 -->
         <div v-else-if="quotes.length === 0" class="flex flex-col items-center justify-center py-20 text-center">
-          <i class="iconfont icon-kongshuju text-6xl text-gray-600 mb-4"></i>
-          <h3 class="text-gray-300 text-xl mb-2">未找到匹配的引文</h3>
+          <i class="iconfont icon-kongshuju text-6xl text-amber-200 mb-4"></i>
+          <h3 class="text-gray-700 text-xl mb-2">未找到匹配的引文</h3>
           <p class="text-gray-500 mb-6">请尝试其他分类或标签筛选条件</p>
           <button 
-            class="bg-gold-light/20 hover:bg-gold-light/30 text-amber-400 px-4 py-2 rounded-lg transition-all"
+            class="bg-amber-100 hover:bg-amber-200 text-amber-700 px-4 py-2 rounded-lg transition-all"
             @click="resetFilters"
           >
             重置筛选条件
@@ -136,7 +132,7 @@
           <div 
             v-for="quote in quotes" 
             :key="quote.id" 
-            class="bg-gray-200/60 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-800 shadow-lg hover:shadow-xl hover:border-gray-700 transition-all duration-300 transform hover:-translate-y-1"
+            class="bg-white/90  backdrop-blur-sm rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1"
             @click="viewQuoteDetail(quote.id)"
           >
             <div class="p-6">
@@ -144,25 +140,25 @@
               <div class="flex justify-between items-center mb-4">
                 <div 
                   v-if="quote.category" 
-                  class="bg-gray-800/50 text-cyan-100 px-3 py-1 rounded-full text-xs font-medium"
+                  class="bg-amber-100/50 text-amber-800 px-3 py-1 rounded-full text-xs font-medium"
                   @click.stop
                 >
                   {{ quote.category }}
                 </div>
-                <div class="text-black-200 text-sm">
+                <div class="text-gray-500 text-sm">
                   {{ formatDateTime(quote.createdTime) }}
                 </div>
               </div>
               
               <!-- 引文内容 -->
-              <div class="text-black-200 text-lg md:text-xl italic mb-4 leading-relaxed">
+              <div class="text-gray-800 text-lg md:text-xl italic mb-4 leading-relaxed font-serif">
                 "{{ quote.content }}"
               </div>
               
               <!-- 作者和来源 -->
-              <div class="text-blue-400 mb-6">
+              <div class="text-blue-700 mb-6 font-medium">
                 - {{ quote.author || '佚名' }}
-                <span v-if="quote.source" class="text-pink-500 italic ml-2">《{{ quote.source }}》</span>
+                <span v-if="quote.source" class="text-pink-600 italic ml-2">《{{ quote.source }}》</span>
               </div>
               
               <!-- 标签 -->
@@ -170,7 +166,7 @@
                 <span 
                   v-for="tag in quote.tags" 
                   :key="tag.id" 
-                  class="bg-gray-800/50 text-cyan-100 px-3 py-1 rounded-full text-xs"
+                  class="bg-amber-100/50 text-amber-800 px-3 py-1 rounded-full text-xs"
                   @click.stop
                 >
                   {{ tag.name }}
@@ -178,11 +174,11 @@
               </div>
               
               <!-- 操作按钮 -->
-              <div class="flex justify-between items-center pt-4 border-t border-gray-800">
+              <div class="flex justify-between items-center pt-4 border-t border-amber-100">
                 <div class="flex gap-4">
                   <!-- 点赞按钮 -->
                   <button 
-                    class="flex items-center gap-2 text-gray-400 hover:text-red-500 transition-colors"
+                    class="flex items-center gap-2 text-gray-500 hover:text-red-500 transition-colors"
                     :class="{ 'text-red-500': quote.isLiked }"
                     @click.stop="toggleLike(quote)"
                   >
@@ -193,8 +189,8 @@
                   
                   <!-- 收藏按钮 -->
                   <button 
-                    class="flex items-center gap-2 text-gray-400 hover:text-amber-400 transition-colors"
-                    :class="[quote.isFavorited ? 'text-amber-400' : '', folderLoading ? 'opacity-70' : '']"
+                    class="flex items-center gap-2 text-gray-500 hover:text-amber-600 transition-colors"
+                    :class="[quote.isFavorited ? 'text-amber-600' : '', folderLoading ? 'opacity-70' : '']"
                     @click.stop.prevent="handleFavoriteClick(quote)"
                     title="收藏"
                   >
@@ -210,13 +206,13 @@
           
           <!-- 分页 -->
           <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4">
-            <div class="text-gray-400 text-sm">
+            <div class="text-gray-500 text-sm">
               共 {{ totalQuotes }} 条记录，第 {{ pageNo }} / {{ totalPages }} 页
             </div>
             <div class="flex gap-2">
               <button 
                 :disabled="pageNo <= 1" 
-                class="flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-700 text-gray-400 hover:bg-gray-400/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                class="flex items-center gap-2 px-4 py-2 rounded-lg border border-amber-200 text-amber-700 hover:bg-amber-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 @click="changePage(pageNo - 1)"
               >
                 <i class="iconfont icon-shangyiyeqianyiye"></i>
@@ -224,7 +220,7 @@
               </button>
               <button 
                 :disabled="pageNo >= totalPages" 
-                class="flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-700 text-gray-400 hover:bg-gray-400/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                class="flex items-center gap-2 px-4 py-2 rounded-lg border border-amber-200 text-amber-700 hover:bg-amber-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 @click="changePage(pageNo + 1)"
               >
                 下一页
@@ -249,7 +245,6 @@
     @refresh="fetchFavoriteFolders"
   />
 </template>
-
 
 <script setup>
 import NavBar from '@/components/NavBar.vue'
@@ -794,6 +789,24 @@ watch(tagSearch, () => {
 watch([selectedCategoryId, selectedTags], () => {
   refreshQuotes()
 })
+onMounted(() => {
+  // 确保DOM渲染完成后处理滚动
+  nextTick(() => {
+    // 强制设置容器高度
+    const container = document.querySelector('.quotes-container');
+    if (container) {
+      container.style.height = 'auto';
+      container.style.minHeight = '100vh';
+    }
+    
+    // 重置可能被锁定的滚动
+    document.body.style.overflow = 'auto';
+    window.scrollTo(0, 0); // 重置滚动位置
+    
+    // 触发重绘
+    container?.offsetHeight; // 读取高度触发重绘
+  });
+});
 
 const formatDateTime = (dateString) => {
   const options = { 
@@ -808,3 +821,15 @@ const formatDateTime = (dateString) => {
   return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
 }
 </script>
+<style scoped>
+.quotes-container {
+  /* 确保容器可以正常滚动 */
+  overflow: visible;
+}
+
+/* 检查是否有全局样式导致滚动问题并覆盖 */
+:deep(body), :deep(html) {
+  overflow: auto !important;
+  height: auto !important;
+}
+</style>

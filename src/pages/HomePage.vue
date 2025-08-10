@@ -541,7 +541,6 @@ const logout = async () => {
     // 关闭移动菜单（如果打开）
     isMobileMenuOpen.value = false;
     
-    // 跳转到登录页
     router.push('/')
     
   } catch (error) {
@@ -557,6 +556,9 @@ const logout = async () => {
 
 const gotoRegister = () => {
   console.log('gotoRegister');
+  if(user) {
+    router.push('/quotes')
+  }
   openRegisterModal()
 };
 

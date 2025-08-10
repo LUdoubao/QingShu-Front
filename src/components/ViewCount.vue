@@ -1,10 +1,10 @@
 <template>
-  <span class="view-count" :class="{ 'loading': loading }">
-    <i class="iconfont icon-icon1"></i>
-    <i class="iconfont icon-loading" v-if="loading"></i>
+  <span class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-amber-50 transition-colors cursor-pointer">
+    <i class="iconfont icon-icon1 mr-1.5" v-if="!loading"></i>
+    <i class="iconfont icon-loading mr-1.5 animate-spin" v-if="loading"></i>
     <!-- 优化显示条件：加载中不显示数字，避免0的闪烁 -->
     <span v-if="!loading && !error">{{ count }}</span>
-    <span v-if="error">0</span>
+    <span v-if="error" >0</span>
   </span>
 </template>
 
@@ -337,32 +337,17 @@ export default {
 </script>
 
 <style scoped>
-.view-count {
-  display: inline-flex;
-  align-items: center;
-  color: #8A8A8A;
-  font-size: 12px;
-}
-
-.iconfont {
-  width: 16px;
-  height: 16px;
-  margin-right: 4px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.icon-loading {
+/* 仅保留必要的动画样式，其他均使用Tailwind */
+.animate-spin {
   animation: spin 1s linear infinite;
 }
 
-.error-text {
-  color: #ff4d4f;
-  cursor: pointer;
-  text-decoration: underline;
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
+/* 数字增长动画 */
 @keyframes countIncrement {
   0% { opacity: 0; transform: translateY(-10px); }
   50% { opacity: 0.8; }
@@ -370,14 +355,7 @@ export default {
 }
 
 .count-increment {
-  position: absolute;
-  color: #8A8A8A;
-  font-size: 12px;
+  @apply absolute text-gray-500 text-sm;
   animation: countIncrement 0.5s ease-out forwards;
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
 }
 </style>

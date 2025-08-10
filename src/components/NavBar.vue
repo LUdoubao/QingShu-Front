@@ -216,7 +216,7 @@
             @click="toggleMobileMenu"
           >
             <i class="iconfont icon-shouye"></i>
-            首页
+            ​​翎枢阁​
           </router-link>
           <router-link 
             to="/quotes" 
@@ -224,8 +224,8 @@
             exact-active-class="active bg-cyan-light/10 text-gold-light"
             @click="toggleMobileMenu"
           >
-            <i class="iconfont icon-shouye"></i>
-            发现
+            <i class="iconfont icon-faxian"></i>
+            墨渊境
           </router-link>
           <router-link 
             to="/quotes/manager" 
@@ -234,7 +234,7 @@
             @click="toggleMobileMenu"
           >
             <i class="iconfont icon-guanliyuan_guanliyuanrizhi"></i>
-            引文管理
+            采翎编
           </router-link>
           <router-link 
             v-if="isAdmin" 
@@ -244,7 +244,7 @@
             @click="toggleMobileMenu"
           >
             <i class="iconfont icon-shenhe"></i>
-            审核引文
+            翎鉴司​
           </router-link>
           <router-link 
             to="/like/hot" 

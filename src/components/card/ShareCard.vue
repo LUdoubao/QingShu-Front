@@ -621,17 +621,19 @@ const fetchShareDetail = async () => {
       shareUserName.value = detail.shareUser?.nickName || '未知用户';
       shareUserAvatar.value = detail.shareUser?.avatar || 'https://doubao-1017.oss-cn-beijing.aliyuncs.com/avatars/1/c08e0187-2ab8-4662-bc8e-e0a3111e98d7.png';
       shareTime.value = detail.createdTime || new Date().toISOString();
-      
       // 1-公开模式，2-密码模式，3-指定用户模式
       if (detail.accessControl === 1) {
         // 公开模式，直接获取内容
         quoteId.value = detail.quoteId;
-        return true;
+        detail.detailFetched = true
+        return detail;
       } else if (detail.accessControl === 2) {
         // 密码模式
         needPassword.value = true;
-        return true;
+        detail.detailFetched = true
+        return detail;
       } else if (detail.accessControl === 3) {
+        console.log('指定用户模式');
         // 指定用户模式，检查权限
         const { hasPermission, needLogin: loginRequired } = checkUserPermission(detail.authorizedUsers || []);
         
@@ -643,7 +645,8 @@ const fetchShareDetail = async () => {
           // 有权限，直接获取内容
           quoteId.value = detail.quoteId;
         }
-        return true;
+        detail.detailFetched = true
+        return detail;
       }
     } else {
       throw new Error(result.message || '获取链接详情失败');
@@ -656,9 +659,9 @@ const fetchShareDetail = async () => {
   }
 };
 
-// 验证分享链接 - 仅在密码模式下调用
-const verifyShareLink = async (password) => {
-  if (!password) {
+// 验证分享链接
+const verifyShareLink = async (needPassword,password) => {
+  if (!password && needPassword === true) {
     throw new Error('请输入密码');
   }
   
@@ -667,7 +670,8 @@ const verifyShareLink = async (password) => {
     const response = await axios.get('/public/share/verify', {
       params: {
         shareLink: shareUrl,
-        password: password
+        password: password,
+        userId: currentUser.value.userId
       }
     });
 
@@ -678,13 +682,13 @@ const verifyShareLink = async (password) => {
       if (verifyResult.valid && verifyResult.quoteId) {
         return verifyResult.quoteId;
       } else {
-        throw new Error(verifyResult.message || '密码验证失败');
+        throw new Error(verifyResult.message || '验证失败');
       }
     } else {
       throw new Error(result.message || '验证请求失败');
     }
   } catch (err) {
-    console.error('密码验证失败:', err);
+    console.error('验证失败:', err);
     throw err;
   }
 };
@@ -721,7 +725,7 @@ const submitPassword = async () => {
   error.value = false;
   
   try {
-    const id = await verifyShareLink(password.value);
+    const id = await verifyShareLink(needPassword,password.value);
     if (id) {
       needPassword.value = false;
       quoteId.value = id;
@@ -778,7 +782,16 @@ const init = async () => {
     
     // 第二步：获取链接详情，判断分享模式和权限
     const detailFetched = await fetchShareDetail();
-    
+  
+    if (detailFetched) {
+      const shareType = detailFetched.shareType;
+      const accessControl = detailFetched.accessControl
+      if(shareType === 1 && accessControl !== 2) {
+        // 非密码模式，验证链接
+        await verifyShareLink(false,null);
+      }
+    }
+
     // 第三步：如果有权限且获取到了quoteId，则加载内容
     if (detailFetched && !needPassword.value && !needLogin.value && !noPermission.value && quoteId.value) {
       await getPoemDetail(quoteId.value);
@@ -786,7 +799,7 @@ const init = async () => {
   } catch (err) {
     console.error('初始化失败:', err);
     error.value = true;
-    errorMessage.value = '页面加载失败，请重试';
+    errorMessage.value = err.message || '页面加载失败';
   } finally {
     loading.value = false;
   }
