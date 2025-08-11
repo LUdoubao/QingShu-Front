@@ -1,54 +1,55 @@
 <template>
   <div>
     <NavBar />
-    <div class="favorite-list-container">
-      <div class="favorite-header">
-        <h1>我的收藏</h1>
+    <div class="favorite-list-container max-w-3xl mx-auto px-4 py-8 mt-16">
+      <div class="favorite-header text-center mb-8">
+        <h1 class="text-3xl font-semibold text-gray-800 mb-4">文翎栖</h1>
         
         <!-- 收藏夹选择器 -->
-        <div class="folder-selector">
-          <div class="current-folder" @click="showFolderList = !showFolderList">
-            <span>{{ folderName || '选择收藏夹' }}</span>
-            <i class="iconfont" :class="showFolderList ? 'icon-shang' : 'icon-xia'"></i>
+        <div class="folder-selector relative max-w-md mx-auto">
+          <div class="current-folder flex items-center justify-between px-5 py-3 bg-amber-50 border border-amber-100 rounded-xl cursor-pointer transition-all hover:bg-amber-100" @click="showFolderList = !showFolderList">
+            <span class="text-gray-800 font-medium">{{ folderName || '选择收藏夹' }}</span>
+            <i class="iconfont text-amber-500" :class="showFolderList ? 'icon-shang' : 'icon-xia'"></i>
           </div>
           
-          <div v-if="showFolderList" class="folder-list">
+          <div v-if="showFolderList" class="folder-list absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-md border border-amber-100 z-10 max-h-[300px] overflow-y-auto">
             <div 
               v-for="folder in favoriteFolders" 
               :key="folder.id"
-              class="folder-item"
-              :class="{ active: folderId === folder.id }"
+              class="folder-item px-5 py-3 border-b border-amber-50 last:border-0 cursor-pointer transition-all hover:bg-amber-50"
+              :class="{ 'bg-amber-50 text-amber-600': folderId === folder.id }"
             >
               <!-- 编辑状态 -->
-              <div v-if="folder.editing" class="folder-edit">
+              <div v-if="folder.editing" class="folder-edit w-full">
                 <input 
                   v-model="folder.editName" 
                   type="text" 
                   maxlength="50"
                   @keyup.enter="saveFolderName(folder)"
                   @keyup.esc="cancelEdit(folder)"
+                  class="w-full px-4 py-2 border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-amber-500 text-sm"
                 >
-                <div class="char-count">{{ folder.editName.length }}/50</div>
-                <div class="edit-actions">
-                  <button class="confirm-btn" @click="saveFolderName(folder)">
+                <div class="char-count text-xs text-gray-500 mt-1 text-right">{{ folder.editName.length }}/50</div>
+                <div class="edit-actions flex justify-end gap-3 mt-3 pt-3 border-t border-amber-50">
+                  <button class="confirm-btn w-9 h-9 rounded-full bg-amber-500 text-white flex items-center justify-center hover:bg-amber-600 transition-colors" @click="saveFolderName(folder)">
                     <i class="iconfont icon-duigou"></i>
                   </button>
-                  <button class="cancel-btn" @click="cancelEdit(folder)">
+                  <button class="cancel-btn w-9 h-9 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center hover:bg-gray-200 transition-colors" @click="cancelEdit(folder)">
                     <i class="iconfont icon-guanbi"></i>
                   </button>
                 </div>
               </div>
               
               <!-- 正常状态 -->
-              <div v-else @click="selectFolder(folder)">
-                <i class="iconfont icon-wenjianjia"></i>
-                <span>{{ folder.name }}</span>
-                <i v-if="folder.isDefault" class="iconfont icon-icon_moren"></i>
+              <div v-else class="flex items-center" @click="selectFolder(folder)">
+                <i class="iconfont icon-wenjianjia text-amber-500 mr-3"></i>
+                <span class="flex-1 truncate">{{ folder.name }}</span>
+                <i v-if="folder.isDefault" class="iconfont icon-icon_moren text-amber-500 mr-6"></i>
                 
                 <!-- 重命名按钮（非默认收藏夹显示） -->
                 <button 
                   v-if="!folder.isDefault"
-                  class="rename-btn"
+                  class="rename-btn p-2 text-gray-500 hover:text-amber-600 hover:bg-amber-50 rounded-full transition-colors"
                   @click.stop="startEdit(folder)"
                 >
                   <i class="iconfont icon-bianji"></i>
@@ -59,35 +60,40 @@
         </div>
       </div>
       
-      <div v-if="loading" class="loading-container">
-        <div class="loading-spinner"></div>
-        <p>加载中，请稍候...</p>
+      <!-- 加载状态 -->
+      <div v-if="loading" class="loading-container flex flex-col items-center justify-center min-h-[400px] p-8 text-center">
+        <div class="loading-spinner w-12 h-12 border-4 border-amber-100 border-t-amber-500 rounded-full animate-spin mb-4"></div>
+        <p class="text-gray-600">加载中，请稍候...</p>
       </div>
       
-      <div v-else-if="favorites.length === 0" class="empty-container">
-        <i class="iconfont icon-kongshuju"></i>
-        <h3>收藏夹空空如也</h3>
-        <p>快去收藏喜欢的引文吧</p>
+      <!-- 空状态 -->
+      <div v-else-if="favorites.length === 0" class="empty-container flex flex-col items-center justify-center min-h-[400px] p-8 text-center">
+        <i class="iconfont icon-kongshuju text-6xl text-gray-300 mb-4"></i>
+        <h3 class="text-xl font-medium text-gray-800 mb-2">收藏夹空空如也</h3>
+        <p class="text-gray-500 mb-6">快去收藏喜欢的引文吧</p>
         <router-link to="/quotes" class="btn-find">
-          <button>发现引文</button>
+          <button class="px-6 py-3 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors font-medium">
+            发现引文
+          </button>
         </router-link>
       </div>
       
-      <div v-else class="favorite-list">
-        <div v-for="favorite in favorites" :key="favorite.id" class="favorite-card">
-          <div class="quote-content">"{{ favorite.quote?.content }}"</div>
+      <!-- 收藏列表 -->
+      <div v-else class="favorite-list space-y-6">
+        <div v-for="favorite in favorites" :key="favorite.id" class="favorite-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 transition-all hover:shadow-md hover:-translate-y-1">
+          <div class="quote-content text-gray-800 text-lg italic mb-4">"{{ favorite.quote?.content }}"</div>
           
-          <div class="quote-author">
+          <div class="quote-author text-gray-600 mb-4 pl-4 border-l-2 border-amber-200">
             - {{ favorite.quote?.author || '佚名' }}
-            <span v-if="favorite.quoteSource" class="quotesource">《{{  favorite.quote?.source  }}》</span>
+            <span v-if="favorite.quoteSource" class="quotesource text-gray-500 italic ml-2">《{{ favorite.quote?.source }}》</span>
           </div>
           
-          <div class="quote-meta">
-            <div class="created-time">
+          <div class="quote-meta flex flex-col sm:flex-row justify-between items-start sm:items-center pt-4 border-t border-amber-50 text-sm text-gray-500">
+            <div class="created-time mb-3 sm:mb-0">
               收藏于 {{ formatDateTime(favorite.createdTime) }}
             </div>
             <button 
-              class="remove-btn"
+              class="remove-btn flex items-center gap-2 px-4 py-2 bg-red-50 text-red-600 border border-red-100 rounded-lg hover:bg-red-100 transition-colors self-end"
               @click="removeFavorite(favorite)"
             >
               <i class="iconfont icon-shanchu"></i>
@@ -97,24 +103,24 @@
         </div>
         
         <!-- 分页控件 -->
-        <div class="pagination">
+        <div class="pagination flex flex-col sm:flex-row justify-center items-center gap-4 py-6">
           <button 
             :disabled="pageNo <= 1" 
-            class="pagination-btn prev"
+            class="pagination-btn prev flex items-center gap-2 px-4 py-2 rounded-lg border border-amber-200 text-gray-700 hover:bg-amber-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             @click="changePage(pageNo - 1)"
           >
             <i class="iconfont icon-shangyiyeqianyiye"></i>
             上一页
           </button>
           
-          <div class="page-info">
-            <span>第 {{ pageNo }} / {{ totalPages }} 页</span>
-            <span>共 {{ total }} 条记录</span>
+          <div class="page-info text-sm text-gray-500 text-center">
+            <div>第 {{ pageNo }} / {{ totalPages }} 页</div>
+            <div>共 {{ total }} 条记录</div>
           </div>
           
           <button 
             :disabled="pageNo >= totalPages" 
-            class="pagination-btn next"
+            class="pagination-btn next flex items-center gap-2 px-4 py-2 rounded-lg border border-amber-200 text-gray-700 hover:bg-amber-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             @click="changePage(pageNo + 1)"
           >
             下一页
@@ -438,494 +444,32 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* 收藏夹选择器样式 */
-.folder-selector {
-  position: relative;
-  max-width: 300px;
-  margin: 0 auto;
-  margin-top: 15px;
-}
-
-.current-folder {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 15px;
-  background: #f7f8fa;
-  border-radius: 8px;
-  border: 1px solid #e5e6eb;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.current-folder:hover {
-  background: #edf2ff;
-  border-color: #c2d1ff;
-}
-
-.current-folder span {
-  font-size: 16px;
-  color: #1d2129;
-  font-weight: 500;
-}
-
-.current-folder .iconfont {
-  font-size: 14px;
-  color: #86909c;
-  transition: transform 0.3s;
-}
-
-.folder-list {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  margin-top: 8px;
-  z-index: 10;
-  max-height: 300px;
-  overflow-y: auto;
-}
-
-.folder-item {
-  display: flex;
-  align-items: center;
-  padding: 12px 16px;
-  cursor: pointer;
-  transition: all 0.2s;
-  border-bottom: 1px solid #f1f4f9;
-}
-
-.folder-item > div {
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
-.folder-item:last-child {
-  border-bottom: none;
-}
-
-.folder-item:hover {
-  background: #f7f8fa;
-}
-
-.folder-item.active {
-  background: #edf2ff;
-  color: #1e80ff;
-}
-
-.folder-item .iconfont {
-  margin-right: 10px;
-}
-
-.folder-item .icon-wenjianjia {
-  font-size: 18px;
-  color: #ffc107;
-}
-
-.folder-item .icon-icon_moren {
-  margin-left: auto;
-  font-size: 16px;
-  color: #1e80ff;
-}
-
-.folder-item span {
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* 编辑状态样式 */
-.folder-edit {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  padding: 12px;
-  background: #f8fafc;
-  border-radius: 8px;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-
-.folder-edit input {
-  flex: 1;
-  padding: 10px 14px;
-  border: 1px solid #dcdfe6;
-  border-radius: 6px;
-  font-size: 14px;
-  transition: all 0.3s;
-}
-
-.folder-edit input:focus {
-  border-color: #1e80ff;
-  box-shadow: 0 0 0 2px rgba(30, 128, 255, 0.1);
-  outline: none;
-}
-
-.char-count {
-  font-size: 12px;
-  color: #86909c;
-  text-align: right;
-  margin-top: 4px;
-}
-
-/* 编辑操作容器样式 */
-.edit-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 12px;
-  padding-top: 8px;
-  border-top: 1px dashed #e5e7eb;
-}
-
-/* 确认按钮样式 */
-.confirm-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #1e80ff;
-  color: white;
-  border: none;
-  cursor: pointer;
-  transition: all 0.2s;
-  box-shadow: 0 2px 6px rgba(30, 128, 255, 0.3);
-  position: relative;
-}
-
-.confirm-btn:hover {
-  background: #1171ee;
-  transform: scale(1.05);
-}
-
-.confirm-btn:active {
-  transform: scale(0.95);
-}
-
-.confirm-btn .iconfont {
-  font-size: 18px;
-  transition: transform 0.2s;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.confirm-btn:hover .iconfont {
-  transform: translate(-50%, -50%) scale(1.1);
-}
-
-/* 取消按钮样式 */
-.cancel-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #f0f2f5;
-  color: #606266;
-  border: none;
-  cursor: pointer;
-  transition: all 0.2s;
-  position: relative;
-}
-
-.cancel-btn:hover {
-  background: #e5e7eb;
-  transform: scale(1.05);
-}
-
-.cancel-btn:active {
-  transform: scale(0.95);
-}
-
-.cancel-btn .iconfont {
-  font-size: 18px;
-  transition: transform 0.2s;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.cancel-btn:hover .iconfont {
-  transform: translate(-50%, -50%) scale(1.1);
-}
-
-.rename-btn {
-  margin-left: auto;
-  background: transparent;
-  border: none;
-  color: #86909c;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  transition: all 0.2s;
-}
-
-.rename-btn:hover {
-  color: #1e80ff;
-  background: rgba(30, 128, 255, 0.1);
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .folder-selector {
-    max-width: 100%;
-  }
-  
-  .folder-list {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 80%;
-    max-height: 60vh;
-  }
-}
- 
-.favorite-list-container {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 24px;
-}
-
-.favorite-header {
-  margin-bottom: 24px;
-  text-align: center;
-}
-
-.favorite-header h1 {
-  font-size: 28px;
-  font-weight: 600;
-  color: #1d2129;
-  margin-bottom: 8px;
-}
-
-.loading-container,
-.empty-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 400px;
-  padding: 40px;
-  text-align: center;
-}
-
-.loading-spinner {
-  width: 50px;
-  height: 50px;
-  border: 4px solid #f1f4f9;
-  border-top-color: #1e80ff;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-bottom: 20px;
-}
-
-.empty-container .iconfont {
-  font-size: 60px;
-  color: #c9cdd4;
-  margin-bottom: 16px;
-}
-
-.empty-container h3 {
-  font-size: 20px;
-  margin-bottom: 8px;
-  color: #1d2129;
-}
-
-.empty-container p {
-  color: #86909c;
-  margin-bottom: 20px;
-}
-
-.btn-find button {
-  padding: 10px 24px;
-  background: #1e80ff;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btn-find button:hover {
-  background: #1171ee;
-}
-
-.favorite-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.favorite-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 24px;
-  margin-bottom: 20px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  border: 1px solid #f1f4f9;
-  position: relative;
-}
-
-.favorite-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
-}
-
-.quote-content {
-  font-size: 18px;
-  line-height: 1.8;
-  margin-bottom: 16px;
-  color: #1d2129;
-}
-
-.quote-author {
-  font-size: 16px;
-  color: #4e5969;
-  margin-bottom: 16px;
-  padding-left: 20px;
-}
-
-.quote-source {
-  color: #86909c;
-  font-style: italic;
-}
-
-.quote-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 12px;
-  border-top: 1px solid #f7f8fa;
-  font-size: 14px;
-  color: #86909c;
-}
-
-.remove-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  background: #fff0f0;
-  color: #f53f3f;
-  border: 1px solid #ffd0d0;
-  border-radius: 4px;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.remove-btn:hover {
-  background: #ffe0e0;
-}
-
-.remove-btn .iconfont {
-  font-size: 16px;
-}
-
-.pagination {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  padding: 24px 0;
-  align-items: center;
-}
-
-.pagination-btn {
-  padding: 8px 20px;
-  background: #fff;
-  border: 1px solid #e5e6eb;
-  border-radius: 8px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: all 0.2s;
-  font-weight: 500;
-}
-
-.pagination-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.pagination-btn:hover:not(:disabled) {
-  background: #1e80ff;
-  color: white;
-  border-color: #1e80ff;
-}
-
-.pagination-btn svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-}
-
-.page-info {
-  font-size: 14px;
-  color: #86909c;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
+/* 仅保留必要的自定义样式 */
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
 
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .favorite-list-container {
-    padding: 16px;
-  }
-  
-  .favorite-header h1 {
-    font-size: 24px;
-  }
-  
-  .quote-content {
-    font-size: 16px;
-  }
-  
-  .quote-author {
-    font-size: 14px;
-  }
-  
-  .quote-meta {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-  
-  .remove-btn {
-    align-self: flex-end;
-  }
-  
-  .pagination {
-    flex-direction: column;
-    gap: 10px;
-  }
+.animate-spin {
+  animation: spin 1s linear infinite;
 }
 
-@media (max-width: 480px) {
-  .favorite-card {
-    padding: 16px;
-  }
-  
-  .pagination-btn {
-    padding: 6px 12px;
-    font-size: 14px;
-  }
+/* 滚动条样式优化 */
+.folder-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.folder-list::-webkit-scrollbar-track {
+  background: #f5f5f5;
+  border-radius: 3px;
+}
+
+.folder-list::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+
+.folder-list::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
 }
 </style>
+    

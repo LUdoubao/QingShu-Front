@@ -1,21 +1,25 @@
 <template>
   <NavBar />
-  <div class="notification-list-container">
-    <div class="notification-header">
-      <h2>消息中心</h2>
-      <div class="actions">
+  <div class="notification-list-container max-w-4xl mx-auto px-4 py-6 mt-16">
+    <!-- 页面标题与操作区 -->
+    <div class="notification-header flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+      <h2 class="text-2xl font-semibold text-gray-800">​​翎驿讯​</h2>
+      <div class="actions flex gap-3 w-full sm:w-auto">
         <button 
-          class="btn-filter"
-          :class="{ active: filterStatus === 'UNREAD' }"
+          class="btn-filter flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all"
+          :class="filterStatus === 'UNREAD' 
+            ? 'bg-amber-500 text-white' 
+            : 'bg-amber-50 border border-amber-200 text-gray-700 hover:bg-amber-100'"
           @click="toggleFilter"
         >
           <i class="iconfont icon-weidu"></i>
           只看未读
         </button>
         <button 
-          class="btn-mark-all"
+          class="btn-mark-all flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-white border border-amber-200 text-amber-600 hover:bg-amber-50 transition-all"
           @click="markAllAsRead"
           :disabled="unreadCount === 0"
+          :class="unreadCount === 0 ? 'opacity-50 cursor-not-allowed' : ''"
         >
           <i class="iconfont icon-yidu"></i>
           全部标记为已读
@@ -23,78 +27,90 @@
       </div>
     </div>
     
-    <div class="notification-stats">
-      <div class="stat-item">
-        <span class="stat-label">未读消息</span>
-        <span class="stat-value">{{ unreadCount }}</span>
+    <!-- 消息统计 -->
+    <div class="notification-stats grid grid-cols-2 gap-4 mb-6 pb-4 border-b border-amber-100">
+      <div class="stat-item flex flex-col items-center justify-center p-4 bg-amber-50 rounded-xl">
+        <span class="stat-label text-sm text-gray-500 mb-1">未读消息</span>
+        <span class="stat-value text-2xl font-semibold text-amber-600">{{ unreadCount }}</span>
       </div>
-      <div class="stat-item">
-        <span class="stat-label">总消息数</span>
-        <span class="stat-value">{{ totalNotifications }}</span>
+      <div class="stat-item flex flex-col items-center justify-center p-4 bg-amber-50 rounded-xl">
+        <span class="stat-label text-sm text-gray-500 mb-1">总消息数</span>
+        <span class="stat-value text-2xl font-semibold text-amber-600">{{ totalNotifications }}</span>
       </div>
     </div>
     
+    <!-- 消息内容区 -->
     <div class="notification-content">
-      <div v-if="loading" class="loading-container">
-        <div class="loading-spinner"></div>
-        <p>加载中，请稍候...</p>
+      <!-- 加载状态 -->
+      <div v-if="loading" class="loading-container flex flex-col items-center justify-center min-h-[400px] p-8 text-center">
+        <div class="loading-spinner w-12 h-12 border-4 border-amber-100 border-t-amber-500 rounded-full animate-spin mb-4"></div>
+        <p class="text-gray-600">加载中，请稍候...</p>
       </div>
       
-      <div v-else-if="notifications.length === 0" class="empty-container">
-        <i class="iconfont icon-kongshuju"></i>
-        <h3>没有找到消息</h3>
-        <p v-if="filterStatus === 'UNREAD'">您没有未读消息</p>
-        <p v-else>您还没有收到任何消息</p>
+      <!-- 空状态 -->
+      <div v-else-if="notifications.length === 0" class="empty-container flex flex-col items-center justify-center min-h-[400px] p-8 text-center">
+        <i class="iconfont icon-kongshuju text-6xl text-gray-300 mb-4"></i>
+        <h3 class="text-xl font-medium text-gray-800 mb-2">没有找到消息</h3>
+        <p v-if="filterStatus === 'UNREAD'" class="text-gray-500">您没有未读消息</p>
+        <p v-else class="text-gray-500">您还没有收到任何消息</p>
       </div>
       
-      <div v-else class="notification-items">
+      <!-- 消息列表 -->
+      <div v-else class="notification-items space-y-3">
         <div 
           v-for="notification in notifications" 
           :key="notification.id"
-          class="notification-item"
-          :class="{ unread: notification.status === 0 }"
+          class="notification-item flex p-4 bg-white rounded-xl shadow-sm border border-gray-100 cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5"
+          :class="notification.status === 0 ? 'bg-amber-50 border-amber-200' : ''"
           @click="viewNotification(notification)"
         >
-          <div class="notification-icon">
-            <i class="iconfont icon-tongzhi"></i>
+          <!-- 消息图标 -->
+          <div class="notification-icon flex-shrink-0 w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center mr-4">
+            <i class="iconfont icon-tongzhi text-amber-600 text-xl"></i>
           </div>
           
-          <div class="notification-content">
-            <div class="notification-header">
-              <div class="notification-title">{{ notification.title }}</div>
-              <div class="notification-time">{{ formatDateTime(notification.createdTime) }}</div>
+          <!-- 消息内容 -->
+          <div class="notification-content flex-1 min-w-0">
+            <div class="notification-header flex justify-between items-start mb-2">
+              <div class="notification-title font-medium text-gray-800 truncate">
+                {{ notification.title }}
+              </div>
+              <div class="notification-time text-xs text-gray-500 whitespace-nowrap ml-2">
+                {{ formatDateTime(notification.createdTime) }}
+              </div>
             </div>
             
-            <div class="notification-preview">
+            <div class="notification-preview text-sm text-gray-600 line-clamp-2">
               {{ getPreviewContent(notification.content) }}
             </div>
           </div>
           
-          <div class="notification-status">
-            <span v-if="notification.status === 'UNREAD'" class="unread-dot"></span>
+          <!-- 未读状态标记 -->
+          <div class="notification-status flex items-center ml-3">
+            <span v-if="notification.status === 0" class="unread-dot w-2.5 h-2.5 bg-amber-500 rounded-full"></span>
           </div>
         </div>
       </div>
       
       <!-- 分页控件 -->
-      <div v-if="totalPages > 1" class="pagination">
+      <div v-if="totalPages > 1" class="pagination flex flex-col sm:flex-row justify-center items-center gap-4 py-6">
         <button 
           :disabled="pageNo <= 1" 
-          class="pagination-btn prev"
+          class="pagination-btn prev flex items-center gap-2 px-4 py-2 rounded-lg border border-amber-200 text-gray-700 hover:bg-amber-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           @click="changePage(pageNo - 1)"
         >
           <i class="iconfont icon-shangyiyeqianyiye"></i>
           上一页
         </button>
         
-        <div class="page-info">
-          <span>第 {{ pageNo }} / {{ totalPages }} 页</span>
-          <span>共 {{ totalQuotes }} 条记录</span>
+        <div class="page-info text-sm text-gray-500">
+          <div>第 {{ pageNo }} / {{ totalPages }} 页</div>
+          <div>共 {{ totalQuotes }} 条记录</div>
         </div>
         
         <button 
           :disabled="pageNo >= totalPages" 
-          class="pagination-btn next"
+          class="pagination-btn next flex items-center gap-2 px-4 py-2 rounded-lg border border-amber-200 text-gray-700 hover:bg-amber-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           @click="changePage(pageNo + 1)"
         >
           下一页
@@ -194,7 +210,6 @@ const toggleFilter = () => {
 const markAllAsRead = async () => {
   try {
     // 获取需要标记的ID数组
-    console.log(notifications.value)
     const ids = notifications.value
       .filter(n => n.status === 0 || n.status === 'UNREAD')
       .map(n => n.id)
@@ -203,7 +218,6 @@ const markAllAsRead = async () => {
     // 更新本地状态
     notifications.value.forEach(n => n.status = 'READ')
     notificationStore.setUnreadCount(0)
-    console.log(filterStatus)
     if(filterStatus.value === 'UNREAD') {
       totalNotifications.value = 0
       notifications.value = []
@@ -217,7 +231,6 @@ const markAllAsRead = async () => {
 const viewNotification = (notification) => {
   router.push(`/notifications/detail/${notification.id}`)
   
-  console.log(notification.status)
   // 如果未读，标记为已读
   if (notification.status === 0) {
      axios.get(`/notifications/${notification.id}/read`)
@@ -254,302 +267,20 @@ const getPreviewContent = (content) => {
 </script>
 
 <style scoped>
-.icon-kongshuju{
-  font-size: 50px;
-}
-.notification-list-container {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 24px;
-}
-
-.notification-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-}
-
-.notification-header h2 {
-  font-size: 24px;
-  font-weight: 600;
-  color: #1d2129;
-}
-
-.actions {
-  display: flex;
-  gap: 12px;
-}
-
-.btn-filter, .btn-mark-all {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btn-filter {
-  background: #f7f8fa;
-  border: 1px solid #e5e6eb;
-  color: #4e5969;
-}
-
-.btn-filter:hover {
-  background: #f0f2f5;
-}
-
-.btn-filter.active {
-  background: #1e80ff;
-  color: white;
-  border-color: #1e80ff;
-}
-
-.btn-mark-all {
-  background: #1e80ff;
-  color: white;
-  border: none;
-}
-
-.btn-mark-all:hover:not(:disabled) {
-  background: #1171ee;
-}
-
-.btn-mark-all:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.btn-filter svg, .btn-mark-all svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-}
-
-.notification-stats {
-  display: flex;
-  gap: 24px;
-  margin-bottom: 24px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #f1f4f9;
-}
-
-.stat-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 12px 24px;
-  background: #f7f8fa;
-  border-radius: 8px;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #86909c;
-  margin-bottom: 4px;
-}
-
-.stat-value {
-  font-size: 24px;
-  font-weight: 600;
-  color: #1e80ff;
-}
-
-.notification-items {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.notification-item {
-  display: flex;
-  padding: 16px;
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  border: 1px solid #f1f4f9;
-  cursor: pointer;
-  transition: all 0.2s;
-  position: relative;
-}
-
-.notification-item:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.notification-item.unread {
-  background: #f0f7ff;
-  border-left: 3px solid #1e80ff;
-}
-
-.notification-icon {
-  flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: #f1f4f9;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 16px;
-}
-
-.notification-icon svg {
-  width: 24px;
-  height: 24px;
-  fill: #1e80ff;
-}
-
-.notification-content {
-  flex: 1;
-}
-
-.notification-header {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.notification-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1d2129;
-}
-
-.notification-time {
-  font-size: 13px;
-  color: #86909c;
-}
-
-.notification-preview {
-  font-size: 14px;
-  color: #4e5969;
-  line-height: 1.5;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.notification-status {
-  display: flex;
-  align-items: center;
-  margin-left: 16px;
-}
-
-.unread-dot {
-  width: 8px;
-  height: 8px;
-  background: #1e80ff;
-  border-radius: 50%;
-}
-
-/* 分页样式 */
-.pagination {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  padding: 24px 0;
-  align-items: center;
-}
-
-.pagination-btn {
-  padding: 8px 20px;
-  background: #fff;
-  border: 1px solid #e5e6eb;
-  border-radius: 8px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: all 0.2s;
-  font-weight: 500;
-}
-
-.pagination-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.pagination-btn:hover:not(:disabled) {
-  background: #1e80ff;
-  color: white;
-  border-color: #1e80ff;
-}
-
-.pagination-btn svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-}
-
-.page-info {
-  font-size: 14px;
-  color: #86909c;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-/* 加载状态 */
-.loading-container,
-.empty-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 400px;
-  padding: 40px;
-  text-align: center;
-}
-
-.loading-spinner {
-  width: 50px;
-  height: 50px;
-  border: 4px solid #f1f4f9;
-  border-top-color: #1e80ff;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-bottom: 20px;
-}
-
-.empty-icon {
-  width: 60px;
-  height: 60px;
-  margin-bottom: 16px;
-  fill: #86909c;
-}
-
-.empty-container h3 {
-  font-size: 20px;
-  margin-bottom: 8px;
-  color: #1d2129;
-}
-
-.empty-container p {
-  color: #86909c;
-  margin-bottom: 20px;
-}
-
+/* 仅保留必要的动画样式 */
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
 
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .notification-list-container {
-    padding: 16px;
-  }
-  
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* 响应式调整 */
+@media (max-width: 640px) {
   .notification-header {
     flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
   }
   
   .actions {
@@ -557,28 +288,16 @@ const getPreviewContent = (content) => {
     justify-content: space-between;
   }
   
-  .notification-stats {
-    flex-direction: column;
-    gap: 12px;
-  }
-  
-  .stat-item {
-    width: 100%;
-  }
-  
   .notification-item {
+    flex-direction: row;
     padding: 12px;
   }
   
   .notification-icon {
-    width: 40px;
-    height: 40px;
-    margin-right: 12px;
-  }
-  
-  .notification-icon svg {
-    width: 20px;
-    height: 20px;
+    width: 10px;
+    height: 10px;
+    margin-right: 10px;
   }
 }
 </style>
+    

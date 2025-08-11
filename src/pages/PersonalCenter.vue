@@ -1,121 +1,112 @@
 <template>
   <NavBar />
-  <div class="personal-center">
-    <div class="profile-header">
-      <h1>个人中心</h1>
-      <p>管理您的账户信息和设置</p>
+  <div class="personal-center max-w-6xl mx-auto px-4 py-6 mt-16">
+    <div class="profile-header pb-5 border-b border-amber-100 mb-6">
+      <h1 class="text-[clamp(1.5rem,3vw,2rem)] font-semibold text-gray-800">​​栖翎阁​</h1>
+      <p class="text-gray-600 mt-2">管理您的账户信息和设置</p>
     </div>
 
-    <div class="profile-container">
+    <div class="profile-container flex flex-col md:flex-row gap-6">
       <!-- 左侧导航菜单 -->
-      <div class="profile-sidebar">
+      <div class="profile-sidebar w-full md:w-56 flex-shrink-0">
         <router-link 
           to="/personalCenter" 
-          class="sidebar-item" 
-          exact-active-class="active"
+          class="sidebar-item flex items-center px-4 py-3 rounded-lg text-gray-700 hover:bg-amber-50 transition-colors mb-2" 
+          exact-active-class="bg-amber-50 text-amber-600 font-medium"
         >
-          <i class="iconfont icon-iconuser"></i>
+          <i class="iconfont icon-iconuser mr-3"></i>
           个人信息
-        </router-link>
-        <router-link 
-          to="/profile/security" 
-          class="sidebar-item" 
-          active-class="active"
-        >
-          <i class="iconfont icon-icon-lock"></i>
-          账户安全
-        </router-link>
-        <router-link 
-          to="/profile/settings" 
-          class="sidebar-item" 
-          active-class="active"
-        >
-          <i class="iconfont icon-icon_setting"></i>
-          系统设置
         </router-link>
       </div>
 
       <!-- 右侧内容区域 -->
-      <div class="profile-content">
+      <div class="profile-content flex-1 bg-white rounded-xl shadow-sm p-6">
         <router-view></router-view>
         
         <!-- 默认显示个人信息 -->
         <div v-if="$route.matched.length === 1">
           <!-- 加载状态 -->
-          <div v-if="loading" class="loading-container">
-            <div class="loading-spinner"></div>
-            <p>加载中，请稍候...</p>
+          <div v-if="loading" class="loading-container flex flex-col items-center justify-center min-h-[400px] p-8 text-center">
+            <div class="loading-spinner w-12 h-12 border-4 border-amber-100 border-t-amber-500 rounded-full animate-spin mb-4"></div>
+            <p class="text-gray-600">加载中，请稍候...</p>
           </div>
           
           <!-- 个人信息内容 -->
-          <div v-else class="profile-info">
-            <div class="avatar-section">
-              <div class="avatar-container">
-                <img :src="avatarUrl" :alt="displayName" class="avatar">
-                <button class="edit-avatar" @click="showAvatarModal = true">
+          <div v-else class="profile-info flex flex-col gap-8">
+            <div class="avatar-section flex flex-col items-center gap-4">
+              <div class="avatar-container relative w-32 h-32">
+                <img :src="avatarUrl" :alt="displayName" class="avatar w-full h-full rounded-full object-cover border-4 border-amber-50">
+                <button class="edit-avatar absolute bottom-0 right-0 w-9 h-9 rounded-full bg-amber-500 border-none text-white flex items-center justify-center cursor-pointer shadow-sm hover:bg-amber-600 transition-colors">
                   <i class="iconfont icon-icon_camera"></i>
                 </button>
               </div>
-              <h2>{{ displayName }}</h2>
-              <p class="member-since">加入时间: {{ formatDate(user.createdTime) }}</p>
+              <h2 class="text-xl font-semibold text-gray-800">{{ displayName }}</h2>
+              <p class="member-since text-gray-500 text-sm">加入时间: {{ formatDate(user.createdTime) }}</p>
             </div>
 
-            <div class="info-section">
-              <div class="info-card">
-                <h3>基本信息</h3>
-                <div class="info-row">
-                  <span class="info-label">用户名</span>
-                  <span class="info-value">{{ user.username }}</span>
+            <div class="info-section flex flex-col gap-6">
+              <div class="info-card bg-amber-50 rounded-xl p-6">
+                <h3 class="text-lg font-medium text-gray-800 mb-4 pb-2 border-b border-amber-100">基本信息</h3>
+                <div class="info-row flex items-center py-3 border-b border-amber-100 last:border-0">
+                  <span class="info-label w-24 text-gray-600">用户名</span>
+                  <span class="info-value flex-1 text-gray-800">{{ user.username }}</span>
                 </div>
-                <div class="info-row">
-                  <span class="info-label">昵称</span>
-                  <div class="editable-field">
-                    <span v-if="!editingNickname">{{ user.nickname || '未设置' }}</span>
+                <div class="info-row flex items-center py-3 border-b border-amber-100 last:border-0">
+                  <span class="info-label w-24 text-gray-600">昵称</span>
+                  <div class="editable-field flex-1 flex items-center gap-3">
+                    <span v-if="!editingNickname" class="text-gray-800">{{ user.nickname || '未设置' }}</span>
                     <input 
                       v-else
                       v-model="editedNickname"
                       type="text"
                       placeholder="输入新昵称"
+                      class="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-amber-500"
                     >
                     <button 
-                      class="edit-btn"
+                      class="edit-btn bg-transparent border-none text-amber-500 cursor-pointer p-1.5 rounded hover:bg-amber-100 transition-colors"
                       @click="toggleEditNickname"
                     >
                       <i :class="['iconfont', editingNickname ? 'icon-icon-check' : 'icon-bianji']"></i>
                     </button>
                   </div>
                 </div>
-                <div class="info-row">
-                  <span class="info-label">角色</span>
-                  <span class="info-value role-badge" :class="user.role.toLowerCase()">
-                    {{ formatRole(user.role) }}
+                <div class="info-row flex items-center py-3 border-b border-amber-100 last:border-0">
+                  <span class="info-label w-24 text-gray-600">角色</span>
+                  <span class="info-value flex-1">
+                    <span class="role-badge px-2.5 py-1 rounded text-xs font-medium" 
+                          :class="user.role.toLowerCase() === 'admin' ? 'bg-red-100 text-red-800' : 
+                                 user.role.toLowerCase() === 'editor' ? 'bg-green-100 text-green-800' : 
+                                 'bg-blue-100 text-blue-800'">
+                      {{ formatRole(user.role) }}
+                    </span>
                   </span>
                 </div>
               </div>
 
-              <div class="info-card">
-                <h3>联系信息</h3>
-                <div class="info-row">
-                  <span class="info-label">电子邮箱</span>
-                  <div class="editable-field">
-                    <span>{{ user.email }}</span>
-                    <button class="edit-btn" @click="showEmailModal = true">
+              <div class="info-card bg-amber-50 rounded-xl p-6">
+                <h3 class="text-lg font-medium text-gray-800 mb-4 pb-2 border-b border-amber-100">联系信息</h3>
+                <div class="info-row flex items-center py-3 border-b border-amber-100 last:border-0">
+                  <span class="info-label w-24 text-gray-600">电子邮箱</span>
+                  <div class="editable-field flex-1 flex items-center gap-3">
+                    <span class="text-gray-800">{{ user.email }}</span>
+                    <button class="edit-btn bg-transparent border-none text-amber-500 cursor-pointer p-1.5 rounded hover:bg-amber-100 transition-colors" @click="showEmailModal = true">
                       <i class="iconfont icon-bianji"></i>
                     </button>
                   </div>
                 </div>
-                <div class="info-row">
-                  <span class="info-label">个性签名</span>
-                  <div class="editable-field">
-                    <span v-if="!editingSignature">{{ user.signature || '未设置' }}</span>
+                <div class="info-row flex items-start py-3 border-b border-amber-100 last:border-0">
+                  <span class="info-label w-24 text-gray-600 pt-1">个性签名</span>
+                  <div class="editable-field flex-1 flex items-start gap-3">
+                    <span v-if="!editingSignature" class="text-gray-800 pt-1">{{ user.signature || '未设置' }}</span>
                     <textarea
                       v-else
                       v-model="editedSignature"
                       placeholder="输入个性签名"
                       rows="2"
+                      class="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-amber-500"
                     ></textarea>
                     <button 
-                      class="edit-btn"
+                      class="edit-btn bg-transparent border-none text-amber-500 cursor-pointer p-1.5 rounded hover:bg-amber-100 transition-colors mt-1"
                       @click="toggleEditSignature"
                     >
                       <i :class="['iconfont', editingSignature ? 'icon-icon-check' : 'icon-bianji']"></i>
@@ -293,280 +284,29 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* 新增加载样式 */
-.loading-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 400px;
-  padding: 40px;
-  text-align: center;
-}
-
-.loading-spinner {
-  width: 50px;
-  height: 50px;
-  border: 4px solid #f1f4f9;
-  border-top-color: #1e80ff;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-bottom: 20px;
-}
-
+/* 仅保留必要的动画样式 */
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
 
-/* 原有样式保持不变 */
-.personal-center {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
+.animate-spin {
+  animation: spin 1s linear infinite;
 }
 
-.profile-header {
-  margin-bottom: 30px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid #eaeaea;
-}
-
-.profile-header h1 {
-  font-size: 28px;
-  margin: 0;
-  color: #333;
-}
-
-.profile-header p {
-  margin: 8px 0 0;
-  color: #666;
-  font-size: 14px;
-}
-
-.profile-container {
-  display: flex;
-  gap: 30px;
-}
-
-.profile-sidebar {
-  width: 200px;
-  flex-shrink: 0;
-}
-
-.sidebar-item {
-  display: flex;
-  align-items: center;
-  padding: 12px 16px;
-  color: #333;
-  text-decoration: none;
-  border-radius: 6px;
-  margin-bottom: 8px;
-  transition: all 0.2s;
-}
-
-.sidebar-item:hover {
-  background: #f5f5f5;
-}
-
-.sidebar-item.active {
-  background: #e6f7ff;
-  color: #1e80ff;
-}
-
-.sidebar-item i {
-  margin-right: 8px;
-  font-size: 16px;
-}
-
-.profile-content {
-  flex: 1;
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  padding: 24px;
-}
-
-.profile-info {
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
-}
-
-.avatar-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.avatar-container {
-  position: relative;
-  width: 120px;
-  height: 120px;
-}
-
-.avatar {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 3px solid #f0f0f0;
-}
-
-.edit-avatar {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #1e80ff;
-  border: none;
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-}
-
-.edit-avatar:hover {
-  background: #1171ee;
-}
-
-.edit-avatar i {
-  font-size: 16px;
-}
-
-.member-since {
-  color: #888;
-  font-size: 14px;
-  margin: 0;
-}
-
-.info-section {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.info-card {
-  background: #f9f9f9;
-  border-radius: 8px;
-  padding: 20px;
-}
-
-.info-card h3 {
-  margin: 0 0 16px;
-  font-size: 18px;
-  color: #333;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #eee;
-}
-
-.info-row {
-  display: flex;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.info-label {
-  width: 100px;
-  color: #666;
-  font-size: 14px;
-}
-
-.info-value {
-  flex: 1;
-  color: #333;
-}
-
-.editable-field {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.editable-field input,
-.editable-field textarea {
-  flex: 1;
-  padding: 6px 12px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 14px;
-}
-
-.editable-field textarea {
-  resize: vertical;
-  min-height: 60px;
-}
-
-.edit-btn {
-  background: none;
-  border: none;
-  color: #1e80ff;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-}
-
-.edit-btn:hover {
-  background: #e6f7ff;
-}
-
-.edit-btn i {
-  font-size: 16px;
-}
-
-.role-badge {
-  display: inline-block;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.role-badge.admin {
-  background: #fff0f0;
-  color: #f53f3f;
-}
-
-.role-badge.user {
-  background: #f0f8ff;
-  color: #1e80ff;
-}
-
-.role-badge.editor {
-  background: #f0fff0;
-  color: #00b42a;
-}
-
-/* 响应式设计 */
+/* 响应式调整 */
 @media (max-width: 768px) {
-  .profile-container {
-    flex-direction: column;
-  }
-  
-  .profile-sidebar {
-    width: 100%;
-    display: flex;
-    overflow-x: auto;
-    padding-bottom: 10px;
-  }
-  
-  .sidebar-item {
-    white-space: nowrap;
-  }
-  
   .info-row {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
+    align-items: flex-start !important;
   }
   
   .info-label {
-    width: auto;
+    margin-bottom: 0.5rem;
+  }
+  
+  .editable-field {
+    width: 100%;
   }
 }
 </style>
+    

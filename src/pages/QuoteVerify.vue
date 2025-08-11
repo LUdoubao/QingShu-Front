@@ -1,6 +1,6 @@
 <template>
   <NavBar />
-  <div class="min-h-screen bg-amber-50 py-8 px-4 md:px-6 lg:px-8">
+  <div class="min-h-screen bg-amber-50 py-8 px-4 md:px-6 lg:px-8 mt-16">
     <div class="max-w-7xl mx-auto">
       <!-- 页面标题 -->
       <div class="mb-8 text-center">

@@ -172,7 +172,7 @@
                 class="block px-4 py-2.5 text-sm text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors flex items-center gap-2"
                 @click="showUserMenu = false"
               >
-                <i class="iconfont icon-iconuser text-gray-400"></i> 个人中心
+                <i class="iconfont icon-iconuser text-gray-400"></i> ​​栖翎阁​
               </router-link>
               
               <router-link 
@@ -181,7 +181,7 @@
                 @click="showUserMenu = false"
               >
                 <i class="iconfont icon-shoucang text-gray-400"></i>
-                <span>我的收藏</span>
+                <span>文翎栖</span>
                 <span v-if="favoriteCount > 0" class="absolute right-4 bg-cyan-light text-deep-cyan text-xs rounded-full w-5 h-5 flex items-center justify-center">
                   {{ favoriteCount }}
                 </span>
@@ -253,7 +253,16 @@
             @click="toggleMobileMenu"
           >
             <i class="iconfont icon-remen text-red-500"></i>
-            热门排行榜
+            飞翎榜
+          </router-link>
+          <router-link 
+            to="/quotes/create" 
+            class="nav-link px-4 py-3 text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors duration-300 flex items-center gap-2" 
+            active-class="active bg-cyan-light/10 text-gold-light"
+            @click="toggleMobileMenu"
+          >
+            <i class="iconfont icon-yongyan"></i>
+            执翎台 
           </router-link>
         </div>
       </div>

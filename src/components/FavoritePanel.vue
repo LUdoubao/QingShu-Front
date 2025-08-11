@@ -1,37 +1,41 @@
 <template>
-  <div class="favorite-panel-overlay" v-if="show" @click.self="close">
-    <div class="favorite-panel">
-      <div class="panel-header">
-        <h3>添加到收藏夹</h3>
-        <button class="close-btn" @click="close">
-          <i class="iconfont icon-guanbi"></i>
+  <div class="favorite-panel-overlay fixed inset-0 bg-black/50 flex items-center justify-center z-50" v-if="show" @click.self="close">
+    <div class="favorite-panel bg-white rounded-xl shadow-lg w-full max-w-md max-h-[80vh] flex flex-col">
+      <!-- 弹窗头部 -->
+      <div class="panel-header px-6 py-5 border-b border-amber-50 flex justify-between items-center">
+        <h3 class="text-lg font-semibold text-gray-800">添加到收藏夹</h3>
+        <button class="close-btn text-gray-500 hover:text-gray-800 transition-colors" @click="close">
+          <i class="iconfont icon-guanbi text-xl"></i>
         </button>
       </div>
       
-      <div class="panel-body">
-        <div class="folder-list">
+      <!-- 弹窗内容区 -->
+      <div class="panel-body px-6 py-4 flex-1 overflow-y-auto">
+        <div class="folder-list space-y-2">
+          <!-- 现有收藏夹列表 -->
           <div 
             v-for="folder in favoriteFolders" 
             :key="folder.id" 
-            class="folder-item"
-            :class="{ selected: selectedFolderId === folder.id }"
+            class="folder-item flex items-center gap-3 px-4 py-3 rounded-lg border cursor-pointer transition-all hover:bg-amber-50"
+            :class="selectedFolderId === folder.id ? 'border-amber-500 bg-amber-50' : 'border-gray-100'"
             @click="selectedFolderId = folder.id"
           >
-            <i class="iconfont icon-wenjianjia"></i>
-            <span>{{ folder.name }}</span>
+            <i class="iconfont icon-wenjianjia text-amber-500 text-lg"></i>
+            <span class="text-gray-700 flex-1">{{ folder.name }}</span>
             <i 
-              class="iconfont icon-gou selected-icon"
+              class="iconfont icon-gou selected-icon text-amber-500"
               v-if="selectedFolderId === folder.id"
             ></i>
           </div>
           
           <!-- 创建新收藏夹 -->
-          <div class="folder-item new-folder" @click="showCreateInput = true">
-            <i class="iconfont icon-xinzeng"></i>
+          <div class="folder-item new-folder flex items-center gap-3 px-4 py-3 rounded-lg border border-dashed border-gray-100 bg-amber-50 text-amber-600 cursor-pointer transition-all hover:bg-amber-100" @click="showCreateInput = true">
+            <i class="iconfont icon-xinzeng text-lg"></i>
             <span>新建收藏夹</span>
           </div>
           
-          <div v-if="showCreateInput" class="new-folder-input">
+          <!-- 新建收藏夹输入框 -->
+          <div v-if="showCreateInput" class="new-folder-input flex items-center gap-3 mt-2">
             <input 
               type="text" 
               v-model="newFolderName" 
@@ -39,19 +43,31 @@
               maxlength="20" 
               @keyup.enter="createFolder"
               ref="folderInput"
+              class="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-amber-500 text-sm"
             >
-            <span class="char-count">{{ newFolderName.length }}/20</span> <!-- 添加字符计数 -->
-            <button class="save-btn" @click="createFolder" :disabled="!newFolderName">创建</button>
+            <span class="char-count text-xs text-gray-500">{{ newFolderName.length }}/20</span>
+            <button 
+              class="save-btn px-4 py-2.5 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors text-sm font-medium" 
+              @click="createFolder" 
+              :disabled="!newFolderName"
+              :class="!newFolderName ? 'opacity-60 cursor-not-allowed' : ''"
+            >
+              创建
+            </button>
           </div>
         </div>
       </div>
       
-      <div class="panel-footer">
-        <button class="cancel-btn" @click="close">取消</button>
+      <!-- 弹窗底部按钮 -->
+      <div class="panel-footer px-6 py-4 border-t border-amber-50 flex justify-end gap-3">
+        <button class="cancel-btn px-5 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium" @click="close">
+          取消
+        </button>
         <button 
-          class="confirm-btn" 
+          class="confirm-btn px-5 py-2.5 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors text-sm font-medium" 
           @click="confirmSelection"
           :disabled="!selectedFolderId"
+          :class="!selectedFolderId ? 'opacity-60 cursor-not-allowed' : ''"
         >
           确定
         </button>
@@ -131,211 +147,27 @@ watch(() => props.favoriteFolders, (newFolders) => {
 </script>
 
 <style scoped>
-/* 添加字符计数样式 */
-.char-count {
-  font-size: 12px;
-  color: #86909c;
-  margin-left: 8px;
-}
-
-.create-folder {
-  display: flex;
-  align-items: center;
-  padding: 12px;
-  border-top: 1px solid #f1f4f9;
-}
-
-.create-folder input {
-  flex: 1;
-  padding: 8px 12px;
-  border: 1px solid #dcdfe6;
-  border-radius: 4px;
-}
-
-.create-folder button {
-  margin-left: 8px;
-  padding: 8px 16px;
-  background: #1e80ff;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
+/* 仅保留必要的自定义样式 */
 .favorite-panel-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 10000;
+  backdrop-filter: blur(2px);
 }
 
-.favorite-panel {
-  background: #fff;
-  border-radius: 12px;
-  width: 400px;
-  max-width: 90vw;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-  overflow: hidden;
+.panel-body::-webkit-scrollbar {
+  width: 6px;
 }
 
-.panel-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 18px 24px;
-  border-bottom: 1px solid #f1f1f1;
+.panel-body::-webkit-scrollbar-track {
+  background: #f5f5f5;
+  border-radius: 3px;
 }
 
-.panel-header h3 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
+.panel-body::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
 }
 
-.close-btn {
-  background: none;
-  border: none;
-  font-size: 18px;
-  color: #999;
-  cursor: pointer;
-  padding: 5px;
-  transition: all 0.2s;
-}
-
-.close-btn:hover {
-  color: #333;
-}
-
-.panel-body {
-  padding: 16px;
-  max-height: 50vh;
-  overflow-y: auto;
-}
-
-.folder-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.folder-item {
-  padding: 12px 16px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  transition: all 0.2s;
-  border: 1px solid #f1f1f1;
-}
-
-.folder-item:hover {
-  background: #f9f9f9;
-  border-color: #e0e0e0;
-}
-
-.folder-item.selected {
-  background: #f5f7ff;
-  border-color: #1e80ff;
-}
-
-.folder-item .iconfont {
-  font-size: 18px;
-  color: #7f8c9a;
-}
-
-.folder-item.selected .iconfont {
-  color: #1e80ff;
-}
-
-.new-folder {
-  background: #f9f9f9;
-  color: #1e80ff;
-  border: 1px dashed #1e80ff;
-}
-
-.new-folder .iconfont {
-  color: #1e80ff;
-}
-
-.new-folder-input {
-  padding: 12px 0;
-  display: flex;
-  gap: 10px;
-}
-
-.new-folder-input input {
-  flex: 1;
-  padding: 10px 14px;
-  border: 1px solid #dcdfe6;
-  border-radius: 6px;
-  font-size: 14px;
-}
-
-.save-btn {
-  padding: 0 20px;
-  background: #1e80ff;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 14px;
-  transition: all 0.2s;
-}
-
-.save-btn:disabled {
-  background: #a0c0ff;
-  cursor: not-allowed;
-}
-
-.panel-footer {
-  padding: 16px;
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  border-top: 1px solid #f1f1f1;
-}
-
-.cancel-btn {
-  padding: 8px 20px;
-  background: #f1f1f1;
-  color: #666;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.cancel-btn:hover {
-  background: #e0e0e0;
-}
-
-.confirm-btn {
-  padding: 8px 20px;
-  background: #1e80ff;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.confirm-btn:disabled {
-  background: #a0c0ff;
-  cursor: not-allowed;
-}
-
-.confirm-btn:not(:disabled):hover {
-  background: #1171ee;
-}
-
-.selected-icon {
-  margin-left: auto;
-  color: #1e80ff !important;
+.panel-body::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
 }
 </style>
+    

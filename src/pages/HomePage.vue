@@ -53,15 +53,6 @@
               
               <!-- 用户下拉菜单 -->
               <div class="absolute right-0 mt-2 w-48 bg-ink-dark/95 backdrop-blur-md rounded-lg shadow-xl py-2 z-50 transform opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 origin-top-right">
-                <!-- <a href="/profile" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gold-light/20 hover:text-gold-light transition-colors">
-                  <i class="fa fa-user-o mr-2"></i>个人中心
-                </a> -->
-                <!-- <a href="/my-collections" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gold-light/20 hover:text-gold-light transition-colors">
-                  <i class="fa fa-bookmark-o mr-2"></i>我的收藏
-                </a>
-                <a href="/my-posts" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gold-light/20 hover:text-gold-light transition-colors">
-                  <i class="fa fa-pencil mr-2"></i>我的发布
-                </a> -->
                 <div class="border-t border-gray-700 my-1"></div>
                 <button @click="logout" class="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gold-light/20 hover:text-gold-light transition-colors">
                   <i class="fa fa-sign-out mr-2"></i>退出登录
@@ -556,7 +547,7 @@ const logout = async () => {
 
 const gotoRegister = () => {
   console.log('gotoRegister');
-  if(user) {
+  if(user.value) {
     router.push('/quotes')
   }
   openRegisterModal()
@@ -564,7 +555,7 @@ const gotoRegister = () => {
 
 const moreQuote = () => {
   console.log('moreQuote');
-  if(user) {
+  if(user.value) {
     router.push('/quotes')
   }
   openLoginModal()

@@ -1,67 +1,73 @@
 <template>
   <NavBar />
-  <div class="notification-detail-container">
-    <div class="notification-header">
-      <button class="back-btn" @click="goBack">
+  <div class="notification-detail-container max-w-3xl mx-auto px-4 py-6 mt-16">
+    <!-- 页面头部 -->
+    <div class="notification-header flex items-center mb-6">
+      <button class="back-btn flex items-center gap-2 text-amber-600 hover:text-amber-700 transition-colors" @click="goBack">
         <i class="iconfont icon-fanhui"></i>
         返回
       </button>
-      <h2>消息详情</h2>
+      <h2 class="text-2xl font-semibold text-gray-800 ml-4">消息详情</h2>
     </div>
     
-    <div class="notification-card">
-      <div class="notification-header">
-        <div class="notification-icon">
-          <i class="iconfont icon-tongzhi"></i>
+    <!-- 消息卡片 -->
+    <div class="notification-card bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <!-- 消息头部 -->
+      <div class="notification-header p-6 border-b border-amber-50">
+        <div class="notification-icon w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
+          <i class="iconfont icon-tongzhi text-amber-600 text-xl"></i>
         </div>
-        <div class="notification-info">
-          <div class="notification-title">{{ notification.title }}</div>
-          <div class="notification-time">{{ formatDateTime(notification.createdTime) }}</div>
+        <div class="notification-info ml-4">
+          <div class="notification-title text-lg font-medium text-gray-800">{{ notification.title }}</div>
+          <div class="notification-time text-sm text-gray-500 mt-1">{{ formatDateTime(notification.createdTime) }}</div>
         </div>
       </div>
       
-      <div class="notification-content">
+      <!-- 消息内容 -->
+      <div class="notification-content p-6">
         <div v-if="isJsonContent" class="content-section">
           <template v-if="formattedContent.isCustom">
             <!-- 特定格式的消息 -->
-            <div class="custom-message">
+            <div class="custom-message space-y-3 text-gray-700 leading-relaxed">
               <p>标题：{{ formattedContent.title }}</p>
               <p>消息：{{ formattedContent.message }}</p>
-              <p>原文内容：{{ formattedContent.contentText }}</p>
+              <p v-if="formattedContent.contentText">原文内容：{{ formattedContent.contentText }}</p>
               <p v-if="formattedContent.commentContentText">评论内容：{{ formattedContent.commentContentText }}</p>
               <a 
                 :href="formattedContent.link" 
                 target="_blank"
-                class="quote-link"
+                class="quote-link inline-flex items-center px-4 py-2 mt-2 text-amber-600 border border-amber-200 rounded-lg hover:bg-amber-50 transition-colors"
               >
-                {{formattedContent.linkText}}
+                {{ formattedContent.linkText }}
               </a>
             </div>
           </template>
           <template v-else>
             <!-- 默认JSON格式的消息 -->
-            <div v-for="(value, key) in formattedContent.content" :key="key" class="content-item">
-              <div class="content-label">{{ formatKey(key) }}:</div>
-              <div class="content-value">{{ value }}</div>
+            <div class="space-y-4">
+              <div v-for="(value, key) in formattedContent.content" :key="key" class="content-item py-3 border-b border-amber-50 last:border-0">
+                <div class="content-label font-medium text-gray-800">{{ formatKey(key) }}:</div>
+                <div class="content-value text-gray-600 mt-1">{{ value }}</div>
+              </div>
             </div>
           </template>
         </div>
-        <div v-else class="content-text">
+        <div v-else class="content-text text-gray-700 leading-relaxed whitespace-pre-wrap">
           {{ notification.content }}
         </div>
       </div>
 
-      
-      <div class="notification-actions">
+      <!-- 操作按钮 -->
+      <div class="notification-actions flex justify-end gap-3 p-6 border-t border-amber-50">
         <button 
           v-if="notification.status === 'UNREAD'"
-          class="mark-read-btn"
+          class="mark-read-btn px-5 py-2.5 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors font-medium text-sm"
           @click="markAsRead"
         >
           标记为已读
         </button>
         <button 
-          class="delete-btn"
+          class="delete-btn px-5 py-2.5 bg-white text-red-500 border border-red-200 rounded-lg hover:bg-red-50 transition-colors font-medium text-sm"
           @click.stop="deleteNotification"
         >
           删除消息
@@ -137,6 +143,7 @@ const fetchNotification = async () => {
     loading.value = false
   }
 }
+
 const formattedContent = computed(() => {
   if (!isJsonContent.value) {
     return {
@@ -147,7 +154,6 @@ const formattedContent = computed(() => {
 
   try {
     const contentMap = parsedContent.value
-    console.log(contentMap)
 
     const { target, result, action, id, status, entityType, content, userName, commentContent } = contentMap
     
@@ -183,7 +189,7 @@ const formattedContent = computed(() => {
       }
     }
 
-     if (target === 'quote' && status === 'APPROVED' && id) {
+    if(target === 'quote' && status === 'APPROVED' && id) {
       return {
         isCustom: true,
         title: '审核结果',
@@ -197,14 +203,13 @@ const formattedContent = computed(() => {
     if(target === 'like' && entityType === 0 && id) {
       return {
         isCustom: true,
-        title: '  点赞通知',
+        title: '点赞通知',
         message: userName + (action ? "点赞了您的引文" : "取消点赞您的引文"),
         contentText: content,
         linkText: '查看原引文',
         link: `http://localhost:5173/quote/detail/${id}`
       }
     }
-    console.log(target,entityType, action, id, userName)
 
     if(target === 'comment' && action === true && id) {
       return {
@@ -304,213 +309,23 @@ const formatKey = (key) => {
 </script>
 
 <style scoped>
-.custom-message {
-  line-height: 1.8;
+/* 仅保留必要的自定义样式 */
+.content-section p {
+  margin: 0;
 }
 
-.quote-link {
-  color: #1e80ff;
-  text-decoration: none;
-  display: inline-block;
-  margin-top: 8px;
-  padding: 4px 8px;
-  border: 1px solid #1e80ff;
-  border-radius: 4px;
-  transition: all 0.2s;
+.quote-link i {
+  margin-left: 4px;
 }
 
-.quote-link:hover {
-  background-color: #f0f7ff;
-}
-.notification-detail-container {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 24px;
-}
-
-.notification-header {
-  display: flex;
-  align-items: center;
-  margin-bottom: 24px;
-}
-
-.back-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: transparent;
-  border: none;
-  color: #1e80ff;
-  font-size: 16px;
-  cursor: pointer;
-  padding: 8px 0;
-}
-
-.back-btn svg {
-  width: 20px;
-  height: 20px;
-  fill: currentColor;
-}
-
-.notification-header h2 {
-  font-size: 24px;
-  font-weight: 600;
-  color: #1d2129;
-  margin-left: 16px;
-}
-
-.notification-card {
-  background: white;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  border: 1px solid #f1f4f9;
-}
-
-.notification-header {
-  display: flex;
-  gap: 16px;
-  margin-bottom: 24px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #f7f8fa;
-}
-
-.notification-icon {
-  flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: #f1f4f9;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.notification-icon svg {
-  width: 24px;
-  height: 24px;
-  fill: #1e80ff;
-}
-
-.notification-info {
-  flex: 1;
-}
-
-.notification-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #1d2129;
-  margin-bottom: 4px;
-}
-
-.notification-time {
-  font-size: 14px;
-  color: #86909c;
-}
-
-.notification-content {
-  padding: 16px 0;
-}
-
-.content-section {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.content-item {
-  display: flex;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid #f7f8fa;
-}
-
-.content-label {
-  font-weight: 600;
-  color: #1d2129;
-  min-width: 120px;
-}
-
-.content-value {
-  flex: 1;
-  color: #4e5969;
-}
-
-.content-text {
-  font-size: 16px;
-  line-height: 1.7;
-  color: #4e5969;
-  white-space: pre-wrap;
-}
-
-.notification-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 16px;
-  padding-top: 24px;
-  margin-top: 24px;
-  border-top: 1px solid #f7f8fa;
-}
-
-.mark-read-btn, .delete-btn {
-  padding: 10px 20px;
-  border-radius: 6px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.mark-read-btn {
-  background: #1e80ff;
-  color: white;
-  border: none;
-}
-
-.mark-read-btn:hover {
-  background: #1171ee;
-}
-
-.delete-btn {
-  background: #fff;
-  color: #f53f3f;
-  border: 1px solid #f53f3f;
-}
-
-.delete-btn:hover {
-  background: #fff6f6;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .notification-detail-container {
-    padding: 16px;
-  }
-  
-  .notification-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-  
-  .notification-header h2 {
-    margin-left: 0;
-  }
-  
-  .notification-card {
-    padding: 16px;
-  }
-  
-  .content-item {
-    flex-direction: column;
-    gap: 4px;
-  }
-  
+@media (max-width: 640px) {
   .notification-actions {
     flex-direction: column;
   }
   
-  .mark-read-btn, .delete-btn {
+  .notification-actions button {
     width: 100%;
   }
 }
 </style>
+    

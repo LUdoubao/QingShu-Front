@@ -1,6 +1,6 @@
 <template>
   <NavBar />
-  <div class="container bg-amber-50 mx-auto px-4 py-6 mt-14">
+  <div class="container bg-amber-50 mx-auto px-4 py-6 mt-16">
     <!-- 主内容区 -->
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
       <!-- 筛选侧边栏 -->
@@ -244,11 +244,14 @@
     @create="handleCreateFolder"
     @refresh="fetchFavoriteFolders"
   />
+  <!--提示窗口-->
+  <Tips />
 </template>
 
 <script setup>
 import NavBar from '@/components/NavBar.vue'
 import FavoritePanel from '@/components/FavoritePanel.vue'
+import Tips from '@/components/Tips.vue'
 import { ref, computed, watch, onMounted } from 'vue'
 import axios from '@/api'
 import { useRouter } from 'vue-router'
