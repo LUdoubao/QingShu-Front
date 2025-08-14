@@ -36,7 +36,8 @@
             <div class="avatar-section flex flex-col items-center gap-4">
               <div class="avatar-container relative w-32 h-32">
                 <img :src="avatarUrl" :alt="displayName" class="avatar w-full h-full rounded-full object-cover border-4 border-amber-50">
-                <button class="edit-avatar absolute bottom-0 right-0 w-9 h-9 rounded-full bg-amber-500 border-none text-white flex items-center justify-center cursor-pointer shadow-sm hover:bg-amber-600 transition-colors">
+                <button class="edit-avatar absolute bottom-0 right-0 w-9 h-9 rounded-full bg-amber-500 border-none text-white flex items-center justify-center cursor-pointer shadow-sm hover:bg-amber-600 transition-colors"
+                @click="openAvatarModal">
                   <i class="iconfont icon-icon_camera"></i>
                 </button>
               </div>
@@ -180,7 +181,10 @@ const showEmailModal = ref(false)
 const displayName = computed(() => {
   return user.value.nickname || user.value.username || '用户'
 })
-
+// 新增打开头像模态框的方法
+const openAvatarModal = () => {
+  showAvatarModal.value = true
+}
 // 获取用户信息
 const fetchUserProfile = async () => {
   loading.value = true

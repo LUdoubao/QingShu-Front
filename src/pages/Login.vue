@@ -195,9 +195,9 @@ const login = async () => {
         isAdmin: result.data.id === 1,
         nickname: result.data.nickname,
         email: result.data.email,
-        avatar: result.data.avatarUrl
+        avatarUrl: result.data.avatarUrl
       })
-      
+      console.log('登录成功',JSON.stringify(result.data))
       // 保存到本地存储
       localStorage.setItem('token', result.data.token)
       localStorage.setItem('user', JSON.stringify(result.data))

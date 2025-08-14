@@ -113,7 +113,8 @@ const uploadAvatar = async () => {
     })
     
     if (response.data) {
-      emit('upload-success', response.data)
+      console.log('上传成功:', response.data.data)
+      emit('upload-success', response.data.data)
       handleCancel()
     }
   } catch (error) {
