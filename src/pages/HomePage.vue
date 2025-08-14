@@ -43,7 +43,7 @@
             <div class="relative group">
               <button class="flex items-center space-x-2 focus:outline-none">
                 <img 
-                  :src="user.avatar || 'https://picsum.photos/id/1005/100'" 
+                  :src="user.avatarUrl || 'https://picsum.photos/id/1005/100'" 
                   :alt="user.nickname || '用户头像'" 
                   class="w-10 h-10 rounded-full border-2 border-gold-light object-cover"
                 >
@@ -538,10 +538,10 @@ const logout = async () => {
     console.error('退出登录失败:', error)
     // 即使API调用失败，也要清除本地状态
     localStorage.removeItem('token')
-    localStorage.removeItem('user')
+    localStorage.removeItem('user') 
     localStorage.removeItem('refreshToken')
     store.dispatch('logout')
-    router.push('/login')
+    router.push('/')
   }
 }
 

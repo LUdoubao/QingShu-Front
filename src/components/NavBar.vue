@@ -299,7 +299,7 @@ const isAdmin = computed(() => store.getters.isAdmin)
 const showUserMenu = ref(false)
 
 // 用户信息
-const userAvatar = computed(() => store.state.user?.avatar || '/images/default-avatar.jpg')
+const userAvatar = computed(() => store.state.user?.avatarUrl || '/images/default-avatar.jpg')
 const email = computed(() => store.state.user?.email || '')
 const favoriteCount = ref(0)
 
@@ -422,7 +422,7 @@ const logout = async () => {
     localStorage.removeItem('user')
     localStorage.removeItem('refreshToken')
     store.dispatch('logout')
-    router.push('/login')
+    router.push('/')
   }
 }
 
