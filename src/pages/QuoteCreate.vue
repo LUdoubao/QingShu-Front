@@ -206,6 +206,7 @@ import NavBar from '@/components/NavBar.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from '@/api'
+import { showToast } from '@/utils/toast'
 
 const router = useRouter()
 
@@ -388,7 +389,8 @@ const submitForm = async () => {
       router.push('/quotes')
     }
   } catch (error) {
-    console.error('创建引文失败:', error)
+    showToast('创建引文失败:' + error.response.data.message)
+    console.error('创建引文失败:', error.response.data.message)
   } finally {
     isSubmitting.value = false
   }
