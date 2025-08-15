@@ -151,8 +151,8 @@
               </div>
               
               <!-- 引文内容 -->
-              <div class="text-gray-800 text-lg md:text-xl italic mb-4 leading-relaxed font-serif">
-                "{{ quote.content }}"
+              <div class="text-gray-800 text-lg md:text-xl italic mb-4 leading-relaxed font-serif whitespace-pre-wrap">
+                {{ quote.content }}
               </div>
               
               <!-- 作者和来源 -->

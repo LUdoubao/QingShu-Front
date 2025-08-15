@@ -24,11 +24,14 @@
           <textarea
             id="content"
             v-model="form.content"
-            placeholder="请输入您想记录的引文内容..."
+            placeholder="请输入您想记录的引文内容...&#10;支持换行，直接按Enter键即可"
             rows="5"
             required
-            class="w-full px-4 py-3 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all resize-y font-serif"
+            class="w-full px-4 py-3 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all resize-y font-serif whitespace-pre-wrap"
           ></textarea>
+          <p class="text-xs text-amber-600/70">
+            提示：按Enter键可换行，内容将保留换行格式
+          </p>
         </div>
         
         <!-- 作者和来源 -->

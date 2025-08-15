@@ -27,8 +27,8 @@
           </div>
           
           <!-- 引文内容 -->
-          <div class="text-xl sm:text-2xl font-serif text-gray-800 italic text-center py-4 px-4 mb-6 border-y border-amber-50">
-            "{{ quote.content }}"
+          <div class="text-xl sm:text-2xl font-serif text-gray-800 italic text-center py-4 px-4 mb-6 border-y border-amber-50 whitespace-pre-wrap">
+            {{ quote.content }}
           </div>
           
           <!-- 作者和来源 -->
