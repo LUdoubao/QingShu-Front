@@ -1,0 +1,53 @@
+/* 基础样式扩展 */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* 颜色变量 */
+:root {
+  --primary: #3B82F6;
+  --primary-light: #93C5FD;
+  --primary-dark: #2563EB;
+  --user-bg: #E0F2FE;
+  --assistant-bg: #DBEAFE;
+  --admin-bg: #D1FAE5;
+  --light-gray: #F3F4F6;
+  --border-gray: #E5E7EB;
+}
+
+/* 动画定义 */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+/* 聊天窗口相关样式 */
+.assistant-icon {
+  transition: all 0.3s ease;
+}
+
+.assistant-icon:hover {
+  transform: scale(1.1);
+}
+
+.chat-window {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 消息气泡样式优化 */
+.message-bubble {
+  transition: all 0.2s ease;
+}
+
+.message-bubble:hover {
+  transform: translateX(2px);
+}

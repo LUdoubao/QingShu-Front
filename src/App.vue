@@ -1,7 +1,14 @@
 <template>
   <router-view />
+  <!-- 智能助手组件 -->
+  <AssistantIcon />
+  <ChatWindow />
 </template>
-<style>
+<style scoped>
+#app {
+  min-height: 100vh;
+  position: relative; /* 确保助手组件可基于根元素定位 */
+}
 .toast-container {
   position: fixed;
   top: 20%;
