@@ -43,6 +43,8 @@
 import { ref, computed, watch, nextTick, onMounted } from 'vue';
 import { useAssistantStore } from '../../store/assistantStore';
 import { getPosition, savePosition } from '../../utils/positionStorage';
+import { useStore } from 'vuex'
+const store = useStore()
 
 // 优化的节流函数 - 适配触摸设备
 const throttle = (func, limit) => {
@@ -78,9 +80,43 @@ const originalBodyOverflow = ref(''); // 保存原始body的overflow状态
 // 状态管理
 const assistantStore = useAssistantStore();
 const unreadCount = computed(() => assistantStore.unreadCount);
+const showToast = (message, duration = 3000) => {
+  // 创建toast元素
+  const toast = document.createElement('div');
+  toast.textContent = message;
+  toast.style.cssText = `
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 12px 20px;
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    border-radius: 4px;
+    z-index: 9999;
+    transition: opacity 0.3s ease;
+  `;
+  
+  // 添加到页面
+  document.body.appendChild(toast);
+  
+  // 自动移除
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    setTimeout(() => {
+      document.body.removeChild(toast);
+    }, 300);
+  }, duration);
+};
 
 // 处理点击事件 - 区分点击和拖拽后的释放
 const handleClick = () => {
+  if (!store.state.user) {
+    // 未登录时，提示登录
+    console.log('未登录');
+    showToast('请先登录');
+    return
+  }
   // 过滤拖拽后的点击，但确保正常点击能触发
   if (!hasDragged.value) {
     // 保存当前overflow状态并在操作后恢复，解决滚动条闪烁

@@ -12,7 +12,7 @@
       <div class="login-card">
         <!-- 关闭按钮 -->
         <button class="close-btn" @click="closeModal">
-          <i class="fa fa-times"></i>
+          <i class="iconfont icon-guanbi"></i>
         </button>
         
         <!-- 登录卡片头部 -->
@@ -96,6 +96,7 @@ import { ref, watch, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useStore } from 'vuex'
 import axios from '@/api'
+import { useAssistantStore } from '../store/assistantStore';
 
 // 弹窗控制
 const visible = ref(false)
@@ -188,6 +189,7 @@ const login = async () => {
     const result = response.data
 
     if (result.code === 200) {
+      const assistantStore = useAssistantStore();
       // 保存用户信息到store
       store.dispatch('login', {
         id: result.data.id,
@@ -197,6 +199,7 @@ const login = async () => {
         email: result.data.email,
         avatarUrl: result.data.avatarUrl
       })
+      assistantStore.setUserInfo(result.data);
       console.log('登录成功',JSON.stringify(result.data))
       // 保存到本地存储
       localStorage.setItem('token', result.data.token)

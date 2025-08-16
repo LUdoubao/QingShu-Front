@@ -276,11 +276,12 @@ import { useStore } from 'vuex'
 import axios from '@/api'
 import { useRouter } from 'vue-router'
 import { useNotificationStore } from '@/store/notification'
+import { useAssistantStore } from '../store/assistantStore';
 
+const assistantStore = useAssistantStore();
 const notificationStore = useNotificationStore()
 const store = useStore()
 const router = useRouter()
-
 // 移动端相关状态
 const isMobile = ref(false)
 const mobileMenuOpen = ref(false)
@@ -395,7 +396,8 @@ const logout = async () => {
   try {
     // 调用后端退出接口
     await axios.post('/user/logout')
-    
+    assistantStore.isVisible = false
+    console.log('窗口状态',assistantStore.isVisible)
     // 清除本地存储
     localStorage.removeItem('token')
     localStorage.removeItem('user')
@@ -422,6 +424,7 @@ const logout = async () => {
     localStorage.removeItem('user')
     localStorage.removeItem('refreshToken')
     store.dispatch('logout')
+    isVisible.value = false
     router.push('/')
   }
 }

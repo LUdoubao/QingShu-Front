@@ -12,7 +12,7 @@
       <div class="register-card">
         <!-- 关闭按钮 -->
         <button class="close-btn" @click="closeModal">
-          <i class="fa fa-times"></i>
+          <i class="iconfont icon-guanbi"></i>
         </button>
         
         <!-- 注册卡片头部 -->
