@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia';
 import { getDialogs, getMessages, sendMessage as apiSendMessage } from '../api/assistant';
-import { th } from 'element-plus/es/locales.mjs';
 
 export const useAssistantStore = defineStore('assistant', {
 state: () => ({
@@ -12,7 +11,7 @@ state: () => ({
   dialogs: [],
   messages: [],
   selectedDialogId: null,
-  
+  module: 'CHAT_HELP',
   // 用户信息
   userId: null,
   
@@ -178,7 +177,8 @@ actions: {
       const response = await apiSendMessage({
         dialogId: this.selectedDialogId?this.selectedDialogId:null,
         content: content,
-        userId: this.userId
+        userId: this.userId,
+        aiModel: '',
       }); 
       console.log('发送消息成功：', response);
       console.log('发送消息3333:', newDialog);
@@ -193,7 +193,8 @@ actions: {
           userId: this.userId,
           lastMessage: response.data,
           lastTime: new Date().toISOString(),
-          status: 0
+          status: 0,
+          title:response.data.title
         };
         
         this.dialogs.unshift(newDialog);

@@ -11,8 +11,11 @@
     }"
     ref="chatWindow"
   >
-    <!-- 顶部标题栏 -->
-    <div class="p-4 bg-gradient-to-r from-blue-600 to-blue-800 flex justify-between items-center rounded-t-lg">
+    <!-- 顶部标题栏 - 确保z-index高于历史面板 -->
+    <div class="p-4 bg                bg-gradient-to-r from-blue-600 to-blue-800 
+                flex justify-between items-center 
+                rounded-t-lg 
+                relative z-20">
       <div class="flex items-center space-x-2">
         <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center">
           <i class="iconfont icon-jiqiren text-blue-600"></i>
@@ -46,33 +49,16 @@
 
     <!-- 主内容区 -->
     <div class="flex flex-1 min-h-0 bg-gray-50">
-      <!-- 历史记录面板 -->
+      <!-- 历史记录面板 - 修复移动端样式 -->
       <div 
         v-if="showHistoryPanel" 
         class="w-48 border-r bg-white overflow-y-auto flex-shrink-0"
-        :class="{ 'hidden': !showHistoryPanel && !isMobile, 'absolute inset-0 z-10': isMobile && showHistoryPanel }"
+        :class="{ 
+          'hidden': !showHistoryPanel && !isMobile, 
+          'absolute top-full left-0 right-0 bottom-0 z-10 h-[calc(90vh-64px)]': isMobile && showHistoryPanel 
+        }"
       >
         <div class="p-2">
-          <!-- <div class="flex justify-between items-center mb-2">
-            <h4 class="font-medium text-gray-700">对话历史</h4>
-            <button 
-              @click="createNewDialog"
-              class="p-1 text-blue-600 hover:bg-blue-100 rounded-full"
-            >
-              <i class="iconfont icon-xinzeng"></i>
-            </button>
-          </div>
-          
-          <div 
-            v-for="dialog in dialogs" 
-            :key="dialog.dialogId"
-            @click="selectDialog(dialog.dialogId)"
-            class="p-2 mb-1 rounded cursor-pointer hover:bg-blue-50 transition-colors"
-            :class="{ 'bg-blue-100': dialog.dialogId === selectedDialogId }"
-          >
-            <div class="text-sm truncate">{{ dialog.title || '新对话' }}</div>
-            <div class="text-xs text-gray-500 truncate">{{ dialog.lastMessage.content || '暂无消息' }}</div>
-          </div> -->
           <div class="flex justify-between items-center mb-2">
              <HistoryPanel
                 :dialogs="dialogs"
@@ -81,7 +67,6 @@
                 @select-dialog="selectDialog"
               />
           </div>
-         
         </div>
       </div>
       
@@ -89,7 +74,6 @@
       <div class="flex-1 flex flex-col min-h-0">
         <!-- 消息列表容器 -->
         <div class="flex-1 overflow-y-auto p-4" ref="messageContainer">
-          <!-- 引入消息列表组件 -->
           <MessageList 
             :messages="messages" 
             :is-typing="isTyping"
@@ -98,50 +82,13 @@
         </div>
         
         <!-- 输入区域 -->
-        <div class="border-t p-3 bg-white">
-          <div class="relative">
-            <!-- 表情选择器 -->
-            <div v-if="showEmojiPicker" class="absolute bottom-full mb-2 left-0 right-0 bg-white rounded-lg shadow-lg p-2 border border-gray-200 z-10">
-              <div class="flex flex-wrap gap-1 max-h-36 overflow-y-auto p-1">
-                <button 
-                  v-for="emoji in commonEmojis" 
-                  :key="emoji"
-                  @click="addEmoji(emoji)"
-                  class="p-1.5 text-lg hover:bg-gray-100 rounded transition-colors"
-                >
-                  {{ emoji }}
-                </button>
-              </div>
-            </div>
-            
-            <div class="flex items-end gap-2">
-              <button 
-                @click="toggleEmojiPicker"
-                class="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-colors"
-                aria-label="添加表情"
-              >
-                <i class="iconfont icon-biaoqing text-lg"></i>
-              </button>
-              
-              <textarea
-                v-model="messageContent"
-                ref="messageInput"
-                @keydown.enter.exact="handleSendMessage"
-                @keydown.enter.shift="handleNewLine"
-                placeholder="输入消息..."
-                class="flex-1 min-h-[40px] max-h-[120px] px-4 py-2 rounded-full border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none resize-none transition-all"
-                :disabled="isTyping"
-              ></textarea>
-              
-              <button
-                @click="handleSendMessage"
-                :disabled="!messageContent.trim() || isTyping"
-                class="p-3 rounded-full bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 transition-all flex items-center justify-center shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                aria-label="发送消息"
-              >
-                <i class="iconfont icon-fasong"></i>
-              </button>
-            </div>
+        <div class="border-t p-2 bg-white">
+          <div class="relative max-h-[100px]">
+            <MessageInput
+              :disabled="isTyping"
+              @send-message="handleSendMessage"
+              @add-emoji="addEmoji"
+            />
           </div>
         </div>
       </div>
@@ -177,6 +124,7 @@ import { getPosition, savePosition } from '../../utils/positionStorage';
 import { formatMessage } from '../../utils/messageFormatter';
 import MessageList from './MessageList.vue';
 import HistoryPanel from './HistoryPanel.vue';
+import MessageInput from './MessageInput.vue';
 
 // 常用表情列表
 const commonEmojis = ['😊', '👍', '🎉', '❓', '🙏', '😮', '😢', '🥳', '💪', '👌'];
@@ -220,13 +168,11 @@ const position = ref(getPosition() || { bottom: 30, right: 30 });
 const scrollToBottom = () => {
   if (!messageContainer.value) return;
   
-  // 清除之前的定时器
   if (scrollTimeout) {
     clearTimeout(scrollTimeout);
     scrollTimeout = null;
   }
   
-  // 直接设置滚动位置到底部
   messageContainer.value.scrollTop = messageContainer.value.scrollHeight;
 };
 
@@ -239,7 +185,6 @@ onMounted(async () => {
     assistantStore.initWebSocket();
   }
   
-  // 初始加载时直接定位到底部
   nextTick(() => {
     scrollToBottom();
   });
@@ -263,8 +208,6 @@ const minimizeWindow = () => {
 const restoreWindow = () => {
   assistantStore.setIsMinimized(false);
   assistantStore.initWebSocket();
-  
-  // 恢复窗口时直接定位到底部
   nextTick(() => {
     scrollToBottom();
   });
@@ -273,23 +216,18 @@ const restoreWindow = () => {
 // 历史面板控制
 const toggleHistoryPanel = () => {
   showHistoryPanel.value = !showHistoryPanel.value;
-  
   nextTick(() => {
     scrollToBottom();
   });
 };
 
-// 表情选择器控制
-const toggleEmojiPicker = () => {
-  showEmojiPicker.value = !showEmojiPicker.value;
-};
-
 // 对话管理
 const selectDialog = async (dialogId) => {
+  if(isMobile.value) {
+    showHistoryPanel.value = false;
+  }
   await assistantStore.selectDialog(dialogId);
   messageContent.value = '';
-  
-  // 切换对话后直接定位到底部
   nextTick(() => {
     scrollToBottom();
   });
@@ -298,32 +236,29 @@ const selectDialog = async (dialogId) => {
 const createNewDialog = async () => {
   await assistantStore.createNewDialog();
   messageContent.value = '';
-  
-  // 新建对话后直接定位到底部
   nextTick(() => {
     scrollToBottom();
   });
 };
 
 // 发送消息
-const handleSendMessage = async () => {
-  console.log('发送消息111',assistantStore.selectedDialogId)
+const handleSendMessage = async (messageInput) => {
+  messageContent.value = messageInput;
   const content = messageContent.value.trim();
   if (!content) return;
+  
   showEmojiPicker.value = false;
   const userMessage = formatMessage(content, 0);
   await assistantStore.addMessage(userMessage);
   
   messageContent.value = '';
   
-  // 发送消息后立即定位到底部
   nextTick(() => {
     scrollToBottom();
   });
   
   isTyping.value = true;
   try {
-    console.log('发送消息2222:', assistantStore.selectedDialogId);
     await assistantStore.sendMessage(content);
   } catch (error) {
     console.error('发送消息失败:', error);
@@ -331,43 +266,31 @@ const handleSendMessage = async () => {
     await assistantStore.addMessage(errorMessage);
   } finally {
     isTyping.value = false;
-    
-    // 接收回复后再次定位到底部
     nextTick(() => {
       scrollToBottom();
-    });
-    
-    // 发送消息后重新聚焦输入框
-    nextTick(() => {
-      if (messageInput.value) {
-        messageInput.value.focus();
-      }
     });
   }
 };
 
-// 处理Shift+Enter换行
-const handleNewLine = () => {
-  messageContent.value += '\n';
-};
-
 // 添加表情
 const addEmoji = (emoji) => {
-  messageContent.value += emoji;
+  if (messageInput.value) {
+    messageInput.value += emoji;
+  }
   nextTick(() => {
     const textarea = document.querySelector('textarea');
     if (textarea) textarea.focus();
   });
 };
 
-// 监听消息变化，直接定位到底部
+// 监听消息变化
 watch(messages, () => {
   nextTick(() => {
     scrollToBottom();
   });
 }, { deep: true });
 
-// 监听对话切换，清空输入框并定位到底部
+// 监听对话切换
 watch(selectedDialogId, () => {
   messageContent.value = '';
   nextTick(() => {
@@ -375,10 +298,9 @@ watch(selectedDialogId, () => {
   });
 });
 
-// 监听窗口可见性变化，确保打开时直接定位到底部
+// 监听窗口可见性变化
 watch(isVisible, (newVal) => {
   if (newVal) {
-    // 窗口变为可见时，等待DOM更新后定位到底部
     nextTick(() => {
       scrollToBottom();
     });
@@ -435,5 +357,19 @@ textarea {
   font-size: 14px;
   line-height: 1.4;
   transition: all 0.2s ease;
+}
+
+/* 移动端历史面板样式补充 */
+@media (max-width: 767px) {
+  .absolute.top-full {
+    top: 64px; /* 与标题栏高度匹配 */
+    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+    animation: slideIn 0.3s ease-out forwards;
+  }
+  
+  @keyframes slideIn {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+  }
 }
 </style>
