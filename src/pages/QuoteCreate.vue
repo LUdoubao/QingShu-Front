@@ -10,7 +10,7 @@
       <div class="p-6 md:p-8 border-b border-amber-100">
         <div class="flex items-center justify-center mb-2">
           <div class="h-px bg-amber-200 flex-grow max-w-xs"></div>
-          <h1 class="text-amber-800 font-serif text-xl md:text-2xl mx-4 text-center">执翎</h1>
+          <h1 class="text-amber-800 font-serif text-xl md:text-2xl mx-4 text-center">言志</h1>
           <div class="h-px bg-amber-200 flex-grow max-w-xs"></div>
         </div>
         <p class="text-amber-600/80 text-center text-sm md:text-base italic">记录那些触动心灵的文字</p>
@@ -108,14 +108,6 @@
               </option>
               
             </select>
-            <input
-              v-if="showNewCategoryInput"
-              v-model="newCategoryName"
-              type="text"
-              placeholder="输入新分类名称"
-              required
-              class="w-full px-4 py-2 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all"
-            >
           </div>
         </div>
         

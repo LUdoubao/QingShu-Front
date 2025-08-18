@@ -2,7 +2,7 @@
   <NavBar />
   <div class="personal-center max-w-6xl mx-auto px-4 py-6 mt-16">
     <div class="profile-header pb-5 border-b border-amber-100 mb-6">
-      <h1 class="text-[clamp(1.5rem,3vw,2rem)] font-semibold text-gray-800">​​栖翎阁​</h1>
+      <h1 class="text-[clamp(1.5rem,3vw,2rem)] font-semibold text-gray-800">青书·庐</h1>
       <p class="text-gray-600 mt-2">管理您的账户信息和设置</p>
     </div>
 

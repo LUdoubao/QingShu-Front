@@ -3,7 +3,7 @@
     <NavBar />
     <div class="favorite-list-container max-w-3xl mx-auto px-4 py-8 mt-16">
       <div class="favorite-header text-center mb-8">
-        <h1 class="text-3xl font-semibold text-gray-800 mb-4">文翎栖</h1>
+        <h1 class="text-3xl font-semibold text-gray-800 mb-4">青书·琅​</h1>
         
         <!-- 收藏夹选择器 -->
         <div class="folder-selector relative max-w-md mx-auto">

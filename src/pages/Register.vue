@@ -20,7 +20,7 @@
           <div class="w-12 h-12 mx-auto mb-4">
            
           </div>
-          <h2 class="register-title text-gold-light">飞文</h2>
+          <h2 class="register-title text-gold-light">青书</h2>
           <p class="register-subtitle">加入我们，开启文字之旅</p>
         </div>
         

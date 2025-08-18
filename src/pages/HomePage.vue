@@ -16,7 +16,7 @@
           <div class="w-10 h-10 mr-3">
            
           </div>
-          <h1 class="text-xl md:text-2xl font-serif font-bold text-gold-light">飞文</h1>
+          <h1 class="text-xl md:text-2xl font-serif font-bold text-gold-light">青书</h1>
         </div>
         
         <!-- 桌面导航 -->
@@ -392,7 +392,7 @@
                   <path d="M50,10 L90,50 L50,90 L10,50 Z" fill="#FFD700" />
                 </svg>
               </div>
-              <h2 class="text-xl font-serif font-bold text-gold-light">飞文</h2>
+              <h2 class="text-xl font-serif font-bold text-gold-light">​​青书</h2>
             </div>
             
             <p class="text-gray-400 mb-6">用文字触动心灵，让每一个字都充满力量与温度。</p>

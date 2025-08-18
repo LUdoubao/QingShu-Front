@@ -16,7 +16,7 @@
           <div class="w-8 h-8 mr-2">
             
           </div>
-          <span class="text-xl font-serif font-bold text-gold-light">飞文</span>
+          <span class="text-xl font-serif font-bold text-gold-light">​​青书</span>
         </router-link>
         
         <!-- 桌面端导航链接 -->
@@ -27,7 +27,7 @@
             exact-active-class="active"
           >
             <i class="iconfont icon-shouye"></i>
-            ​​翎枢阁​
+            ​青书·​天枢​
           </router-link>
           <router-link 
             to="/quotes" 
@@ -35,7 +35,7 @@
             exact-active-class="active"
           >
             <i class="iconfont icon-faxian"></i>
-             墨渊境
+             青书·集
           </router-link>
           <router-link 
             to="/quotes/manager" 
@@ -43,7 +43,7 @@
             active-class="active"
           >
             <i class="iconfont icon-guanliyuan_guanliyuanrizhi"></i>
-            采翎编
+            青书·秩
           </router-link>
           <router-link 
             v-if="isAdmin" 
@@ -54,7 +54,7 @@
             <span class="verify-icon">
               <i class="iconfont icon-shenhe"></i>
             </span> 
-            翎鉴司​
+            青书·鉴
           </router-link>
           <router-link 
             to="/like/hot" 
@@ -62,7 +62,7 @@
             active-class="active"
           >
             <i class="iconfont icon-remen hot-icon "></i>
-            飞翎榜 
+            青书·榜 
           </router-link>
           <router-link 
             to="/quotes/create" 
@@ -70,7 +70,7 @@
             active-class="active"
           >
             <i class="iconfont icon-yongyan"></i>
-            执翎台 
+            青书·志 
           </router-link>
         </div>
         
@@ -172,7 +172,7 @@
                 class="block px-4 py-2.5 text-sm text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors flex items-center gap-2"
                 @click="showUserMenu = false"
               >
-                <i class="iconfont icon-iconuser text-gray-400"></i> ​​栖翎阁​
+                <i class="iconfont icon-iconuser text-gray-400"></i> 青书·庐
               </router-link>
               
               <router-link 
@@ -181,7 +181,7 @@
                 @click="showUserMenu = false"
               >
                 <i class="iconfont icon-shoucang text-gray-400"></i>
-                <span>文翎栖</span>
+                <span>青书·琅​</span>
                 <span v-if="favoriteCount > 0" class="absolute right-4 bg-cyan-light text-deep-cyan text-xs rounded-full w-5 h-5 flex items-center justify-center">
                   {{ favoriteCount }}
                 </span>
@@ -216,7 +216,7 @@
             @click="toggleMobileMenu"
           >
             <i class="iconfont icon-shouye"></i>
-            ​​翎枢阁​
+            ​​青书·​天枢​
           </router-link>
           <router-link 
             to="/quotes" 
@@ -225,7 +225,7 @@
             @click="toggleMobileMenu"
           >
             <i class="iconfont icon-faxian"></i>
-            墨渊境
+            青书·集
           </router-link>
           <router-link 
             to="/quotes/manager" 
@@ -234,7 +234,7 @@
             @click="toggleMobileMenu"
           >
             <i class="iconfont icon-guanliyuan_guanliyuanrizhi"></i>
-            采翎编
+            青书·秩
           </router-link>
           <router-link 
             v-if="isAdmin" 
@@ -244,7 +244,7 @@
             @click="toggleMobileMenu"
           >
             <i class="iconfont icon-shenhe"></i>
-            翎鉴司​
+            青书·鉴
           </router-link>
           <router-link 
             to="/like/hot" 
@@ -253,7 +253,7 @@
             @click="toggleMobileMenu"
           >
             <i class="iconfont icon-remen text-red-500"></i>
-            飞翎榜
+            青书·榜
           </router-link>
           <router-link 
             to="/quotes/create" 
@@ -262,7 +262,7 @@
             @click="toggleMobileMenu"
           >
             <i class="iconfont icon-yongyan"></i>
-            执翎台 
+            青书·志
           </router-link>
         </div>
       </div>

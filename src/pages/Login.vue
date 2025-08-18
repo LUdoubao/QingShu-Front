@@ -20,7 +20,7 @@
           <div class="w-12 h-12 mx-auto mb-4">
             
           </div>
-          <h2 class="login-title text-gold-light">飞文</h2>
+          <h2 class="login-title text-gold-light">​​青书</h2>
           <p class="login-subtitle">欢迎回来，请登录您的账号</p>
         </div>
         
