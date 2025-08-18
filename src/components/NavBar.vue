@@ -402,7 +402,8 @@ const logout = async () => {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     localStorage.removeItem('refreshToken')
-    
+    sessionStorage.clear();
+
     // 重置axios请求头
     delete axios.defaults.headers.common['Authorization']
     delete axios.defaults.headers.common['X-User-Id']
@@ -423,6 +424,7 @@ const logout = async () => {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     localStorage.removeItem('refreshToken')
+    sessionStorage.clear();
     store.dispatch('logout')
     isVisible.value = false
     router.push('/')

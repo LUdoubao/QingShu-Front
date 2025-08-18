@@ -98,7 +98,7 @@
             class="w-4 h-4 text-amber-500 border-gray-300 rounded focus:ring-amber-200"
           >
           <label for="dont-show-again" class="ml-2 text-sm text-gray-600">
-            不再显示此提示
+            此设备不再显示此提示
           </label>
         </div>
       </div>
@@ -125,21 +125,30 @@ const dontShowAgain = ref(false)
 
 // 检查是否首次进入
 onMounted(() => {
-  // 从localStorage读取状态，未设置则默认为首次进入
-  const hasVisited = localStorage.getItem('hasVisitedQuotesList')
-  if (!hasVisited) {
+  // 检查永久关闭标志
+  const neverShow = localStorage.getItem('neverShowTips') === 'true'
+
+  // 检查本次会话关闭标志
+  const sessionHide = sessionStorage.getItem('sessionHideTips') === 'true'
+
+  // 如果未设置永久关闭且本次会话未关闭，则显示提示
+  if (!neverShow && !sessionHide) {
     showTips.value = true
   }
 })
 
 // 关闭提示
 const closeTips = () => {
-  showTips.value = false
-  
-  // 如果勾选了不再显示，则记录到localStorage
+  // 设置本次会话关闭标志
+  sessionStorage.setItem('sessionHideTips', 'true')
+
+  // 如果用户勾选了"不再提示"，设置永久关闭标志
   if (dontShowAgain.value) {
-    localStorage.setItem('hasVisitedQuotesList', 'true')
+    localStorage.setItem('neverShowTips', 'true')
   }
+
+  // 关闭弹窗
+  showTips.value = false
 }
 </script>
 
