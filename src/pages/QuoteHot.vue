@@ -131,13 +131,15 @@
       </div>
     </div>
   </div>
+  <!-- 移动端底部导航 -->
+  <MobileBottomNav />
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
 import axios from '@/api'
 import NavBar from '@/components/NavBar.vue'
-
+import MobileBottomNav from '@/components/MobileBottomNav.vue'
 const limit = ref(10)
 const hotContents = ref([])
 const loading = ref(false)

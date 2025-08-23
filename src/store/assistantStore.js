@@ -22,7 +22,10 @@ state: () => ({
   socket: null,
 
   // 新增：标记用户信息是否已初始化
-  isUserInfoInitialized: false
+  isUserInfoInitialized: false,
+  // ai属性
+  selectAiType:'',
+  selectAiModel:''
 }),
 
 actions: {
@@ -178,8 +181,9 @@ actions: {
         dialogId: this.selectedDialogId?this.selectedDialogId:null,
         content: content,
         userId: this.userId,
-        aiModel: '',
-      }); 
+        aiType: this.selectAiType,
+        aiModel: this.selectAiModel
+      });
       console.log('发送消息成功：', response);
       console.log('发送消息3333:', newDialog);
       
@@ -224,9 +228,9 @@ actions: {
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       let wsUrl = '';
       if (adminFlag) {
-        wsUrl = `${protocol}//49.233.21.30/api/dialog/ws/admin?userId=${this.userId}`;
+        wsUrl = `${protocol}//82.157.246.233/api/dialog/ws/admin?userId=${this.userId}`;
       } else { 
-        wsUrl = `${protocol}//49.233.21.30/api/dialog/ws/user?userId=${this.userId || ''}`;
+        wsUrl = `${protocol}//82.157.246.233/api/dialog/ws/user?userId=${this.userId || ''}`;
       }
 
       console.log('wsUrl:', wsUrl);

@@ -119,10 +119,13 @@
       </div>
     </div>
   </div>
+  <!-- 移动端底部导航 -->
+  <MobileBottomNav />
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import MobileBottomNav from '@/components/MobileBottomNav.vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import axios from '@/api'

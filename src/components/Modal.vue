@@ -5,7 +5,7 @@
         <div class="modal-header">
           <h3>{{ title }}</h3>
           <button class="close-btn" @click="handleClose">
-            <i class="iconfont icon-close"></i>
+            <i class="iconfont icon-guanbi"></i>
           </button>
         </div>
         <div class="modal-content">

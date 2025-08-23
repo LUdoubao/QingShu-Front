@@ -133,9 +133,42 @@
             v-for="quote in quotes" 
             :key="quote.id" 
             class="bg-white/90  backdrop-blur-sm rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1"
-            @click="viewQuoteDetail(quote.id)"
           >
             <div class="p-6">
+              <!-- 创建者信息 -->
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3" @click.stop="navigateToUserProfile(quote.createdId)"
+                >
+                  <img 
+                    :src="quote.userInfo.avatarUrl || '/images/default-avatar.jpg'" 
+                    :alt="quote.userInfo.nickname" 
+                    class="w-10 h-10 rounded-full object-cover border border-amber-100"
+                  >
+                  <div>
+                    <span class="text-gray-800 font-medium">{{ quote.userInfo.nickname || '未知用户' }}</span>
+                    <div v-if="quote.original == 1" class="inline-flex items-center ml-2">
+                      <span class="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full">原创</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- 关注按钮 -->
+                <button 
+                  v-if="store.state.user && store.state.user.id !== quote.createdId"
+                  class="text-sm px-3 py-1.5 rounded-full transition-all text-white font-medium"
+                  :class="quote.follow 
+                    ? 'bg-gray-400 hover:bg-gray-500' 
+                    : 'bg-amber-500 hover:bg-amber-600'"
+                  @click.stop="toggleFollow(quote)"
+                  :disabled="followLoading[quote.createdId]"
+                >
+                  <span v-if="followLoading[quote.createdId]">
+                    <i class="iconfont icon-jiazai animate-spin mr-1"></i>
+                  </span>
+                  <span v-else>{{ quote.follow ? '已关注' : '关注' }}</span>
+                </button>
+              </div>
+
               <!-- 分类和时间 -->
               <div class="flex justify-between items-center mb-4">
                 <div 
@@ -151,7 +184,9 @@
               </div>
               
               <!-- 引文内容 -->
-              <div class="text-gray-800 text-lg md:text-xl italic mb-4 leading-relaxed font-serif whitespace-pre-wrap">
+              <div class="text-gray-800 text-lg md:text-xl italic mb-4 leading-relaxed font-serif whitespace-pre-wrap"
+              @click="viewQuoteDetail(quote.id)"
+              >
                 {{ quote.content }}
               </div>
               
@@ -190,12 +225,12 @@
                   <!-- 收藏按钮 -->
                   <button 
                     class="flex items-center gap-2 text-gray-500 hover:text-amber-600 transition-colors"
-                    :class="[quote.isFavorited ? 'text-amber-600' : '', folderLoading ? 'opacity-70' : '']"
+                    :class="[quote.isFavorited ? 'text-amber-600' : '', folderLoading ? 'opacity-70' : '']" 
                     @click.stop.prevent="handleFavoriteClick(quote)"
                     title="收藏"
                   >
                     <i v-if="!quote.isFavorited" class="iconfont icon-shoucang"></i>
-                    <i v-else class="iconfont icon-shoucang1"></i>
+                    <i v-else class="iconfont icon-shoucang1 text-amber-600 transition-colors"></i>
                     <span v-if="!folderLoading">{{ quote.favoriteCount || 0 }}</span>
                     <i v-else class="iconfont icon-jiazai animate-spin"></i>
                   </button>
@@ -232,7 +267,8 @@
       </div>
     </div>
   </div>
-  
+  <!-- 移动端底部导航 -->
+    <MobileBottomNav />
   <!-- 收藏面板 -->
   <FavoritePanel 
     v-show="showFavoritePanel" 
@@ -250,6 +286,7 @@
 
 <script setup>
 import NavBar from '@/components/NavBar.vue'
+import MobileBottomNav from '@/components/MobileBottomNav.vue'
 import FavoritePanel from '@/components/FavoritePanel.vue'
 import Tips from '@/components/Tips.vue'
 import { ref, computed, watch, onMounted } from 'vue'
@@ -269,12 +306,64 @@ const showFavoritePanel = ref(false)
 const selectedQuote = ref(null)
 const favoriteFolders = ref([])
 const folderLoading = ref(false)
+const followLoading = ref({}) // 跟踪关注操作的加载状态
 
+
+// 新增：导航到用户个人主页方法
+const navigateToUserProfile = async (userId) => {
+  try {
+    // 检查用户是否登录
+    if (!store.state.user) {
+      showToast('请先登录查看个人主页')
+      return router.push('/login')
+    }
+    
+    // 检查目标用户是否存在
+    if (!userId) {
+      showToast('用户信息不存在')
+      return
+    }
+    
+    // 检查权限（示例：假设某些用户信息需要关注后才能查看）
+    const hasPermission = await checkUserProfilePermission(userId)
+    
+    if (hasPermission) {
+      // 有权限，导航到个人主页
+      router.push(`/user/profile/${userId}`)
+    } else {
+      // 无权限，提示关注
+      showToast('请先关注该用户以查看其主页')
+    }
+  } catch (error) {
+    console.error('导航到个人主页失败:', error)
+    showToast('无法访问该用户主页')
+  }
+}
+// 新增：检查访问个人主页的权限
+const checkUserProfilePermission = async (targetUserId) => {
+  try {
+    // 如果是访问自己的主页，直接通过
+    if (store.state.user.id === targetUserId) {
+      return true
+    }
+    
+    // 调用API检查权限或关注状态
+    const response = await axios.get('/user/profile/permission', {
+      params: {
+        targetUserId: targetUserId
+      }
+    })
+    
+    return response.data.code === 200 && response.data.data.hasPermission
+  } catch (error) {
+    console.error('检查个人主页权限失败:', error)
+    return false
+  }
+}
 // 添加查看引文详情方法
 const viewQuoteDetail = (quoteId) => {
   router.push(`/quotes/${quoteId}`)
 }
-
 // 关闭面板方法
 const closeFavoritePanel = () => {
   console.log('关闭收藏面板') // 调试日志
@@ -463,7 +552,78 @@ const fetchFavoriteStatus = async () => {
     console.error('获取收藏状态失败:', error)
   }
 }
-
+// 关注/取消关注用户
+const toggleFollow = async (quote) => {
+  if (!store.state.user) {
+    showToast('请先登录')
+    return router.push('/login')
+  }
+  
+  // 保存当前ID用于后续操作
+  const targetUserId = quote.createdId;
+  
+  // 设置加载状态
+  followLoading.value = {
+    ...followLoading.value,
+    [targetUserId]: true
+  }
+  
+  try {
+    // 保存当前状态用于回滚
+    const wasFollowing = quote.follow
+    
+    // 立即更新UI（乐观更新）
+    quote.follow = !wasFollowing
+    
+    // 更新列表中所有相同创建者的关注状态
+    quotes.value.forEach(item => {
+      if (item.createdId === targetUserId) {
+        item.follow = !wasFollowing
+      }
+    })
+    
+    // 执行API请求
+    let response;
+    if (wasFollowing) {
+      // 取消关注
+      response = await axios.post(`/user/relations/unfollow?targetUserId=${Number(targetUserId)}`)
+    } else {
+      // 关注
+      response = await axios.post(`/user/relations/follow?targetUserId=${Number(targetUserId)}`)
+    }
+    
+    // 检查响应状态
+    if (response.data.code !== 200) {
+      // 请求失败，回滚UI状态
+      quote.follow = wasFollowing
+      quotes.value.forEach(item => {
+        if (item.createdId === targetUserId) {
+          item.follow = wasFollowing
+        }
+      })
+      showToast(response.data.message || '操作失败')
+    } else {
+      // 请求成功，显示提示
+      showToast(quote.follow ? '关注成功' : '已取消关注')
+    }
+  } catch (error) {
+    console.error('关注操作失败:', error)
+    // 出错时回滚UI状态
+    quote.follow = !quote.follow
+    quotes.value.forEach(item => {
+      if (item.createdId === targetUserId) {
+        item.follow = !item.follow
+      }
+    })
+    showToast(error.response?.data?.message || '操作失败，请重试')
+  } finally {
+    // 清除加载状态
+    followLoading.value = {
+      ...followLoading.value,
+      [targetUserId]: false
+    }
+  }
+}
 // 新增方法：批量获取收藏数量
 const fetchFavoriteCounts = async () => {
   try {
@@ -834,5 +994,16 @@ const formatDateTime = (dateString) => {
 :deep(body), :deep(html) {
   overflow: auto !important;
   height: auto !important;
+}
+
+/* 增强可点击元素的视觉反馈 */
+.cursor-pointer {
+  cursor: pointer;
+}
+
+/* 为用户信息添加悬停效果 */
+:deep(.user-info-hover:hover) {
+  color: #d97706; /* 琥珀色，与主题一致 */
+  transition: color 0.2s ease;
 }
 </style>

@@ -88,6 +88,7 @@
               :disabled="isTyping"
               @send-message="handleSendMessage"
               @add-emoji="addEmoji"
+              @ai-type-changed = "selectAiType"
             />
           </div>
         </div>
@@ -241,10 +242,15 @@ const createNewDialog = async () => {
   });
 };
 
+const selectAiType = (type) => {
+  console.log('选择AI类型:', type);
+  assistantStore.selectAiType = type;
+};
 // 发送消息
 const handleSendMessage = async (messageInput) => {
   messageContent.value = messageInput;
-  const content = messageContent.value.trim();
+  const content = messageContent.value;
+  console.log('发送消息:', content);
   if (!content) return;
   
   showEmojiPicker.value = false;

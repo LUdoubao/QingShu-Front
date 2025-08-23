@@ -121,13 +121,15 @@
       </div>
     </div>
   </div>
+  <!-- 移动端底部导航 -->
+  <MobileBottomNav />
 </template>
 
 <script setup>
 import { ref, onMounted, computed } from 'vue'
 import axios from '@/api'
 import NavBar from '@/components/NavBar.vue'
-
+import MobileBottomNav from '@/components/MobileBottomNav.vue'
 // 状态数据
 const quotes = ref([])
 const loading = ref(true)

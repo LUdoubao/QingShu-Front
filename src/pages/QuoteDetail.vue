@@ -399,10 +399,13 @@
       @close="showShareModal = false"
     />
   </div>
+  <!-- 移动端底部导航 -->
+  <MobileBottomNav />
 </template>
 
 <script setup>
 import NavBar from '@/components/NavBar.vue'
+import MobileBottomNav from '@/components/MobileBottomNav.vue'
 import FavoritePanel from '@/components/FavoritePanel.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { ref, computed, onMounted, watch } from 'vue'
@@ -533,6 +536,7 @@ const submitComment = async () => {
 
   const content = newComment.value.trim()
   if (!content) {
+    console.log('评论内容不能为空')
     showToast('评论内容不能为空')
     return
   }
@@ -1021,6 +1025,7 @@ const fetchAIAnalysis = async () => {
   
   try {
     const response = await axios.post('/ai/appreciation', {
+      userId: store.state.user.id,
       content: quote.value.content,
       source: quote.value.source || '',
       author: quote.value.author || '',
@@ -1034,14 +1039,14 @@ const fetchAIAnalysis = async () => {
       aiContent.value = response.data.data
     } else if (response.data) {
       console.warn('响应数据格式不符:', response.data)
-      throw new Error('未获取到有效的AI解读内容')
+      showToast(response.data.message?response.data.message:'获取AI解读失败，请重试')
     } else {
-      throw new Error('API返回空响应')
+      showToast(response.data.message?response.data.message:'获取AI解读失败，请重试')
     }
   } catch (error) {
     console.error('获取AI解读失败:', error)
     aiError.value = true
-    showToast('获取AI解读失败，请重试')
+    showToast(response.data.message?response.data.message:'获取AI解读失败，请重试')
   } finally {
     aiLoading.value = false
   }

@@ -1,64 +1,54 @@
 <template>
-  <div class="p-1 border-gray-200 bg-white max-h-[100px]">
-    <!-- 工具栏 -->
-    <div class="flex items-center space-x-3 text-gray-500 max-h-[20px]">
-      <button 
-        @click="toggleEmojiPicker"
-        class="p-2 hover:bg-gray-100 rounded-full transition-colors"
-        :disabled="disabled"
+  <div class="flex items-center bg-gray-800 rounded-lg px-3 py-2">
+    <!-- AI 类型选择器 -->
+    <div class="relative mr-3">
+      <button
+        class="flex items-center text-white bg-gray-700 rounded-md px-2 py-1 hover:bg-gray-600 transition-colors"
+        @click="toggleAiSelector"
       >
-        <i class="iconfont icon-biaoqing"></i>
+        {{ selectedAiType }}
+       <i class="iconfont icon-icon-arrow-down"></i>
       </button>
-      <button 
-        class="p-2 hover:bg-gray-100 rounded-full transition-colors"
-        :disabled="disabled"
+      <div
+        v-if="showAiSelector"
+        class="absolute left-0 mt-1 w-32 bg-gray-700 text-white rounded-md shadow-md z-10"
       >
-        <i class="fa fa-paperclip"></i>
-      </button>
-      <div class="flex-1"></div>
-      <span class="text-xs text-gray-400">Shift+Enter换行</span>
+        <button
+          v-for="type in aiTypes"
+          :key="type"
+          class="block w-full px-2 py-1 hover:bg-gray-600 transition-colors"
+          @click="selectAiType(type)"
+        >
+         <i class="iconfont icon-icon-check" v-if="selectedAiType === type"></i> {{ type }}
+        </button>
+      </div>
     </div>
-    
-    <!-- 表情选择器 -->
-    <EmojiPicker 
-      v-if="showEmojiPicker"
-      @select-emoji="handleEmojiSelect"
-      @close="showEmojiPicker = false"
-      class="mb-2"
-    />
-    
-    <!-- 输入区域与发送按钮组合 -->
-    <div class="flex items-end gap-2">
-      <!-- 输入框 -->
-      <textarea 
-        v-model="messageContent"
-        :disabled="disabled"
-        placeholder="请输入您的问题..."
-        class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all resize-none"
-        :style="{ minHeight: '40px', maxHeight: '120px' }"
-        @keydown.enter.exact="handleSend"
-        @keydown.enter.shift="addNewLine"
-        @focus="showEmojiPicker = false"
-      ></textarea>
-      
-      <!-- 发送按钮 - 位于输入框右侧 -->
-      <button 
+    <!-- 输入框 -->
+    <textarea
+      v-model="messageContent"
+      class="flex-1 bg-gray-700 text-white rounded-md px-3 py-2 mr-3 resize-none outline-none"
+      placeholder="有问题，尽管问，shift+enter换行"
+      :disabled="disabled"
+      @keydown.enter.exact="handleSend"
+    ></textarea>
+
+    <!-- 右侧功能按钮 -->
+    <div class="flex items-center space-x-2">
+      <button
         @click="handleSend"
-        class="p-3 bg-primary rounded-lg hover:bg-primary/90 transition-colors flex items-center justify-center font-medium shrink-0"
+        class="text-white bg-green-600 rounded-md p-2 hover:bg-green-500 transition-colors"
         :disabled="!messageContent.trim() || disabled"
-        aria-label="发送消息"
       >
-        <i class="iconfont icon-fasong"></i>
+       <i class="iconfont icon-fasong"></i>
       </button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, nextTick } from 'vue';
-import EmojiPicker from '../common/EmojiPicker.vue';
+import { ref } from 'vue';
 
-// 接收父组件传递的props
+// 接收父组件传递的 props
 const props = defineProps({
   disabled: {
     type: Boolean,
@@ -67,40 +57,31 @@ const props = defineProps({
 });
 
 // 定义 emits
-const emit = defineEmits(['send-message', 'add-emoji']);
+const emit = defineEmits(['send-message', 'ai-type-changed']);
 
 // 组件状态
 const messageContent = ref('');
-const showEmojiPicker = ref(false);
+const aiTypes = ['Baidu', 'deepSeek']; // AI 类型列表，可扩展
+const selectedAiType = ref('Baidu'); // 默认选择 Baidu
+const showAiSelector = ref(false); // 控制 AI 选择器显示状态
 
-// 切换表情选择器显示状态
-const toggleEmojiPicker = () => {
-  showEmojiPicker.value = !showEmojiPicker.value;
+// 切换 AI 选择器显示状态
+const toggleAiSelector = () => {
+  showAiSelector.value = !showAiSelector.value;
 };
 
-// 处理表情选择
-const handleEmojiSelect = (emoji) => {
-  messageContent.value += emoji;
-  showEmojiPicker.value = false;
-  
-  // 聚焦到输入框
-  nextTick(() => {
-    const textarea = document.querySelector('textarea');
-    if (textarea) textarea.focus();
-  });
-  
-  // 通知父组件添加了表情
-  emit('add-emoji', emoji);
+// 选择 AI 类型
+const selectAiType = (type) => {
+  selectedAiType.value = type;
+  emit('ai-type-changed', type); // 通知父组件 AI 类型已变更
+  showAiSelector.value = false; // 选择后关闭下拉框
 };
 
-// 添加换行
-const addNewLine = () => {
-  messageContent.value += '\n';
-};
 
 // 处理发送消息
 const handleSend = () => {
-  const messageInput = messageContent.value.trim();
+  console.log('发送消息：', messageContent.value);
+  const messageInput = messageContent.value;
   if (messageInput) {
     emit('send-message', messageInput);
     messageContent.value = ''; // 清空输入框
@@ -109,32 +90,10 @@ const handleSend = () => {
 </script>
 
 <style scoped>
-/* 输入框自动调整高度的关键样式 */
+/* 可根据需要补充一些自定义样式微调，
+   主要样式已通过 Tailwind CSS  utility class 实现 */
 textarea {
-  overflow: hidden;
-  line-height: 1.6;
-  font-size: 14px;
-  transition: all 0.2s ease;
-}
-
-/* 禁用状态样式优化 */
-textarea:disabled {
-  background-color: #f9fafb;
-  cursor: not-allowed;
-  opacity: 0.8;
-}
-
-/* 发送按钮样式优化 */
-button:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-  transform: none;
-}
-
-/* 按钮图标居中 */
-.iconfont {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  min-height: 40px;
+  max-height: 120px;
 }
 </style>

@@ -194,10 +194,13 @@
       <p>写下那些值得被记住的话语</p>
     </div>
   </div>
+    <!-- 移动端底部导航 -->
+  <MobileBottomNav />
 </template>
 
 <script setup>
 import NavBar from '@/components/NavBar.vue'
+import MobileBottomNav from '@/components/MobileBottomNav.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from '@/api'

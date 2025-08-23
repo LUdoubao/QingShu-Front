@@ -260,11 +260,14 @@
       </div>
     </div>
   </div>
+  <!-- 移动端底部导航 -->
+  <MobileBottomNav />
 </template>
 
 <script setup>
 import { ElMessage } from 'element-plus'
 import NavBar from '@/components/NavBar.vue'
+import MobileBottomNav from '@/components/MobileBottomNav.vue'
 import { ref, computed, watch, onMounted } from 'vue'
 import axios from '@/api'
 import { useRouter } from 'vue-router'

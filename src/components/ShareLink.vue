@@ -58,7 +58,7 @@
                   :class="{ 'border-amber-500 bg-amber-500 text-white': accessControl === 'PUBLIC' }"
                 >
                   <i 
-                    class="iconfont icon-dui text-xs"
+                    class="iconfont icon-icon-check text-xs"
                     v-if="accessControl === 'PUBLIC'"
                   ></i>
                 </div>

@@ -23,7 +23,7 @@
             <i class="iconfont icon-wenjianjia text-amber-500 text-lg"></i>
             <span class="text-gray-700 flex-1">{{ folder.name }}</span>
             <i 
-              class="iconfont icon-gou selected-icon text-amber-500"
+              class="iconfont icon-icon-check selected-icon text-amber-500"
               v-if="selectedFolderId === folder.id"
             ></i>
           </div>

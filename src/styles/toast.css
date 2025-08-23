@@ -1,0 +1,20 @@
+.toast-container {
+  position: fixed;
+  top: 50%; /* 垂直居中 */
+  left: 50%; /* 水平居中 */
+  transform: translate(-50%, -50%) scale(0.8); /* 初始缩放效果 */
+  padding: 16px 24px;
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  border-radius: 8px;
+  font-size: 16px;
+  z-index: 9999;
+  transition: all 0.3s ease; /* 平滑过渡动画 */
+  pointer-events: none;
+  opacity: 0; /* 初始透明 */
+}
+
+.toast-visible {
+  transform: translate(-50%, -50%) scale(1); /* 居中显示并恢复正常大小 */
+  opacity: 1; /* 完全显示 */
+}
