@@ -145,7 +145,8 @@
 
           <!-- 用户菜单 -->
           <div class="relative group">
-            <div class="flex items-center gap-2 p-1 rounded-full hover:bg-cyan-light/10 transition-all duration-300 cursor-pointer" @click.stop="toggleUserMenu">
+            <div class="flex items-center gap-2 p-1 rounded-full hover:bg-cyan-light/10 transition-all duration-300 cursor-pointer" @click.stop="toggleUserMenu"
+            @touchstart.stop>
               <button class="w-8 h-8 rounded-full overflow-hidden border-2 border-gold-light">
                 <img :src="userAvatar" alt="用户头像" class="w-full h-full object-cover">
               </button>
@@ -153,9 +154,10 @@
             </div>
             
             <div 
-              v-if="showUserMenu" 
+              v-show="showUserMenu" 
               class="absolute right-0 mt-2 w-64 bg-ink-dark/95 backdrop-blur-md rounded-lg shadow-xl py-2 z-50 transform opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 origin-top-right"
               @click.stop
+              @touchstart.stop 
             >
               <div class="px-4 py-3 border-b border-gray-700">
                 <div class="flex items-center gap-3">
@@ -167,17 +169,16 @@
                 </div>
               </div>
               
-              <router-link 
-                to="/personalCenter" 
-                class="block px-4 py-2.5 text-sm text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors flex items-center gap-2"
-                @click="showUserMenu = false"
+              <div
+                class=" px-4 py-2.5 text-sm text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors flex items-center gap-2"
+                @click="toPersonalCenter(store.state.user.id)"
               >
                 <i class="iconfont icon-iconuser text-gray-400"></i> 青书·庐
-              </router-link>
+              </div>
               
               <router-link 
                 to="/favorites" 
-                class="block px-4 py-2.5 text-sm text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors flex items-center gap-2 relative"
+                class=" px-4 py-2.5 text-sm text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors flex items-center gap-2 relative"
                 @click="showUserMenu = false"
               >
                 <i class="iconfont icon-shoucang text-gray-400"></i>
@@ -362,14 +363,25 @@ const displayName = computed(() => {
   // 3. 都为空时返回空字符串
   return ''
 })
-
+// 新增过渡状态标志
+const userMenuTransition = ref(false);
 // 切换用户菜单
 const toggleUserMenu = () => {
-  showUserMenu.value = !showUserMenu.value
+  // 避免快速点击导致的闪烁
+  if (userMenuTransition.value) return;
+  
+  userMenuTransition.value = true;
+  showUserMenu.value = !showUserMenu.value;
+  
   // 关闭通知菜单
   if (showNotifications.value) {
-    showNotifications.value = false
+    showNotifications.value = false;
   }
+  
+  // 过渡结束后重置标志
+  setTimeout(() => {
+    userMenuTransition.value = false;
+  }, 200); // 与过渡动画时长一致
 }
 
 // 切换移动端菜单
@@ -389,6 +401,11 @@ const toggleMobileMenu = () => {
       document.body.style.overflow = ''
     }
   }
+}
+const toPersonalCenter = async (userId) => { 
+  console.log('toPersonalCenter', userId)
+  showUserMenu.value = false
+  router.push(`/user/profile/${userId}`)
 }
 
 // 退出登录
@@ -602,18 +619,26 @@ watch(isMobile, (newIsMobile) => {
 watch([mobileMenuOpen, showNotifications, showUserMenu], () => {
   if (mobileMenuOpen.value || showNotifications.value || showUserMenu.value) {
     const handleClickOutside = (e) => {
-      const navbar = document.querySelector('nav')
-      if (!navbar.contains(e.target)) {
-        mobileMenuOpen.value = false
-        showNotifications.value = false
-        showUserMenu.value = false
-        document.body.style.overflow = ''
-        document.removeEventListener('click', handleClickOutside)
+      // 避免在过渡动画中触发
+      if (userMenuTransition.value) return;
+      
+      const navbar = document.querySelector('nav');
+      // 检查点击目标是否在导航栏内
+      if (!navbar?.contains(e.target)) {
+        mobileMenuOpen.value = false;
+        showNotifications.value = false;
+        showUserMenu.value = false;
+        document.body.style.overflow = '';
+        document.removeEventListener('click', handleClickOutside);
+        document.removeEventListener('touchstart', handleClickOutside); // 新增移动端触摸事件
       }
-    }
-    document.addEventListener('click', handleClickOutside)
+    };
+    
+    // 同时监听点击和触摸事件
+    document.addEventListener('click', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside);
   }
-})
+});
 </script>
 
 <style scoped>

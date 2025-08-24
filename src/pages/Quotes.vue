@@ -332,7 +332,7 @@ const navigateToUserProfile = async (userId) => {
       router.push(`/user/profile/${userId}`)
     } else {
       // 无权限，提示关注
-      showToast('请先关注该用户以查看其主页')
+      showToast('无权限')
     }
   } catch (error) {
     console.error('导航到个人主页失败:', error)
@@ -343,18 +343,18 @@ const navigateToUserProfile = async (userId) => {
 const checkUserProfilePermission = async (targetUserId) => {
   try {
     // 如果是访问自己的主页，直接通过
-    if (store.state.user.id === targetUserId) {
+    if (store.state.user.id == targetUserId) {
       return true
     }
     
     // 调用API检查权限或关注状态
-    const response = await axios.get('/user/profile/permission', {
+    const response = await axios.get('/user/privacy/profile', {
       params: {
         targetUserId: targetUserId
       }
     })
     
-    return response.data.code === 200 && response.data.data.hasPermission
+    return response.data.code === 200 && response.data.data
   } catch (error) {
     console.error('检查个人主页权限失败:', error)
     return false

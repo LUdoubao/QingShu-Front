@@ -11,10 +11,10 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      '/user': {
+      '/api': {
         target: 'http://82.157.246.233:9005',
         changeOrigin: true,
-        rewrite: path => path.replace(/^\/user/, '/user')
+        rewrite: (path) => path.replace(/^\/api/, '') 
       }
     }
   }

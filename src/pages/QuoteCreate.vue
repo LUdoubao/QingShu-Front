@@ -96,7 +96,7 @@
               v-model="form.categoryId"
               required
               @change="resetNewCategory"
-              class="w-full px-4 py-2 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all  bg-no-repeat bg-right bg-center pr-8"
+              class="w-full px-4 py-2 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all  bg-no-repeat bg-center pr-8"
             >
               <option value="" disabled>选择分类</option>
               <option 

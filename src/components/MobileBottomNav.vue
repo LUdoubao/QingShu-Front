@@ -17,7 +17,7 @@
         <i class="iconfont icon-tongzhi text-xl"></i>
         <span class="text-xs mt-1">消息</span>
       </router-link>
-      <router-link to="/personalCenter" class="nav-item flex flex-col items-center justify-center  text-gray-500 hover:text-amber-500 transition-colors">
+      <router-link :to="`/user/profile/${store.state.user?.id}`" class="nav-item flex flex-col items-center justify-center  text-gray-500 hover:text-amber-500 transition-colors">
         <i class="iconfont icon-iconuser text-xl"></i>
         <span class="text-xs mt-1">我的</span>
       </router-link>
@@ -28,9 +28,9 @@
 <script setup>
 import { useRoute } from 'vue-router'
 import { computed } from 'vue'
-
+import { useStore } from 'vuex'
 const route = useRoute()
-
+const store = useStore()
 // 计算是否应该显示底部导航（非首页且是移动端视图）
 const shouldShow = computed(() => {
   // 首页路径不显示

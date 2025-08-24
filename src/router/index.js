@@ -81,7 +81,7 @@ const routes = [
     }
   },
   {
-    path: '/personalCenter',
+    path: '/user/profile/:userId',
     name: 'PersonalCenter',
     component: PersonalCenter,
     meta: { requiresAuth: true }
