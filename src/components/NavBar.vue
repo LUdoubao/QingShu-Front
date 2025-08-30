@@ -38,6 +38,14 @@
              青书·集
           </router-link>
           <router-link 
+            to="/followFeed" 
+            class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5" 
+            exact-active-class="active"
+          >
+            <i class="iconfont icon-faxian"></i>
+             青书·顾
+          </router-link>
+          <router-link 
             to="/quotes/manager" 
             class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5" 
             active-class="active"
@@ -227,6 +235,15 @@
           >
             <i class="iconfont icon-faxian"></i>
             青书·集
+          </router-link>
+           <router-link 
+            to="/followFeed" 
+            class="nav-link px-4 py-3 text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors duration-300 flex items-center gap-2" 
+            exact-active-class="active bg-cyan-light/10 text-gold-light"
+            @click="toggleMobileMenu"
+          >
+            <i class="iconfont icon-faxian"></i>
+            青书·顾
           </router-link>
           <router-link 
             to="/quotes/manager" 

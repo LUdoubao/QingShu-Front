@@ -12,6 +12,7 @@ import NotificationDetail from '@/pages/NotificationDetail.vue'
 import HotContentPage from '@/pages/QuoteHot.vue'
 import PersonalCenter from '@/pages/PersonalCenter.vue'
 import FavoriteList from '@/pages/FavoriteList.vue'
+import FollowFeed from '@/pages/FollowFeed.vue'
 import QuoteDetail from '@/pages/QuoteDetail.vue'
 import QuoteCard from '@/components/card/QuoteCard.vue'
 import ShareCard from '@/components/card/ShareCard.vue'
@@ -112,6 +113,14 @@ const routes = [
       resourceId: route.params.id,
       shareHash: route.params.hash
     })
+  },
+  {
+    path: '/followFeed',
+    name: 'FollowFeed',
+    component: FollowFeed,
+    meta: {
+      requiresAuth: true
+    }
   }
 ]
 

@@ -396,7 +396,7 @@
                     <div class="cursor-pointer">
                       <h3 class="font-medium text-gray-900">{{ user.nickname || user.username }}</h3>
                       <p class="text-sm text-gray-500 mt-0.5">{{ user.signature || '暂无签名' }}</p>
-                      <div v-if="user.follow" class="mt-1">
+                      <div v-if="user.follow && isCurrentUser" class="mt-1">
                         <span class="inline-block px-2 py-0.5 bg-amber-100 text-black text-xs rounded-full">互相关注</span>
                       </div>
                     </div>
