@@ -4,11 +4,11 @@
     <div class="flex justify-around items-center h-16">
       
       <router-link to="/quotes" class="nav-item flex flex-col items-center justify-center text-gray-500 hover:text-amber-500 transition-colors">
-        <i class="iconfont icon-faxian text-xl"></i>
+        <i class="iconfont icon-faxian1 text-xl"></i>
         <span class="text-xs mt-1">发现</span>
       </router-link>
-      <router-link to="/followFeed" class="flex flex-col items-center justify-center text-gray-500 hover:text-amber-500 transition-colors">
-        <i class="iconfont icon-shouye text-xl"></i>
+      <router-link to="/followFeed" class="nav-item flex flex-col items-center justify-center text-gray-500 hover:text-amber-500 transition-colors">
+        <i class="iconfont icon-faxian text-xl"></i>
         <span class="text-xs mt-1">动态</span>
       </router-link>
       <router-link to="/quotes/create" class="flex items-center justify-center w-12 h-12 bg-amber-500 rounded-full -mt-6 text-white shadow-lg">
