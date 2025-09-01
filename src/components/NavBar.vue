@@ -10,7 +10,7 @@
                     @click="toggleMobileMenu"
                     v-if="isMobile"
                 >
-                    <i class="iconfont" :class="['mobile-menu-icon', mobileMenuOpen ? 'icon-guanbi' : 'icon-liebiao']"></i>
+                    <i class="iconfont icon-liebiao mobile-menu-icon"></i>
                 </button>
 
                 <!-- Logo - 移动端隐藏，保持Web端不变 -->
@@ -237,12 +237,15 @@
                 :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'"
             >
                 <div class="p-4 border-b">
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3" @click="toPersonalCenter(store.state.user.id)">
                         <img :src="userAvatar" alt="用户头像" class="w-12 h-12 rounded-full object-cover">
                         <div>
                             <h3 class="font-medium text-gray-800">{{ displayName || '未登录' }}</h3>
-
                         </div>
+                        <i
+                            class="iconfont icon-shouqicaidan mobile-menu-icon cursor-pointer text-gray-500 hover:text-gray-800 transition-colors ml-auto"
+                            @click.stop="toggleMobileMenu"
+                        ></i>
                     </div>
                 </div>
 
@@ -705,42 +708,12 @@ watch([mobileMenuOpen, showNotifications, showUserMenu], () => {
     100% { transform: rotate(360deg); }
 }
 
-/* 导航链接激活状态 */
-.nav-link.active {
-    color: #FFD700 !important;
-}
-
-.nav-link.active::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: #FFD700;
-}
-
-/* 为桌面端导航链接添加定位上下文 */
-.md .nav-link {
-    position: relative;
-}
-
 /* 解决图标的一些样式问题 */
 .iconfont {
     font-family: "iconfont" !important;
     font-style: normal;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-}
-
-/* 移动端相关样式调整 */
-.scrollbar-hide::-webkit-scrollbar {
-    display: none;
-}
-
-.scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
 }
 
 /* 移动端图标大小调整 */
@@ -753,14 +726,6 @@ watch([mobileMenuOpen, showNotifications, showUserMenu], () => {
     font-size: 1rem; /* 16px */
 }
 
-/* 移动端菜单动画 */
-.slide-in {
-    animation: slideIn 0.3s ease forwards;
-}
-
-.slide-out {
-    animation: slideOut 0.3s ease forwards;
-}
 
 @keyframes slideIn {
     from { transform: translateX(-100%); }
