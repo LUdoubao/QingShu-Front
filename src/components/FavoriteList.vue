@@ -1,14 +1,14 @@
 <template>
   <div>
-    <NavBar />
-    <div class="favorite-list-container max-w-3xl mx-auto px-4 py-8 mt-16">
+    <div class="favorite-list-container max-w-3xl mx-auto px-4 ">
       <div class="favorite-header text-center mb-8">
-        <h1 class="text-3xl font-semibold text-gray-800 mb-4">青书·琅​</h1>
-        
         <!-- 收藏夹选择器 -->
         <div class="folder-selector relative max-w-md mx-auto">
           <div class="current-folder flex items-center justify-between px-5 py-3 bg-amber-50 border border-amber-100 rounded-xl cursor-pointer transition-all hover:bg-amber-100" @click="showFolderList = !showFolderList">
             <span class="text-gray-800 font-medium">{{ folderName || '选择收藏夹' }}</span>
+            <span v-if="total > 0" class="absolute right-10 bg-blue-300 text-deep-cyan text-xs rounded-full w-5 h-5 flex items-center justify-center">
+              {{ total }}
+            </span>
             <i class="iconfont text-amber-500" :class="showFolderList ? 'icon-shang' : 'icon-xia'"></i>
           </div>
           
@@ -67,7 +67,7 @@
       </div>
       
       <!-- 空状态 -->
-      <div v-else-if="favorites.length === 0" class="empty-container flex flex-col items-center justify-center min-h-[400px] p-8 text-center">
+      <div v-else-if="favorites.length === 0" class="empty-container flex flex-col items-center justify-center min-h-[40px] p-8 text-center">
         <i class="iconfont icon-kongshuju text-6xl text-gray-300 mb-4"></i>
         <h3 class="text-xl font-medium text-gray-800 mb-2">收藏夹空空如也</h3>
         <p class="text-gray-500 mb-6">快去收藏喜欢的引文吧</p>
@@ -85,7 +85,7 @@
           
           <div class="quote-author text-gray-600 mb-4 pl-4 border-l-2 border-amber-200">
             - {{ favorite.quote?.author || '佚名' }}
-            <span v-if="favorite.quoteSource" class="quotesource text-gray-500 italic ml-2">《{{ favorite.quote?.source }}》</span>
+            <span v-if="favorite.quote?.source" class=" text-gray-500 italic ml-2">《{{ favorite.quote.source }}》</span>
           </div>
           
           <div class="quote-meta flex flex-col sm:flex-row justify-between items-start sm:items-center pt-4 border-t border-amber-50 text-sm text-gray-500">
@@ -130,13 +130,9 @@
       </div>
     </div>
   </div>
-  <!-- 移动端底部导航 -->
-  <MobileBottomNav />
 </template>
 
 <script setup>
-import NavBar from '@/components/NavBar.vue'
-import MobileBottomNav from '@/components/MobileBottomNav.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '@/api'
@@ -145,7 +141,6 @@ import { useStore } from 'vuex'
 
 const store = useStore()
 const route = useRoute()
-const router = useRouter()
 
 // 状态数据
 const favorites = ref([])
@@ -157,7 +152,6 @@ const folderName = ref('')
 const folderId = ref(route.query.folderId || null)
 const favoriteFolders = ref([]) // 存储用户的收藏夹列表
 const showFolderList = ref(false) // 控制收藏夹列表显示状态
-
 // 计算总页数
 const totalPages = computed(() => {
   return Math.ceil(total.value / pageSize.value)
@@ -166,8 +160,8 @@ const totalPages = computed(() => {
 // 初始化加载数据
 const setupDefaultFolder = async () => {
   // 1. 先获取收藏夹列表
-  const folders = await fetchFavoriteFolders();
-  
+  await fetchFavoriteFolders();
+
   // 2. 获取默认收藏夹ID
   const defaultFolderId = getDefaultFolderId();
   
@@ -176,7 +170,6 @@ const setupDefaultFolder = async () => {
     await fetchFavorites(defaultFolderId);
   } else {
     console.warn('没有可用的默认收藏夹');
-    // 可以在这里添加创建默认收藏夹的逻辑
   }
 };
 
