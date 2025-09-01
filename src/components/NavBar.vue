@@ -2,7 +2,7 @@
     <nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" :class="isMobile ? 'bg-white shadow-sm' : 'bg-ink-dark/90 backdrop-blur-md shadow-lg'">
         <div class="container mx-auto px-4 md:px-6">
             <!-- 调整移动端导航栏高度为h-11 (44px)，保持桌面端h-16 (64px) -->
-            <div class="flex items-center justify-between" :class="isMobile ? 'h-11' : 'h-16'">
+            <div class="flex items-center justify-between" :class="isMobile ? 'h-12' : 'h-12'">
                 <!-- 移动端菜单按钮 - 调整图标大小和内边距，确保垂直居中 -->
                 <button
                     class="md:hidden text-gray-800 transition-colors flex items-center justify-center"
