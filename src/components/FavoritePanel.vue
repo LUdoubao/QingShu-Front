@@ -95,7 +95,7 @@ const folderInput = ref(null)
 
 // 处理创建收藏夹
 const createFolder = async () => {
-  if (!newFolderName.value.trim()) {
+  if (!newFolderName.value) {
     showToast('收藏夹名称不能为空')
     return
   }
