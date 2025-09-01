@@ -11,7 +11,6 @@ import NotificationList from '@/pages/NotificationList.vue'
 import NotificationDetail from '@/pages/NotificationDetail.vue'
 import HotContentPage from '@/pages/QuoteHot.vue'
 import PersonalCenter from '@/pages/PersonalCenter.vue'
-import FavoriteList from '@/pages/FavoriteList.vue'
 import FollowFeed from '@/pages/FollowFeed.vue'
 import QuoteDetail from '@/pages/QuoteDetail.vue'
 import QuoteCard from '@/components/card/QuoteCard.vue'
@@ -87,14 +86,14 @@ const routes = [
     component: PersonalCenter,
     meta: { requiresAuth: true }
   },
-  {
-    path: '/favorites',
-    name: 'FavoriteList',
-    component: FavoriteList,
-    meta: {
-      requiresAuth: true
-    }
-  },
+  // {
+  //   path: '/favorites',
+  //   name: 'FavoriteList',
+  //   component: FavoriteList,
+  //   meta: {
+  //     requiresAuth: true
+  //   }
+  // },
   {
     path: '/quotes/:id',
     name: 'QuoteDetail',

@@ -3,7 +3,6 @@ import App from './App.vue'
 import router from './router'
 import { createPinia } from 'pinia'
 // 引入Vuex相关
-import { createStore } from 'vuex';
 import ElementPlus from 'element-plus'
 import store from './store'
 import './style.css'
