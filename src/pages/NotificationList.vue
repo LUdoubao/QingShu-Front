@@ -3,7 +3,7 @@
   <div class="notification-list-container max-w-4xl mx-auto px-4 py-6 mt-16">
     <!-- 页面标题与操作区 -->
     <div class="notification-header flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-      <h2 class="text-2xl font-semibold text-gray-800">​​翎驿讯​</h2>
+      <h2 class="text-2xl font-semibold text-gray-800">消息中心</h2>
       <div class="actions flex gap-3 w-full sm:w-auto">
         <button 
           class="btn-filter flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all"
