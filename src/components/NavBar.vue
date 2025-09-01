@@ -12,23 +12,15 @@
         </button>
         
         <!-- Logo -->
-        <router-link to="/quotes" class="flex items-center">
+        <router-link to="/" class="flex items-center">
           <div class="w-8 h-8 mr-2">
             
           </div>
-          <span class="text-xl font-serif font-bold text-gold-light">​​青书</span>
+          <span class="text-xl font-serif font-bold text-gold-light">青书</span>
         </router-link>
         
         <!-- 桌面端导航链接 -->
         <div class="hidden md:flex items-center space-x-6">
-          <router-link 
-            to="/" 
-            class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5" 
-            exact-active-class="active"
-          >
-            <i class="iconfont icon-shouye"></i>
-            ​青书·​天枢​
-          </router-link>
           <router-link 
             to="/quotes" 
             class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5" 
@@ -183,19 +175,7 @@
               >
                 <i class="iconfont icon-iconuser text-gray-400"></i> 青书·庐
               </div>
-              
-              <router-link 
-                to="/favorites" 
-                class=" px-4 py-2.5 text-sm text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors flex items-center gap-2 relative"
-                @click="showUserMenu = false"
-              >
-                <i class="iconfont icon-shoucang text-gray-400"></i>
-                <span>青书·琅​</span>
-                <span v-if="favoriteCount > 0" class="absolute right-4 bg-cyan-light text-deep-cyan text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                  {{ favoriteCount }}
-                </span>
-              </router-link>
-              
+
               <div class="border-t border-gray-800 my-1"></div>
               
               <button 
@@ -218,33 +198,6 @@
         }"
       >
         <div class="flex flex-col space-y-1 pb-3 pt-1">
-          <router-link 
-            to="/" 
-            class="nav-link px-4 py-3 text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors duration-300 flex items-center gap-2" 
-            exact-active-class="active bg-cyan-light/10 text-gold-light"
-            @click="toggleMobileMenu"
-          >
-            <i class="iconfont icon-shouye"></i>
-            ​​青书·​天枢​
-          </router-link>
-          <router-link 
-            to="/quotes" 
-            class="nav-link px-4 py-3 text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors duration-300 flex items-center gap-2" 
-            exact-active-class="active bg-cyan-light/10 text-gold-light"
-            @click="toggleMobileMenu"
-          >
-            <i class="iconfont icon-faxian1"></i>
-            青书·集
-          </router-link>
-           <router-link 
-            to="/followFeed" 
-            class="nav-link px-4 py-3 text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors duration-300 flex items-center gap-2" 
-            exact-active-class="active bg-cyan-light/10 text-gold-light"
-            @click="toggleMobileMenu"
-          >
-            <i class="iconfont icon-faxian"></i>
-            青书·顾
-          </router-link>
           <router-link 
             to="/quotes/manager" 
             class="nav-link px-4 py-3 text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors duration-300 flex items-center gap-2" 
@@ -272,15 +225,6 @@
           >
             <i class="iconfont icon-remen text-red-500"></i>
             青书·榜
-          </router-link>
-          <router-link 
-            to="/quotes/create" 
-            class="nav-link px-4 py-3 text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors duration-300 flex items-center gap-2" 
-            active-class="active bg-cyan-light/10 text-gold-light"
-            @click="toggleMobileMenu"
-          >
-            <i class="iconfont icon-yongyan"></i>
-            青书·志
           </router-link>
         </div>
       </div>
@@ -351,11 +295,12 @@ onUnmounted(() => {
 })
 
 const fetchFavoriteCount = async () => {
-  if (!store.state.isLoggedIn) return
-  
+  const userId = store.state.user?.id
+  if (!userId) return
+    console.log('获取收藏数量')
   try {
-    const response = await axios.get('/favorite/count')
-    
+    const response = await axios.get(`/favorite/count?userId=${userId}`)
+
     if (response.data.code === 200) {
       favoriteCount.value = response.data.data
     }
@@ -430,8 +375,10 @@ const logout = async () => {
   try {
     // 调用后端退出接口
     await axios.post('/user/logout')
-    assistantStore.isVisible = false
-    console.log('窗口状态',assistantStore.isVisible)
+    if (assistantStore) {
+        assistantStore.isVisible = false
+        console.log('窗口状态',assistantStore.isVisible)
+    }
     // 清除本地存储
     localStorage.removeItem('token')
     localStorage.removeItem('user')
@@ -450,7 +397,7 @@ const logout = async () => {
     showUserMenu.value = false
     
     // 跳转到登录页
-    router.push('/')
+    await router.push('/')
     
   } catch (error) {
     console.error('退出登录失败:', error)
@@ -459,9 +406,13 @@ const logout = async () => {
     localStorage.removeItem('user')
     localStorage.removeItem('refreshToken')
     sessionStorage.clear();
-    store.dispatch('logout')
-    isVisible.value = false
-    router.push('/')
+    if (store) {
+        await store.dispatch('logout')
+    }
+    if (assistantStore) {
+        assistantStore.isVisible = false
+    }
+    await router.push('/')
   }
 }
 
