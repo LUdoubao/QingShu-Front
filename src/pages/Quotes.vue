@@ -1,20 +1,23 @@
 <template>
     <NavBar />
-    <!-- 1. 主容器改为flex布局，确保上下占满屏幕（减去导航栏高度） -->
-    <div class="min-h-[calc(100vh-56px)] flex flex-col">
-        <div class="container bg-amber-50 mx-auto px-4 py-6 flex-1 mt-8">
-            <!-- 主内容区 -->
-            <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
-                <!-- 筛选侧边栏：微调内边距减少占用空间 -->
+    <!-- 主容器：采用页面自然滚动布局 -->
+    <div class="min-h-screen flex flex-col">
+        <!-- 顶部间距：避免内容被导航栏遮挡 -->
+        <div class="pt-12"></div>
+
+        <!-- 内容容器：居中布局，不设置固定高度 -->
+        <div class="container bg-amber-50 mx-auto px-4 py-6 flex-1">
+            <!-- 主内容区：保持网格布局 -->
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <!-- 筛选侧边栏：固定在左侧（大屏幕） -->
                 <div class="lg:col-span-1">
                     <div class="sticky top-20 space-y-4">
-                        <!-- 分类筛选：减小内边距和间距 -->
+                        <!-- 分类筛选：保持原有样式 -->
                         <div class="bg-white/90 backdrop-blur-sm rounded-lg shadow-sm p-4 border border-amber-100">
                             <h3 class="text-amber-800 font-serif text-base mb-3 flex items-center">
                                 <i class="iconfont icon-fenlei mr-2"></i>分类
                             </h3>
                             <div class="space-y-3">
-                                <!-- 分类搜索：保持原有功能 -->
                                 <div>
                                     <input
                                         v-model="categorySearch"
@@ -24,7 +27,6 @@
                                         class="w-full px-3 py-1.5 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all text-sm"
                                     >
                                 </div>
-                                <!-- 分类列表：减小最大高度和间距 -->
                                 <div class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-amber-200">
                                     <div
                                         v-for="category in filteredCategories"
@@ -37,7 +39,6 @@
                                         <span v-if="selectedCategoryId === category.id" class="ml-1">✓</span>
                                     </div>
                                 </div>
-                                <!-- 已选分类：保持原有功能 -->
                                 <div v-if="selectedCategoryId" class="pt-2 border-t border-amber-100">
                                     <div class="text-gray-500 text-xs">已选分类:</div>
                                     <div class="mt-1 inline-flex items-center bg-amber-100/30 text-amber-700 px-2.5 py-1 rounded-full text-xs">
@@ -51,7 +52,7 @@
                             </div>
                         </div>
 
-                        <!-- 标签筛选：同分类筛选，减小内边距和间距 -->
+                        <!-- 标签筛选：保持原有样式 -->
                         <div class="bg-white/90 backdrop-blur-sm rounded-lg shadow-sm p-4 border border-amber-100">
                             <h3 class="text-amber-800 font-serif text-base mb-3 flex items-center">
                                 <i class="iconfont icon-biaoqian mr-2"></i>标签
@@ -99,16 +100,16 @@
                     </div>
                 </div>
 
-                <!-- 2. 引文列表：移除内部滚动容器，使用页面外部滚动 -->
+                <!-- 引文列表区：页面滚动加载核心区域 -->
                 <div class="lg:col-span-2">
-                    <!-- 加载状态：微调间距 -->
-                    <div v-if="loading" class="flex flex-col items-center justify-center py-16">
+                    <!-- 加载状态 -->
+                    <div v-if="loading" class="flex flex-col items-center justify-center py-20">
                         <div class="w-10 h-10 border-4 border-amber-200 border-t-amber-600 rounded-full animate-spin mb-3"></div>
                         <p class="text-gray-500 text-sm">加载中，请稍候...</p>
                     </div>
 
-                    <!-- 空状态：微调间距 -->
-                    <div v-else-if="quotes.length === 0" class="flex flex-col items-center justify-center py-16 text-center">
+                    <!-- 空状态 -->
+                    <div v-else-if="quotes.length === 0" class="flex flex-col items-center justify-center py-20 text-center">
                         <i class="iconfont icon-kongshuju text-5xl text-amber-200 mb-3"></i>
                         <h3 class="text-gray-700 text-base mb-1">未找到匹配的引文</h3>
                         <p class="text-gray-500 text-sm mb-4">请尝试其他分类或标签筛选条件</p>
@@ -120,16 +121,16 @@
                         </button>
                     </div>
 
-                    <!-- 3. 引文列表：移除内部滚动样式，减小卡片尺寸和间距 -->
-                    <div v-else class="space-y-3">
-                        <!-- 引文卡片：关键优化 - 减小内边距、字体、间距 -->
+                    <!-- 引文列表：自然流布局，随页面滚动 -->
+                    <div v-else class="space-y-4">
+                        <!-- 引文卡片 -->
                         <div
                             v-for="quote in quotes"
                             :key="quote.id"
                             class="bg-white/90 backdrop-blur-sm rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 transform hover:-translate-y-0.5"
                         >
                             <div class="p-4">
-                                <!-- 创建者信息：减小间距和图片尺寸 -->
+                                <!-- 创建者信息 -->
                                 <div class="flex items-center justify-between mb-2">
                                     <div class="flex items-center gap-2" @click.stop="navigateToUserProfile(quote.createdId)">
                                         <img
@@ -145,24 +146,24 @@
                                         </div>
                                     </div>
 
-                                    <!-- 关注按钮：减小尺寸 -->
+                                    <!-- 关注按钮 -->
                                     <button
                                         v-if="store.state.user && store.state.user.id !== quote.createdId"
                                         class="text-xs px-2.5 py-1 rounded-full transition-all text-white font-medium"
                                         :class="quote.follow
-                    ? 'bg-gray-400 hover:bg-gray-500'
-                    : 'bg-amber-500 hover:bg-amber-600'"
+                                            ? 'bg-gray-400 hover:bg-gray-500'
+                                            : 'bg-amber-500 hover:bg-amber-600'"
                                         @click.stop="toggleFollow(quote)"
                                         :disabled="followLoading[quote.createdId]"
                                     >
-                  <span v-if="followLoading[quote.createdId]">
-                    <i class="iconfont icon-jiazai animate-spin mr-0.5 text-xs"></i>
-                  </span>
+                                        <span v-if="followLoading[quote.createdId]">
+                                            <i class="iconfont icon-jiazai animate-spin mr-0.5 text-xs"></i>
+                                        </span>
                                         <span v-else>{{ quote.follow ? '已关注' : '关注' }}</span>
                                     </button>
                                 </div>
 
-                                <!-- 分类和时间：减小间距和字体 -->
+                                <!-- 分类和时间 -->
                                 <div class="flex justify-between items-center mb-2">
                                     <div
                                         v-if="quote.category"
@@ -176,32 +177,32 @@
                                     </div>
                                 </div>
 
-                                <!-- 引文内容：减小字体和行高 -->
+                                <!-- 引文内容 -->
                                 <div class="text-gray-800 text-base md:text-lg italic mb-2 leading-tight font-serif whitespace-pre-wrap"
                                      @click="viewQuoteDetail(quote.id)"
                                 >
                                     {{ quote.content }}
                                 </div>
 
-                                <!-- 作者和来源：减小间距和字体 -->
+                                <!-- 作者和来源 -->
                                 <div class="text-blue-700 mb-3 font-medium text-sm">
                                     - {{ quote.author || '佚名' }}
                                     <span v-if="quote.source" class="text-pink-600 italic ml-1.5">《{{ quote.source }}》</span>
                                 </div>
 
-                                <!-- 标签：减小尺寸和间距 -->
+                                <!-- 标签 -->
                                 <div class="flex flex-wrap gap-1.5 mb-3">
-                <span
-                    v-for="tag in quote.tags"
-                    :key="tag.id"
-                    class="bg-amber-100/50 text-amber-800 px-2.5 py-0.75 rounded-full text-[10px]"
-                    @click.stop
-                >
-                  {{ tag.name }}
-                </span>
+                                    <span
+                                        v-for="tag in quote.tags"
+                                        :key="tag.id"
+                                        class="bg-amber-100/50 text-amber-800 px-2.5 py-0.75 rounded-full text-[10px]"
+                                        @click.stop
+                                    >
+                                        {{ tag.name }}
+                                    </span>
                                 </div>
 
-                                <!-- 操作按钮：减小间距和图标 -->
+                                <!-- 操作按钮 -->
                                 <div class="flex justify-between items-center pt-2 border-t border-amber-100">
                                     <div class="flex gap-3">
                                         <!-- 点赞按钮 -->
@@ -232,23 +233,27 @@
                             </div>
                         </div>
 
-                        <!-- 加载更多提示：微调样式 -->
-                        <div v-if="isLoadingMore" class="text-center py-3 text-gray-500 text-sm">
-                            <i class="iconfont icon-jiazai animate-spin mr-0.5"></i> 加载中...
+                        <!-- 加载更多提示：固定在列表底部，随页面滚动 -->
+                        <div v-if="isLoadingMore" class="text-center py-4 text-gray-500 text-sm">
+                            <i class="iconfont icon-jiazai animate-spin mr-0.5"></i> 加载更多内容...
                         </div>
 
-                        <!-- 没有更多数据提示：微调样式 -->
-                        <div v-if="pageNo >= totalPages && totalQuotes > 0" class="text-center py-3 text-gray-500 text-sm">
-                            没有更多数据了
+                        <!-- 没有更多数据提示 -->
+                        <div v-if="pageNo >= totalPages && totalQuotes > 0" class="text-center py-6 text-gray-500 text-sm border-t border-amber-100 mt-4">
+                            已经到底啦，没有更多内容了
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+
+        <!-- 底部间距：避免内容被底部导航遮挡 -->
+        <div v-if="isMobile" class="pb-16 lg:pb-8"></div>
     </div>
-    <!-- 移动端底部导航：保持固定定位 -->
+
+    <!-- 移动端底部导航：固定定位 -->
     <MobileBottomNav />
-    <!-- 收藏面板：保持原有功能 -->
+    <!-- 收藏面板 -->
     <FavoritePanel
         v-show="showFavoritePanel"
         :favoriteFolders="favoriteFolders"
@@ -259,32 +264,30 @@
         @create="handleCreateFolder"
         @refresh="fetchFavoriteFolders"
     />
-    <!--提示窗口-->
+    <!-- 提示窗口 -->
     <Tips />
 </template>
-
 
 <script setup>
 import NavBar from '@/components/NavBar.vue'
 import MobileBottomNav from '@/components/MobileBottomNav.vue'
 import FavoritePanel from '@/components/FavoritePanel.vue'
 import Tips from '@/components/Tips.vue'
-import { ref, computed, watch, onMounted, nextTick, onBeforeUnmount } from 'vue'
+import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue'
 import axios from '@/api'
-import { useRouter } from 'vue-router'
-import { useStore } from 'vuex'
-import { showToast } from '@/utils/toast'
+import {useRouter} from 'vue-router'
+import {useStore} from 'vuex'
+import {showToast} from '@/utils/toast'
 
 const router = useRouter()
 const store = useStore()
-
-// 核心：滚动容器相关（修复关键）
-const quotesContainer = ref(null)
+const isMobile = ref(false)
+// 滚动分页核心状态（知乎式页面滚动）
 const isLoadingMore = ref(false)
-const containerHeight = ref(0) // 动态计算容器高度
 const scrollDebounceTimer = ref(null) // 滚动防抖计时器
+const isScrollEnabled = ref(true) // 滚动加载开关（避免重复触发）
 
-// 原有状态数据
+// 原有业务状态
 const showFavoritePanel = ref(false)
 const selectedQuote = ref(null)
 const favoriteFolders = ref([])
@@ -302,9 +305,13 @@ const pageNo = ref(1)
 const pageSize = ref(10)
 const totalQuotes = ref(0)
 
-// 防抖相关状态
+// 防抖计时器
 let categoryDebounceTimer = null
 let tagDebounceTimer = null
+// 检测屏幕尺寸
+const checkScreenSize = () => {
+    isMobile.value = window.innerWidth < 768
+}
 
 // 计算属性
 const filteredCategories = computed(() => {
@@ -323,21 +330,7 @@ const totalPages = computed(() => {
     return Math.ceil(totalQuotes.value / pageSize.value)
 })
 
-// 新增：动态计算滚动容器高度（关键修复）
-const calculateContainerHeight = () => {
-    if (!quotesContainer.value) return
-
-    // 获取页面关键元素高度
-    const headerHeight = document.querySelector('.container')?.offsetTop || 80 // 顶部偏移
-    const bottomNavHeight = document.querySelector('.mobile-bottom-nav')?.offsetHeight || 56 // 底部导航高度
-    const windowHeight = window.innerHeight // 视口高度
-
-    // 计算可用高度 = 视口高度 - 顶部偏移 - 底部导航高度 - 边距
-    const availableHeight = windowHeight - headerHeight - bottomNavHeight - 32
-    containerHeight.value = Math.max(availableHeight, 300) // 最小高度300px
-}
-
-// 导航到用户个人主页方法
+// 导航到用户个人主页
 const navigateToUserProfile = async (userId) => {
     try {
         if (!store.state.user) {
@@ -360,7 +353,7 @@ const navigateToUserProfile = async (userId) => {
     }
 }
 
-// 检查访问个人主页的权限
+// 检查个人主页权限
 const checkUserProfilePermission = async (targetUserId) => {
     try {
         if (store.state.user.id == targetUserId) return true
@@ -374,12 +367,12 @@ const checkUserProfilePermission = async (targetUserId) => {
     }
 }
 
-// 查看引文详情方法
+// 查看引文详情
 const viewQuoteDetail = (quoteId) => {
     router.push(`/quotes/${quoteId}`)
 }
 
-// 关闭面板方法
+// 关闭收藏面板
 const closeFavoritePanel = () => {
     showFavoritePanel.value = false
     selectedQuote.value = null
@@ -465,7 +458,7 @@ const addToFavorite = async (quoteId, folderId) => {
     }
 }
 
-// 取消收藏方法
+// 取消收藏
 const removeFavorite = async (quote) => {
     try {
         const response = await axios.post('/favorite/remove', null, {
@@ -485,7 +478,7 @@ const removeFavorite = async (quote) => {
     }
 }
 
-// 获取单个引文的收藏数量
+// 获取单个引文收藏数量
 const fetchFavoriteCountsForQuote = async (quoteId) => {
     try {
         const response = await axios.post('/favorite/quote/count', [quoteId])
@@ -516,7 +509,7 @@ const fetchFavoriteFolders = async () => {
     }
 }
 
-// 初始化时获取收藏状态
+// 获取收藏状态
 const fetchFavoriteStatus = async () => {
     if (!store.state.user) return
     try {
@@ -545,7 +538,7 @@ const fetchFavoriteStatus = async () => {
     }
 }
 
-// 关注/取消关注用户
+// 关注/取消关注
 const toggleFollow = async (quote) => {
     if (!store.state.user) {
         showToast('请先登录')
@@ -609,7 +602,7 @@ const fetchFavoriteCounts = async () => {
     }
 }
 
-// 点赞方法
+// 点赞操作
 const toggleLike = async (quote) => {
     try {
         const wasLiked = quote.isLiked
@@ -635,7 +628,7 @@ const toggleLike = async (quote) => {
     }
 }
 
-// 初始化时批量获取点赞状态
+// 获取点赞状态
 const fetchLikeStatus = async () => {
     try {
         const contentIds = quotes.value.map(q => q.id)
@@ -666,15 +659,19 @@ const fetchLikeStatus = async () => {
     }
 }
 
-// 引文获取（支持初始加载和滚动加载）
+// 引文数据获取（支持初始加载和滚动加载）
 const fetchQuotes = async (isLoadMore = false) => {
+    // 防止重复加载
+    if (isLoadMore && (isLoadingMore.value || !isScrollEnabled.value || pageNo.value >= totalPages.value)) {
+        return
+    }
 
-
-    // 区分加载状态
+    // 设置加载状态
     if (!isLoadMore) {
         loading.value = true
     } else {
         isLoadingMore.value = true
+        isScrollEnabled.value = false // 临时禁用滚动加载
     }
 
     try {
@@ -702,9 +699,8 @@ const fetchQuotes = async (isLoadMore = false) => {
                 tags: Array.isArray(quote.tags) ? quote.tags : Object.values(quote.tags || {})
             }))
 
-            // 处理数据拼接/替换
+            // 处理数据拼接（去重）
             if (isLoadMore) {
-                // 去重处理（防止重复加载）
                 const existingIds = new Set(quotes.value.map(q => q.id))
                 const uniqueQuotes = newQuotes.filter(q => !existingIds.has(q.id))
                 quotes.value = quotes.value.concat(uniqueQuotes)
@@ -713,16 +709,12 @@ const fetchQuotes = async (isLoadMore = false) => {
             }
 
             totalQuotes.value = response.data.data.total
-            // 并行获取状态
+            // 并行获取状态数据
             await Promise.all([
                 fetchLikeStatus(),
                 fetchFavoriteStatus(),
                 fetchFavoriteCounts()
             ])
-
-            // 数据加载后重置滚动监听（确保能正确识别新高度）
-            await nextTick()
-            setupScrollListener()
         }
     } catch (error) {
         console.error('加载引文列表失败:', error)
@@ -737,11 +729,15 @@ const fetchQuotes = async (isLoadMore = false) => {
             loading.value = false
         } else {
             isLoadingMore.value = false
+            // 恢复滚动加载（延迟100ms避免快速连续触发）
+            setTimeout(() => {
+                isScrollEnabled.value = true
+            }, 100)
         }
     }
 }
 
-// 分类获取函数
+// 获取分类数据
 const fetchCategories = async (searchText = '') => {
     try {
         const response = await axios.get('/category/list', {
@@ -755,7 +751,7 @@ const fetchCategories = async (searchText = '') => {
     }
 }
 
-// 标签获取函数
+// 获取标签数据
 const fetchTags = async (searchText = '') => {
     try {
         const response = await axios.get('/tag/list', {
@@ -769,7 +765,7 @@ const fetchTags = async (searchText = '') => {
     }
 }
 
-// 分类操作
+// 分类筛选操作
 const toggleCategory = (categoryId) => {
     selectedCategoryId.value = selectedCategoryId.value === categoryId ? null : categoryId
     refreshQuotes()
@@ -785,7 +781,7 @@ const getCategoryName = (categoryId) => {
     return category ? category.name : '未知分类'
 }
 
-// 标签操作
+// 标签筛选操作
 const toggleTag = (tagId) => {
     selectedTags.value.has(tagId) ? selectedTags.value.delete(tagId) : selectedTags.value.add(tagId)
     refreshQuotes()
@@ -801,16 +797,18 @@ const getTagName = (tagId) => {
     return tag ? tag.name : '未知标签'
 }
 
-// 筛选和分页（修复：重置滚动位置）
+// 筛选条件刷新（知乎式：重置滚动到顶部）
 const refreshQuotes = () => {
     pageNo.value = 1
-    // 重置滚动位置
-    if (quotesContainer.value) {
-        quotesContainer.value.scrollTop = 0
-    }
+    // 重置页面滚动位置（关键：筛选时回到顶部）
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    })
     fetchQuotes()
 }
 
+// 重置所有筛选条件
 const resetFilters = () => {
     selectedCategoryId.value = null
     selectedTags.value.clear()
@@ -820,7 +818,7 @@ const resetFilters = () => {
 }
 
 // 分类搜索防抖
-const handleCategorySearch = () => {
+const filterCategories = () => {
     clearTimeout(categoryDebounceTimer)
     categoryDebounceTimer = setTimeout(() => {
         fetchCategories(categorySearch.value)
@@ -828,83 +826,68 @@ const handleCategorySearch = () => {
 }
 
 // 标签搜索防抖
-const handleTagSearch = () => {
+const filterTags = () => {
     clearTimeout(tagDebounceTimer)
     tagDebounceTimer = setTimeout(() => {
         fetchTags(tagSearch.value)
     }, 500)
 }
 
-// 核心：滚动监听处理（修复触发条件）
-const handleScroll = () => {
-    // 防抖处理（避免频繁触发）
+// 核心：知乎式页面滚动处理（监听window滚动）
+const handleWindowScroll = () => {
+    // 防抖处理（100ms延迟，避免频繁触发）
     if (scrollDebounceTimer.value) {
         clearTimeout(scrollDebounceTimer.value)
     }
 
     scrollDebounceTimer.value = setTimeout(() => {
-        if (!quotesContainer.value || isLoadingMore.value || pageNo.value >= totalPages.value) {
+        // 禁用状态或无更多数据时不处理
+        if (!isScrollEnabled.value || isLoadingMore.value || pageNo.value >= totalPages.value || loading.value) {
             return
         }
 
-        const { scrollTop, clientHeight, scrollHeight } = quotesContainer.value
-        // 修复触发阈值：滚动到距离底部50px时触发（原200px过大）
-        const distanceToBottom = scrollHeight - (scrollTop + clientHeight)
+        // 计算滚动位置（知乎式：距离底部200px时触发加载）
+        const scrollTop = window.scrollY || document.documentElement.scrollTop
+        const windowHeight = window.innerHeight
+        const documentHeight = document.documentElement.scrollHeight
 
-        // 调试用：查看滚动参数（可删除）
-        console.log('滚动参数:', { scrollTop, clientHeight, scrollHeight, distanceToBottom })
-
-        if (distanceToBottom <= 50) { // 阈值从200改为50，更灵敏
+        // 触发条件：滚动到底部200px范围内
+        const distanceToBottom = documentHeight - (scrollTop + windowHeight)
+        if (distanceToBottom <= 200) {
             pageNo.value += 1
             fetchQuotes(true)
         }
-    }, 100) // 100ms防抖
+    }, 100)
+}
+
+// 绑定滚动监听
+const setupScrollListener = () => {
+    removeScrollListener() // 先移除旧监听
+    window.addEventListener('scroll', handleWindowScroll)
 }
 
 // 移除滚动监听（防止内存泄漏）
 const removeScrollListener = () => {
-    if (quotesContainer.value) {
-        quotesContainer.value.removeEventListener('scroll', handleScroll)
-    }
+    window.removeEventListener('scroll', handleWindowScroll)
     if (scrollDebounceTimer.value) {
         clearTimeout(scrollDebounceTimer.value)
     }
 }
-
-// 设置滚动监听
-const setupScrollListener = () => {
-    // 先移除旧监听，避免重复绑定
-    removeScrollListener()
-    // 绑定新监听
-    if (quotesContainer.value) {
-        quotesContainer.value.addEventListener('scroll', handleScroll)
-    }
-}
-
-// 监听搜索输入变化
-watch(categorySearch, () => {
-    handleCategorySearch()
-})
-
-watch(tagSearch, () => {
-    handleTagSearch()
-})
 
 // 监听筛选条件变化
 watch([selectedCategoryId, () => Array.from(selectedTags.value)], () => {
     refreshQuotes()
 }, { deep: true })
 
-// 监听窗口大小变化，重新计算容器高度
-watch(containerHeight, () => {
-    // 高度变化后重新设置滚动监听
-    setupScrollListener()
-})
+// 监听搜索输入变化
+watch(categorySearch, filterCategories)
+watch(tagSearch, filterTags)
 
-// 初始化和清理
+// 初始化
 onMounted(async () => {
-    console.log('页面加载完成')
-    // 1. 初始化数据
+    checkScreenSize()
+    window.addEventListener('resize', checkScreenSize)
+    // 1. 初始化基础数据
     await Promise.all([
         fetchQuotes(),
         fetchCategories(),
@@ -912,27 +895,15 @@ onMounted(async () => {
         fetchFavoriteFolders()
     ])
 
-    // 2. 计算容器高度（关键）
-    calculateContainerHeight()
-    // 窗口大小变化时重新计算高度
-    window.addEventListener('resize', calculateContainerHeight)
-
-    // 3. 设置滚动监听（确保DOM已渲染）
+    // 2. 绑定页面滚动监听（确保DOM渲染完成）
     await nextTick()
     setupScrollListener()
-
-    // 4. 初始化滚动位置
-    if (quotesContainer.value) {
-        quotesContainer.value.scrollTop = 0
-    }
 })
 
-// 组件卸载前清理
+// 组件卸载清理
 onBeforeUnmount(() => {
     // 移除滚动监听
     removeScrollListener()
-    // 移除窗口大小监听
-    window.removeEventListener('resize', calculateContainerHeight)
     // 清理防抖计时器
     clearTimeout(categoryDebounceTimer)
     clearTimeout(tagDebounceTimer)
@@ -954,59 +925,65 @@ const formatDateTime = (dateString) => {
 </script>
 
 <style scoped>
-/* 核心修复：滚动容器样式优化 */
-.quotes-scroll-container {
-    overflow-y: auto;
-    overflow-x: hidden; /* 防止横向滚动 */
+/* 全局滚动优化（知乎式流畅滚动） */
+:deep(html) {
     scroll-behavior: smooth; /* 平滑滚动 */
-    transition: height 0.3s ease; /* 高度变化过渡 */
 }
 
-/* 滚动条美化 */
-.quotes-scroll-container::-webkit-scrollbar {
-    width: 6px; /* 增加滚动条宽度，更容易点击 */
+:deep(body) {
+    overflow-x: hidden;
+    background-color: #fffbeb; /* 统一背景色 */
 }
-.quotes-scroll-container::-webkit-scrollbar-thumb {
-    background-color: #fcd34d;
-    border-radius: 3px;
-    transition: background-color 0.2s ease;
+
+/* 滚动条美化（知乎风格） */
+:deep(::-webkit-scrollbar) {
+    width: 8px;
+    height: 8px;
 }
-.quotes-scroll-container::-webkit-scrollbar-thumb:hover {
-    background-color: #fbbf24; /*  hover时加深颜色 */
+
+:deep(::-webkit-scrollbar-track) {
+    background: #f9fafb;
+    border-radius: 4px;
 }
-.quotes-scroll-container::-webkit-scrollbar-track {
-    background-color: #fffbeb;
-    border-radius: 3px;
+
+:deep(::-webkit-scrollbar-thumb) {
+    background: #e5e7eb;
+    border-radius: 4px;
+    transition: background 0.2s ease;
+}
+
+:deep(::-webkit-scrollbar-thumb:hover) {
+    background: #d1d5db; /*  hover时加深 */
+}
+
+
+/* 移动端适配：底部导航遮挡问题 */
+@screen md {
+    .pb-16 {
+        padding-bottom: 4rem; /* 适配移动端底部导航高度 */
+    }
+}
+
+/* 筛选侧边栏固定优化 */
+@screen lg {
+    .sticky.top-20 {
+        top: 5rem; /* 适配大屏幕导航栏高度 */
+    }
 }
 
 /* 加载更多提示样式优化 */
-.quotes-scroll-container > div:last-child {
-    margin-bottom: 16px; /* 底部留空，确保提示可见 */
+.text-center.py-4 {
+    color: #6b7280;
+    font-size: 0.875rem;
+    border-top: 1px solid #fef3c7;
+    margin-top: 1rem;
 }
 
-/* 原有样式保持不变 */
-.quotes-container {
-    overflow: visible;
-}
-
-:deep(body), :deep(html) {
-    overflow: auto !important;
-    height: auto !important;
-}
-
-.cursor-pointer {
-    cursor: pointer;
-}
-
-:deep(.user-info-hover:hover) {
-    color: #d97706;
-    transition: color 0.2s ease;
-}
-
-/* 适配小屏幕 */
-@screen md {
-    .quotes-scroll-container {
-        margin-bottom: 16px; /* 底部留空，避免被底部导航遮挡 */
-    }
+/* 空状态样式优化 */
+.py-20 {
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 </style>
