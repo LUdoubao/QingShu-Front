@@ -1,238 +1,288 @@
 <template>
-  <nav class="fixed top-0 left-0 right-0 z-50 bg-ink-dark/90 backdrop-blur-md shadow-lg transition-all duration-300">
-    <div class="container mx-auto px-4 md:px-6">
-      <div class="flex items-center justify-between h-16">
-        <!-- 移动端菜单按钮 -->
-        <button 
-          class="md:hidden text-gray-300 hover:text-gold-light p-2 transition-colors" 
-          @click="toggleMobileMenu"
-          v-if="isMobile"
-        >
-          <i class="iconfont text-xl" :class="mobileMenuOpen ? 'icon-guanbi' : 'icon-liebiao'"></i>
-        </button>
-        
-        <!-- Logo -->
-        <router-link to="/" class="flex items-center">
-          <div class="w-8 h-8 mr-2">
-            
-          </div>
-          <span class="text-xl font-serif font-bold text-gold-light">青书</span>
-        </router-link>
-        
-        <!-- 桌面端导航链接 -->
-        <div class="hidden md:flex items-center space-x-6">
-          <router-link 
-            to="/quotes" 
-            class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5" 
-            exact-active-class="active"
-          >
-            <i class="iconfont icon-faxian1"></i>
-             青书·集
-          </router-link>
-          <router-link 
-            to="/followFeed" 
-            class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5" 
-            exact-active-class="active"
-          >
-            <i class="iconfont icon-faxian"></i>
-             青书·顾
-          </router-link>
-          <router-link 
-            to="/quotes/manager" 
-            class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5" 
-            active-class="active"
-          >
-            <i class="iconfont icon-guanliyuan_guanliyuanrizhi"></i>
-            青书·秩
-          </router-link>
-          <router-link 
-            v-if="isAdmin" 
-            to="/quotes/verify" 
-            class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5" 
-            active-class="active"
-          >
+    <nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" :class="isMobile ? 'bg-white shadow-sm' : 'bg-ink-dark/90 backdrop-blur-md shadow-lg'">
+        <div class="container mx-auto px-4 md:px-6">
+            <!-- 调整移动端导航栏高度为h-11 (44px)，保持桌面端h-16 (64px) -->
+            <div class="flex items-center justify-between" :class="isMobile ? 'h-11' : 'h-16'">
+                <!-- 移动端菜单按钮 - 调整图标大小和内边距，确保垂直居中 -->
+                <button
+                    class="md:hidden text-gray-800 transition-colors flex items-center justify-center"
+                    :class="isMobile ? 'p-1.5 h-8 w-8' : 'p-2'"
+                    @click="toggleMobileMenu"
+                    v-if="isMobile"
+                >
+                    <i class="iconfont" :class="['mobile-menu-icon', mobileMenuOpen ? 'icon-guanbi' : 'icon-liebiao']"></i>
+                </button>
+
+                <!-- Logo - 移动端隐藏，保持Web端不变 -->
+                <router-link to="/" class="items-center hidden md:flex">
+                    <div class="w-8 h-8 mr-2">
+
+                    </div>
+                    <span class="text-xl font-serif font-bold text-gold-light">青书</span>
+                </router-link>
+
+                <!-- 桌面端导航链接 -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <router-link
+                        to="/quotes"
+                        class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5"
+                        exact-active-class="active"
+                    >
+                        <i class="iconfont icon-faxian1"></i>
+                        青书·集
+                    </router-link>
+                    <router-link
+                        to="/followFeed"
+                        class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5"
+                        exact-active-class="active"
+                    >
+                        <i class="iconfont icon-faxian"></i>
+                        青书·顾
+                    </router-link>
+                    <router-link
+                        to="/quotes/manager"
+                        class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5"
+                        active-class="active"
+                    >
+                        <i class="iconfont icon-guanliyuan_guanliyuanrizhi"></i>
+                        青书·秩
+                    </router-link>
+                    <router-link
+                        v-if="isAdmin"
+                        to="/quotes/verify"
+                        class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5"
+                        active-class="active"
+                    >
             <span class="verify-icon">
               <i class="iconfont icon-shenhe"></i>
-            </span> 
-            青书·鉴
-          </router-link>
-          <router-link 
-            to="/like/hot" 
-            class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5" 
-            active-class="active"
-          >
-            <i class="iconfont icon-remen hot-icon "></i>
-            青书·榜 
-          </router-link>
-          <router-link 
-            to="/quotes/create" 
-            class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5" 
-            active-class="active"
-          >
-            <i class="iconfont icon-yongyan"></i>
-            青书·志 
-          </router-link>
-        </div>
-        
-        <!-- 功能区域 -->
-        <div class="flex items-center space-x-3">
-          <!-- 消息通知图标 -->
-          <div class="relative group">
-            <button class="text-gray-300 hover:text-gold-light p-2 rounded-full hover:bg-cyan-light/20 transition-all duration-300" @click.stop="toggleNotifications">
-              <i class="iconfont icon-tongzhi text-xl"></i>
-              <span v-if="unreadCount > 0" class="absolute top-1 right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                {{ unreadCount }}
-              </span>
-            </button>
-            
-            <!-- 通知下拉菜单 -->
-            <div 
-              v-if="showNotifications" 
-              class="absolute right-0 mt-2 w-80 bg-ink-dark/95 backdrop-blur-md rounded-lg shadow-xl py-2 z-50 transform opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 origin-top-right"
-              @click.stop
-            >
-              <div class="px-4 py-3 border-b border-gray-700 flex justify-between items-center">
-                <h3 class="text-gray-300 font-medium">通知</h3>
-                <button 
-                  class="text-gray-400 text-sm text-cyan-light hover:text-gold-light transition-colors" 
-                  @click="markAllAsRead"
-                  :disabled="unreadCount === 0"
-                  :class="unreadCount === 0 ? 'opacity-70 cursor-not-allowed' : ''"
+            </span>
+                        青书·鉴
+                    </router-link>
+                    <router-link
+                        to="/like/hot"
+                        class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5"
+                        active-class="active"
+                    >
+                        <i class="iconfont icon-remen hot-icon "></i>
+                        青书·榜
+                    </router-link>
+                    <router-link
+                        to="/quotes/create"
+                        class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5"
+                        active-class="active"
+                    >
+                        <i class="iconfont icon-yongyan"></i>
+                        青书·志
+                    </router-link>
+                </div>
+
+                <!-- 功能区域 -->
+                <div class="hidden md:flex items-center space-x-3">
+                    <!-- 桌面端通知图标 -->
+                    <div class="hidden md:block relative group">
+                        <button class="text-gray-300 hover:text-gold-light p-2 rounded-full hover:bg-cyan-light/20 transition-all duration-300" @click.stop="toggleNotifications">
+                            <i class="iconfont icon-tongzhi text-xl"></i>
+                            <span v-if="unreadCount > 0" class="absolute top-1 right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                            {{ unreadCount }}
+                          </span>
+                        </button>
+
+                        <!-- 通知下拉菜单 (保持不变) -->
+                        <div
+                            v-if="showNotifications"
+                            class="absolute right-0 mt-2 w-80 bg-ink-dark/95 backdrop-blur-md rounded-lg shadow-xl py-2 z-50 transform opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 origin-top-right"
+                            @click.stop
+                        >
+                            <div class="px-4 py-3 border-b border-gray-700 flex justify-between items-center">
+                                <h3 class="text-gray-300 font-medium">通知</h3>
+                                <button
+                                    class="text-gray-400 text-sm text-cyan-light hover:text-gold-light transition-colors"
+                                    @click="markAllAsRead"
+                                    :disabled="unreadCount === 0"
+                                    :class="unreadCount === 0 ? 'opacity-70 cursor-not-allowed' : ''"
+                                >
+                                    全部标记为已读
+                                </button>
+                            </div>
+
+                            <div v-if="loadingNotifications" class="p-6 flex justify-center">
+                                <div class="w-6 h-6 border-2 border-gray-600 border-t-gold-light rounded-full animate-spin"></div>
+                            </div>
+
+                            <div v-else>
+                                <div v-if="notifications.length === 0" class="p-6 text-center text-gray-400">
+                                    <p>没有新通知</p>
+                                </div>
+
+                                <div
+                                    v-for="notification in notifications"
+                                    :key="notification.id"
+                                    class="px-4 py-3 border-b border-gray-800 hover:bg-cyan-light/10 transition-colors cursor-pointer"
+                                    :class="{ 'bg-cyan-light/10': notification?.status === 'UNREAD' }"
+                                    @click="viewNotification(notification)"
+                                >
+                                    <div class="flex items-start gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-cyan-light/20 flex items-center justify-center flex-shrink-0">
+                                            <i class="iconfont icon-tongzhi text-gold-light"></i>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="text-gray-300 text-sm font-medium truncate">{{ notification?.title || '无标题' }}</div>
+                                            <div class="text-gray-400 text-xs mt-1">{{ formatTimeAgo(notification?.createdTime) }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="px-4 py-3 text-center">
+                                    <router-link
+                                        to="/notifications"
+                                        @click="showNotifications = false"
+                                        class="text-gray-400 text-sm text-cyan-light hover:text-gold-light transition-colors"
+                                    >
+                                        查看所有通知
+                                    </router-link>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 桌面端用户菜单 (保持不变) -->
+                    <div class="hidden md:block relative group">
+                        <div class="flex items-center gap-2 p-1 rounded-full hover:bg-cyan-light/10 transition-all duration-300 cursor-pointer" @click.stop="toggleUserMenu"
+                             @touchstart.stop>
+                            <button class="w-8 h-8 rounded-full overflow-hidden border-2 border-gold-light">
+                                <img :src="userAvatar" alt="用户头像" class="w-full h-full object-cover">
+                            </button>
+                            <span class="inline-block text-gray-300 text-sm font-medium">{{ displayName || '用户' }}</span>
+                        </div>
+
+                        <div
+                            v-show="showUserMenu"
+                            class="absolute right-0 mt-2 w-64 bg-ink-dark/95 backdrop-blur-md rounded-lg shadow-xl py-2 z-50 transform opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 origin-top-right"
+                            @click.stop
+                            @touchstart.stop
+                        >
+                            <div class="px-4 py-3 border-b border-gray-700">
+                                <div class="flex items-center gap-3">
+                                    <img :src="userAvatar" alt="用户头像" class="w-10 h-10 rounded-full border-2 border-gold-light object-cover">
+                                    <div>
+                                        <h2 class="text-gray-300 font-medium">{{ displayName || '未命名用户' }}</h2>
+                                        <p v-if="email" class="text-gray-400 text-xs">{{ email }}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div
+                                class=" px-4 py-2.5 text-sm text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors flex items-center gap-2"
+                                @click="toPersonalCenter(store.state.user.id)"
+                            >
+                                <i class="iconfont icon-iconuser text-gray-400"></i> 青书·庐
+                            </div>
+
+                            <div class="border-t border-gray-800 my-1"></div>
+
+                            <button
+                                class="w-full text-left px-4 py-2.5 text-sm text-gray-300 hover:bg-cyan-light/10 hover:text-red-400 transition-colors flex items-center gap-2"
+                                @click="logout"
+                            >
+                                <i class="iconfont icon-logout text-gray-400"></i> 退出登录
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 移动端中间导航标签 -->
+                <div class="md:hidden flex items-center">
+                    <div class="flex space-x-6 flex-1 justify-center">
+                        <button
+                            class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
+                            :class="['mobile-tab-text', activeTab === 'follow' ? 'border-red-500 text-red-500' : 'border-transparent']"
+                            @click="switchTab('follow')"
+                        >
+                            关注
+                        </button>
+                        <button
+                            class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
+                            :class="['mobile-tab-text', activeTab === 'recommend' ? 'border-red-500 text-red-500' : 'border-transparent']"
+                            @click="switchTab('recommend')"
+                        >
+                            推荐
+                        </button>
+                        <button
+                            class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
+                            :class="['mobile-tab-text', activeTab === 'hot' ? 'border-red-500 text-red-500' : 'border-transparent']"
+                            @click="switchTab('hot')"
+                        >
+                            热门
+                        </button>
+                    </div>
+                </div>
+                <!-- 移动端搜索按钮 - 调整图标大小和内边距，确保垂直居中 -->
+                <button
+                    class="md:hidden text-gray-800 transition-colors flex items-center justify-center"
+                    :class="isMobile ? 'p-1.5 h-8 w-8' : 'p-2'"
+                    @click="goToSearch"
                 >
-                  全部标记为已读
+                    <i class="iconfont search-icon icon-sousuo"></i>
                 </button>
-              </div>
-              
-              <div v-if="loadingNotifications" class="p-6 flex justify-center">
-                <div class="w-6 h-6 border-2 border-gray-600 border-t-gold-light rounded-full animate-spin"></div>
-              </div>
-              
-              <div v-else>
-                <div v-if="notifications.length === 0" class="p-6 text-center text-gray-400">
-                  <p>没有新通知</p>
-                </div>
-                
-                <div 
-                  v-for="notification in notifications" 
-                  :key="notification.id"
-                  class="px-4 py-3 border-b border-gray-800 hover:bg-cyan-light/10 transition-colors cursor-pointer"
-                  :class="{ 'bg-cyan-light/10': notification?.status === 'UNREAD' }"
-                  @click="viewNotification(notification)"
-                >
-                  <div class="flex items-start gap-3">
-                    <div class="w-8 h-8 rounded-full bg-cyan-light/20 flex items-center justify-center flex-shrink-0">
-                      <i class="iconfont icon-tongzhi text-gold-light"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                      <div class="text-gray-300 text-sm font-medium truncate">{{ notification?.title || '无标题' }}</div>
-                      <div class="text-gray-400 text-xs mt-1">{{ formatTimeAgo(notification?.createdTime) }}</div>
-                    </div>
-                  </div>
-                </div>
-                
-                <div class="px-4 py-3 text-center">
-                  <router-link 
-                    to="/notifications" 
-                    @click="showNotifications = false"
-                    class="text-gray-400 text-sm text-cyan-light hover:text-gold-light transition-colors"
-                  >
-                    查看所有通知
-                  </router-link>
-                </div>
-              </div>
             </div>
-          </div>
+            <!-- 移动端侧边菜单 (保持不变) -->
+            <div
+                class="fixed inset-0 bg-black/50 z-50 transition-opacity duration-300"
+                :class="mobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'"
+                @click="toggleMobileMenu"
+            ></div>
 
-          <!-- 用户菜单 -->
-          <div class="relative group">
-            <div class="flex items-center gap-2 p-1 rounded-full hover:bg-cyan-light/10 transition-all duration-300 cursor-pointer" @click.stop="toggleUserMenu"
-            @touchstart.stop>
-              <button class="w-8 h-8 rounded-full overflow-hidden border-2 border-gold-light">
-                <img :src="userAvatar" alt="用户头像" class="w-full h-full object-cover">
-              </button>
-              <span class="hidden md:inline-block text-gray-300 text-sm font-medium">{{ displayName || '用户' }}</span>
-            </div>
-            
-            <div 
-              v-show="showUserMenu" 
-              class="absolute right-0 mt-2 w-64 bg-ink-dark/95 backdrop-blur-md rounded-lg shadow-xl py-2 z-50 transform opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 origin-top-right"
-              @click.stop
-              @touchstart.stop 
+            <div
+                class="fixed top-0 left-0 h-full w-4/5 max-w-xs bg-white z-50 transition-transform duration-300 ease-in-out shadow-xl"
+                :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'"
             >
-              <div class="px-4 py-3 border-b border-gray-700">
-                <div class="flex items-center gap-3">
-                  <img :src="userAvatar" alt="用户头像" class="w-10 h-10 rounded-full border-2 border-gold-light object-cover">
-                  <div>
-                    <h2 class="text-gray-300 font-medium">{{ displayName || '未命名用户' }}</h2>
-                    <p v-if="email" class="text-gray-400 text-xs">{{ email }}</p>
-                  </div>
-                </div>
-              </div>
-              
-              <div
-                class=" px-4 py-2.5 text-sm text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors flex items-center gap-2"
-                @click="toPersonalCenter(store.state.user.id)"
-              >
-                <i class="iconfont icon-iconuser text-gray-400"></i> 青书·庐
-              </div>
+                <div class="p-4 border-b">
+                    <div class="flex items-center gap-3">
+                        <img :src="userAvatar" alt="用户头像" class="w-12 h-12 rounded-full object-cover">
+                        <div>
+                            <h3 class="font-medium text-gray-800">{{ displayName || '未登录' }}</h3>
 
-              <div class="border-t border-gray-800 my-1"></div>
-              
-              <button 
-                class="w-full text-left px-4 py-2.5 text-sm text-gray-300 hover:bg-cyan-light/10 hover:text-red-400 transition-colors flex items-center gap-2"
-                @click="logout"
-              >
-                <i class="iconfont icon-logout text-gray-400"></i> 退出登录
-              </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="py-2">
+                    <router-link
+                        to="/quotes/manager"
+                        class="block px-4 py-3 text-gray-800 hover:bg-gray-100 transition-colors duration-300 flex items-center gap-2"
+                        active-class="bg-gray-100 text-red-500"
+                        @click="toggleMobileMenu"
+                    >
+                        <i class="iconfont icon-guanliyuan_guanliyuanrizhi"></i>
+                        青书·秩
+                    </router-link>
+                    <router-link
+                        v-if="isAdmin"
+                        to="/quotes/verify"
+                        class="block px-4 py-3 text-gray-800 hover:bg-gray-100 transition-colors duration-300 flex items-center gap-2"
+                        active-class="bg-gray-100 text-red-500"
+                        @click="toggleMobileMenu"
+                    >
+                        <i class="iconfont icon-shenhe"></i>
+                        青书·鉴
+                    </router-link>
+                </div>
+
+                <div class="border-t border-gray-200 my-2"></div>
+
+                <button
+                    class="w-full text-left px-4 py-3 text-gray-800 hover:bg-gray-100 transition-colors duration-300 flex items-center gap-2"
+                    @click="logout"
+                >
+                    <i class="iconfont icon-logout"></i> 退出登录
+                </button>
             </div>
-          </div>
         </div>
-      </div>
-      
-      <!-- 移动端导航菜单 -->
-      <div 
-        class="md:hidden overflow-hidden transition-all duration-300 ease-in-out"
-        :style="{ 
-          maxHeight: mobileMenuOpen ? '500px' : '0',
-          opacity: mobileMenuOpen ? '1' : '0'
-        }"
-      >
-        <div class="flex flex-col space-y-1 pb-3 pt-1">
-          <router-link 
-            to="/quotes/manager" 
-            class="nav-link px-4 py-3 text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors duration-300 flex items-center gap-2" 
-            active-class="active bg-cyan-light/10 text-gold-light"
-            @click="toggleMobileMenu"
-          >
-            <i class="iconfont icon-guanliyuan_guanliyuanrizhi"></i>
-            青书·秩
-          </router-link>
-          <router-link 
-            v-if="isAdmin" 
-            to="/quotes/verify" 
-            class="nav-link px-4 py-3 text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors duration-300 flex items-center gap-2" 
-            active-class="active bg-cyan-light/10 text-gold-light"
-            @click="toggleMobileMenu"
-          >
-            <i class="iconfont icon-shenhe"></i>
-            青书·鉴
-          </router-link>
-          <router-link 
-            to="/like/hot" 
-            class="nav-link px-4 py-3 text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors duration-300 flex items-center gap-2" 
-            active-class="active bg-cyan-light/10 text-gold-light"
-            @click="toggleMobileMenu"
-          >
-            <i class="iconfont icon-remen text-red-500"></i>
-            青书·榜
-          </router-link>
-        </div>
-      </div>
-    </div>
-  </nav>
+    </nav>
 </template>
 
 <script setup>
+// 脚本部分保持不变
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useStore } from 'vuex'
 import axios from '@/api'
@@ -244,9 +294,11 @@ const assistantStore = useAssistantStore();
 const notificationStore = useNotificationStore()
 const store = useStore()
 const router = useRouter()
+
 // 移动端相关状态
 const isMobile = ref(false)
 const mobileMenuOpen = ref(false)
+const activeTab = ref('recommend') // 移动端默认选中"推荐"
 
 // 通知相关状态
 const showNotifications = ref(false)
@@ -268,379 +320,455 @@ const favoriteCount = ref(0)
 
 // 检测屏幕尺寸
 const checkScreenSize = () => {
-  const newIsMobile = window.innerWidth < 768
-  isMobile.value = newIsMobile
-  // 如果从移动端切换到桌面端，强制关闭菜单
-  if (!newIsMobile && mobileMenuOpen.value) {
-    mobileMenuOpen.value = false
-  }
+    const newIsMobile = window.innerWidth < 768
+    isMobile.value = newIsMobile
+    // 如果从移动端切换到桌面端，强制关闭菜单
+    if (!newIsMobile && mobileMenuOpen.value) {
+        mobileMenuOpen.value = false
+    }
 }
 
 onMounted(() => {
-  fetchFavoriteCount()
-  checkScreenSize()
-  window.addEventListener('resize', checkScreenSize)
-  // 禁止移动端横向滚动
-  if (isMobile.value) {
-    document.documentElement.style.overflowX = 'hidden'
-    document.body.style.overflowX = 'hidden'
-  }
+    fetchFavoriteCount()
+    checkScreenSize()
+    window.addEventListener('resize', checkScreenSize)
+    // 禁止移动端横向滚动
+    if (isMobile.value) {
+        document.documentElement.style.overflowX = 'hidden'
+        document.body.style.overflowX = 'hidden'
+    }
 })
 
 onUnmounted(() => {
-  window.removeEventListener('resize', checkScreenSize)
-  // 恢复默认设置
-  document.documentElement.style.overflowX = ''
-  document.body.style.overflowX = ''
+    window.removeEventListener('resize', checkScreenSize)
+    // 恢复默认设置
+    document.documentElement.style.overflowX = ''
+    document.body.style.overflowX = ''
 })
 
 const fetchFavoriteCount = async () => {
-  const userId = store.state.user?.id
-  if (!userId) return
+    const userId = store.state.user?.id
+    if (!userId) return
     console.log('获取收藏数量')
-  try {
-    const response = await axios.get(`/favorite/count?userId=${userId}`)
+    try {
+        const response = await axios.get(`/favorite/count?userId=${userId}`)
 
-    if (response.data.code === 200) {
-      favoriteCount.value = response.data.data
+        if (response.data.code === 200) {
+            favoriteCount.value = response.data.data
+        }
+    } catch (error) {
+        console.error('获取收藏数量失败:', error)
     }
-  } catch (error) {
-    console.error('获取收藏数量失败:', error)
-  }
 }
 
 const displayName = computed(() => {
-  // 1. 优先获取昵称
-  const nickname = store.state.user?.nickname
-  if (nickname && nickname.trim() !== '') {
-    return nickname
-  }
-  
-  // 2. 昵称为空时获取用户名
-  const username = store.state.user?.username
-  if (username && username.trim() !== '') {
-    return username
-  }
-  
-  // 3. 都为空时返回空字符串
-  return ''
+    // 1. 优先获取昵称
+    const nickname = store.state.user?.nickname
+    if (nickname && nickname.trim() !== '') {
+        return nickname
+    }
+
+    // 2. 昵称为空时获取用户名
+    const username = store.state.user?.username
+    if (username && username.trim() !== '') {
+        return username
+    }
+
+    // 3. 都为空时返回空字符串
+    return ''
 })
+
 // 新增过渡状态标志
 const userMenuTransition = ref(false);
+
 // 切换用户菜单
 const toggleUserMenu = () => {
-  // 避免快速点击导致的闪烁
-  if (userMenuTransition.value) return;
-  
-  userMenuTransition.value = true;
-  showUserMenu.value = !showUserMenu.value;
-  
-  // 关闭通知菜单
-  if (showNotifications.value) {
-    showNotifications.value = false;
-  }
-  
-  // 过渡结束后重置标志
-  setTimeout(() => {
-    userMenuTransition.value = false;
-  }, 200); // 与过渡动画时长一致
+    // 避免快速点击导致的闪烁
+    if (userMenuTransition.value) return;
+
+    userMenuTransition.value = true;
+    showUserMenu.value = !showUserMenu.value;
+
+    // 关闭通知菜单
+    if (showNotifications.value) {
+        showNotifications.value = false;
+    }
+
+    // 过渡结束后重置标志
+    setTimeout(() => {
+        userMenuTransition.value = false;
+    }, 200); // 与过渡动画时长一致
 }
 
 // 切换移动端菜单
 const toggleMobileMenu = () => {
-  // 仅在移动端允许切换
-  if (isMobile.value) {
-    mobileMenuOpen.value = !mobileMenuOpen.value
-    
-    // 关闭其他菜单
-    if (showNotifications.value) showNotifications.value = false
-    if (showUserMenu.value) showUserMenu.value = false
-    
-    // 控制页面滚动
-    if (mobileMenuOpen.value) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
+    // 仅在移动端允许切换
+    if (isMobile.value) {
+        mobileMenuOpen.value = !mobileMenuOpen.value
+
+        // 关闭其他菜单
+        if (showNotifications.value) showNotifications.value = false
+        if (showUserMenu.value) showUserMenu.value = false
+
+        // 控制页面滚动
+        if (mobileMenuOpen.value) {
+            document.body.style.overflow = 'hidden'
+        } else {
+            document.body.style.overflow = ''
+        }
     }
-  }
 }
-const toPersonalCenter = async (userId) => { 
-  console.log('toPersonalCenter', userId)
-  showUserMenu.value = false
-  router.push(`/user/profile/${userId}`)
+
+const toPersonalCenter = async (userId) => {
+    console.log('toPersonalCenter', userId)
+    showUserMenu.value = false
+    router.push(`/user/profile/${userId}`)
 }
 
 // 退出登录
 const logout = async () => {
-  try {
-    // 调用后端退出接口
-    await axios.post('/user/logout')
-    if (assistantStore) {
-        assistantStore.isVisible = false
-        console.log('窗口状态',assistantStore.isVisible)
-    }
-    // 清除本地存储
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
-    localStorage.removeItem('refreshToken')
-    sessionStorage.clear();
+    try {
+        // 调用后端退出接口
+        await axios.post('/user/logout')
+        if (assistantStore) {
+            assistantStore.isVisible = false
+            console.log('窗口状态',assistantStore.isVisible)
+        }
+        // 清除本地存储
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        localStorage.removeItem('refreshToken')
+        sessionStorage.clear();
 
-    // 重置axios请求头
-    delete axios.defaults.headers.common['Authorization']
-    delete axios.defaults.headers.common['X-User-Id']
-    delete axios.defaults.headers.common['X-User-Role']
-    
-    // 重置Vuex状态
-    store.dispatch('logout')
-    
-    // 关闭用户菜单
-    showUserMenu.value = false
-    
-    // 跳转到登录页
-    await router.push('/')
-    
-  } catch (error) {
-    console.error('退出登录失败:', error)
-    // 即使API调用失败，也要清除本地状态
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
-    localStorage.removeItem('refreshToken')
-    sessionStorage.clear();
-    if (store) {
-        await store.dispatch('logout')
+        // 重置axios请求头
+        delete axios.defaults.headers.common['Authorization']
+        delete axios.defaults.headers.common['X-User-Id']
+        delete axios.defaults.headers.common['X-User-Role']
+
+        // 重置Vuex状态
+        store.dispatch('logout')
+
+        // 关闭用户菜单和移动端菜单
+        showUserMenu.value = false
+        mobileMenuOpen.value = false
+
+        // 跳转到登录页
+        await router.push('/')
+
+    } catch (error) {
+        console.error('退出登录失败:', error)
+        // 即使API调用失败，也要清除本地状态
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        localStorage.removeItem('refreshToken')
+        sessionStorage.clear();
+        if (store) {
+            await store.dispatch('logout')
+        }
+        if (assistantStore) {
+            assistantStore.isVisible = false
+        }
+        mobileMenuOpen.value = false
+        await router.push('/')
     }
-    if (assistantStore) {
-        assistantStore.isVisible = false
-    }
-    await router.push('/')
-  }
 }
 
 // 启动轮询
 const startPolling = () => {
-  // 先立即获取一次
-  fetchUnreadCount()
-  
-  // 设置定时器
-  if (!pollInterval.value) {
-    pollInterval.value = setInterval(() => {
-      fetchUnreadCount()
-    }, pollingIntervalTime)
-  }
+    // 先立即获取一次
+    fetchUnreadCount()
+
+    // 设置定时器
+    if (!pollInterval.value) {
+        pollInterval.value = setInterval(() => {
+            fetchUnreadCount()
+        }, pollingIntervalTime)
+    }
 }
 
 // 停止轮询
 const stopPolling = () => {
-  if (pollInterval.value) {
-    clearInterval(pollInterval.value)
-    pollInterval.value = null
-  }
+    if (pollInterval.value) {
+        clearInterval(pollInterval.value)
+        pollInterval.value = null
+    }
 }
 
 // 获取未读消息数量
 const fetchUnreadCount = async () => {
-  try {
-    const userId = store.state.user?.id
-    if (!userId) return
-    
-    const response = await axios.get(`/notifications/unread-count/${userId}`)
-    if (response.data.code === 200) {
-      notificationStore.setUnreadCount(response.data.data.unreadCount)
+    try {
+        const userId = store.state.user?.id
+        if (!userId) return
+
+        const response = await axios.get(`/notifications/unread-count/${userId}`)
+        if (response.data.code === 200) {
+            notificationStore.setUnreadCount(response.data.data.unreadCount)
+        }
+    } catch (error) {
+        console.error('获取未读消息数量失败:', error)
     }
-  } catch (error) {
-    console.error('获取未读消息数量失败:', error)
-  }
 }
 
 // 获取最新通知
 const fetchNotifications = async () => {
-  loadingNotifications.value = true
-  try {
-    const userId = store.state.user?.id
-    if (!userId) return
-    
-    const response = await axios.get(`/notifications/latest/${userId}`)
-    if (response.data?.code === 200) {
-      notifications.value = (response.data.data?.records || [])
-        .filter(noti => noti?.id)
-        .map(noti => ({
-          id: noti.id,
-          userId: noti.userId,
-          type: noti.type,
-          title: noti.title,
-          content: noti.content,
-          status: noti.status === 0 ? 'UNREAD' : 'READ',
-          sourceId: noti.sourceId,
-          sourceType: noti.sourceType,
-          createdTime: noti.createdTime
-        }))
+    loadingNotifications.value = true
+    try {
+        const userId = store.state.user?.id
+        if (!userId) return
+
+        const response = await axios.get(`/notifications/latest/${userId}`)
+        if (response.data?.code === 200) {
+            notifications.value = (response.data.data?.records || [])
+                .filter(noti => noti?.id)
+                .map(noti => ({
+                    id: noti.id,
+                    userId: noti.userId,
+                    type: noti.type,
+                    title: noti.title,
+                    content: noti.content,
+                    status: noti.status === 0 ? 'UNREAD' : 'READ',
+                    sourceId: noti.sourceId,
+                    sourceType: noti.sourceType,
+                    createdTime: noti.createdTime
+                }))
+        }
+    } catch (error) {
+        console.error('获取通知失败:', error)
+        notifications.value = []
+    } finally {
+        loadingNotifications.value = false
     }
-  } catch (error) {
-    console.error('获取通知失败:', error)
-    notifications.value = []
-  } finally {
-    loadingNotifications.value = false
-  }
 }
 
 // 切换通知显示
 const toggleNotifications = async () => {
-  showNotifications.value = !showNotifications.value
-  // 关闭用户菜单
-  if (showUserMenu.value) {
-    showUserMenu.value = false
-  }
-  if (showNotifications.value) {
-    await fetchNotifications()
-  }
+    showNotifications.value = !showNotifications.value
+    // 关闭用户菜单
+    if (showUserMenu.value) {
+        showUserMenu.value = false
+    }
+    if (showNotifications.value) {
+        await fetchNotifications()
+    }
 }
 
 // 标记所有为已读
 const markAllAsRead = async () => {
-  try {
-    const ids = notifications.value
-      .filter(n => n.status === 'UNREAD')
-      .map(n => n.id)
-    
-    await axios.post('/notifications/batch-read', ids)
-    notifications.value.forEach(n => n.status = 'READ')
-    notificationStore.setUnreadCount(0)
-  } catch (error) {
-    console.error('标记全部为已读失败:', error)
-  }
+    try {
+        const ids = notifications.value
+            .filter(n => n.status === 'UNREAD')
+            .map(n => n.id)
+
+        await axios.post('/notifications/batch-read', ids)
+        notifications.value.forEach(n => n.status = 'READ')
+        notificationStore.setUnreadCount(0)
+    } catch (error) {
+        console.error('标记全部为已读失败:', error)
+    }
 }
 
 // 查看通知详情
 const viewNotification = (notification) => {
-  if (!notification?.id) return
-  
-  showNotifications.value = false
-  router.push(`/notifications/detail/${notification.id}`)
-  
-  if (notification.status === 'UNREAD') {
-    axios.get(`/notifications/${notification.id}/read`)
-      .then((response) => {
-        notification.status = 'READ'
-        if (response.data?.code === 200 && response.data?.data?.unreadCount !== undefined) {
-          notificationStore.setUnreadCount(response.data.data.unreadCount)
-        } else {
-          notificationStore.decrementUnreadCount()
-        }
-      })
-      .catch(error => {
-        console.error('标记为已读失败:', error)
-      })
-  }
+    if (!notification?.id) return
+
+    showNotifications.value = false
+    router.push(`/notifications/detail/${notification.id}`)
+
+    if (notification.status === 'UNREAD') {
+        axios.get(`/notifications/${notification.id}/read`)
+            .then((response) => {
+                notification.status = 'READ'
+                if (response.data?.code === 200 && response.data?.data?.unreadCount !== undefined) {
+                    notificationStore.setUnreadCount(response.data.data.unreadCount)
+                } else {
+                    notificationStore.decrementUnreadCount()
+                }
+            })
+            .catch(error => {
+                console.error('标记为已读失败:', error)
+            })
+    }
 }
 
 // 格式化时间差
 const formatTimeAgo = (dateString) => {
-  const date = new Date(dateString)
-  const now = new Date()
-  const diffSeconds = Math.floor((now - date) / 1000)
-  
-  if (diffSeconds < 60) return '刚刚'
-  if (diffSeconds < 3600) return `${Math.floor(diffSeconds / 60)}分钟前`
-  if (diffSeconds < 86400) return `${Math.floor(diffSeconds / 3600)}小时前`
-  return `${Math.floor(diffSeconds / 86400)}天前`
+    const date = new Date(dateString)
+    const now = new Date()
+    const diffSeconds = Math.floor((now - date) / 1000)
+
+    if (diffSeconds < 60) return '刚刚'
+    if (diffSeconds < 3600) return `${Math.floor(diffSeconds / 60)}分钟前`
+    if (diffSeconds < 86400) return `${Math.floor(diffSeconds / 3600)}小时前`
+    return `${Math.floor(diffSeconds / 86400)}天前`
 }
+
+// 移动端搜索跳转
+const goToSearch = () => {
+    router.push('/search')
+}
+
+// 移动端切换标签
+const switchTab = (tab) => {
+    activeTab.value = tab
+    // 根据选择的标签跳转到相应页面
+    switch(tab) {
+        case 'follow':
+            router.push('/followFeed')
+            break
+        case 'recommend':
+            router.push('/quotes')
+            break
+        case 'hot':
+            router.push('/like/hot')
+            break
+    }
+}
+
 
 // 初始化
 onMounted(() => {
-  startPolling()
+    startPolling()
+    // 根据当前路由设置激活的标签
+    const currentPath = router.currentRoute.value.path
+    if (currentPath === '/followFeed') {
+        activeTab.value = 'follow'
+    } else if (currentPath === '/quotes') {
+        activeTab.value = 'recommend'
+    } else if (currentPath === '/like/hot') {
+        activeTab.value = 'hot'
+    }
 })
 
 // 清理
 onUnmounted(() => {
-  stopPolling()
+    stopPolling()
 })
 
 // 监听用户登录状态
 watch(() => store.state.user, (newUser) => {
-  if (newUser) {
-    startPolling()
-  } else {
-    stopPolling()
-    notificationStore.setUnreadCount(0)
-  }
+    if (newUser) {
+        startPolling()
+    } else {
+        stopPolling()
+        notificationStore.setUnreadCount(0)
+    }
 }, { immediate: true })
 
 // 监听窗口大小变化，维护禁止横向滚动状态
 watch(isMobile, (newVal) => {
-  if (newVal) {
-    document.documentElement.style.overflowX = 'hidden'
-    document.body.style.overflowX = 'hidden'
-  } else {
-    document.documentElement.style.overflowX = ''
-    document.body.style.overflowX = ''
-  }
+    if (newVal) {
+        document.documentElement.style.overflowX = 'hidden'
+        document.body.style.overflowX = 'hidden'
+    } else {
+        document.documentElement.style.overflowX = ''
+        document.body.style.overflowX = ''
+    }
 })
 
 // 监听移动端状态变化，确保菜单状态正确
 watch(isMobile, (newIsMobile) => {
-  if (!newIsMobile) {
-    mobileMenuOpen.value = false
-  }
+    if (!newIsMobile) {
+        mobileMenuOpen.value = false
+    }
 })
 
 // 点击页面其他地方关闭菜单
 watch([mobileMenuOpen, showNotifications, showUserMenu], () => {
-  if (mobileMenuOpen.value || showNotifications.value || showUserMenu.value) {
-    const handleClickOutside = (e) => {
-      // 避免在过渡动画中触发
-      if (userMenuTransition.value) return;
-      
-      const navbar = document.querySelector('nav');
-      // 检查点击目标是否在导航栏内
-      if (!navbar?.contains(e.target)) {
-        mobileMenuOpen.value = false;
-        showNotifications.value = false;
-        showUserMenu.value = false;
-        document.body.style.overflow = '';
-        document.removeEventListener('click', handleClickOutside);
-        document.removeEventListener('touchstart', handleClickOutside); // 新增移动端触摸事件
-      }
-    };
-    
-    // 同时监听点击和触摸事件
-    document.addEventListener('click', handleClickOutside);
-    document.addEventListener('touchstart', handleClickOutside);
-  }
+    if (mobileMenuOpen.value || showNotifications.value || showUserMenu.value) {
+        const handleClickOutside = (e) => {
+            // 避免在过渡动画中触发
+            if (userMenuTransition.value) return;
+
+            const navbar = document.querySelector('nav');
+            // 检查点击目标是否在导航栏内
+            if (!navbar?.contains(e.target)) {
+                mobileMenuOpen.value = false;
+                showNotifications.value = false;
+                showUserMenu.value = false;
+                document.body.style.overflow = '';
+                document.removeEventListener('click', handleClickOutside);
+                document.removeEventListener('touchstart', handleClickOutside); // 新增移动端触摸事件
+            }
+        };
+
+        // 同时监听点击和触摸事件
+        document.addEventListener('click', handleClickOutside);
+        document.addEventListener('touchstart', handleClickOutside);
+    }
 });
 </script>
 
 <style scoped>
 /* 仅保留必要的自定义样式 */
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
 }
 
 /* 导航链接激活状态 */
 .nav-link.active {
-  color: #FFD700 !important;
+    color: #FFD700 !important;
 }
 
 .nav-link.active::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: #FFD700;
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: #FFD700;
 }
 
 /* 为桌面端导航链接添加定位上下文 */
 .md .nav-link {
-  position: relative;
+    position: relative;
 }
 
 /* 解决图标的一些样式问题 */
 .iconfont {
-  font-family: "iconfont" !important;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+    font-family: "iconfont" !important;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* 移动端相关样式调整 */
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* 移动端图标大小调整 */
+.mobile-menu-icon, .search-icon {
+    font-size: 1.25rem; /* 20px */
+}
+
+/* 移动端标签文字大小调整 */
+.mobile-tab-text {
+    font-size: 1rem; /* 16px */
+}
+
+/* 移动端菜单动画 */
+.slide-in {
+    animation: slideIn 0.3s ease forwards;
+}
+
+.slide-out {
+    animation: slideOut 0.3s ease forwards;
+}
+
+@keyframes slideIn {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+}
+
+@keyframes slideOut {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
 }
 </style>
