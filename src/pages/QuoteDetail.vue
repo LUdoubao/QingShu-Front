@@ -9,7 +9,7 @@
           @click="goBack"
         >
           <i class="iconfont icon-fanhui"></i>
-          返回引文列表
+          返回
         </button>
       </div>
       
@@ -108,8 +108,7 @@
         <div class="p-6 border-b border-amber-50">
           <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <h3 class="text-lg font-medium text-amber-800 flex items-center">
-              <div class="w-1 h-5 bg-amber-500 rounded-full mr-2"></div>
-              引文拓展
+              拓展
             </h3>
             <div class="flex flex-wrap gap-2">
               <button 
@@ -137,23 +136,6 @@
         
         <!-- 内容区域 -->
         <div v-else class="p-6">
-          <!-- 相关内容区域 -->
-          <div v-show="activeTab === 'related'" class="space-y-4">
-            <!-- 相关内容将在这里显示 -->
-            <div class="py-16 flex flex-col items-center justify-center text-gray-500" v-if="relatedQuotes.length === 0">
-              <i class="iconfont icon-kongshuju text-4xl mb-4 text-amber-200"></i>
-              <p>暂无相关内容</p>
-            </div>
-          </div>
-          
-          <!-- 背景信息区域 -->
-          <div v-show="activeTab === 'context'" class="space-y-4">
-            <div class="py-16 flex flex-col items-center justify-center text-gray-500">
-              <i class="iconfont icon-kongshuju text-4xl mb-4 text-amber-200"></i>
-              <p>暂无背景信息</p>
-            </div>
-          </div>
-          
           <!-- 评论区域 -->
           <div v-show="activeTab === 'comments'" class="space-y-6">
             <!-- 评论输入框 -->
@@ -408,12 +390,12 @@ import NavBar from '@/components/NavBar.vue'
 import MobileBottomNav from '@/components/MobileBottomNav.vue'
 import FavoritePanel from '@/components/FavoritePanel.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
-import { ref, computed, onMounted, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import {computed, onMounted, ref, watch} from 'vue'
+import {useRoute, useRouter} from 'vue-router'
 import axios from '@/api'
-import { showToast } from '@/utils/toast'
-import { useStore } from 'vuex'
-import { marked } from 'marked'
+import {showToast} from '@/utils/toast'
+import {useStore} from 'vuex'
+import {marked} from 'marked'
 import DOMPurify from 'dompurify'
 import ViewCount from '@/components/ViewCount.vue'
 import ShareLink from '@/components/ShareLink.vue'
@@ -455,8 +437,7 @@ const showFavoritePanel = ref(false)
 const folderLoading = ref(false)
 const favoriteFolders = ref([]) // 收藏夹列表
 const extensions = ref([]) // 拓展内容
-const activeTab = ref('related') // 默认激活"类似内容"标签
-const relatedQuotes = ref([]) // 相关引文
+const activeTab = ref('comments')
 const selectedQuote = ref(null) // 当前选中的引文
 const aiContent = ref('') 
 const aiLoading = ref(false) 
@@ -464,8 +445,6 @@ const aiError = ref('')
 
 // 拓展标签
 const extensionTabs = [
-  { id: 'related', name: '类似内容' },
-  { id: 'context', name: '背景信息' },
   { id: 'comments', name: '用户评论' },
   { id: 'ai', name: 'AI解读' }
 ]
@@ -473,11 +452,6 @@ const extensionTabs = [
 // 切换到评论标签页
 const switchToComments = () => {
   activeTab.value = 'comments'
-}
-
-// 检查是否为当前登录用户
-const isCurrentUser = (userId) => {
-  return store.state.user && store.state.user.id === userId
 }
 
 // 加载评论
@@ -630,7 +604,7 @@ const submitReply = async (parentId, postId, repliedUserId) => {
       const commentIndex = comments.value.findIndex(c => c.commentId === parentId)
       if (commentIndex !== -1) {
         // 重新加载评论，true表示强制刷新
-        fetchComments(true)
+        await fetchComments(true)
       }
     } else {
       showToast(response.data.message || '回复失败')
@@ -683,7 +657,7 @@ const loadMoreReplies = async (commentId) => {
       if (!comment.replyList) {
         comment.replyList = []
       } 
-      if(Math.floor(currentReplyCount / 5) + 1 == 1) {
+      if(Math.floor(currentReplyCount / 5) + 1 === 1) {
         comment.replyList = []
       }
       comment.replyList.push(...newReplies)
@@ -724,7 +698,7 @@ const toggleCommentLike = async (commentId) => {
       comment.likeCount = wasLiked 
         ? (comment.likeCount || 0) + 1 
         : (comment.likeCount || 0) - 1
-      throw new Error(response.data.message || '操作失败')
+      showToast('操作失败')
     }
   } catch (error) {
     showToast(error.message || '操作失败，请重试')
@@ -774,26 +748,11 @@ const toggleReplyLike = async (replyId) => {
       reply.likeCount = wasLiked 
         ? (reply.likeCount || 0) + 1 
         : (reply.likeCount || 0) - 1
-      throw new Error(response.data.message || '操作失败')
+        showToast('操作失败')
     }
   } catch (error) {
     showToast(error.message || '操作失败，请重试')
   }
-}
-
-// 显示删除确认对话框
-const showDeleteDialog = (type, commentId, replyId = null) => {
-  deleteTarget.value = { type, commentId, replyId }
-  
-  if (type === 'comment') {
-    deleteDialogTitle.value = '删除评论'
-    deleteDialogContent.value = '确定要删除这条评论吗？删除后将无法恢复。'
-  } else {
-    deleteDialogTitle.value = '删除回复'
-    deleteDialogContent.value = '确定要删除这条回复吗？删除后将无法恢复。'
-  }
-  
-  showDeleteConfirm.value = true
 }
 
 // 确认删除
@@ -838,7 +797,7 @@ const confirmDelete = async () => {
     if (response.data.code === 200) {
       showToast(`${type === 'comment' ? '评论' : '回复'}删除成功`)
     } else {
-      throw new Error(response.data.message || '删除失败')
+        showToast('删除失败')
     }
   } catch (error) {
     showToast(error.message || '删除失败，请重试')
@@ -852,102 +811,12 @@ const cancelDelete = () => {
   showDeleteConfirm.value = false
 }
 
-// 删除评论
-const deleteComment = (commentId) => {
-  showDeleteDialog('comment', commentId)
-}
-
-// 删除回复
-const deleteReply = (commentId, replyId) => {
-  showDeleteDialog('reply', commentId, replyId)
-}
-
 // 监听切换到评论标签时加载评论
 watch(activeTab, (newTab) => {
   if (newTab === 'comments') {
     fetchComments(true)
   }
 })
-
-// 自定义解析函数，将特定格式转换为标准 Markdown
-const parseCustomFormat = (text) => {
-  if (!text) return ''
-  
-  // 将文本分割为行
-  const lines = text.split('\n')
-  let markdown = ''
-  let inList = false
-  let listLevel = 0
-  
-  for (let line of lines) {
-    // 处理标题
-    if (line.match(/^\d+\.\s+[^\d]+$/)) {
-      // 一级标题（如 "1. 引文赏析"）
-      const title = line.replace(/^\d+\.\s+/, '')
-      markdown += `## ${title}\n\n`
-      inList = false
-      listLevel = 0
-    }
-    else if (line.match(/^\d+\.\d+\s+[^\d]+$/)) {
-      // 二级标题（如 "1.1 语言特色分析"）
-      const title = line.replace(/^\d+\.\d+\s+/, '')
-      markdown += `### ${title}\n\n`
-      inList = false
-      listLevel = 0
-    }
-    else if (line.match(/^\s{2,}-/)) {
-      // 列表项（带缩进）
-      const indent = line.match(/^\s+/)?.[0]?.length || 0
-      const level = Math.floor(indent / 2)
-      const content = line.trim().replace(/^-/, '').trim()
-      
-      // 处理列表层级变化
-      if (level > listLevel) {
-        for (let i = listLevel; i < level; i++) {
-          markdown += '  '.repeat(i) + '- \n'
-        }
-      } else if (level < listLevel) {
-        markdown += '\n'
-      }
-      
-      markdown += '  '.repeat(level) + `- ${content}\n`
-      inList = true
-      listLevel = level
-    }
-    else if (line.match(/^\*\*[^*]+\*\*:/)) {
-      // 加粗的标题（如 "**语言特色分析**："）
-      const title = line.replace(/\*\*/g, '').replace(/:$/, '')
-      markdown += `### ${title}\n\n`
-      inList = false
-      listLevel = 0
-    }
-    else if (line.match(/^\s*\*\*[^*]+\*\*/)) {
-      // 加粗的列表项（如 "**双关修辞**："）
-      const content = line.trim().replace(/\*\*/g, '**')
-      if (inList) {
-        markdown += '  '.repeat(listLevel) + `- ${content}\n`
-      } else {
-        markdown += `- ${content}\n`
-        inList = true
-        listLevel = 0
-      }
-    }
-    else if (line.trim() === '') {
-      // 空行
-      markdown += '\n'
-      inList = false
-      listLevel = 0
-    }
-    else {
-      // 普通段落
-      markdown += `${line}\n\n`
-      inList = false
-      listLevel = 0
-    }
-  }
-  
-  return markdown
-}
 
 // 渲染后的 Markdown 内容
 const renderedMarkdown = computed(() => {
@@ -970,9 +839,7 @@ const renderedMarkdown = computed(() => {
     
     // 解析 Markdown
     const rawHtml = marked.parse(markdownContent)
-    const sanitizedHtml = DOMPurify.sanitize(rawHtml)
-    
-    return sanitizedHtml
+      return DOMPurify.sanitize(rawHtml)
   } catch (error) {
     console.error('Markdown 解析错误:', error)
     return '<p class="error">解析内容时出错: ' + error.message + '</p>'
@@ -1054,10 +921,6 @@ const fetchAIAnalysis = async () => {
 
 // 强制重新渲染
 const renderKey = ref(0)
-const forceRerender = () => {
-  renderKey.value += 1
-}
-
 // 加载引文详情
 const fetchQuoteDetail = async () => {
   try {
@@ -1188,7 +1051,7 @@ const toggleLike = async () => {
       // 回滚状态
       quote.value.isLiked = wasLiked
       quote.value.likeCount = wasLiked ? quote.value.likeCount + 1 : quote.value.likeCount - 1
-      throw new Error(response.data.message || '操作失败')
+      showToast('操作失败')
     }
     
     // 更新最新数据（确保一致性）
