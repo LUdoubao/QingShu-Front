@@ -1,8 +1,8 @@
 <template>
     <div class="min-h-screen bg-white text-gray-800 flex flex-col" @click="handleOutsideClick">
         <NavBar v-if="!isMobile"/>
-        <!-- 1. 顶部返回栏（固定顶部，保持紧凑） -->
-        <div class="sticky top-0 left-0 right-0 bg-white z-30 border-b border-gray-100">
+        <!-- 1. 顶部返回栏（优化：确保fixed定位+全屏宽度，不受父容器影响） -->
+        <div class="fixed top-0 left-0 right-0 bg-white z-30 border-b border-gray-100 w-full">
             <div class="w-full px-4 sm:max-w-5xl sm:mx-auto py-2 sm:py-3">
                 <button
                     class="flex items-center gap-1 text-gray-700 hover:text-gray-900 transition-colors"
@@ -15,93 +15,95 @@
             </div>
         </div>
 
-        <!-- 主容器：添加动态底部padding，避免编辑区遮挡内容 -->
+        <!-- 主容器：优化内边距，适配顶部固定栏和底部固定评论框 -->
         <div
-            class="flex-1 w-full px-4 sm:max-w-5xl sm:mx-auto pt-2 sm:pt-6 lg:pt-8 pb-20 sm:pb-0 transition-all duration-300"
-            :style="{ paddingBottom: isCommentEditing ? '150px' : '0' }"
+            class="flex-1 w-full px-4 sm:max-w-5xl sm:mx-auto pt-14 sm:pt-16 lg:pt-18 pb-20 transition-all duration-300"
+            :style="{
+                paddingBottom: isCommentEditing ? '150px' : '70px' // 适配两种底部模式高度
+            }"
         >
-        <!-- 2. 用户信息区（核心优化：移动端关注按钮与信息同行显示） -->
-        <div class="py-2 sm:py-6 border-b border-gray-100">
-            <div class="flex items-center justify-between gap-2 sm:gap-4">
-                <div class="flex items-center gap-2 sm:gap-4 flex-1 min-w-[150px]">
-                    <img
-                        :src="quote.userInfo?.avatarUrl || defaultAvatar"
-                        alt="作者头像"
-                        class="w-8 sm:w-12 h-8 sm:h-12 rounded-full object-cover"
-                    >
-                    <div class="min-w-0">
-                        <div class="text-sm sm:text-base font-medium text-gray-900 truncate">{{ quote.userInfo?.nickname|| '未知用户' }}</div>
-                        <div class="flex items-center gap-1.5 sm:gap-4 mt-0.5 text-xs sm:text-sm text-gray-500">
-                            <span class="truncate">{{ formatDateTime(quote.createdTime) }}</span>
-                            <span class="flex items-center gap-1">
+            <!-- 2. 用户信息区（核心优化：移动端关注按钮与信息同行显示） -->
+            <div class="py-2 sm:py-6 border-b border-gray-100">
+                <div class="flex items-center justify-between gap-2 sm:gap-4">
+                    <div class="flex items-center gap-2 sm:gap-4 flex-1 min-w-[150px]">
+                        <img
+                            :src="quote.userInfo?.avatarUrl || defaultAvatar"
+                            alt="作者头像"
+                            class="w-8 sm:w-12 h-8 sm:h-12 rounded-full object-cover"
+                        >
+                        <div class="min-w-0">
+                            <div class="text-sm sm:text-base font-medium text-gray-900 truncate">{{ quote.userInfo?.nickname|| '未知用户' }}</div>
+                            <div class="flex items-center gap-1.5 sm:gap-4 mt-0.5 text-xs sm:text-sm text-gray-500">
+                                <span class="truncate">{{ formatDateTime(quote.createdTime) }}</span>
+                                <span class="flex items-center gap-1">
                                     <ViewCount :contentId="quote.id" :fromList="false" :author="isAuthor" />
                                 </span>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <button
-                    v-if="store.state.user && store.state.user.id !== quote.createdId"
-                    class="text-xs px-2.5 py-1 rounded-full transition-all text-white font-medium"
-                    :class="quote.follow
+                    <button
+                        v-if="store.state.user && store.state.user.id !== quote.createdId"
+                        class="text-xs px-2.5 py-1 rounded-full transition-all text-white font-medium"
+                        :class="quote.follow
                                             ? 'bg-gray-400 hover:bg-gray-500'
                                             : 'bg-amber-400 hover:bg-amber-600'"
-                    @click.stop="toggleFollow(quote)"
-                    :disabled="followLoading[quote.createdId]"
-                >
+                        @click.stop="toggleFollow(quote)"
+                        :disabled="followLoading[quote.createdId]"
+                    >
                         <span v-if="followLoading[quote.createdId]">
                                             <i class="iconfont icon-jiazai animate-spin mr-0.5 text-xs"></i>
                                         </span>
-                    <span v-else>{{ quote.follow ? '已关注' : '关注' }}</span>
-                </button>
+                        <span v-else>{{ quote.follow ? '已关注' : '关注' }}</span>
+                    </button>
+                </div>
             </div>
-        </div>
 
-        <!-- 3. 引文内容区 -->
-        <div class="py-4 sm:py-6 lg:py-10 border-b border-gray-100">
-            <div class="text-lg sm:text-xl md:text-2xl font-serif text-gray-800 italic text-center whitespace-pre-wrap leading-relaxed">
-                {{ quote.content }}
+            <!-- 3. 引文内容区 -->
+            <div class="py-4 sm:py-6 lg:py-10 border-b border-gray-100">
+                <div class="text-lg sm:text-xl md:text-2xl font-serif text-gray-800 italic text-center whitespace-pre-wrap leading-relaxed">
+                    {{ quote.content }}
+                </div>
+                <div class="mt-4 sm:mt-6 text-center text-xs sm:text-sm text-gray-500">
+                    —— 出自
+                    <span v-if="quote.author">{{ quote.author }}</span>
+                    <span v-if="quote.source && quote.source">·</span>
+                    <span v-if="quote.source">《{{ quote.source }}》</span>
+                </div>
             </div>
-            <div class="mt-4 sm:mt-6 text-center text-xs sm:text-sm text-gray-500">
-                —— 出自
-                <span v-if="quote.author">{{ quote.author }}</span>
-                <span v-if="quote.source && quote.source">·</span>
-                <span v-if="quote.source">《{{ quote.source }}》</span>
-            </div>
-        </div>
 
-        <!-- 4. 简介/评论标签栏 -->
-        <div class="border-b border-gray-200 sticky top-10 sm:top-14 bg-white z-20">
-            <div class="w-full sm:max-w-5xl sm:mx-auto flex">
-                <button
-                    class="flex-1 py-3 sm:py-4 px-3 sm:px-4 text-center font-medium text-xs sm:text-sm transition-all"
-                    :class="{
+            <!-- 4. 简介/评论标签栏（优化：顶部偏移适配固定返回栏） -->
+            <div class="border-b border-gray-200 sticky top-16 sm:top-20 bg-white z-20">
+                <div class="w-full sm:max-w-5xl sm:mx-auto flex">
+                    <button
+                        class="flex-1 py-3 sm:py-4 px-3 sm:px-4 text-center font-medium text-xs sm:text-sm transition-all"
+                        :class="{
                             'text-blue-600 border-b-2 border-blue-600': activeTab === 'intro',
                             'text-gray-500 hover:text-gray-700': activeTab !== 'intro'
                         }"
-                    @click="activeTab = 'intro'"
-                >
-                    简介
-                </button>
-                <button
-                    class="flex-1 py-3 sm:py-4 px-3 sm:py-4 text-center font-medium text-xs sm:text-sm transition-all"
-                    :class="{
+                        @click="activeTab = 'intro'"
+                    >
+                        简介
+                    </button>
+                    <button
+                        class="flex-1 py-3 sm:py-4 px-3 sm:py-4 text-center font-medium text-xs sm:text-sm transition-all"
+                        :class="{
                             'text-blue-600 border-b-2 border-blue-600': activeTab === 'comments',
                             'text-gray-500 hover:text-gray-700': activeTab !== 'comments'
                         }"
-                    @click="activeTab = 'comments'"
-                >
-                    评论 ({{ totalCommentCount || 0 }})
-                </button>
+                        @click="activeTab = 'comments'"
+                    >
+                        评论 ({{ totalCommentCount || 0 }})
+                    </button>
+                </div>
             </div>
-        </div>
 
-        <!-- 5. 标签内容区 -->
-        <div class="py-4 sm:py-6">
-            <!-- 5.1 简介区 -->
-            <div v-show="activeTab === 'intro'">
-                <div class="mb-6 sm:mb-8">
-                    <h4 class="text-xs sm:text-sm font-medium text-gray-500 mb-2 sm:mb-3">相关标签</h4>
-                    <div class="flex flex-wrap gap-2">
+            <!-- 5. 标签内容区 -->
+            <div class="py-4 sm:py-6">
+                <!-- 5.1 简介区 -->
+                <div v-show="activeTab === 'intro'">
+                    <div class="mb-6 sm:mb-8">
+                        <h4 class="text-xs sm:text-sm font-medium text-gray-500 mb-2 sm:mb-3">相关标签</h4>
+                        <div class="flex flex-wrap gap-2">
                             <span
                                 v-for="tag in quote?.tags || []"
                                 :key="tag.id"
@@ -110,191 +112,191 @@
                             >
                                 {{ tag.name }}
                             </span>
+                        </div>
                     </div>
-                </div>
 
-                <div>
-                    <!-- AI解读标题 + 展开/收起按钮（蓝色字体） -->
-                    <h4 class="flex items-center text-xs sm:text-sm font-medium text-gray-500 mb-2 sm:mb-3">
-                        AI解读
-                        <button
-                            @click="toggleAiExpand"
-                            class="ml-2 text-blue-600 hover:underline transition-colors"
-                            :disabled="aiLoading"
-                        >
-                            {{ isAiExpanded ? '收起' : '展开' }}
-                        </button>
-                    </h4>
-
-                    <!-- AI解读内容区（仅展开时显示） -->
-                    <div v-if="isAiExpanded" class="bg-gray-50 rounded-lg p-3 sm:p-4 lg:p-6">
-                        <div v-if="aiLoading" class="flex flex-col items-center justify-center py-6 sm:py-8">
-                            <div class="w-6 sm:w-8 h-6 sm:h-8 border-4 border-gray-200 border-t-blue-500 rounded-full animate-spin mb-2 sm:mb-3"></div>
-                            <p class="text-xs text-gray-500">AI正在分析引文，请稍候...</p>
-                        </div>
-                        <div v-else-if="aiError" class="flex flex-col items-center justify-center py-6 sm:py-8 text-center">
-                            <i class="iconfont icon-cuowu text-xl sm:text-2xl mb-2 sm:mb-3 text-red-400"></i>
-                            <p class="text-xs sm:text-sm text-gray-600 mb-2 sm:mb-3">获取AI解读失败</p>
-                            <button
-                                class="px-2.5 sm:px-3 py-1 sm:py-1 bg-blue-50 text-blue-600 rounded-md hover:bg-blue-100 transition-colors text-xs"
-                                @click="fetchAIAnalysis"
-                            >
-                                重试
-                            </button>
-                        </div>
-                        <div v-else class="text-xs sm:text-sm text-gray-700 markdown-content" :key="renderKey">
-                            <div v-html="renderedMarkdown"></div>
-                            <!-- 解读内容底部：收起按钮（蓝色字体） -->
+                    <div>
+                        <!-- AI解读标题 + 展开/收起按钮（蓝色字体） -->
+                        <h4 class="flex items-center text-xs sm:text-sm font-medium text-gray-500 mb-2 sm:mb-3">
+                            AI解读
                             <button
                                 @click="toggleAiExpand"
-                                class="mt-3 inline-block text-blue-600 hover:underline transition-colors"
+                                class="ml-2 text-blue-600 hover:underline transition-colors"
+                                :disabled="aiLoading"
                             >
-                                收起
+                                {{ isAiExpanded ? '收起' : '展开' }}
                             </button>
+                        </h4>
+
+                        <!-- AI解读内容区（仅展开时显示） -->
+                        <div v-if="isAiExpanded" class="bg-gray-50 rounded-lg p-3 sm:p-4 lg:p-6">
+                            <div v-if="aiLoading" class="flex flex-col items-center justify-center py-6 sm:py-8">
+                                <div class="w-6 sm:w-8 h-6 sm:h-8 border-4 border-gray-200 border-t-blue-500 rounded-full animate-spin mb-2 sm:mb-3"></div>
+                                <p class="text-xs text-gray-500">AI正在分析引文，请稍候...</p>
+                            </div>
+                            <div v-else-if="aiError" class="flex flex-col items-center justify-center py-6 sm:py-8 text-center">
+                                <i class="iconfont icon-cuowu text-xl sm:text-2xl mb-2 sm:mb-3 text-red-400"></i>
+                                <p class="text-xs sm:text-sm text-gray-600 mb-2 sm:mb-3">获取AI解读失败</p>
+                                <button
+                                    class="px-2.5 sm:px-3 py-1 sm:py-1 bg-blue-50 text-blue-600 rounded-md hover:bg-blue-100 transition-colors text-xs"
+                                    @click="fetchAIAnalysis"
+                                >
+                                    重试
+                                </button>
+                            </div>
+                            <div v-else class="text-xs sm:text-sm text-gray-700 markdown-content" :key="renderKey">
+                                <div v-html="renderedMarkdown"></div>
+                                <!-- 解读内容底部：收起按钮（蓝色字体） -->
+                                <button
+                                    @click="toggleAiExpand"
+                                    class="mt-3 inline-block text-blue-600 hover:underline transition-colors"
+                                >
+                                    收起
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- 5.2 评论区（核心修改：移除独立回复框，复用底部编辑模式） -->
-            <div v-show="activeTab === 'comments'">
-                <!-- 评论列表（空状态/有数据状态） -->
-                <div v-if="comments.length > 0" class="space-y-4 sm:space-y-6 mb-6 sm:mb-8">
-                    <div
-                        class="border-b border-gray-100 pb-4 sm:pb-6"
-                        v-for="comment in comments"
-                        :key="comment.commentId"
-                    >
-                        <div class="flex justify-between items-start mb-2 sm:mb-3">
-                            <div class="flex items-center gap-2 sm:gap-3">
-                                <img
-                                    :src="comment.user.avatarUrl || defaultAvatar"
-                                    alt="用户头像"
-                                    class="w-7 sm:w-8 h-7 sm:h-8 rounded-full object-cover"
-                                >
-                                <div>
-                                    <div class="text-xs sm:text-sm font-medium text-gray-800">{{ comment.user.nickname || '匿名用户' }}</div>
-                                    <div class="text-[10px] sm:text-xs text-gray-500">{{ formatDateTime(comment.createdTime) }}</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="text-xs sm:text-sm text-gray-700 mb-3 sm:mb-4">
-                            {{ comment.content }}
-                        </div>
-
-                        <div class="flex gap-4 sm:gap-6 text-[10px] sm:text-xs">
-                            <button
-                                class="flex items-center gap-1.5 text-gray-500 hover:text-red-500 transition-colors"
-                                :class="{ 'text-red-500': comment.like }"
-                                @click.stop="toggleCommentLike(comment.commentId)"
-                            >
-                                <i v-if="!comment.like" class="iconfont icon-icon"></i>
-                                <i v-else class="iconfont icon-icon fill-red"></i>
-                                <span>{{ comment.likeCount || 0 }}</span>
-                            </button>
-                            <!-- 修改：点击回复触发底部编辑模式，传递回复上下文 -->
-                            <button
-                                class="flex items-center gap-1.5 text-gray-500 hover:text-blue-600 transition-colors"
-                                @click.stop="enterReplyEditMode(comment)"
-                            >
-                                <i class="iconfont icon-huifu"></i>
-                                <span>回复</span>
-                            </button>
-                        </div>
-
-                        <!-- 移除：原独立回复输入框 -->
-
-                        <!-- 回复列表 -->
-                        <div class="mt-3 sm:mt-4 ml-1 sm:ml-2 space-y-2 sm:space-y-3 pl-4 sm:pl-6 border-l-2 border-gray-50" v-if="comment.replyList && comment.replyList.length > 0">
-                            <div
-                                class="bg-gray-50 p-2 sm:p-3 rounded-md"
-                                v-for="reply in comment.replyList"
-                                :key="reply.replyId"
-                            >
-                                <div class="flex gap-1.5 sm:gap-2">
+                <!-- 5.2 评论区（核心修改：移除独立回复框，复用底部编辑模式） -->
+                <div v-show="activeTab === 'comments'">
+                    <!-- 评论列表（空状态/有数据状态） -->
+                    <div v-if="comments.length > 0" class="space-y-4 sm:space-y-6 mb-6 sm:mb-8">
+                        <div
+                            class="border-b border-gray-100 pb-4 sm:pb-6"
+                            v-for="comment in comments"
+                            :key="comment.commentId"
+                        >
+                            <div class="flex justify-between items-start mb-2 sm:mb-3">
+                                <div class="flex items-center gap-2 sm:gap-3">
                                     <img
-                                        :src="reply.user.avatarUrl || defaultAvatar"
+                                        :src="comment.user.avatarUrl || defaultAvatar"
                                         alt="用户头像"
-                                        class="w-5 sm:w-6 h-5 sm:h-6 rounded-full object-cover flex-shrink-0"
+                                        class="w-7 sm:w-8 h-7 sm:h-8 rounded-full object-cover"
                                     >
-                                    <div class="flex-1">
-                                        <div class="flex flex-wrap gap-1.5 sm:gap-2 items-center mb-1">
-                                            <span class="text-[10px] sm:text-xs font-medium text-gray-800">{{ reply.user.nickname || '匿名用户' }}</span>
-                                            <span class="text-[10px] sm:text-xs text-gray-500">{{ formatDateTime(reply.createdTime) }}</span>
-                                        </div>
-                                        <div class="text-[10px] sm:text-xs text-gray-700 mb-1.5 sm:mb-2">
-                                                <span v-if="reply.repliedNickname" class="text-blue-600">
-                                                    @{{ reply.repliedNickname }}：
-                                                </span>
-                                            {{ reply.content }}
-                                        </div>
-                                        <div class="flex gap-3 sm:gap-4 text-[10px] sm:text-xs">
-                                            <button
-                                                class="flex items-center gap-1 text-gray-500 hover:text-red-500 transition-colors"
-                                                :class="{ 'text-red-500': reply.liked }"
-                                                @click.stop="toggleReplyLike(reply.replyId)"
-                                            >
-                                                <i v-if="!reply.liked" class="iconfont icon-icon"></i>
-                                                <i v-else class="iconfont icon-icon fill-red"></i>
-                                                <span>{{ reply.likeCount || 0 }}</span>
-                                            </button>
-                                            <!-- 修改：二级回复也触发底部编辑模式 -->
-                                            <button
-                                                class="flex items-center gap-1 text-gray-500 hover:text-blue-600 transition-colors"
-                                                @click.stop="enterReplyEditMode(comment, reply)"
-                                            >
-                                                <i class="iconfont icon-huifu"></i>
-                                                <span>回复</span>
-                                            </button>
-                                        </div>
+                                    <div>
+                                        <div class="text-xs sm:text-sm font-medium text-gray-800">{{ comment.user.nickname || '匿名用户' }}</div>
+                                        <div class="text-[10px] sm:text-xs text-gray-500">{{ formatDateTime(comment.createdTime) }}</div>
                                     </div>
                                 </div>
                             </div>
 
+                            <div class="text-xs sm:text-sm text-gray-700 mb-3 sm:mb-4">
+                                {{ comment.content }}
+                            </div>
+
+                            <div class="flex gap-4 sm:gap-6 text-[10px] sm:text-xs">
+                                <button
+                                    class="flex items-center gap-1.5 text-gray-500 hover:text-red-500 transition-colors"
+                                    :class="{ 'text-red-500': comment.like }"
+                                    @click.stop="toggleCommentLike(comment.commentId)"
+                                >
+                                    <i v-if="!comment.like" class="iconfont icon-icon"></i>
+                                    <i v-else class="iconfont icon-icon fill-red"></i>
+                                    <span>{{ comment.likeCount || 0 }}</span>
+                                </button>
+                                <!-- 修改：点击回复触发底部编辑模式，传递回复上下文 -->
+                                <button
+                                    class="flex items-center gap-1.5 text-gray-500 hover:text-blue-600 transition-colors"
+                                    @click.stop="enterReplyEditMode(comment)"
+                                >
+                                    <i class="iconfont icon-huifu"></i>
+                                    <span>回复</span>
+                                </button>
+                            </div>
+
+                            <!-- 移除：原独立回复输入框 -->
+
+                            <!-- 回复列表 -->
+                            <div class="mt-3 sm:mt-4 ml-1 sm:ml-2 space-y-2 sm:space-y-3 pl-4 sm:pl-6 border-l-2 border-gray-50" v-if="comment.replyList && comment.replyList.length > 0">
+                                <div
+                                    class="bg-gray-50 p-2 sm:p-3 rounded-md"
+                                    v-for="reply in comment.replyList"
+                                    :key="reply.replyId"
+                                >
+                                    <div class="flex gap-1.5 sm:gap-2">
+                                        <img
+                                            :src="reply.user.avatarUrl || defaultAvatar"
+                                            alt="用户头像"
+                                            class="w-5 sm:w-6 h-5 sm:h-6 rounded-full object-cover flex-shrink-0"
+                                        >
+                                        <div class="flex-1">
+                                            <div class="flex flex-wrap gap-1.5 sm:gap-2 items-center mb-1">
+                                                <span class="text-[10px] sm:text-xs font-medium text-gray-800">{{ reply.user.nickname || '匿名用户' }}</span>
+                                                <span class="text-[10px] sm:text-xs text-gray-500">{{ formatDateTime(reply.createdTime) }}</span>
+                                            </div>
+                                            <div class="text-[10px] sm:text-xs text-gray-700 mb-1.5 sm:mb-2">
+                                                <span v-if="reply.repliedNickname" class="text-blue-600">
+                                                    @{{ reply.repliedNickname }}：
+                                                </span>
+                                                {{ reply.content }}
+                                            </div>
+                                            <div class="flex gap-3 sm:gap-4 text-[10px] sm:text-xs">
+                                                <button
+                                                    class="flex items-center gap-1 text-gray-500 hover:text-red-500 transition-colors"
+                                                    :class="{ 'text-red-500': reply.liked }"
+                                                    @click.stop="toggleReplyLike(reply.replyId)"
+                                                >
+                                                    <i v-if="!reply.liked" class="iconfont icon-icon"></i>
+                                                    <i v-else class="iconfont icon-icon fill-red"></i>
+                                                    <span>{{ reply.likeCount || 0 }}</span>
+                                                </button>
+                                                <!-- 修改：二级回复也触发底部编辑模式 -->
+                                                <button
+                                                    class="flex items-center gap-1 text-gray-500 hover:text-blue-600 transition-colors"
+                                                    @click.stop="enterReplyEditMode(comment, reply)"
+                                                >
+                                                    <i class="iconfont icon-huifu"></i>
+                                                    <span>回复</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button
+                                    v-if="comment.replyCount > comment.replyList.length"
+                                    class="text-blue-600 text-[10px] sm:text-xs hover:underline w-full text-center py-1.5 sm:py-2"
+                                    @click="loadMoreReplies(comment.commentId)"
+                                    :disabled="loadingMoreReplies[comment.commentId]"
+                                >
+                                    {{ loadingMoreReplies[comment.commentId] ? '加载中...' : `查看更多回复 (${comment.replyCount - comment.replyList.length})` }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 加载更多评论 -->
+                        <div v-if="hasMoreComments" class="text-center py-3 sm:py-4">
                             <button
-                                v-if="comment.replyCount > comment.replyList.length"
-                                class="text-blue-600 text-[10px] sm:text-xs hover:underline w-full text-center py-1.5 sm:py-2"
-                                @click="loadMoreReplies(comment.commentId)"
-                                :disabled="loadingMoreReplies[comment.commentId]"
+                                class="px-5 sm:px-6 py-1.5 sm:py-2 border border-gray-200 text-gray-700 rounded-md hover:bg-gray-50 transition-colors text-xs sm:text-sm"
+                                @click="loadMoreComments"
+                                :disabled="loadingMoreComments"
                             >
-                                {{ loadingMoreReplies[comment.commentId] ? '加载中...' : `查看更多回复 (${comment.replyCount - comment.replyList.length})` }}
+                                {{ loadingMoreComments ? '加载中...' : '加载更多评论' }}
                             </button>
                         </div>
                     </div>
 
-                    <!-- 加载更多评论 -->
-                    <div v-if="hasMoreComments" class="text-center py-3 sm:py-4">
-                        <button
-                            class="px-5 sm:px-6 py-1.5 sm:py-2 border border-gray-200 text-gray-700 rounded-md hover:bg-gray-50 transition-colors text-xs sm:text-sm"
-                            @click="loadMoreComments"
-                            :disabled="loadingMoreComments"
-                        >
-                            {{ loadingMoreComments ? '加载中...' : '加载更多评论' }}
-                        </button>
+                    <!-- 评论空状态 -->
+                    <div v-else class="py-12 sm:py-16 flex flex-col items-center justify-center text-gray-500">
+                        <i class="iconfont icon-kongshuju text-3xl sm:text-4xl mb-3 sm:mb-4 text-gray-200"></i>
+                        <p class="text-xs sm:text-sm mb-2">暂无评论，快来抢沙发吧～</p>
+                        <p class="text-[10px] sm:text-xs text-gray-400">发表你的观点，与其他用户交流</p>
                     </div>
-                </div>
-
-                <!-- 评论空状态 -->
-                <div v-else class="py-12 sm:py-16 flex flex-col items-center justify-center text-gray-500">
-                    <i class="iconfont icon-kongshuju text-3xl sm:text-4xl mb-3 sm:mb-4 text-gray-200"></i>
-                    <p class="text-xs sm:text-sm mb-2">暂无评论，快来抢沙发吧～</p>
-                    <p class="text-[10px] sm:text-xs text-gray-400">发表你的观点，与其他用户交流</p>
                 </div>
             </div>
         </div>
-    </div>
 
-    <!-- 6. 底部交互区（核心优化：复用编辑框支持回复功能） -->
-    <!-- 非编辑模式：评论框 + 点赞/收藏/评论/分享图标 -->
-    <div
-        v-if="!isCommentEditing"
-        class="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40 px-4 py-2 sm:px-6 sm:py-3"
-        @click.stop
-    >
-        <div class="w-full flex items-center gap-3 sm:gap-4">
-            <!-- 左侧：评论输入框（点击触发编辑模式） -->
-            <div class="relative flex-1">
+        <!-- 6. 底部交互区（核心优化：非编辑模式改用fixed定位，确保始终固定底部） -->
+        <!-- 非编辑模式：评论框 + 点赞/收藏/评论/分享图标 -->
+        <div
+            v-if="!isCommentEditing"
+            class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40 px-4 py-2 sm:px-6 sm:py-3 w-full"
+            @click.stop
+        >
+            <div class="w-full flex items-center gap-3 sm:gap-4">
+                <!-- 左侧：评论输入框（点击触发编辑模式） -->
+                <div class="relative flex-1">
                 <textarea
                     v-model="newComment"
                     placeholder="分享你的看法吧～"
@@ -302,143 +304,143 @@
                     class="w-full bg-gray-50 border border-gray-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent resize-none cursor-text"
                     @click.stop="enterCommentEditMode(false)"
                 ></textarea>
-            </div>
+                </div>
 
-            <!-- 中间：功能图标组（优化：平均分配宽度，统一点击区域） -->
-            <div class="flex items-center justify-center gap-1 sm:gap-2" style="width: 180px; max-width: 220px;">
-                <!-- 点赞按钮：平均分配宽度，统一尺寸 -->
-                <button
-                    class="flex-1 flex flex-col items-center gap-0.5 py-1 px-1 text-center"
-                    :class="{ 'text-red-500': quote.isLiked }"
-                    @click.stop="toggleLike"
-                    title="点赞"
-                >
-                    <i v-if="!quote.isLiked" class="iconfont icon-icon text-[22px]"></i>
-                    <i v-else class="iconfont icon-icon text-[22px] fill-red"></i>
-                    <span class="text-[12px]" v-if="quote.likeCount && quote.likeCount > 0">{{ quote.likeCount }}</span>
-                    <span class="text-[12px]" v-else>点赞</span>
-                </button>
+                <!-- 中间：功能图标组（优化：平均分配宽度，统一点击区域） -->
+                <div class="flex items-center justify-center gap-1 sm:gap-2" style="width: 180px; max-width: 220px;">
+                    <!-- 点赞按钮：平均分配宽度，统一尺寸 -->
+                    <button
+                        class="flex-1 flex flex-col items-center gap-0.5 py-1 px-1 text-center"
+                        :class="{ 'text-red-500': quote.isLiked }"
+                        @click.stop="toggleLike"
+                        title="点赞"
+                    >
+                        <i v-if="!quote.isLiked" class="iconfont icon-icon text-[22px]"></i>
+                        <i v-else class="iconfont icon-icon text-[22px] fill-red"></i>
+                        <span class="text-[12px]" v-if="quote.likeCount && quote.likeCount > 0">{{ quote.likeCount }}</span>
+                        <span class="text-[12px]" v-else>点赞</span>
+                    </button>
 
-                <!-- 收藏按钮：平均分配宽度，统一尺寸 -->
-                <button
-                    class="flex-1 flex flex-col items-center gap-0.5 py-1 px-1 text-center"
-                    :class="{ 'text-amber-500': quote.isFavorited }"
-                    @click.stop.prevent="handleFavoriteClick"
-                    title="收藏"
-                >
-                    <i v-if="!quote.isFavorited" class="iconfont icon-shoucang text-[22px]"></i>
-                    <i v-else class="iconfont icon-shoucang1 text-[22px]"></i>
-                    <span class="text-[12px]" v-if="!folderLoading && quote.favoriteCount && quote.favoriteCount > 0">{{ quote.favoriteCount }}</span>
-                    <span class="text-[12px]" v-else-if="!folderLoading">收藏</span>
-                    <i v-else class="iconfont icon-jiazai animate-spin text-[12px]"></i>
-                </button>
+                    <!-- 收藏按钮：平均分配宽度，统一尺寸 -->
+                    <button
+                        class="flex-1 flex flex-col items-center gap-0.5 py-1 px-1 text-center"
+                        :class="{ 'text-amber-500': quote.isFavorited }"
+                        @click.stop.prevent="handleFavoriteClick"
+                        title="收藏"
+                    >
+                        <i v-if="!quote.isFavorited" class="iconfont icon-shoucang text-[22px]"></i>
+                        <i v-else class="iconfont icon-shoucang1 text-[22px]"></i>
+                        <span class="text-[12px]" v-if="!folderLoading && quote.favoriteCount && quote.favoriteCount > 0">{{ quote.favoriteCount }}</span>
+                        <span class="text-[12px]" v-else-if="!folderLoading">收藏</span>
+                        <i v-else class="iconfont icon-jiazai animate-spin text-[12px]"></i>
+                    </button>
 
-                <!-- 评论按钮：平均分配宽度，统一尺寸 -->
-                <button
-                    class="flex-1 flex flex-col items-center gap-0.5 py-1 px-1 text-center"
-                    @click.stop="switchToComments; enterCommentEditMode(false)"
-                    title="评论"
-                >
-                    <i class="iconfont icon-pinglun text-[22px] text-gray-500"></i>
-                    <span class="text-[12px]" v-if="totalCommentCount && totalCommentCount > 0">{{ totalCommentCount }}</span>
-                    <span class="text-[12px]" v-else>评论</span>
-                </button>
+                    <!-- 评论按钮：平均分配宽度，统一尺寸 -->
+                    <button
+                        class="flex-1 flex flex-col items-center gap-0.5 py-1 px-1 text-center"
+                        @click.stop="switchToComments; enterCommentEditMode(false)"
+                        title="评论"
+                    >
+                        <i class="iconfont icon-pinglun text-[22px] text-gray-500"></i>
+                        <span class="text-[12px]" v-if="totalCommentCount && totalCommentCount > 0">{{ totalCommentCount }}</span>
+                        <span class="text-[12px]" v-else>评论</span>
+                    </button>
 
-                <!-- 分享按钮：平均分配宽度，统一尺寸 -->
-                <button
-                    class="flex-1 flex flex-col items-center gap-0.5 py-1 px-1 text-center"
-                    @click.stop="showShareModal = true"
-                    title="分享"
-                >
-                    <i class="iconfont icon-a-xianxingfenxiang text-[22px] text-gray-500"></i>
-                    <span class="text-[12px]">分享</span>
-                </button>
+                    <!-- 分享按钮：平均分配宽度，统一尺寸 -->
+                    <button
+                        class="flex-1 flex flex-col items-center gap-0.5 py-1 px-1 text-center"
+                        @click.stop="showShareModal = true"
+                        title="分享"
+                    >
+                        <i class="iconfont icon-a-xianxingfenxiang text-[22px] text-gray-500"></i>
+                        <span class="text-[12px]">分享</span>
+                    </button>
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- 编辑模式：核心修改 - 改用fixed定位固定在视口底部，始终可见 -->
-    <div
-        v-else
-        class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50 shadow-lg"
-    ref="commentEditContainer"
-    @click.stop
-    >
-    <!-- 1. 输入标题栏（显示回复上下文） -->
-    <div class="px-4 py-2 border-b border-gray-100 bg-gray-50 flex items-center justify-between">
+        <!-- 编辑模式：核心修改 - 强化fixed定位，确保全屏宽度 -->
+        <div
+            v-else
+            class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50 shadow-lg w-full"
+            ref="commentEditContainer"
+            @click.stop
+        >
+            <!-- 1. 输入标题栏（显示回复上下文） -->
+            <div class="px-4 py-2 border-b border-gray-100 bg-gray-50 flex items-center justify-between">
                 <span class="text-sm text-gray-600">
                     {{ isReplyMode ? `回复 @${replyToUser.nickname || '用户'}:` : '发表评论' }}
                 </span>
-        <button
-            class="text-sm text-gray-500 hover:text-gray-700 transition-colors"
-            @click.stop="exitEditMode"
-        >
-            取消
-        </button>
-    </div>
+                <button
+                    class="text-sm text-gray-500 hover:text-gray-700 transition-colors"
+                    @click.stop="exitEditMode"
+                >
+                    取消
+                </button>
+            </div>
 
-    <!-- 2. 评论/回复输入与发布区 -->
-    <div class="px-4 py-3 sm:px-6 flex items-center gap-3">
-        <!-- 左侧：通用输入框（支持多行与表情） -->
-        <textarea
-            v-model="newComment"
-            :placeholder="isReplyMode ? `请输入对 @${replyToUser.nickname || '用户'} 的回复...` : '分享你的看法吧～'"
-            rows="3"
-            maxlength="500"
-            class="flex-1 bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent resize-none"
-            ref="commentInput"
-        ></textarea>
+            <!-- 2. 评论/回复输入与发布区 -->
+            <div class="px-4 py-3 sm:px-6 flex items-center gap-3">
+                <!-- 左侧：通用输入框（支持多行与表情） -->
+                <textarea
+                    v-model="newComment"
+                    :placeholder="isReplyMode ? `请输入对 @${replyToUser.nickname || '用户'} 的回复...` : '分享你的看法吧～'"
+                    rows="3"
+                    maxlength="500"
+                    class="flex-1 bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent resize-none"
+                    ref="commentInput"
+                ></textarea>
 
-        <!-- 右侧：发布按钮（根据模式显示不同文本） -->
-        <button
-            class="w-16 sm:w-20 h-10 sm:h-12 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors font-medium text-sm flex items-center justify-center"
-            :disabled="submittingComment || !(newComment?.trim())"
-            @click.stop="submitCommentOrReply"
-        >
-            {{ submittingComment ? '提交中' : (isReplyMode ? '回复' : '发布') }}
-        </button>
-    </div>
+                <!-- 右侧：发布按钮（根据模式显示不同文本） -->
+                <button
+                    class="w-16 sm:w-20 h-10 sm:h-12 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors font-medium text-sm flex items-center justify-center"
+                    :disabled="submittingComment || !(newComment?.trim())"
+                    @click.stop="submitCommentOrReply"
+                >
+                    {{ submittingComment ? '提交中' : (isReplyMode ? '回复' : '发布') }}
+                </button>
+            </div>
 
-    <!-- 3. 表情选择器（通用复用） -->
-    <div class="px-4 py-2 border-t border-gray-100 bg-gray-50 overflow-x-auto">
-        <div class="flex gap-2 sm:gap-3 pb-1 min-w-max">
-            <button
-                v-for="(emoji, index) in emojiList"
-                :key="index"
-                class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white transition-colors text-lg"
-                @click.stop="insertEmoji(emoji)"
-                title="插入表情"
-            >
-                {{ emoji }}
-            </button>
+            <!-- 3. 表情选择器（通用复用） -->
+            <div class="px-4 py-2 border-t border-gray-100 bg-gray-50 overflow-x-auto">
+                <div class="flex gap-2 sm:gap-3 pb-1 min-w-max">
+                    <button
+                        v-for="(emoji, index) in emojiList"
+                        :key="index"
+                        class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white transition-colors text-lg"
+                        @click.stop="insertEmoji(emoji)"
+                        title="插入表情"
+                    >
+                        {{ emoji }}
+                    </button>
+                </div>
+            </div>
         </div>
-    </div>
-    </div>
 
-    <!-- 原有功能组件保留 -->
-    <FavoritePanel
-        v-show="showFavoritePanel"
-        :favoriteFolders="favoriteFolders"
-        :currentQuote="selectedQuote"
-        :show="showFavoritePanel"
-        @close="closeFavoritePanel"
-        @confirm="handleFavoriteConfirm"
-        @create="handleCreateFolder"
-        @refresh="fetchFavoriteFolders"
-    />
-    <ConfirmDialog
-        v-if="showDeleteConfirm"
-        :title="deleteDialogTitle"
-        :content="deleteDialogContent"
-        @confirm="confirmDelete"
-        @cancel="cancelDelete"
-    />
-    <ShareLink
-        v-if="showShareModal"
-        :visible="showShareModal"
-        :quote="quote"
-        @close="showShareModal = false"
-    />
+        <!-- 原有功能组件保留 -->
+        <FavoritePanel
+            v-show="showFavoritePanel"
+            :favoriteFolders="favoriteFolders"
+            :currentQuote="selectedQuote"
+            :show="showFavoritePanel"
+            @close="closeFavoritePanel"
+            @confirm="handleFavoriteConfirm"
+            @create="handleCreateFolder"
+            @refresh="fetchFavoriteFolders"
+        />
+        <ConfirmDialog
+            v-if="showDeleteConfirm"
+            :title="deleteDialogTitle"
+            :content="deleteDialogContent"
+            @confirm="confirmDelete"
+            @cancel="cancelDelete"
+        />
+        <ShareLink
+            v-if="showShareModal"
+            :visible="showShareModal"
+            :quote="quote"
+            @close="showShareModal = false"
+        />
     </div>
 </template>
 
@@ -1387,5 +1389,24 @@ button:has(.iconfont) {
     .v-else .text-sm {
         @apply text-xs;
     }
+}
+
+/* 固定定位区域强化样式 */
+.fixed {
+    position: fixed !important;
+    transform: none !important;
+    backface-visibility: hidden;
+    will-change: transform;
+}
+
+/* 防止固定区域被遮挡 */
+.z-30 {
+    z-index: 30 !important;
+}
+.z-40 {
+    z-index: 40 !important;
+}
+.z-50 {
+    z-index: 50 !important;
 }
 </style>
