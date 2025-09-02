@@ -84,11 +84,6 @@
           class="w-full h-full object-cover filter brightness-90 transition-transform duration-1000 hover:scale-105"
         >
         <div class="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
-        
-        <div class="absolute top-6 left-6 w-16 h-16 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white">
-          <i class="fa fa-heart-o text-2xl"></i>
-        </div>
-        
         <div class="absolute bottom-6 left-6 right-6">
           <span class="inline-block px-4 py-1.5 bg-white/90 backdrop-blur-sm text-pink-700 text-xs font-medium rounded-full shadow-sm">
             {{ poemTitle }}
