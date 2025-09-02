@@ -9,7 +9,7 @@
                     @click="goBack"
                     title="返回"
                 >
-                    <i class="iconfont icon-fanhui text-base sm:text-lg"></i>
+                    <i class="iconfont icon-fanhui text-[30px]"></i>
                     <span class="sm:inline hidden text-sm font-medium">返回</span>
                 </button>
             </div>
@@ -320,68 +320,63 @@
             <div class="w-full flex items-center gap-3 sm:gap-4">
                 <!-- 左侧：评论输入框（点击触发编辑模式） -->
                 <div class="relative flex-1">
-                    <textarea
-                        v-model="newComment"
-                        placeholder="分享你的看法吧～"
-                        rows="1"
-                        maxlength="500"
-                        class="w-full bg-gray-50 border border-gray-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent resize-none cursor-text"
-                        @click.stop="enterCommentEditMode"
-                    ></textarea>
-                    <!-- 字数统计（右下角悬浮） -->
-                    <span class="absolute right-4 bottom-2 text-[10px] text-gray-400">
-                        {{ newComment.length }}/500
-                    </span>
+                <textarea
+                    v-model="newComment"
+                    placeholder="分享你的看法吧～"
+                    rows="1"
+                    class="w-full bg-gray-50 border border-gray-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent resize-none cursor-text"
+                    @click.stop="enterCommentEditMode"
+                ></textarea>
                 </div>
 
-                <!-- 中间：功能图标组（动态显示文字/数值，上下排列） -->
-                <div class="flex gap-3 sm:gap-4 items-center">
-                    <!-- 点赞按钮：0显示文字，有值显示数值 -->
+                <!-- 中间：功能图标组（优化：平均分配宽度，统一点击区域） -->
+                <div class="flex items-center justify-center gap-1 sm:gap-2" style="width: 180px; max-width: 220px;">
+                    <!-- 点赞按钮：平均分配宽度，统一尺寸 -->
                     <button
-                        class="flex flex-col items-center gap-0.5 text-center"
+                        class="flex-1 flex flex-col items-center gap-0.5 py-1 px-1 text-center"
                         :class="{ 'text-red-500': quote.isLiked }"
                         @click.stop="toggleLike"
                         title="点赞"
                     >
-                        <i v-if="!quote.isLiked" class="iconfont icon-icon text-lg"></i>
-                        <i v-else class="iconfont icon-icon text-lg fill-red"></i>
-                        <span class="text-[10px]" v-if="quote.likeCount && quote.likeCount > 0">{{ quote.likeCount }}</span>
-                        <span class="text-[10px]" v-else>点赞</span>
+                        <i v-if="!quote.isLiked" class="iconfont icon-icon text-[22px]"></i>
+                        <i v-else class="iconfont icon-icon text-[22px] fill-red"></i>
+                        <span class="text-[12px]" v-if="quote.likeCount && quote.likeCount > 0">{{ quote.likeCount }}</span>
+                        <span class="text-[12px]" v-else>点赞</span>
                     </button>
 
-                    <!-- 收藏按钮：0显示文字，有值显示数值 -->
+                    <!-- 收藏按钮：平均分配宽度，统一尺寸 -->
                     <button
-                        class="flex flex-col items-center gap-0.5 text-center"
+                        class="flex-1 flex flex-col items-center gap-0.5 py-1 px-1 text-center"
                         :class="{ 'text-amber-500': quote.isFavorited }"
                         @click.stop.prevent="handleFavoriteClick"
                         title="收藏"
                     >
-                        <i v-if="!quote.isFavorited" class="iconfont icon-shoucang text-lg"></i>
-                        <i v-else class="iconfont icon-shoucang1 text-lg"></i>
-                        <span class="text-[10px]" v-if="!folderLoading && quote.favoriteCount && quote.favoriteCount > 0">{{ quote.favoriteCount }}</span>
-                        <span class="text-[10px]" v-else-if="!folderLoading">收藏</span>
-                        <i v-else class="iconfont icon-jiazai animate-spin text-[10px]"></i>
+                        <i v-if="!quote.isFavorited" class="iconfont icon-shoucang text-[22px]"></i>
+                        <i v-else class="iconfont icon-shoucang1 text-[22px]"></i>
+                        <span class="text-[12px]" v-if="!folderLoading && quote.favoriteCount && quote.favoriteCount > 0">{{ quote.favoriteCount }}</span>
+                        <span class="text-[12px]" v-else-if="!folderLoading">收藏</span>
+                        <i v-else class="iconfont icon-jiazai animate-spin text-[12px]"></i>
                     </button>
 
-                    <!-- 评论按钮：0显示文字，有值显示数值 -->
+                    <!-- 评论按钮：平均分配宽度，统一尺寸 -->
                     <button
-                        class="flex flex-col items-center gap-0.5 text-center"
+                        class="flex-1 flex flex-col items-center gap-0.5 py-1 px-1 text-center"
                         @click.stop="switchToComments"
                         title="评论"
                     >
-                        <i class="iconfont icon-pinglun text-lg text-gray-500"></i>
-                        <span class="text-[10px]" v-if="totalCommentCount && totalCommentCount > 0">{{ totalCommentCount }}</span>
-                        <span class="text-[10px]" v-else>评论</span>
+                        <i class="iconfont icon-pinglun text-[22px] text-gray-500"></i>
+                        <span class="text-[12px]" v-if="totalCommentCount && totalCommentCount > 0">{{ totalCommentCount }}</span>
+                        <span class="text-[12px]" v-else>评论</span>
                     </button>
 
-                    <!-- 分享按钮：固定显示文字 -->
+                    <!-- 分享按钮：平均分配宽度，统一尺寸 -->
                     <button
-                        class="flex flex-col items-center gap-0.5 text-center"
+                        class="flex-1 flex flex-col items-center gap-0.5 py-1 px-1 text-center"
                         @click.stop="showShareModal = true"
                         title="分享"
                     >
-                        <i class="iconfont icon-a-xianxingfenxiang text-lg text-gray-500"></i>
-                        <span class="text-[10px]">分享</span>
+                        <i class="iconfont icon-a-xianxingfenxiang text-[22px] text-gray-500"></i>
+                        <span class="text-[12px]">分享</span>
                     </button>
                 </div>
             </div>
@@ -926,7 +921,7 @@ const submitReply = async (commentId, postId, repliedUserId) => {
 const replyToReply = (commentId, reply) => {
     toggleReplyBox(commentId)
     // 填充@内容
-    replyContent.value[commentId] = `@${reply.user.nickname || '匿名用户'}：`
+    // replyContent.value[commentId] = `@${reply.user.nickname || '匿名用户'}：`
     // 聚焦到输入框
     setTimeout(() => {
         const textarea = document.querySelector(`textarea[placeholder^="回复 @${reply.user.nickname}"]`)
