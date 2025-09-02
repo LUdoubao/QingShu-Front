@@ -280,8 +280,8 @@ const fetchShareDetail = async () => {
       shareMode.value = detail.accessControl;
       
       // 保存分享人信息
-      shareUserName.value = detail.shareUser?.nickName || '未知用户';
-      shareUserAvatar.value = detail.shareUser?.avatar || 'https://doubao-1017.oss-cn-beijing.aliyuncs.com/avatars/1/c08e0187-2ab8-4662-bc8e-e0a3111e98d7.png';
+      shareUserName.value = detail.userInfo?.nickname || '未知用户';
+      shareUserAvatar.value = detail.userInfo?.avatarUrl || 'http://82.157.246.233/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O';
       shareTime.value = detail.createdTime || new Date().toISOString();
       
       // 1-公开模式，2-密码模式，3-指定用户模式
