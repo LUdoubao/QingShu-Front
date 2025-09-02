@@ -1,9 +1,10 @@
 <template>
     <div class="min-h-screen bg-white text-gray-800 flex flex-col" @click="handleOutsideClick">
         <NavBar v-if="!isMobile"/>
-        <!-- 1. 顶部返回栏（优化：确保fixed定位+全屏宽度，不受父容器影响） -->
+        <!-- 顶部返回栏（新增：滚动超出时显示用户信息） -->
         <div class="fixed top-0 left-0 right-0 bg-white z-30 border-b border-gray-100 w-full">
-            <div class="w-full px-4 sm:max-w-5xl sm:mx-auto py-2 sm:py-3">
+            <div class="w-full px-4 sm:max-w-5xl sm:mx-auto py-2 sm:py-3 flex items-center justify-between">
+                <!-- 返回按钮 -->
                 <button
                     class="flex items-center gap-1 text-gray-700 hover:text-gray-900 transition-colors"
                     @click="goBack"
@@ -12,6 +13,38 @@
                     <i class="iconfont icon-fanhui text-[30px]"></i>
                     <span class="sm:inline hidden text-sm font-medium">返回</span>
                 </button>
+
+                <!-- 滚动超出用户信息区时显示的迷你用户信息（核心新增） -->
+                <div
+                    v-if="quote?.userInfo && isUserInfoScrolled"
+                    class="flex items-center gap-2 sm:gap-3 flex-1 max-w-md ml-4 overflow-hidden"
+                >
+                    <!-- 迷你头像 -->
+                    <img
+                        :src="quote?.userInfo?.avatarUrl || defaultAvatar"
+                        alt="作者头像"
+                        class="w-6 sm:w-8 h-6 sm:h-8 rounded-full object-cover flex-shrink-0"
+                    >
+                    <!-- 迷你昵称 -->
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs sm:text-sm font-medium text-gray-900 truncate">{{ quote?.userInfo?.nickname|| '未知用户' }}</div>
+                    </div>
+                    <!-- 迷你关注按钮 -->
+                    <button
+                        v-if="store.state.user && store.state.user.id !== quote?.createdId"
+                        class="text-[10px] sm:text-xs px-2 py-0.5 rounded-full transition-all text-white font-medium whitespace-nowrap"
+                        :class="quote?.follow
+                                    ? 'bg-gray-400 hover:bg-gray-500'
+                                    : 'bg-amber-400 hover:bg-amber-600'"
+                        @click.stop="toggleFollow(quote)"
+                        :disabled="followLoading[quote?.createdId]"
+                    >
+                        <span v-if="followLoading[quote?.createdId]">
+                            <i class="iconfont icon-jiazai animate-spin mr-0.5 text-[10px]"></i>
+                        </span>
+                        <span v-else>{{ quote?.follow ? '已关注' : '关注' }}</span>
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -19,59 +52,64 @@
         <div
             class="flex-1 w-full px-4 sm:max-w-5xl sm:mx-auto pt-14 sm:pt-16 lg:pt-18 pb-20 transition-all duration-300"
             :style="{
-                paddingBottom: isCommentEditing ? '150px' : '70px' // 适配两种底部模式高度
+                paddingBottom: isCommentEditing ? '150px' : '70px'
             }"
         >
-            <!-- 2. 用户信息区（核心优化：移动端关注按钮与信息同行显示） -->
-            <div class="py-2 sm:py-6 border-b border-gray-100">
+            <!-- 用户信息区（核心修改：添加ref标识，滚动超出时隐藏核心元素） -->
+            <div ref="userInfoRef" class="py-2 sm:py-6 border-b border-gray-100">
                 <div class="flex items-center justify-between gap-2 sm:gap-4">
                     <div class="flex items-center gap-2 sm:gap-4 flex-1 min-w-[150px]">
+                        <!-- 原头像（滚动超出时隐藏） -->
                         <img
-                            :src="quote.userInfo?.avatarUrl || defaultAvatar"
+                            v-if="!isUserInfoScrolled"
+                            :src="quote?.userInfo?.avatarUrl || defaultAvatar"
                             alt="作者头像"
                             class="w-8 sm:w-12 h-8 sm:h-12 rounded-full object-cover"
                         >
                         <div class="min-w-0">
-                            <div class="text-sm sm:text-base font-medium text-gray-900 truncate">{{ quote.userInfo?.nickname|| '未知用户' }}</div>
+                            <!-- 原昵称（滚动超出时隐藏） -->
+                            <div v-if="!isUserInfoScrolled" class="text-sm sm:text-base font-medium text-gray-900 truncate">{{ quote?.userInfo?.nickname|| '未知用户' }}</div>
+                            <!-- 时间和浏览量（始终显示） -->
                             <div class="flex items-center gap-1.5 sm:gap-4 mt-0.5 text-xs sm:text-sm text-gray-500">
-                                <span class="truncate">{{ formatDateTime(quote.createdTime) }}</span>
+                                <span class="truncate">{{ formatDateTime(quote?.createdTime) }}</span>
                                 <span class="flex items-center gap-1">
-                                    <ViewCount :contentId="quote.id" :fromList="false" :author="isAuthor" />
+                                    <ViewCount v-if="quote"  :contentId="quote.id" :fromList="false" :author="isAuthor" />
                                 </span>
                             </div>
                         </div>
                     </div>
+                    <!-- 原关注按钮（滚动超出时隐藏） -->
                     <button
-                        v-if="store.state.user && store.state.user.id !== quote.createdId"
+                        v-if="!isUserInfoScrolled && store.state.user && store.state.user.id !== quote?.createdId"
                         class="text-xs px-2.5 py-1 rounded-full transition-all text-white font-medium"
-                        :class="quote.follow
-                                            ? 'bg-gray-400 hover:bg-gray-500'
-                                            : 'bg-amber-400 hover:bg-amber-600'"
+                        :class="quote?.follow
+                                    ? 'bg-gray-400 hover:bg-gray-500'
+                                    : 'bg-amber-400 hover:bg-amber-600'"
                         @click.stop="toggleFollow(quote)"
-                        :disabled="followLoading[quote.createdId]"
+                        :disabled="followLoading[quote?.createdId]"
                     >
-                        <span v-if="followLoading[quote.createdId]">
-                                            <i class="iconfont icon-jiazai animate-spin mr-0.5 text-xs"></i>
-                                        </span>
-                        <span v-else>{{ quote.follow ? '已关注' : '关注' }}</span>
+                        <span v-if="followLoading[quote?.createdId]">
+                            <i class="iconfont icon-jiazai animate-spin mr-0.5 text-xs"></i>
+                        </span>
+                        <span v-else>{{ quote?.follow ? '已关注' : '关注' }}</span>
                     </button>
                 </div>
             </div>
 
-            <!-- 3. 引文内容区 -->
+            <!-- 引文内容区（保持不变） -->
             <div class="py-4 sm:py-6 lg:py-10 border-b border-gray-100">
                 <div class="text-lg sm:text-xl md:text-2xl font-serif text-gray-800 italic text-center whitespace-pre-wrap leading-relaxed">
-                    {{ quote.content }}
+                    {{ quote?.content }}
                 </div>
                 <div class="mt-4 sm:mt-6 text-center text-xs sm:text-sm text-gray-500">
                     —— 出自
-                    <span v-if="quote.author">{{ quote.author }}</span>
-                    <span v-if="quote.source && quote.source">·</span>
-                    <span v-if="quote.source">《{{ quote.source }}》</span>
+                    <span v-if="quote?.author">{{ quote?.author }}</span>
+                    <span v-if="quote?.source && quote?.source">·</span>
+                    <span v-if="quote?.source">《{{ quote?.source }}》</span>
                 </div>
             </div>
 
-            <!-- 4. 简介/评论标签栏（优化：顶部偏移适配固定返回栏） -->
+            <!-- 简介/评论标签栏（保持不变） -->
             <div class="border-b border-gray-200 sticky top-16 sm:top-20 bg-white z-20">
                 <div class="w-full sm:max-w-5xl sm:mx-auto flex">
                     <button
@@ -97,9 +135,9 @@
                 </div>
             </div>
 
-            <!-- 5. 标签内容区 -->
+            <!-- 标签内容区（保持不变） -->
             <div class="py-4 sm:py-6">
-                <!-- 5.1 简介区 -->
+                <!-- 简介区 -->
                 <div v-show="activeTab === 'intro'">
                     <div class="mb-6 sm:mb-8">
                         <h4 class="text-xs sm:text-sm font-medium text-gray-500 mb-2 sm:mb-3">相关标签</h4>
@@ -116,7 +154,6 @@
                     </div>
 
                     <div>
-                        <!-- AI解读标题 + 展开/收起按钮（蓝色字体） -->
                         <h4 class="flex items-center text-xs sm:text-sm font-medium text-gray-500 mb-2 sm:mb-3">
                             AI解读
                             <button
@@ -128,7 +165,6 @@
                             </button>
                         </h4>
 
-                        <!-- AI解读内容区（仅展开时显示） -->
                         <div v-if="isAiExpanded" class="bg-gray-50 rounded-lg p-3 sm:p-4 lg:p-6">
                             <div v-if="aiLoading" class="flex flex-col items-center justify-center py-6 sm:py-8">
                                 <div class="w-6 sm:w-8 h-6 sm:h-8 border-4 border-gray-200 border-t-blue-500 rounded-full animate-spin mb-2 sm:mb-3"></div>
@@ -146,7 +182,6 @@
                             </div>
                             <div v-else class="text-xs sm:text-sm text-gray-700 markdown-content" :key="renderKey">
                                 <div v-html="renderedMarkdown"></div>
-                                <!-- 解读内容底部：收起按钮（蓝色字体） -->
                                 <button
                                     @click="toggleAiExpand"
                                     class="mt-3 inline-block text-blue-600 hover:underline transition-colors"
@@ -158,9 +193,8 @@
                     </div>
                 </div>
 
-                <!-- 5.2 评论区（核心修改：移除独立回复框，复用底部编辑模式） -->
+                <!-- 评论区 -->
                 <div v-show="activeTab === 'comments'">
-                    <!-- 评论列表（空状态/有数据状态） -->
                     <div v-if="comments.length > 0" class="space-y-4 sm:space-y-6 mb-6 sm:mb-8">
                         <div
                             class="border-b border-gray-100 pb-4 sm:pb-6"
@@ -195,7 +229,6 @@
                                     <i v-else class="iconfont icon-icon fill-red"></i>
                                     <span>{{ comment.likeCount || 0 }}</span>
                                 </button>
-                                <!-- 修改：点击回复触发底部编辑模式，传递回复上下文 -->
                                 <button
                                     class="flex items-center gap-1.5 text-gray-500 hover:text-blue-600 transition-colors"
                                     @click.stop="enterReplyEditMode(comment)"
@@ -205,9 +238,6 @@
                                 </button>
                             </div>
 
-                            <!-- 移除：原独立回复输入框 -->
-
-                            <!-- 回复列表 -->
                             <div class="mt-3 sm:mt-4 ml-1 sm:ml-2 space-y-2 sm:space-y-3 pl-4 sm:pl-6 border-l-2 border-gray-50" v-if="comment.replyList && comment.replyList.length > 0">
                                 <div
                                     class="bg-gray-50 p-2 sm:p-3 rounded-md"
@@ -241,7 +271,6 @@
                                                     <i v-else class="iconfont icon-icon fill-red"></i>
                                                     <span>{{ reply.likeCount || 0 }}</span>
                                                 </button>
-                                                <!-- 修改：二级回复也触发底部编辑模式 -->
                                                 <button
                                                     class="flex items-center gap-1 text-gray-500 hover:text-blue-600 transition-colors"
                                                     @click.stop="enterReplyEditMode(comment, reply)"
@@ -265,7 +294,6 @@
                             </div>
                         </div>
 
-                        <!-- 加载更多评论 -->
                         <div v-if="hasMoreComments" class="text-center py-3 sm:py-4">
                             <button
                                 class="px-5 sm:px-6 py-1.5 sm:py-2 border border-gray-200 text-gray-700 rounded-md hover:bg-gray-50 transition-colors text-xs sm:text-sm"
@@ -277,7 +305,6 @@
                         </div>
                     </div>
 
-                    <!-- 评论空状态 -->
                     <div v-else class="py-12 sm:py-16 flex flex-col items-center justify-center text-gray-500">
                         <i class="iconfont icon-kongshuju text-3xl sm:text-4xl mb-3 sm:mb-4 text-gray-200"></i>
                         <p class="text-xs sm:text-sm mb-2">暂无评论，快来抢沙发吧～</p>
@@ -287,15 +314,13 @@
             </div>
         </div>
 
-        <!-- 6. 底部交互区（核心优化：非编辑模式改用fixed定位，确保始终固定底部） -->
-        <!-- 非编辑模式：评论框 + 点赞/收藏/评论/分享图标 -->
+        <!-- 底部交互区（保持不变） -->
         <div
             v-if="!isCommentEditing"
             class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40 px-4 py-2 sm:px-6 sm:py-3 w-full"
             @click.stop
         >
             <div class="w-full flex items-center gap-3 sm:gap-4">
-                <!-- 左侧：评论输入框（点击触发编辑模式） -->
                 <div class="relative flex-1">
                 <textarea
                     v-model="newComment"
@@ -306,36 +331,32 @@
                 ></textarea>
                 </div>
 
-                <!-- 中间：功能图标组（优化：平均分配宽度，统一点击区域） -->
                 <div class="flex items-center justify-center gap-1 sm:gap-2" style="width: 180px; max-width: 220px;">
-                    <!-- 点赞按钮：平均分配宽度，统一尺寸 -->
                     <button
                         class="flex-1 flex flex-col items-center gap-0.5 py-1 px-1 text-center"
-                        :class="{ 'text-red-500': quote.isLiked }"
+                        :class="{ 'text-red-500': quote?.isLiked }"
                         @click.stop="toggleLike"
                         title="点赞"
                     >
-                        <i v-if="!quote.isLiked" class="iconfont icon-icon text-[22px]"></i>
+                        <i v-if="!quote?.isLiked" class="iconfont icon-icon text-[22px]"></i>
                         <i v-else class="iconfont icon-icon text-[22px] fill-red"></i>
-                        <span class="text-[12px]" v-if="quote.likeCount && quote.likeCount > 0">{{ quote.likeCount }}</span>
+                        <span class="text-[12px]" v-if="quote?.likeCount && quote?.likeCount > 0">{{ quote?.likeCount }}</span>
                         <span class="text-[12px]" v-else>点赞</span>
                     </button>
 
-                    <!-- 收藏按钮：平均分配宽度，统一尺寸 -->
                     <button
                         class="flex-1 flex flex-col items-center gap-0.5 py-1 px-1 text-center"
-                        :class="{ 'text-amber-500': quote.isFavorited }"
+                        :class="{ 'text-amber-500': quote?.isFavorited }"
                         @click.stop.prevent="handleFavoriteClick"
                         title="收藏"
                     >
-                        <i v-if="!quote.isFavorited" class="iconfont icon-shoucang text-[22px]"></i>
+                        <i v-if="!quote?.isFavorited" class="iconfont icon-shoucang text-[22px]"></i>
                         <i v-else class="iconfont icon-shoucang1 text-[22px]"></i>
-                        <span class="text-[12px]" v-if="!folderLoading && quote.favoriteCount && quote.favoriteCount > 0">{{ quote.favoriteCount }}</span>
+                        <span class="text-[12px]" v-if="!folderLoading && quote?.favoriteCount && quote?.favoriteCount > 0">{{ quote?.favoriteCount }}</span>
                         <span class="text-[12px]" v-else-if="!folderLoading">收藏</span>
                         <i v-else class="iconfont icon-jiazai animate-spin text-[12px]"></i>
                     </button>
 
-                    <!-- 评论按钮：平均分配宽度，统一尺寸 -->
                     <button
                         class="flex-1 flex flex-col items-center gap-0.5 py-1 px-1 text-center"
                         @click.stop="switchToComments; enterCommentEditMode(false)"
@@ -346,7 +367,6 @@
                         <span class="text-[12px]" v-else>评论</span>
                     </button>
 
-                    <!-- 分享按钮：平均分配宽度，统一尺寸 -->
                     <button
                         class="flex-1 flex flex-col items-center gap-0.5 py-1 px-1 text-center"
                         @click.stop="showShareModal = true"
@@ -359,14 +379,12 @@
             </div>
         </div>
 
-        <!-- 编辑模式：核心修改 - 强化fixed定位，确保全屏宽度 -->
         <div
             v-else
             class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50 shadow-lg w-full"
             ref="commentEditContainer"
             @click.stop
         >
-            <!-- 1. 输入标题栏（显示回复上下文） -->
             <div class="px-4 py-2 border-b border-gray-100 bg-gray-50 flex items-center justify-between">
                 <span class="text-sm text-gray-600">
                     {{ isReplyMode ? `回复 @${replyToUser.nickname || '用户'}:` : '发表评论' }}
@@ -379,9 +397,7 @@
                 </button>
             </div>
 
-            <!-- 2. 评论/回复输入与发布区 -->
             <div class="px-4 py-3 sm:px-6 flex items-center gap-3">
-                <!-- 左侧：通用输入框（支持多行与表情） -->
                 <textarea
                     v-model="newComment"
                     :placeholder="isReplyMode ? `请输入对 @${replyToUser.nickname || '用户'} 的回复...` : '分享你的看法吧～'"
@@ -391,7 +407,6 @@
                     ref="commentInput"
                 ></textarea>
 
-                <!-- 右侧：发布按钮（根据模式显示不同文本） -->
                 <button
                     class="w-16 sm:w-20 h-10 sm:h-12 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors font-medium text-sm flex items-center justify-center"
                     :disabled="submittingComment || !(newComment?.trim())"
@@ -401,7 +416,6 @@
                 </button>
             </div>
 
-            <!-- 3. 表情选择器（通用复用） -->
             <div class="px-4 py-2 border-t border-gray-100 bg-gray-50 overflow-x-auto">
                 <div class="flex gap-2 sm:gap-3 pb-1 min-w-max">
                     <button
@@ -417,7 +431,6 @@
             </div>
         </div>
 
-        <!-- 原有功能组件保留 -->
         <FavoritePanel
             v-show="showFavoritePanel"
             :favoriteFolders="favoriteFolders"
@@ -463,36 +476,36 @@ const isMobile = ref(false)
 const route = useRoute()
 const router = useRouter()
 const store = useStore()
-const defaultAvatar = '/images/default-avatar.jpg' // 仿B站默认头像
-// 新增：评论编辑模式状态（核心优化点）
+const defaultAvatar = '/images/default-avatar.jpg'
 const isCommentEditing = ref(false)
-// 新增：回复模式状态管理（核心新增）
-const isReplyMode = ref(false) // 是否为回复模式
-const replyToCommentId = ref(null) // 目标评论ID
-const replyToUser = ref({}) // 被回复用户信息（nickname, userId）
-// 新增：编辑模式容器引用（用于判断点击区域）
+const isReplyMode = ref(false)
+const replyToCommentId = ref(null)
+const replyToUser = ref({})
 const commentEditContainer = ref(null)
-// 新增：评论输入框引用（用于光标操作）
 const commentInput = ref(null)
-// 新增：常用表情列表
 const emojiList = ref([
     '😂', '👍', '❤️', '✨', '🎉', '😊', '👏', '💯', '🔥', '🌟',
     '😎', '🤔', '🤩', '🥰', '😘', '😉', '🙏', '💪', '加油', '666'
 ])
 
+// 滚动相关新增状态（核心）
+const userInfoRef = ref(null) // 引用用户信息区DOM
+const isUserInfoScrolled = ref(false) // 是否滚动超出用户信息区
+const userInfoBottom = ref(0) // 用户信息区底部距离文档顶部的距离
+
 // 引文核心数据
 const quote = ref(null)
-const activeTab = ref('intro') // 标签页：intro-简介，comments-评论
+const activeTab = ref('intro')
 const showShareModal = ref(false)
 
-// AI解读相关（仿B站简介拓展）
+// AI解读相关
 const isAiExpanded = ref(false)
 const aiLoading = ref(false)
 const aiError = ref(false)
 const aiContent = ref('')
 const renderKey = ref(0)
 
-// 评论相关（仿B站评论区逻辑）
+// 评论相关
 const comments = ref([])
 const newComment = ref('')
 const submittingComment = ref(false)
@@ -502,25 +515,40 @@ const commentPage = ref(1)
 const commentPageSize = ref(10)
 const loadingMoreComments = ref(false)
 
-// 回复相关（保留原有逻辑，适配新触发方式）
+// 回复相关
 const replyContent = ref({})
 const submittingReply = ref({})
 const loadingMoreReplies = ref({})
 
-// 收藏相关（保留原有逻辑，组件不重构）
+// 收藏相关
 const showFavoritePanel = ref(false)
 const favoriteFolders = ref([])
 const selectedQuote = ref(null)
 const folderLoading = ref(false)
 
-// 删除相关（仿B站删除确认）
+// 删除相关
 const showDeleteConfirm = ref(false)
 const deleteDialogTitle = ref('')
 const deleteDialogContent = ref('')
 const deleteTarget = ref({ type: '', commentId: null, replyId: null })
-// 关注状态（补充原有缺失的following状态）
 const following = ref(false)
 const followLoading = ref({})
+
+// ---------------------- 滚动监听核心方法（新增） ----------------------
+const handleScroll = () => {
+    if (!userInfoRef.value || !quote.value) return
+
+    // 计算用户信息区底部位置（距离文档顶部）
+    const { offsetTop, offsetHeight } = userInfoRef.value
+    userInfoBottom.value = offsetTop + offsetHeight
+
+    // 当前滚动距离（窗口顶部距离文档顶部）
+    const scrollTop = window.scrollY
+
+    // 滚动超出用户信息区底部时，更新状态
+    isUserInfoScrolled.value = scrollTop > userInfoBottom.value
+}
+
 // 关注/取消关注
 const toggleFollow = async (quote) => {
     if (!store.state.user) {
@@ -554,10 +582,8 @@ const toggleFollow = async (quote) => {
     }
 }
 
-// ---------------------- 新增：评论/回复编辑模式核心方法 ----------------------
-// 进入评论/回复编辑模式（isReply=false为评论，true为回复）
+// 评论/回复编辑模式核心方法
 const enterCommentEditMode = async (isReply = false, comment = null, reply = null) => {
-    // 未登录拦截
     if (!store.state.user) {
         showToast('请先登录')
         return router.push('/login')
@@ -565,59 +591,46 @@ const enterCommentEditMode = async (isReply = false, comment = null, reply = nul
 
     isCommentEditing.value = true
     isReplyMode.value = isReply
-    newComment.value = '' // 清空原有内容
+    newComment.value = ''
 
-    // 回复模式：设置回复上下文
     if (isReply && comment) {
         replyToCommentId.value = comment.commentId
-        // 区分一级回复（回复评论）和二级回复（回复回复）
         if (reply) {
-            // 二级回复：@被回复的回复用户
             replyToUser.value = {
                 nickname: reply.user.nickname,
                 userId: reply.userId
             }
-            // newComment.value = `@${reply.user.nickname || '用户'}：`
         } else {
-            // 一级回复：@评论作者
             replyToUser.value = {
                 nickname: comment.user.nickname,
                 userId: comment.userId
             }
-            // newComment.value = `@${comment.user.nickname || '用户'}：`
         }
     }
 
-    // 自动聚焦输入框并定位光标
     await nextTick()
     if (commentInput.value) {
         commentInput.value.focus()
-        // 回复模式下光标定位到@用户后
         if (isReply) {
             const len = newComment.value.length
             commentInput.value.setSelectionRange(len, len)
         }
     }
 
-    // 自动切换到评论标签页（无需滚动，编辑区已固定底部）
     activeTab.value = 'comments'
 }
 
-// 进入回复编辑模式（快捷方法，供回复按钮调用）
 const enterReplyEditMode = (comment, reply = null) => {
     enterCommentEditMode(true, comment, reply)
 }
 
-// 退出编辑模式（清空回复状态）
 const exitEditMode = () => {
     isCommentEditing.value = false
     isReplyMode.value = false
     replyToCommentId.value = null
     replyToUser.value = {}
-    // 保留评论内容（用户可能再次编辑）
 }
 
-// 提交评论或回复（通用方法，根据模式调用对应接口）
 const submitCommentOrReply = async () => {
     const content = newComment.value.trim()
     if (!content) {
@@ -628,7 +641,6 @@ const submitCommentOrReply = async () => {
     submittingComment.value = true
     try {
         if (isReplyMode.value && replyToCommentId.value) {
-            // 回复模式：调用原有回复接口（保留原有逻辑）
             await submitReply(
                 replyToCommentId.value,
                 quote.value.id,
@@ -636,14 +648,11 @@ const submitCommentOrReply = async () => {
                 content
             )
         } else {
-            // 评论模式：调用原有评论接口（保留原有逻辑）
             await submitComment()
         }
 
-        // 提交成功后重置状态
         newComment.value = ''
         exitEditMode()
-        // 刷新评论列表（原有逻辑）
         await fetchComments(true)
         showToast(isReplyMode.value ? '回复成功' : '评论发布成功')
     } catch (error) {
@@ -654,65 +663,52 @@ const submitCommentOrReply = async () => {
     }
 }
 
-// 插入表情到评论框（光标位置）
 const insertEmoji = (emoji) => {
     if (!commentInput.value) return
     const input = commentInput.value
     const start = input.selectionStart
     const end = input.selectionEnd
-    // 在光标位置插入表情
     newComment.value = newComment.value.substring(0, start) + emoji + newComment.value.substring(end)
-    // 重新定位光标
     nextTick(() => {
         input.setSelectionRange(start + emoji.length, start + emoji.length)
         input.focus()
     })
 }
 
-// 点击空白处退出编辑模式
 const handleOutsideClick = (e) => {
     if (isCommentEditing.value && commentEditContainer.value && !commentEditContainer.value.contains(e.target)) {
         exitEditMode()
     }
 }
 
-// ---------------------- 原有方法保留（仅适配新调用方式） ----------------------
-// AI解读展开/收起切换方法
+// 原有方法保留
 const toggleAiExpand = () => {
     if (!isAiExpanded.value) {
-        // 展开时调用AI解读接口
         fetchAIAnalysis()
     }
-    // 切换展开/收起状态
     isAiExpanded.value = !isAiExpanded.value
 }
 
-// 屏幕尺寸检测（适配移动端）
 const checkScreenSize = () => {
     isMobile.value = window.innerWidth < 768
 }
 
-// 判断是否为引文作者
 const isAuthor = computed(() => {
     return store.state.user && quote.value && store.state.user.id === quote.value.createdId
 })
 
-// 返回上一层（仿B站返回逻辑，不固定跳转）
 const goBack = () => {
     router.back()
 }
 
-// 切换到评论标签
 const switchToComments = () => {
     activeTab.value = 'comments'
-    // 滚动到评论区（仿B站平滑滚动）
     setTimeout(() => {
         const commentSection = document.querySelector('.border-b.border-gray-200.sticky')
         if (commentSection) commentSection.scrollIntoView({ behavior: 'smooth' })
     }, 100)
 }
 
-// 格式化时间（仿B站时间格式）
 const formatDateTime = (dateString) => {
     if (!dateString) return ''
     const options = {
@@ -726,7 +722,6 @@ const formatDateTime = (dateString) => {
     return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
 }
 
-// 获取引文详情
 const fetchQuoteDetail = async () => {
     try {
         const response = await axios.get(`/quote/detail/${route.params.id}`)
@@ -735,14 +730,16 @@ const fetchQuoteDetail = async () => {
                 ...response.data.data,
                 tags: Array.isArray(response.data.data.tags) ? response.data.data.tags : []
             }
-            // 登录状态下加载互动数据
+            console.log("11",quote.value.userInfo)
             if (store.state.user) {
                 await Promise.all([
                     fetchFavoriteStatus(),
                     fetchLikeStatus(),
                     fetchFavoriteCountsForQuote(),
-                    fetchComments(true)
+                    fetchComments(true),
                 ])
+                // 数据加载完成后初始化滚动状态
+                await nextTick(handleScroll)
             }
         } else {
             showToast('加载引文详情失败')
@@ -753,33 +750,13 @@ const fetchQuoteDetail = async () => {
     }
 }
 
-// 补充：获取关注状态
-const fetchFollowStatus = async () => {
-    if (!quote.value || !store.state.user) return
-    try {
-        const response = await axios.get('/follow/status', {
-            params: {
-                userId: store.state.user.id,
-                targetId: quote.value.createdId
-            }
-        })
-        if (response.data.code === 200) {
-            following.value = response.data.data.isFollowed
-            quote.value.isFollowed = response.data.data.isFollowed
-        }
-    } catch (error) {
-        console.error('获取关注状态失败:', error)
-    }
-}
 
-// 获取AI解读（仿B站简介拓展内容）
 const fetchAIAnalysis = async () => {
     if (!quote.value) return
     aiLoading.value = true
     aiError.value = false
     aiContent.value = ''
 
-    // 检测是否为诗歌标签（ID=31）
     const isPoetry = quote.value.tags?.some(tag => tag.id === 31) ? 'true' : 'false'
 
     try {
@@ -794,7 +771,7 @@ const fetchAIAnalysis = async () => {
 
         if (response.data?.data) {
             aiContent.value = response.data.data
-            renderKey.value += 1 // 强制重新渲染
+            renderKey.value += 1
         } else {
             aiError.value = true
             showToast(response.data?.message || '获取AI解读失败')
@@ -808,14 +785,11 @@ const fetchAIAnalysis = async () => {
     }
 }
 
-// 渲染Markdown（防XSS处理）
 const renderedMarkdown = computed(() => {
     if (!aiContent.value) return ''
     try {
-        // 提取代码块中的Markdown内容
         const codeBlockMatch = aiContent.value.match(/```markdown([\s\S]*?)```/i)
         const markdownContent = codeBlockMatch?.[1]?.trim() || aiContent.value
-        // 解码HTML实体并净化
         const decodedContent = decodeHtmlEntities(markdownContent)
         const rawHtml = marked.parse(decodedContent)
         return DOMPurify.sanitize(rawHtml)
@@ -825,7 +799,6 @@ const renderedMarkdown = computed(() => {
     }
 })
 
-// HTML实体解码
 const decodeHtmlEntities = (text) => {
     const entities = {
         '&quot;': '"',
@@ -838,7 +811,6 @@ const decodeHtmlEntities = (text) => {
     return text.replace(/&(?:quot|amp|lt|gt|nbsp|#39);/g, match => entities[match] || match)
 }
 
-// 评论相关方法（保留原有逻辑）
 const fetchComments = async (reset = false) => {
     if (!quote.value) return
     if (reset) {
@@ -862,14 +834,12 @@ const fetchComments = async (reset = false) => {
             const records = data.records || []
             totalCommentCount.value = data.total || 0
 
-            // 初始化回复状态（保留原有逻辑）
             records.forEach(comment => {
                 if (!replyContent.value[comment.commentId]) replyContent.value[comment.commentId] = ''
                 if (!submittingReply.value[comment.commentId]) submittingReply.value[comment.commentId] = false
                 if (!loadingMoreReplies.value[comment.commentId]) loadingMoreReplies.value[comment.commentId] = false
             })
 
-            // 判断是否有更多评论
             hasMoreComments.value = data.total > commentPage.value * commentPageSize.value
             comments.value.push(...records)
         } else {
@@ -881,7 +851,6 @@ const fetchComments = async (reset = false) => {
     }
 }
 
-// 提交评论（保留原有逻辑，供通用提交方法调用）
 const submitComment = async () => {
     const content = newComment.value.trim()
     if (!content) return false
@@ -909,9 +878,7 @@ const loadMoreComments = async () => {
     loadingMoreComments.value = false
 }
 
-// 回复相关方法（保留原有核心逻辑，适配新调用方式）
 const submitReply = async (commentId, postId, repliedUserId, content) => {
-    // 兼容原有参数格式（保留原有逻辑）
     const replyContentVal = content || replyContent.value[commentId]?.trim()
     if (!replyContentVal) return
 
@@ -928,7 +895,6 @@ const submitReply = async (commentId, postId, repliedUserId, content) => {
             throw new Error(response.data.message || '回复失败')
         }
 
-        // 清空原有回复内容存储（兼容历史逻辑）
         if (replyContent.value[commentId]) {
             replyContent.value[commentId] = ''
         }
@@ -971,7 +937,6 @@ const loadMoreReplies = async (commentId) => {
     }
 }
 
-// 点赞相关方法
 const toggleCommentLike = async (commentId) => {
     if (!store.state.user) {
         showToast('请先登录')
@@ -982,7 +947,6 @@ const toggleCommentLike = async (commentId) => {
     if (!comment) return
 
     const wasLiked = comment.like
-    // 先更新UI
     comment.like = !wasLiked
     comment.likeCount = wasLiked
         ? Math.max(0, (comment.likeCount || 0) - 1)
@@ -992,7 +956,6 @@ const toggleCommentLike = async (commentId) => {
         const response = await axios.post(`/comment/${commentId}/like`)
         if (response.data.code !== 200) throw new Error()
     } catch (error) {
-        // 回滚UI
         comment.like = wasLiked
         comment.likeCount = wasLiked
             ? (comment.likeCount || 0) + 1
@@ -1007,7 +970,6 @@ const toggleReplyLike = async (replyId) => {
         return router.push('/login')
     }
 
-    // 查找目标回复
     let targetReply = null
     for (const comment of comments.value) {
         targetReply = comment.replyList?.find(r => r.replyId === replyId)
@@ -1016,7 +978,6 @@ const toggleReplyLike = async (replyId) => {
     if (!targetReply) return
 
     const wasLiked = targetReply.liked
-    // 先更新UI
     targetReply.liked = !wasLiked
     targetReply.likeCount = wasLiked
         ? Math.max(0, (targetReply.likeCount || 0) - 1)
@@ -1026,7 +987,6 @@ const toggleReplyLike = async (replyId) => {
         const response = await axios.post(`/comment/${replyId}/like`)
         if (response.data.code !== 200) throw new Error()
     } catch (error) {
-        // 回滚UI
         targetReply.liked = wasLiked
         targetReply.likeCount = wasLiked
             ? (targetReply.likeCount || 0) + 1
@@ -1043,7 +1003,6 @@ const toggleLike = async () => {
     if (!quote.value) return
 
     const wasLiked = quote.value.isLiked
-    // 先更新UI
     quote.value.isLiked = !wasLiked
     quote.value.likeCount = wasLiked
         ? Math.max(0, (quote.value.likeCount || 0) - 1)
@@ -1053,15 +1012,14 @@ const toggleLike = async () => {
         const response = await axios.post('/like/toggle', {
             userId: quote.value.createdId,
             operatorUserId: store.state.user.id,
-            entityType: 0, // 0表示文案
+            entityType: 0,
             entityId: String(quote.value.id),
             content: quote.value.content
         })
 
         if (response.data.code !== 200) throw new Error()
-        quote.value.likeCount = response.data.data.currentCount // 同步最新计数
+        quote.value.likeCount = response.data.data.currentCount
     } catch (error) {
-        // 回滚UI
         quote.value.isLiked = wasLiked
         quote.value.likeCount = wasLiked
             ? (quote.value.likeCount || 0) + 1
@@ -1070,7 +1028,6 @@ const toggleLike = async () => {
     }
 }
 
-// 收藏相关方法（保留原有逻辑）
 const fetchFavoriteStatus = async () => {
     try {
         const response = await axios.post('/favorite/status', [quote.value.id], {
@@ -1117,11 +1074,9 @@ const handleFavoriteClick = async () => {
         return router.push('/login')
     }
     if (quote.value.isFavorited) {
-        // 取消收藏
         await removeFavorite()
         showToast('已取消收藏')
     } else {
-        // 显示收藏面板
         selectedQuote.value = quote.value
         showFavoritePanel.value = true
         await fetchFavoriteFolders()
@@ -1192,14 +1147,12 @@ const closeFavoritePanel = () => {
     selectedQuote.value = null
 }
 
-// 删除相关方法
 const confirmDelete = async () => {
     const { type, commentId, replyId } = deleteTarget.value
     if (!type || (!commentId && !replyId)) return
 
     try {
         if (type === 'comment') {
-            // 删除评论
             const response = await axios.post('/comment/delete', {
                 commentId,
                 userId: store.state.user.id
@@ -1210,7 +1163,6 @@ const confirmDelete = async () => {
                 showToast('评论删除成功')
             }
         } else if (type === 'reply') {
-            // 删除回复
             const response = await axios.post('/comment/reply/delete', {
                 replyId,
                 userId: store.state.user.id
@@ -1238,12 +1190,10 @@ const cancelDelete = () => {
     deleteTarget.value = { type: '', commentId: null, replyId: null }
 }
 
-// 查看相关标签引文
 const showRelatedByTag = (tagId) => {
     router.push({ path: '/quotes', query: { tagId } })
 }
 
-// 获取点赞状态
 const fetchLikeStatus = async () => {
     try {
         const response = await axios.post('/like/status', {
@@ -1264,21 +1214,25 @@ const fetchLikeStatus = async () => {
     }
 }
 
-// 生命周期
+// 生命周期（新增滚动监听）
 onMounted(() => {
     checkScreenSize()
     window.addEventListener('resize', checkScreenSize)
+    // 添加滚动和窗口大小变化监听（确保响应式适配）
+    window.addEventListener('scroll', handleScroll)
+    window.addEventListener('resize', handleScroll)
     fetchQuoteDetail()
 })
 
-// 清理监听
 onUnmounted(() => {
     window.removeEventListener('resize', checkScreenSize)
+    // 移除滚动监听，避免内存泄漏
+    window.removeEventListener('scroll', handleScroll)
+    window.removeEventListener('resize', handleScroll)
 })
 </script>
 
 <style scoped>
-/* 仿B站核心样式 */
 /* 基础动画 */
 .animate-spin {
     animation: spin 1s linear infinite;
@@ -1289,12 +1243,12 @@ onUnmounted(() => {
     to { transform: rotate(360deg); }
 }
 
-/* 图标填充色（点赞/收藏） */
+/* 图标填充色 */
 .fill-red {
-    fill: #ef4444; /* B站点赞红色 */
+    fill: #ef4444;
 }
 
-/* Markdown内容样式（仿B站简介） */
+/* Markdown内容样式 */
 .markdown-content {
     @apply prose prose-sm max-w-none;
 }
@@ -1329,17 +1283,17 @@ onUnmounted(() => {
     @apply text-blue-600 hover:underline;
 }
 
-/* 互动按钮hover效果（仿B站） */
+/* 互动按钮hover效果 */
 button:has(.iconfont) {
     @apply transition-colors duration-200;
 }
 
-/* 评论区嵌套样式（仿B站） */
+/* 评论区嵌套样式 */
 .border-l-2.border-gray-50 {
     @apply border-gray-200;
 }
 
-/* 空状态样式（仿B站） */
+/* 空状态样式 */
 .icon-kongshuju {
     @apply text-gray-200;
 }
@@ -1373,7 +1327,6 @@ button:has(.iconfont) {
         @apply text-xl;
     }
 
-    /* 移动端互动按钮 */
     .flex.justify-around > button {
         @apply px-2;
     }
@@ -1382,12 +1335,16 @@ button:has(.iconfont) {
         @apply text-xs;
     }
 
-    /* 移动端编辑模式调整 */
     .v-else .w-16 {
         @apply w-14;
     }
     .v-else .text-sm {
         @apply text-xs;
+    }
+
+    /* 移动端顶部迷你用户信息适配 */
+    .flex.items-center.gap-2.flex-1.max-w-md {
+        @apply gap-1;
     }
 }
 
@@ -1399,7 +1356,7 @@ button:has(.iconfont) {
     will-change: transform;
 }
 
-/* 防止固定区域被遮挡 */
+/* 层级控制 */
 .z-30 {
     z-index: 30 !important;
 }
@@ -1408,5 +1365,10 @@ button:has(.iconfont) {
 }
 .z-50 {
     z-index: 50 !important;
+}
+
+/* 顶部迷你用户信息过渡效果 */
+.flex.items-center.gap-2.flex-1.max-w-md {
+    @apply transition-all duration-300;
 }
 </style>
