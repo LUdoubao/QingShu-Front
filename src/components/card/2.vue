@@ -209,7 +209,7 @@ const quoteId = ref(null); // 存储引文ID
 const shareMode = ref(''); // 分享模式：1-公开，2-密码，3-指定用户
 
 // 文案数据
-const bgImage = ref('https://doubao-1017.oss-cn-beijing.aliyuncs.com/avatars/1/c08e0187-2ab8-4662-bc8e-e0a3111e98d7.png');
+const bgImage = ref('http://82.157.246.233/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O');
 const poet = ref(''); // 文案作者
 const poetSplit = ref('·');
 const poemTitle = ref(''); // 文案作品
@@ -217,7 +217,7 @@ const poemContent = ref(''); // 文案内容
 
 // 分享人信息
 const shareUserName = ref(''); // 分享人
-const shareUserAvatar = ref('https://doubao-1017.oss-cn-beijing.aliyuncs.com/avatars/1/c08e0187-2ab8-4662-bc8e-e0a3111e98d7.png'); // 分享人头像
+const shareUserAvatar = ref('http://82.157.246.233/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O'); // 分享人头像
 const shareTime = ref(''); // 分享时间
 
 const formattedPoemContent = computed(() => {

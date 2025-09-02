@@ -144,7 +144,7 @@ const quoteId = ref(null); // 存储引文ID
 const shareMode = ref(''); // 分享模式：1-公开，2-密码，3-指定用户
 
 // 诗句数据
-const bgImage = ref('https://doubao-1017.oss-cn-beijing.aliyuncs.com/avatars/1/c08e0187-2ab8-4662-bc8e-e0a3111e98d7.png');
+const bgImage = ref('http://82.157.246.233/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O');
 const poet = ref('');
 const poetSplit = ref('·');
 const poemTitle = ref('');
