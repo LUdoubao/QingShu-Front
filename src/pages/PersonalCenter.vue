@@ -1,600 +1,427 @@
 <template>
     <div class="min-h-screen bg-gray-50 flex flex-col">
-        <!-- 顶部导航栏 -->
-        <NavBar />
+        <!-- 1. 顶部背景图容器（包含背景图、设置按钮、头像、用户基础信息） -->
+        <div
+            ref="bgContainer"
+            class="relative w-full overflow-hidden transition-all duration-300 ease-in-out z-0"
+            :style="{ height: bgHeight + 'px' }"
+        >
+            <!-- 返回按钮 -->
+            <button
+                class="absolute top-4 left-4 z-20 w-8 h-8 rounded-full bg-black/20 flex items-center justify-center text-white backdrop-blur-sm hover:bg-black/30 transition-colors"
 
-        <!-- 个人资料头部 -->
-        <div class="bg-white border-b border-gray-100 mt-16">
-            <div class="max-w-6xl mx-auto px-4 py-6">
-                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                    <!-- 头像和基本信息 -->
-                    <div class="flex items-center gap-6">
-                        <div class="avatar-container relative w-24 h-24 md:w-32 md:h-32">
-                            <img :src="avatarUrl" :alt="displayName" class="w-full h-full rounded-full object-cover border-4 border-white shadow-sm">
-                            <!-- 只有自己可以看到编辑头像按钮 -->
-                            <button
-                                v-if="isCurrentUser"
-                                class="edit-avatar absolute bottom-0 right-0 w-8 h-8 md:w-10 md:h-10 rounded-full bg-amber-500 text-white flex items-center justify-center cursor-pointer shadow-md hover:bg-amber-600 transition-colors"
-                                @click="openAvatarModal"
-                            >
-                                <i class="iconfont icon-icon_camera text-sm"></i>
-                            </button>
-                        </div>
+                @click="goBack"
+                title="返回"
+            >
+                <i class="iconfont icon-fanhui text-[30px]"></i>
+            </button>
+            <!-- 背景图（默认图+用户自定义） -->
+            <img
+                :src="user.bgUrl || 'http://82.157.246.233/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O'"
+                alt="用户背景图"
+                class="w-full h-full object-cover"
+            >
+            <!-- 顶部设置按钮 -->
+            <button
+                class="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-black/20 flex items-center justify-center text-white backdrop-blur-sm hover:bg-black/30 transition-colors"
+                @click="navigateToSettings"
+            >
+                <i class="iconfont icon-shezhi text-lg"></i>
+            </button>
 
-                        <div class="profile-basic">
-                            <h1 class="text-2xl md:text-3xl font-bold text-gray-900">{{ displayName }}</h1>
-                            <p class="text-gray-500 mt-1">{{ user.signature || '暂无个性签名' }}</p>
+            <!-- 用户头像（重叠在背景图下方，细白边框） -->
+            <div
+                ref="avatarContainer"
+                class="absolute left-4 z-20 transition-all duration-300 ease-in-out"
+                :style="{ top: avatarTop + 'px' }"
+            >
+                <img
+                    :src="avatarUrl"
+                    :alt="displayName"
+                    class="w-20 h-20 md:w-24 md:h-24 rounded-full object-cover border-2 border-white shadow-md"
+                >
+                <!-- 自己可见的更换头像按钮 -->
+                <button
+                    v-if="isCurrentUser"
+                    class="absolute bottom-0 right-0 w-6 h-6 md:w-8 md:h-8 rounded-full bg-black/50 text-white flex items-center justify-center cursor-pointer hover:bg-black/70 transition-colors"
+                    @click="openAvatarModal"
+                >
+                    <i class="iconfont icon-icon_camera text-xs"></i>
+                </button>
+            </div>
 
-                            <!-- 他人主页显示关注按钮 -->
-                            <button
-                                v-if="!isCurrentUser && store.state.user"
-                                class="mt-3 text-sm px-4 py-2 rounded-full transition-all text-white font-medium"
-                                :class="isFollowing
-                  ? 'bg-gray-400 hover:bg-gray-500'
-                  : 'bg-amber-500 hover:bg-amber-600'"
-                                @click="toggleFollow"
-                                :disabled="followLoading"
-                            >
-                <span v-if="followLoading">
-                  <i class="iconfont icon-jiazai animate-spin mr-1"></i>处理中
-                </span>
-                                <span v-else>{{ isFollowing ? '已关注' : '关注' }}</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 数据统计卡片 -->
-                    <div class="grid grid-cols-3 gap-4 w-full md:w-auto text-center">
-                        <div class="stats-item">
-                            <div class="stats-value text-xl md:text-2xl font-bold text-gray-900 cursor-pointer hover:text-amber-500 transition-colors" @click="activeTab = 'works'">
-                                {{ workCount }}
-                            </div>
-                            <div class="stats-label text-gray-500 text-sm mt-1">作品</div>
-                        </div>
-                        <div class="stats-item">
-                            <div class="stats-value text-xl md:text-2xl font-bold text-gray-900 cursor-pointer hover:text-amber-500 transition-colors" @click="activeTab = 'following'">
-                                {{ followingCount }}
-                            </div>
-                            <div class="stats-label text-gray-500 text-sm mt-1">关注</div>
-                        </div>
-                        <div class="stats-item">
-                            <div class="stats-value text-xl md:text-2xl font-bold text-gray-900 cursor-pointer hover:text-amber-500 transition-colors" @click="activeTab = 'followers'">
-                                {{ followerCount }}
-                            </div>
-                            <div class="stats-label text-gray-500 text-sm mt-1">粉丝</div>
-                        </div>
-                    </div>
-                </div>
+            <!-- 用户基础信息（昵称+账号，重叠在背景图上） -->
+            <div
+                class="absolute left-28 md:left-32 z-20 transition-all duration-300 ease-in-out"
+                :style="{ top: avatarTop + 16 + 'px' }"
+            >
+                <!-- 昵称（白色） -->
+                <h1 class="text-xl md:text-2xl font-bold text-white mb-1">{{ displayName }}</h1>
+                <!-- 用户账号（灰色小字） -->
+                <p class="text-sm text-gray-200">@{{ user.username || 'unknown_user' }}</p>
             </div>
         </div>
 
-        <!-- 主要内容区 -->
-        <div class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
-            <!-- 标签页导航 - 根据是否为当前用户显示不同标签 -->
-            <div class="bg-white rounded-t-xl shadow-sm overflow-hidden">
-                <div class="flex border-b border-gray-100">
+        <!-- 2. 白色圆角主内容区（带阴影分层，向上重叠背景图） -->
+        <div class="relative flex-1 bg-white rounded-t-3xl shadow-md z-10 mt-[-60px] px-4 md:px-6 py-3">
+            <!-- 2.1 统计数据 + 编辑按钮（横向布局）- 减少底部间距 -->
+            <div class="flex flex-wrap items-center justify-between mb-4">
+                <!-- 左侧：作品/关注/粉丝统计 -->
+                <div class="flex gap-6 md:gap-10">
+                    <div
+                        class="flex flex-col items-center cursor-pointer"
+                        @click="handleStatClick('works')"
+                    >
+                        <span class="text-lg md:text-xl font-bold text-gray-900">{{ workCount }}</span>
+                        <span class="text-xs md:text-sm text-gray-500">作品</span>
+                    </div>
+                    <div
+                        class="flex flex-col items-center cursor-pointer"
+                        @click="handleStatClick('followers')"
+                    >
+                        <span class="text-lg md:text-xl font-bold text-gray-900">{{ followerCount }}</span>
+                        <span class="text-xs md:text-sm text-gray-500">粉丝</span>
+                    </div>
+                    <div
+                        class="flex flex-col items-center cursor-pointer"
+                        @click="handleStatClick('following')"
+                    >
+                        <span class="text-lg md:text-xl font-bold text-gray-900">{{ followingCount }}</span>
+                        <span class="text-xs md:text-sm text-gray-500">关注</span>
+                    </div>
+                </div>
+
+                <!-- 右侧：编辑资料/关注按钮 -->
+                <div class="flex gap-3 mt-4 md:mt-0">
+                    <!-- 自己主页：编辑资料 -->
                     <button
                         v-if="isCurrentUser"
-                        class="tab-button flex-1 py-4 px-6 text-center font-medium transition-colors"
-                        :class="activeTab === 'info' ? 'text-amber-500 border-b-2 border-amber-500' : 'text-gray-500 hover:text-gray-700'"
-                        @click="activeTab = 'info'"
+                        class="px-4 py-1.5 border border-gray-300 rounded-full text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
+                        @click="navigateToEditProfile"
                     >
-                        信息
+                        编辑资料
                     </button>
+                    <!-- 他人主页：关注按钮 -->
                     <button
-                        class="tab-button flex-1 py-4 px-6 text-center font-medium transition-colors"
-                        :class="activeTab === 'works' ? 'text-amber-500 border-b-2 border-amber-500' : 'text-gray-500 hover:text-gray-700'"
+                        v-else-if="!isCurrentUser && store.state.user"
+                        class="px-4 py-1.5 rounded-full text-sm font-medium transition-all"
+                        :class="isFollowing
+                            ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                            : 'bg-red-500 text-white hover:bg-red-600'"
+                        :disabled="followLoading"
+                        @click="toggleFollow"
+                    >
+                        <span v-if="followLoading">
+                            <i class="iconfont icon-jiazai animate-spin mr-1"></i>处理中
+                        </span>
+                        <span v-else>{{ isFollowing ? '已关注' : '关注' }}</span>
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- 2.2 个性签名区域 - 减少上下间距 -->
+            <div class="mb-4">
+                <p class="text-sm text-gray-700 max-w-2xl">{{ user.signature || '暂无个性签名' }}</p>
+            </div>
+
+            <!-- 2.3 多页签导航（作品/收藏/点赞） -->
+            <div class="sticky top-0 z-20 bg-white pb-2">
+                <div class="flex justify-around border-b border-gray-100">
+                    <button
+                        class="tab-button flex-1 py-3 text-center font-medium transition-colors"
+                        :class="activeTab === 'works' ? 'text-red-500 border-b-2 border-red-500' : 'text-gray-500'"
                         @click="activeTab = 'works'"
                     >
-                        作品
+                       作品
                     </button>
                     <button
-                        v-if="isCurrentUser"
-                        class="tab-button flex-1 py-4 px-6 text-center font-medium transition-colors"
-                        :class="activeTab === 'favorite' ? 'text-amber-500 border-b-2 border-amber-500' : 'text-gray-500 hover:text-gray-700'"
+                        class="tab-button flex-1 py-3 text-center font-medium transition-colors"
+                        :class="activeTab === 'favorite' ? 'text-red-500 border-b-2 border-red-500' : 'text-gray-500'"
                         @click="activeTab = 'favorite'"
                     >
                         收藏
                     </button>
                     <button
-                        class="tab-button flex-1 py-4 px-6 text-center font-medium transition-colors"
-                        :class="activeTab === 'following' ? 'text-amber-500 border-b-2 border-amber-500' : 'text-gray-500 hover:text-gray-700'"
-                        @click="activeTab = 'following'"
+                        class="tab-button flex-1 py-3 text-center font-medium transition-colors"
+                        :class="activeTab === 'liked' ? 'text-red-500 border-b-2 border-red-500' : 'text-gray-500'"
+                        @click="activeTab = 'liked'"
                     >
-                        关注
-                    </button>
-                    <button
-                        class="tab-button flex-1 py-4 px-6 text-center font-medium transition-colors"
-                        :class="activeTab === 'followers' ? 'text-amber-500 border-b-2 border-amber-500' : 'text-gray-500 hover:text-gray-700'"
-                        @click="activeTab = 'followers'"
-                    >
-                        粉丝
-                    </button>
-                    <!-- 只有自己能看到隐私设置标签 -->
-                    <button
-                        v-if="isCurrentUser"
-                        class="tab-button flex-1 py-4 px-6 text-center font-medium transition-colors"
-                        :class="activeTab === 'privacy' ? 'text-amber-500 border-b-2 border-amber-500' : 'text-gray-500 hover:text-gray-700'"
-                        @click="activeTab = 'privacy'"
-                    >
-                        隐私
+                        赞过
                     </button>
                 </div>
             </div>
 
-            <!-- 标签页内容 -->
-            <div class="bg-white rounded-b-xl shadow-sm p-6 mt-[-1px] min-h-[500px]">
+            <!-- 2.4 页签内容区 -->
+            <div class="pt-0">
                 <!-- 加载状态 -->
-                <div v-if="loading" class="flex flex-col items-center justify-center min-h-[400px]">
-                    <div class="w-12 h-12 border-4 border-gray-100 border-t-amber-500 rounded-full animate-spin mb-4"></div>
-                    <p class="text-gray-500">加载中，请稍候...</p>
+                <div v-if="loading" class="flex flex-col items-center justify-center min-h-[300px]">
+                    <div class="w-8 h-8 border-4 border-gray-200 border-t-red-500 rounded-full animate-spin mb-3"></div>
+                    <p class="text-sm text-gray-500">加载中...</p>
                 </div>
 
-                <!-- 内容区域 - 只有有权限才显示 -->
-                <div v-if="!loading">
-                    <!-- 个人信息标签页 -->
-                    <div v-if="activeTab === 'info' && isCurrentUser" >
-                        <!-- 加载状态 -->
-                        <div v-if="loading" class="flex flex-col items-center justify-center min-h-[400px]">
-                            <div class="w-12 h-12 border-4 border-gray-100 border-t-amber-500 rounded-full animate-spin mb-4"></div>
-                            <p class="text-gray-500">加载中，请稍候...</p>
-                        </div>
-
-                        <!-- 个人信息内容 -->
-                        <div v-else class="space-y-6">
-                            <!-- 基本信息卡片 -->
-                            <div class="bg-gray-50 rounded-xl p-6">
-                                <h2 class="text-xl font-semibold text-gray-900 mb-5">基本信息</h2>
-
-                                <div class="space-y-4">
-                                    <div class="info-row flex flex-col md:flex-row md:items-center py-4 border-b border-gray-100 last:border-0">
-                                        <span class="info-label text-gray-500 mb-2 md:mb-0 md:w-24">用户名</span>
-                                        <span class="info-value text-gray-900">{{ user.username }}</span>
-                                    </div>
-
-                                    <div class="info-row flex flex-col md:flex-row md:items-center py-4 border-b border-gray-100 last:border-0">
-                                        <span class="info-label text-gray-500 mb-2 md:mb-0 md:w-24">昵称</span>
-                                        <div class="editable-field flex-1 flex items-center gap-3">
-                                            <span v-if="!editingNickname" class="text-gray-900">{{ user.nickname || '未设置' }}</span>
-                                            <input
-                                                v-else
-                                                v-model="editedNickname"
-                                                type="text"
-                                                placeholder="输入新昵称"
-
-                                                class="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-amber-500"
-                                            >
-                                            <button
-                                                class="edit-btn bg-transparent border-none text-amber-500 cursor-pointer p-1.5 rounded hover:bg-amber-50 transition-colors"
-                                                @click="toggleEditNickname"
-                                            >
-                                                <i :class="['iconfont', editingNickname ? 'icon-icon-check' : 'icon-bianji']"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <div class="info-row flex flex-col md:flex-row md:items-center py-4 border-b border-gray-100 last:border-0">
-                                        <span class="info-label text-gray-500 mb-2 md:mb-0 md:w-24">角色</span>
-                                        <span class="info-value">
-                                        <span class="role-badge px-2.5 py-1 rounded text-xs font-medium"
-                                            :class="user.role.toLowerCase() === 'admin' ? 'bg-red-100 text-red-800' :
-                                                    user.role.toLowerCase() === 'editor' ? 'bg-green-100 text-green-800' :
-                                                    'bg-blue-100 text-blue-800'">
-                                        {{ formatRole(user.role) }}
-                                      </span>
-                                    </span>
-                                    </div>
-
-                                    <div class="info-row flex flex-col md:flex-row md:items-center py-4 border-b border-gray-100 last:border-0">
-                                        <span class="info-label text-gray-500 mb-2 md:mb-0 md:w-24">加入时间</span>
-                                        <span class="info-value text-gray-900">{{ formatDate(user.createdTime) }}</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- 联系信息卡片 -->
-                            <div class="bg-gray-50 rounded-xl p-6">
-                                <h2 class="text-xl font-semibold text-gray-900 mb-5">联系信息</h2>
-
-                                <div class="space-y-4">
-                                    <div class="info-row flex flex-col md:flex-row md:items-center py-4 border-b border-gray-100 last:border-0">
-                                        <span class="info-label text-gray-500 mb-2 md:mb-0 md:w-24">电子邮箱</span>
-                                        <div class="editable-field flex-1 flex items-center gap-3">
-                                            <span class="text-gray-900">{{ user.email }}</span>
-                                            <button class="edit-btn bg-transparent border-none text-amber-500 cursor-pointer p-1.5 rounded hover:bg-amber-50 transition-colors" @click="showEmailModal = true">
-                                                <i class="iconfont icon-bianji"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <div class="info-row flex flex-col md:flex-row md:items-start py-4 border-b border-gray-100 last:border-0">
-                                        <span class="info-label text-gray-500 mb-2 md:mb-0 md:w-24">个性签名</span>
-                                        <div class="editable-field flex-1 flex flex-col sm:flex-row gap-3">
-                                            <span v-if="!editingSignature" class="text-gray-900">{{ user.signature || '未设置' }}</span>
-                                            <textarea
-                                                v-else
-                                                v-model="editedSignature"
-                                                placeholder="输入个性签名"
-                                                rows="3"
-                                                class="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-amber-500"
-                                            ></textarea>
-                                            <button
-                                                class="edit-btn bg-transparent border-none text-amber-500 cursor-pointer p-1.5 rounded hover:bg-amber-50 transition-colors self-start"
-                                                @click="toggleEditSignature"
-                                            >
-                                                <i :class="['iconfont', editingSignature ? 'icon-icon-check' : 'icon-bianji']"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                <!-- 作品列表 -->
+                <div v-else-if="activeTab === 'works'" class="space-y-2">
+                    <div v-if="workLoading" class="py-12 flex flex-col items-center justify-center">
+                        <div class="w-6 h-6 border-4 border-gray-200 border-t-red-500 rounded-full animate-spin mb-2"></div>
+                        <p class="text-xs text-gray-500">加载作品中...</p>
                     </div>
 
-                    <!-- 作品标签页 -->
-                    <div v-if="activeTab === 'works'">
-                        <!-- 作品列表内容 -->
-                        <div class="space-y-6">
-                            <!-- 加载状态 -->
-                            <div v-if="workLoading" class="p-12 flex flex-col items-center justify-center">
-                                <div class="w-10 h-10 border-4 border-gray-100 border-t-amber-500 rounded-full animate-spin mb-4"></div>
-                                <p class="text-gray-500">加载中...</p>
-                            </div>
+                    <div v-if="!workLoading && !workpermission" class="py-16 flex flex-col items-center justify-center text-center">
+                        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
+                            <i class="iconfont icon-suo text-gray-400 text-xl"></i>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-900">无法查看作品</h3>
+                        <p class="text-xs text-gray-500 mt-1 max-w-xs">该用户的作品未公开</p>
+                    </div>
 
-                            <!-- 无权限查看 -->
-                            <div v-if="!workLoading && !workpermission">
-                                <div class="p-16 flex flex-col items-center justify-center text-center">
-                                    <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                                        <i class="iconfont icon-suo text-gray-400 text-3xl"></i>
-                                    </div>
-                                    <h3 class="text-lg font-medium text-gray-900">无法查看作品列表</h3>
-                                    <p class="text-gray-500 mt-2 max-w-xs">该用户的作品列表未公开</p>
-                                </div>
-                            </div>
+                    <!-- 作品网格（抖音风格：2列→3列） -->
+                    <div v-if="!workLoading && workpermission" class="grid grid-cols-3 gap-1 md:gap-2">
+                        <div
+                            v-for="work in works"
+                            :key="work.id"
+                            class="aspect-square bg-gray-50 relative overflow-hidden rounded-sm"
+                            @click="handleWorkClick(work.id)"
+                        >
                             <!-- 作品内容 -->
-                            <div v-if="!workLoading && workpermission &&works.length > 0" class="divide-y divide-gray-100">
-                                <div v-for="work in works" :key="work.id" class="py-4">
-                                    <!-- 作品内容根据实际数据结构展示 -->
-                                    <div class="italic text-gray-800 mb-2">{{ work.content }}</div>
-                                    <div class="flex justify-between items-center">
-                                        <div class="text-sm text-gray-500">
-                                            {{ formatDateTime(work.createdTime) }}
-                                        </div>
-                                        <div class="flex gap-4">
-                      <span class="text-sm text-gray-500 flex items-center gap-1">
-                        <i class="iconfont icon-icon"></i>
-                        {{ work.likeCount || 0 }}
-                      </span>
-                                            <span class="text-sm text-gray-500 flex items-center gap-1">
-                        <i class="iconfont icon-shoucang1"></i>
-                        {{ work.favoriteCount || 0 }}
-                      </span>
-                                        </div>
-                                    </div>
-                                </div>
+                            <div class="w-full h-full p-4 flex items-center justify-center bg-white">
+                                <p class="text-sm text-gray-700 text-center break-words">{{ work.content || '无内容' }}</p>
                             </div>
-
-                            <!-- 空状态 -->
-                            <div v-if="!workLoading  && workpermission &&works.length === 0" class="p-16 flex flex-col items-center justify-center text-center">
-                                <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                                    <i class="iconfont icon-wenzhang text-gray-400 text-3xl"></i>
-                                </div>
-                                <h3 class="text-lg font-medium text-gray-900">暂无作品</h3>
-                                <p class="text-gray-500 mt-2 max-w-xs">
-                                    {{ isCurrentUser ? '快去发布你的第一条作品吧' : '该用户尚未发布任何作品' }}
-                                </p>
-                                <button
-                                    v-if="isCurrentUser"
-                                    class="mt-4 px-4 py-2 bg-amber-500 text-white rounded-full text-sm font-medium hover:bg-amber-600 transition-colors"
-                                >
-                                    发布作品
-                                </button>
+                            <!-- 作品统计（底部悬浮） -->
+                            <div class="absolute bottom-2 right-2 flex flex-col items-end gap-1">
+                                <span class="text-xs text-white bg-black/50 px-1 py-0.5 rounded flex items-center gap-0.5">
+                                    <i class="iconfont icon-icon"></i>{{ work.likeCount || 0 }}
+                                </span>
+                                <span class="text-xs text-white bg-black/50 px-1 py-0.5 rounded flex items-center gap-0.5">
+                                    <i class="iconfont icon-shoucang1"></i>{{ work.favoriteCount || 0 }}
+                                </span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 收藏列表标签页 -->
-                    <div v-if="activeTab === 'favorite' && isCurrentUser">
-                        <div class="space-y-6">
-                            <FavoriteList />
+                    <div v-if="!workLoading && workpermission && works.length === 0" class="py-16 flex flex-col items-center justify-center text-center">
+                        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
+                            <i class="iconfont icon-wenzhang text-gray-400 text-xl"></i>
                         </div>
+                        <h3 class="text-sm font-medium text-gray-900">暂无作品</h3>
+                        <p class="text-xs text-gray-500 mt-1 max-w-xs">
+                            {{ isCurrentUser ? '快去发布你的第一条作品吧' : '该用户尚未发布作品' }}
+                        </p>
+                        <button
+                            v-if="isCurrentUser"
+                            class="mt-3 px-4 py-1.5 bg-red-500 text-white rounded-full text-xs font-medium hover:bg-red-600 transition-colors"
+                        >
+                            发布作品
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 收藏内容列表 -->
+                <div v-else-if="activeTab === 'favorite'" class="space-y-3">
+                    <!-- 收藏夹横向滚动栏 -->
+                    <div class="flex items-center gap-2 px-2 py-2 overflow-x-auto scrollbar-hide mb-4">
+                        <div
+                            v-for="folder in favoriteFolders"
+                            :key="folder.id"
+                            class="whitespace-nowrap px-3 py-1.5 rounded-full text-sm cursor-pointer transition-colors"
+                            :class="activeFolderId === folder.id ? 'bg-red-500 text-white' : 'bg-gray-100 text-gray-700'"
+                            @click="activeFolderId = folder.id"
+                        >
+                            {{ folder.name }}
+                        </div>
+                        <!-- 新增收藏夹按钮 -->
+                        <button class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-700 hover:bg-gray-200 transition-colors">
+                            <i class="iconfont icon-xinzeng"></i>
+                        </button>
                     </div>
 
-                    <!-- 关注列表标签页 -->
-                    <div v-if="activeTab === 'following'">
-                        <!-- 加载状态 -->
-                        <div v-if="followingLoading" class="p-12 flex flex-col items-center justify-center">
-                            <div class="w-10 h-10 border-4 border-gray-100 border-t-amber-500 rounded-full animate-spin mb-4"></div>
-                            <p class="text-gray-500">加载中...</p>
+                    <!-- 收藏内容列表 -->
+                    <div class="space-y-2">
+                        <div v-if="favoriteLoading" class="py-12 flex flex-col items-center justify-center">
+                            <div class="w-6 h-6 border-4 border-gray-200 border-t-red-500 rounded-full animate-spin mb-2"></div>
+                            <p class="text-xs text-gray-500">加载收藏内容中...</p>
                         </div>
 
-                        <!-- 无权限查看 -->
-                        <div v-if="!followingLoading && !followingpermission">
-                            <div class="p-16 flex flex-col items-center justify-center text-center">
-                                <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                                    <i class="iconfont icon-suo text-gray-400 text-3xl"></i>
-                                </div>
-                                <h3 class="text-lg font-medium text-gray-900">无法查看关注列表</h3>
-                                <p class="text-gray-500 mt-2 max-w-xs">该用户的关注列表未公开</p>
+                        <div v-if="!favoriteLoading && favoriteList.length === 0" class="py-16 flex flex-col items-center justify-center text-center">
+                            <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
+                                <i class="iconfont icon-shoucang1 text-gray-400 text-xl"></i>
                             </div>
-                        </div>
-
-                        <!-- 空状态 -->
-                        <div v-if="!followingLoading && followingpermission && followingList.length === 0" class="p-16 flex flex-col items-center justify-center text-center">
-                            <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                                <i class="iconfont icon-guanzhu text-gray-400 text-3xl"></i>
-                            </div>
-                            <h3 class="text-lg font-medium text-gray-900">
-                                {{ isCurrentUser ? '还没有关注任何人' : '该用户还没有关注任何人' }}
-                            </h3>
-                            <p class="text-gray-500 mt-2 max-w-xs">
-                                {{ isCurrentUser ? '关注感兴趣的人，及时获取他们的最新动态' : '该用户暂时没有关注任何人' }}
+                            <h3 class="text-sm font-medium text-gray-900">暂无收藏内容</h3>
+                            <p class="text-xs text-gray-500 mt-1 max-w-xs">
+                                {{ isCurrentUser ? '去收藏喜欢的内容吧' : '该用户暂无收藏内容' }}
                             </p>
+                        </div>
+
+                        <!-- 收藏内容网格 -->
+                        <div v-if="!favoriteLoading && favoriteList.length > 0" class="grid grid-cols-3 gap-1 md:gap-2">
+                            <div
+                                v-for="item in favoriteList"
+                                :key="item.id"
+                                class="aspect-square bg-gray-50 relative overflow-hidden rounded-sm"
+                            >
+                                <div class="w-full h-full p-4 flex items-center justify-center bg-white">
+                                    <p class="text-sm text-gray-700 text-center break-words">{{ item.quote.content || '无内容' }}</p>
+                                </div>
+                                <div class="absolute bottom-2 right-2">
+                                    <span class="text-xs text-white bg-black/50 px-1 py-0.5 rounded flex items-center gap-0.5">
+                                        <i class="iconfont icon-shoucang1"></i>{{ item.favoriteCount || 0 }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 点赞内容列表 -->
+                <div v-else-if="activeTab === 'liked'" class="space-y-2">
+                    <div v-if="likedLoading" class="py-12 flex flex-col items-center justify-center">
+                        <div class="w-6 h-6 border-4 border-gray-200 border-t-red-500 rounded-full animate-spin mb-2"></div>
+                        <p class="text-xs text-gray-500">加载点赞内容中...</p>
+                    </div>
+
+                    <div v-if="!likedLoading && likedList.length === 0" class="py-16 flex flex-col items-center justify-center text-center">
+                        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
+                            <i class="iconfont icon-icon text-gray-400 text-xl"></i>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-900">暂无点赞内容</h3>
+                        <p class="text-xs text-gray-500 mt-1 max-w-xs">
+                            {{ isCurrentUser ? '去点赞喜欢的内容吧' : '该用户暂无点赞内容' }}
+                        </p>
+                    </div>
+
+                    <!-- 点赞内容网格 -->
+                    <div v-if="!likedLoading && likedList.length > 0" class="grid grid-cols-3 gap-1 md:gap-2">
+                        <div
+                            v-for="item in likedList"
+                            :key="item.id"
+                            class="aspect-square bg-gray-50 relative overflow-hidden rounded-sm"
+                        >
+                            <div class="w-full h-full p-4 flex items-center justify-center bg-white">
+                                <p class="text-sm text-gray-700 text-center break-words">{{ item.quote.content || '无内容' }}</p>
+                            </div>
+                            <div class="absolute bottom-2 right-2 flex flex-col items-end gap-1">
+                                <span class="text-xs text-white bg-black/50 px-1 py-0.5 rounded flex items-center gap-0.5">
+                                    <i class="iconfont icon-icon"></i>{{ item.likeCount || 0 }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 关注/粉丝列表 -->
+                <div v-else-if="activeTab === 'following' || activeTab === 'followers'" class="space-y-3 px-2">
+                    <div v-if="(activeTab === 'following' && followingLoading) || (activeTab === 'followers' && followersLoading)" class="py-12 flex flex-col items-center justify-center">
+                        <div class="w-6 h-6 border-4 border-gray-200 border-t-red-500 rounded-full animate-spin mb-2"></div>
+                        <p class="text-xs text-gray-500">加载中...</p>
+                    </div>
+
+                    <!-- 无权限 -->
+                    <div v-if="activeTab === 'following' && !followingLoading && !followingpermission" class="py-16 flex flex-col items-center justify-center text-center">
+                        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
+                            <i class="iconfont icon-suo text-gray-400 text-xl"></i>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-900">无法查看关注列表</h3>
+                        <p class="text-xs text-gray-500 mt-1 max-w-xs">该用户的关注列表未公开</p>
+                    </div>
+                    <div v-if="activeTab === 'followers' && !followersLoading && !followersPermission" class="py-16 flex flex-col items-center justify-center text-center">
+                        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
+                            <i class="iconfont icon-suo text-gray-400 text-xl"></i>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-900">无法查看粉丝列表</h3>
+                        <p class="text-xs text-gray-500 mt-1 max-w-xs">该用户的粉丝列表未公开</p>
+                    </div>
+
+                    <!-- 空状态 -->
+                    <div v-if="activeTab === 'following' && !followingLoading && followingpermission && followingList.length === 0" class="py-16 flex flex-col items-center justify-center text-center">
+                        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
+                            <i class="iconfont icon-guanzhu text-gray-400 text-xl"></i>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-900">
+                            {{ isCurrentUser ? '还没有关注任何人' : '该用户未关注任何人' }}
+                        </h3>
+                        <p class="text-xs text-gray-500 mt-1 max-w-xs">
+                            {{ isCurrentUser ? '关注感兴趣的人，获取最新动态' : '该用户暂时没有关注' }}
+                        </p>
+                        <button
+                            v-if="isCurrentUser"
+                            class="mt-3 px-4 py-1.5 bg-red-500 text-white rounded-full text-xs font-medium hover:bg-red-600 transition-colors"
+                            @click="navigateToDiscover"
+                        >
+                            去发现
+                        </button>
+                    </div>
+                    <div v-if="activeTab === 'followers' && !followersLoading && followersPermission && followersList.length === 0" class="py-16 flex flex-col items-center justify-center text-center">
+                        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
+                            <i class="iconfont icon-fensi text-gray-400 text-xl"></i>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-900">
+                            {{ isCurrentUser ? '还没有粉丝' : '该用户暂无粉丝' }}
+                        </h3>
+                        <p class="text-xs text-gray-500 mt-1 max-w-xs">
+                            {{ isCurrentUser ? '发布优质内容，吸引更多粉丝' : '该用户暂时没有粉丝' }}
+                        </p>
+                        <button
+                            v-if="isCurrentUser"
+                            class="mt-3 px-4 py-1.5 bg-red-500 text-white rounded-full text-xs font-medium hover:bg-red-600 transition-colors"
+                        >
+                            去发布
+                        </button>
+                    </div>
+
+                    <!-- 列表内容（抖音风格：横向卡片） -->
+                    <div v-if="activeTab === 'following' && !followingLoading && followingpermission && followingList.length > 0" class="space-y-2">
+                        <div
+                            v-for="item in followingList"
+                            :key="item.id"
+                            class="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg transition-colors"
+                            @click="navigateToUserProfile(item.id)"
+                        >
+                            <img
+                                :src="item.avatarUrl || '/images/default-avatar.jpg'"
+                                :alt="item.nickname"
+                                class="w-10 h-10 rounded-full object-cover"
+                            >
+                            <div class="flex-1 min-w-0">
+                                <h3 class="text-sm font-medium text-gray-900 truncate">{{ item.nickname || item.username }}</h3>
+                                <p class="text-xs text-gray-500 truncate">{{ item.signature || '暂无签名' }}</p>
+                            </div>
                             <button
                                 v-if="isCurrentUser"
-                                class="mt-4 px-4 py-2 bg-amber-500 text-white rounded-full text-sm font-medium hover:bg-amber-600 transition-colors"
+                                class="px-2.5 py-0.5 border border-gray-300 text-gray-700 rounded-full text-xs font-medium hover:bg-gray-100 transition-colors"
+                                @click.stop="handleUnfollow(item.id)"
                             >
-                                去发现
+                                已关注
                             </button>
                         </div>
-
-                        <!-- 关注列表 -->
-                        <div v-if="!followingLoading && followingpermission && followingList.length > 0" class="divide-y divide-gray-100">
-                            <div v-for="user in followingList" :key="user.id" class="p-4 hover:bg-gray-50 transition-colors">
-                                <div class="flex items-center justify-between">
-                                    <div class="flex items-center gap-4" @click.stop="navigateToUserProfile(user.id)">
-                                        <img :src="user.avatarUrl || '/images/default-avatar.jpg'" :alt="user.nickname" class="w-12 h-12 rounded-full object-cover cursor-pointer">
-                                        <div class="cursor-pointer">
-                                            <h3 class="font-medium text-gray-900">{{ user.nickname || user.username }}</h3>
-                                            <p class="text-sm text-gray-500 mt-0.5">{{ user.signature || '暂无签名' }}</p>
-                                        </div>
-                                    </div>
-
-                                    <!-- 只有自己能取消关注 -->
-                                    <button
-                                        v-if="isCurrentUser"
-                                        class="px-3 py-1 border border-gray-300 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-100 transition-colors"
-                                        @click="handleUnfollow(user.id)"
-                                    >
-                                        已关注
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-
                     </div>
-
-                    <!-- 粉丝列表标签页 -->
-                    <div v-if="activeTab === 'followers'">
-                        <!-- 加载状态 -->
-                        <div v-if="followersLoading" class="p-12 flex flex-col items-center justify-center">
-                            <div class="w-10 h-10 border-4 border-gray-100 border-t-amber-500 rounded-full animate-spin mb-4"></div>
-                            <p class="text-gray-500">加载中...</p>
-                        </div>
-
-                        <!-- 无权限查看 -->
-                        <div v-if="!followersLoading && !followersPermission">
-                            <div class="p-16 flex flex-col items-center justify-center text-center">
-                                <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                                    <i class="iconfont icon-suo text-gray-400 text-3xl"></i>
+                    <div v-if="activeTab === 'followers' && !followersLoading && followersPermission && followersList.length > 0" class="space-y-2">
+                        <div
+                            v-for="item in followersList"
+                            :key="item.id"
+                            class="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg transition-colors"
+                            @click="navigateToUserProfile(item.id)"
+                        >
+                            <img
+                                :src="item.avatarUrl || '/images/default-avatar.jpg'"
+                                :alt="item.nickname"
+                                class="w-10 h-10 rounded-full object-cover"
+                            >
+                            <div class="flex-1 min-w-0">
+                                <h3 class="text-sm font-medium text-gray-900 truncate">{{ item.nickname || item.username }}</h3>
+                                <p class="text-xs text-gray-500 truncate">{{ item.signature || '暂无签名' }}</p>
+                                <div v-if="item.follow && isCurrentUser" class="mt-0.5">
+                                    <span class="inline-block px-1.5 py-0.25 bg-red-100 text-red-700 text-[10px] rounded-full">互相关注</span>
                                 </div>
-                                <h3 class="text-lg font-medium text-gray-900">无法查看粉丝列表</h3>
-                                <p class="text-gray-500 mt-2 max-w-xs">该用户的粉丝列表未公开</p>
                             </div>
-                        </div>
-
-                        <!-- 空状态 -->
-                        <div v-if="!followersLoading && followersPermission && followersList.length === 0" class="p-16 flex flex-col items-center justify-center text-center">
-                            <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                                <i class="iconfont icon-fensi text-gray-400 text-3xl"></i>
-                            </div>
-                            <h3 class="text-lg font-medium text-gray-900">
-                                {{ isCurrentUser ? '还没有粉丝' : '该用户还没有粉丝' }}
-                            </h3>
-                            <p class="text-gray-500 mt-2 max-w-xs">
-                                {{ isCurrentUser ? '发布优质内容，吸引更多粉丝关注你' : '该用户暂时没有粉丝' }}
-                            </p>
                             <button
                                 v-if="isCurrentUser"
-                                class="mt-4 px-4 py-2 bg-amber-500 text-white rounded-full text-sm font-medium hover:bg-amber-600 transition-colors"
+                                class="px-2.5 py-0.5 rounded-full text-xs font-medium transition-colors"
+                                :class="item.follow
+                                    ? 'border border-gray-300 text-gray-700 hover:bg-gray-100'
+                                    : 'bg-red-500 text-white hover:bg-red-600'"
+                                @click.stop="item.follow ? handleUnfollow(item.id) : handleFollow(item.id)"
                             >
-                                去发布
-                            </button>
-                        </div>
-
-                        <!-- 粉丝列表 -->
-                        <div v-if="!followersLoading && followersPermission  && followersList.length > 0" class="divide-y divide-gray-100">
-                            <div v-for="user in followersList" :key="user.id" class="p-4 hover:bg-gray-50 transition-colors">
-                                <div class="flex items-center justify-between">
-                                    <div class="flex items-center gap-4" @click.stop="navigateToUserProfile(user.id)">
-                                        <img :src="user.avatarUrl || '/images/default-avatar.jpg'" :alt="user.nickname" class="w-12 h-12 rounded-full object-cover cursor-pointer">
-                                        <div class="cursor-pointer">
-                                            <h3 class="font-medium text-gray-900">{{ user.nickname || user.username }}</h3>
-                                            <p class="text-sm text-gray-500 mt-0.5">{{ user.signature || '暂无签名' }}</p>
-                                            <div v-if="user.follow && isCurrentUser" class="mt-1">
-                                                <span class="inline-block px-2 py-0.5 bg-amber-100 text-black text-xs rounded-full">互相关注</span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- 只有自己能操作关注/取消关注粉丝 -->
-                                    <button
-                                        v-if="isCurrentUser"
-                                        class="px-3 py-1"
-                                        :class="user.follow ?
-                      'border border-gray-300 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-100' :
-                      'bg-amber-500 text-white rounded-full text-sm font-medium hover:bg-amber-600'"
-                                        @click="user.follow ? handleUnfollow(user.id) : handleFollow(user.id)"
-                                    >
-                                        {{ user.follow ? '已关注' : '关注' }}
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 分页 -->
-                        <div v-if="!followersLoading && followersTotal > followersPageSize" class="p-4 flex justify-center border-t border-gray-100 mt-4">
-                            <div class="flex items-center gap-2">
-                                <button
-                                    class="w-8 h-8 flex items-center justify-center rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
-                                    :disabled="followersCurrentPage === 1"
-                                    @click="changeFollowersPage(followersCurrentPage - 1)"
-                                >
-                                    <i class="iconfont icon-left"></i>
-                                </button>
-
-                                <button
-                                    v-for="page in followersPageCount"
-                                    :key="page"
-                                    class="w-8 h-8 flex items-center justify-center rounded-full text-sm"
-                                    :class="followersCurrentPage === page ? 'bg-amber-500 text-white' : 'border border-gray-200 text-gray-600 hover:bg-gray-50'"
-                                    @click="changeFollowersPage(page)"
-                                >
-                                    {{ page }}
-                                </button>
-
-                                <button
-                                    class="w-8 h-8 flex items-center justify-center rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
-                                    :disabled="followersCurrentPage === followersPageCount"
-                                    @click="changeFollowersPage(followersCurrentPage + 1)"
-                                >
-                                    <i class="iconfont icon-right"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 隐私设置标签页 - 只有自己能看到 -->
-                    <div v-if="activeTab === 'privacy' && isCurrentUser">
-                        <div class="space-y-8">
-                            <!-- 个人主页可见性设置 -->
-                            <div class="privacy-section">
-                                <h3 class="text-lg font-medium text-gray-800 mb-4">个人主页可见性</h3>
-                                <div class="space-y-3">
-                                    <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-                                        <input type="radio" v-model.number="profileVisibility" value="1" class="w-4 h-4 text-amber-500 focus:ring-amber-500">
-                                        <div class="ml-3">
-                                            <div class="font-medium text-gray-900">公开</div>
-                                            <div class="text-sm text-gray-500 mt-0.5">所有人可以查看你的个人主页</div>
-                                        </div>
-                                    </label>
-
-                                    <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-                                        <input type="radio" v-model.number="profileVisibility" value="2" class="w-4 h-4 text-amber-500 focus:ring-amber-500">
-                                        <div class="ml-3">
-                                            <div class="font-medium text-gray-900">仅互关可见</div>
-                                            <div class="text-sm text-gray-500 mt-0.5">只有与你相互关注的人可以查看</div>
-                                        </div>
-                                    </label>
-
-                                    <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-                                        <input type="radio" v-model.number="profileVisibility" value="3" class="w-4 h-4 text-amber-500 focus:ring-amber-500">
-                                        <div class="ml-3">
-                                            <div class="font-medium text-gray-900">私密</div>
-                                            <div class="text-sm text-gray-500 mt-0.5">只有你自己可以查看</div>
-                                        </div>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <!-- 作品列表可见性设置 -->
-                            <div class="privacy-section">
-                                <h3 class="text-lg font-medium text-gray-800 mb-4">作品列表可见性</h3>
-                                <div class="space-y-3">
-                                    <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-                                        <input type="radio" v-model.number="workVisibility" value="1" class="w-4 h-4 text-amber-500 focus:ring-amber-500">
-                                        <div class="ml-3">
-                                            <div class="font-medium text-gray-900">公开</div>
-                                            <div class="text-sm text-gray-500 mt-0.5">所有人可以查看你的作品列表</div>
-                                        </div>
-                                    </label>
-
-                                    <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-                                        <input type="radio" v-model.number="workVisibility" value="2" class="w-4 h-4 text-amber-500 focus:ring-amber-500">
-                                        <div class="ml-3">
-                                            <div class="font-medium text-gray-900">仅互关可见</div>
-                                            <div class="text-sm text-gray-500 mt-0.5">只有与你相互关注的人可以查看</div>
-                                        </div>
-                                    </label>
-
-                                    <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-                                        <input type="radio" v-model.number="workVisibility" value="3" class="w-4 h-4 text-amber-500 focus:ring-amber-500">
-                                        <div class="ml-3">
-                                            <div class="font-medium text-gray-900">私密</div>
-                                            <div class="text-sm text-gray-500 mt-0.5">只有你自己可以查看</div>
-                                        </div>
-                                    </label>
-                                </div>
-                            </div>
-                            <!-- 关注列表可见性设置 -->
-                            <div class="privacy-section">
-                                <h3 class="text-lg font-medium text-gray-800 mb-4">关注列表可见性</h3>
-                                <div class="space-y-3">
-                                    <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-                                        <input type="radio" v-model.number="followingVisibility" value="1" class="w-4 h-4 text-amber-500 focus:ring-amber-500">
-                                        <div class="ml-3">
-                                            <div class="font-medium text-gray-900">公开</div>
-                                            <div class="text-sm text-gray-500 mt-0.5">所有人可以查看你的关注列表</div>
-                                        </div>
-                                    </label>
-
-                                    <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-                                        <input type="radio" v-model.number="followingVisibility" value="2" class="w-4 h-4 text-amber-500 focus:ring-amber-500">
-                                        <div class="ml-3">
-                                            <div class="font-medium text-gray-900">仅互关可见</div>
-                                            <div class="text-sm text-gray-500 mt-0.5">只有与你相互关注的人可以查看</div>
-                                        </div>
-                                    </label>
-
-                                    <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-                                        <input type="radio" v-model.number="followingVisibility" value="3" class="w-4 h-4 text-amber-500 focus:ring-amber-500">
-                                        <div class="ml-3">
-                                            <div class="font-medium text-gray-900">私密</div>
-                                            <div class="text-sm text-gray-500 mt-0.5">只有你自己可以查看</div>
-                                        </div>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <!-- 粉丝列表可见性设置 -->
-                            <div class="privacy-section">
-                                <h3 class="text-lg font-medium text-gray-800 mb-4">粉丝列表可见性</h3>
-                                <div class="space-y-3">
-                                    <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-                                        <input type="radio" v-model.number="followerVisibility" value="1" class="w-4 h-4 text-amber-500 focus:ring-amber-500">
-                                        <div class="ml-3">
-                                            <div class="font-medium text-gray-900">公开</div>
-                                            <div class="text-sm text-gray-500 mt-0.5">所有人可以查看你的粉丝列表</div>
-                                        </div>
-                                    </label>
-
-                                    <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-                                        <input type="radio" v-model.number="followerVisibility" value="2" class="w-4 h-4 text-amber-500 focus:ring-amber-500">
-                                        <div class="ml-3">
-                                            <div class="font-medium text-gray-900">仅互关可见</div>
-                                            <div class="text-sm text-gray-500 mt-0.5">只有与你相互关注的人可以查看</div>
-                                        </div>
-                                    </label>
-
-                                    <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-                                        <input type="radio" v-model.number="followerVisibility" value="3" class="w-4 h-4 text-amber-500 focus:ring-amber-500">
-                                        <div class="ml-3">
-                                            <div class="font-medium text-gray-900">私密</div>
-                                            <div class="text-sm text-gray-500 mt-0.5">只有你自己可以查看</div>
-                                        </div>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <!-- 保存按钮 -->
-                            <button
-                                class="w-full bg-amber-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-amber-600 transition-colors mt-4"
-                                @click="savePrivacySettings"
-                                :disabled="privacyLoading"
-                            >
-                                <span v-if="privacyLoading">保存中...</span>
-                                <span v-else>保存设置</span>
+                                {{ item.follow ? '已关注' : '关注' }}
                             </button>
                         </div>
                     </div>
@@ -602,49 +429,59 @@
             </div>
         </div>
 
-        <!-- 移动端底部导航 -->
-        <MobileBottomNav />
-
-        <!-- 修改头像模态框 -->
+        <!-- 模态框 -->
         <Modal v-model="showAvatarModal" title="修改头像" @close="showAvatarModal = false">
             <AvatarUploader :userId="user.id"
                             @upload-success="handleAvatarUpload"
                             @close="showAvatarModal = false"/>
         </Modal>
-        <!-- 修改邮箱模态框 -->
         <Modal v-model="showEmailModal" title="修改邮箱" @close="showEmailModal = false">
             <EmailForm :email="user.email" @submit="handleEmailUpdate" @cancel="showEmailModal = false" />
         </Modal>
     </div>
+    <MobileBottomNav/>
 </template>
 
 <script setup>
-import NavBar from '@/components/NavBar.vue'
-import MobileBottomNav from '@/components/MobileBottomNav.vue'
-import FavoriteList from '@/components/FavoriteList.vue'
-import Modal from '@/components/Modal.vue'
-import AvatarUploader from '@/components/AvatarUploader.vue'
-import { ref, computed, onMounted, watch} from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useStore } from 'vuex'
-import { useRoute,useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import axios from '@/api'
 import { showToast } from '@/utils/toast'
+
+// 组件引用
+import Modal from '@/components/Modal.vue'
+import AvatarUploader from '@/components/AvatarUploader.vue'
 import EmailForm from '@/components/EmailForm.vue'
+import MobileBottomNav  from "@/components/MobileBottomNav.vue";
 
 const router = useRouter()
 const store = useStore()
 const route = useRoute()
 
-// 编辑状态
+// 背景图与头像滚动控制（抖音风格：背景图收缩+头像上移）- 调整头像初始位置避免遮挡
+const bgContainer = ref(null)
+const avatarContainer = ref(null)
+const bgHeight = ref(250) // 初始背景高度（抖音风格更高）
+const avatarTop = ref(100) // 初始头像顶部位置上移（从200改为180），避免被白色区域遮挡
+
+// 收藏夹相关状态
+const favoriteFolders = ref([])
+const activeFolderId = ref(0)
+const favoriteList = ref([])
+const favoriteLoading = ref(false)
+
+// 点赞内容相关状态
+const likedList = ref([])
+const likedLoading = ref(false)
+
+// 基础状态
 const editingNickname = ref(false)
 const editedNickname = ref('')
 const editingSignature = ref(false)
 const editedSignature = ref('')
-
-// 模态框状态
 const showAvatarModal = ref(false)
 const showEmailModal = ref(false)
-// 用户数据
 const user = ref({
     id: null,
     username: '',
@@ -652,78 +489,132 @@ const user = ref({
     email: '',
     signature: '',
     avatarUrl: '',
+    bgUrl: '',
     createdTime: '',
     role: 'USER'
 })
-
-
-// 关注数和粉丝数
 const followingCount = ref(0)
 const followerCount = ref(0)
-
-// 加载状态
 const loading = ref(true)
-
-// 头像URL计算属性
-const avatarUrl = computed(() => {
-    return user.value.avatarUrl || '/images/default-avatar.jpg'
-})
-
-// 是否为当前登录用户查看自己的主页
-const isCurrentUser = computed(() => {
-    console.log('isCurrentUser', store.state.user?.id == route.params.userId)
-    return store.state.user?.id == route.params.userId
-})
-
-// 当前激活的标签页
-const activeTab = ref(isCurrentUser.value ? 'info' : "works")
-
-// 显示名称（优先昵称，其次用户名）
-const displayName = computed(() => {
-    return user.value.nickname || user.value.username || '用户'
-})
-
-// 关注相关状态
+const isCurrentUser = computed(() => store.state.user?.id == route.params.userId)
+const activeTab = ref(isCurrentUser.value ? 'works' : 'works')
+const displayName = computed(() => user.value.nickname || user.value.username || '用户')
+const avatarUrl = computed(() => user.value.avatarUrl || '/images/default-avatar.jpg')
 const isFollowing = ref(false)
 const followLoading = ref(false)
-
-// 作品数据
 const works = ref([])
 const workCount = ref(0)
 const workLoading = ref(false)
 const workCurrentPage = ref(1)
 const workPageSize = ref(20)
 const workpermission = ref(true)
-
-// 关注列表相关
 const followingList = ref([])
 const followingTotal = ref(0)
 const followingLoading = ref(false)
 const followingpermission = ref(true)
 const followingCurrentPage = ref(1)
 const followingPageSize = ref(20)
-const followingPageCount = computed(() => Math.ceil(followingTotal.value / followingPageSize.value) || 1)
-
-// 粉丝列表相关
 const followersList = ref([])
 const followersTotal = ref(0)
 const followersLoading = ref(false)
 const followersPermission = ref(true)
 const followersCurrentPage = ref(1)
 const followersPageSize = ref(20)
-const followersPageCount = computed(() => Math.ceil(followersTotal.value / followersPageSize.value) || 1)
-
-// 隐私设置相关
 const followingVisibility = ref(1)
 const followerVisibility = ref(1)
 const profileVisibility = ref(1)
 const workVisibility = ref(1)
 const privacyLoading = ref(false)
+const goBack = () => {
+    router.back()
+}
 
-// 切换昵称编辑状态
+const fetchFavoriteFolders = async () => {
+    try {
+        const userId = store.state.user?.id;
+        if (!userId) {
+            console.error('用户未登录');
+            return [];
+        }
+
+        const response = await axios.get('/favorite/folder/list', {
+            params: { userId }
+        });
+
+        if (response.data.code === 200) {
+            // 规范化数据格式，添加编辑状态
+            const folders = (response.data.data || []).map(folder => ({
+                id: folder.id,
+                name: folder.name,
+                isDefault: Boolean(folder.isDefault),
+                orderNum: folder.orderNum || 0,
+                rawData: folder,
+                editing: false, // 编辑状态
+                editName: folder.name // 编辑中的名称
+            }));
+
+            favoriteFolders.value = folders;
+            getDefaultFolderId()
+            return folders;
+        } else {
+            console.error('接口返回错误:', response.data.message);
+            return [];
+        }
+    } catch (error) {
+        console.error('获取收藏夹列表失败:', error);
+        if (error.response) {
+            console.error('错误详情:', {
+                status: error.response.status,
+                data: error.response.data
+            });
+        }
+        return [];
+    }
+};
+
+// 滚动事件处理（抖音风格：背景图收缩+头像上移）- 同步调整头像滚动计算
+const handleScroll = () => {
+    const scrollTop = window.scrollY
+    // 滚动距离0-200px时：背景图300→150px，头像180→90px（同步初始值调整）
+    if (scrollTop <= 200) {
+        bgHeight.value = 250 - scrollTop * 0.75 // 背景图缓慢收缩（保持原逻辑）
+        avatarTop.value = 100 - scrollTop * 0.5 // 头像缓慢上移（初始值从200改为180）
+    } else {
+        bgHeight.value = 150 // 最小背景高度（保持原逻辑）
+        avatarTop.value = 90 // 头像最终位置（从100改为90，同步初始值调整）
+    }
+}
+
+// 统计项点击事件
+const handleStatClick = (tab) => {
+    activeTab.value = tab
+    // 触发对应列表加载
+    if (tab === 'following') fetchFollowingList()
+    if (tab === 'followers') fetchFollowersList()
+    if (tab === 'works') fetchWorkList()
+    if (tab === 'favorite') fetchFavoriteList()
+    if (tab === 'liked') fetchLikedList()
+}
+
+// 作品点击事件（预留跳转）
+const handleWorkClick = (workId) => {
+    router.push(`/quotes/${workId}`)
+}
+
+// 页面跳转方法
+const navigateToSettings = () => {
+    router.push('/settings')
+}
+const navigateToEditProfile = () => {
+    router.push(`/user/edit/${user.value.id}`)
+}
+const navigateToDiscover = () => {
+    router.push('/discover')
+}
+
+// 昵称修改
 const toggleEditNickname = async () => {
     if (!editingNickname.value) {
-        // 进入编辑模式时，将当前昵称赋值给编辑变量
         editedNickname.value = user.value.nickname || '';
     }
     if (editingNickname.value) {
@@ -745,10 +636,9 @@ const toggleEditNickname = async () => {
     editingNickname.value = !editingNickname.value
 }
 
-// 切换签名编辑状态
+// 签名修改
 const toggleEditSignature = async () => {
     if (!editingSignature.value) {
-        // 进入编辑模式时，将当前昵称赋值给编辑变量
         editedSignature.value = user.value.signature || '';
     }
     if (editingSignature.value) {
@@ -770,17 +660,19 @@ const toggleEditSignature = async () => {
     editingSignature.value = !editingSignature.value
 }
 
-// 处理邮箱更新
+// 邮箱更新
 const handleEmailUpdate = (newEmail) => {
     user.value.email = newEmail
     store.commit('updateUser', { email: newEmail })
     showEmailModal.value = false
 }
+
 // 打开头像模态框
 const openAvatarModal = () => {
     showAvatarModal.value = true
 }
-// 格式化角色显示
+
+// 角色格式化
 const formatRole = (role) => {
     const roles = {
         'ADMIN': '管理员',
@@ -788,36 +680,25 @@ const formatRole = (role) => {
     }
     return roles[role] || role
 }
-// 导航到其他用户的个人主页
+
+// 跳转到用户主页
 const navigateToUserProfile = (userId) => {
-    if (userId === route.params.userId) return // 已经在当前用户主页
+    if (userId === route.params.userId) return
     router.push(`/user/profile/${userId}`)
 }
+
+// 权限检查
 const checkUserProfilePermission = (targetUserId) => {
     try {
-        // 如果是访问自己的主页，直接通过
-        if (store.state.user.id == targetUserId) {
-            return true
-        }
-
-        // 2. 非本人主页，同步调用接口检查权限
+        if (store.state.user.id == targetUserId) return true
         const xhr = new XMLHttpRequest()
-        // 注意：接口地址需根据实际后端路径调整，确保同步请求（第三个参数为false）
         xhr.open('GET', `/api/user/privacy/profile?targetUserId=${targetUserId}`, false)
-
-        // 设置请求头（如携带Token）
         const token = localStorage.getItem('token')
-        if (token) {
-            xhr.setRequestHeader('Authorization', `Bearer ${token}`)
-        }
-
-        // 同步发送请求（会阻塞这里直到响应返回）
+        if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`)
         xhr.send()
-
-        // 处理响应结果
         if (xhr.status === 200) {
             const response = JSON.parse(xhr.responseText)
-            return response.code === 200 && response.data // 根据后端返回格式调整
+            return response.code === 200 && response.data
         } else {
             console.error('权限检查失败，状态码:', xhr.status)
             return false
@@ -827,39 +708,30 @@ const checkUserProfilePermission = (targetUserId) => {
         return false
     }
 }
+
 // 获取用户信息
 const fetchUserProfile = async () => {
     loading.value = true
     try {
-
-        // 获取路由参数中的用户ID
         const targetUserId = route.params.userId
-
-        // 获取用户基本信息
         const userResponse = await axios.get(`/user/get/${targetUserId}`)
         if (userResponse.data.code === 200) {
             user.value = userResponse.data.data
-        } else {
-            return
-        }
-
+        } else return
 
         if (!isCurrentUser.value) {
-            // 不是本人，获取登录人与被访问人的关注关系
             const followResponse = await axios.get(`/user/relations/existsFollowRelation?targetUserId=${targetUserId}`)
             if (followResponse.data.code === 200) {
                 isFollowing.value = followResponse.data.data
             }
         }
 
-        // 获取关注数和粉丝数
         const countsResponse = await axios.get(`/user/relations/counts?userId=${targetUserId}`)
         if (countsResponse.data.code === 200) {
             followingCount.value = countsResponse.data.data.followingCount || 0
             followerCount.value = countsResponse.data.data.followerCount || 0
         }
 
-        // 如果是自己，获取隐私设置
         if (isCurrentUser.value) {
             const privacyResponse = await axios.get(`/user/privacy/settings`)
             if (privacyResponse.data.code === 200) {
@@ -869,26 +741,24 @@ const fetchUserProfile = async () => {
                 profileVisibility.value = data.profileVisibility || 1
                 workVisibility.value = data.workVisibility || 1
             }
+            // 加载收藏夹与点赞数据
+            fetchFavoriteList()
+            fetchLikedList()
         }
 
-        // 如果默认打开的是其他标签，预先加载数据
-        if (activeTab.value === 'following') {
-            fetchFollowingList()
-        } else if (activeTab.value === 'followers') {
-            fetchFollowersList()
-        } else if (activeTab.value === 'works') {
-            fetchWorkList()
-        }
+        // 加载当前页签数据
+        if (activeTab.value === 'following') fetchFollowingList()
+        else if (activeTab.value === 'followers') fetchFollowersList()
+        else if (activeTab.value === 'works') fetchWorkList()
     } catch (error) {
         console.error('获取用户信息失败:', error)
         showToast('获取用户信息失败，请稍后再试')
-
     } finally {
         loading.value = false
     }
 }
 
-// 处理头像上传成功
+// 头像上传成功处理
 const handleAvatarUpload = (newAvatarUrl) => {
     user.value.avatarUrl = newAvatarUrl
     store.commit('updateUser', { avatarUrl: newAvatarUrl })
@@ -896,14 +766,14 @@ const handleAvatarUpload = (newAvatarUrl) => {
     showToast('头像上传成功')
 }
 
-// 格式化日期
+// 日期格式化
 const formatDate = (dateString) => {
     if (!dateString) return '未知'
     const options = { year: 'numeric', month: 'long', day: 'numeric' }
     return new Date(dateString).toLocaleDateString('zh-CN', options)
 }
 
-// 格式化日期时间
+// 日期时间格式化
 const formatDateTime = (dateString) => {
     if (!dateString) return '未知'
     const options = {
@@ -921,15 +791,9 @@ const fetchFollowingList = async () => {
     followingLoading.value = true
     try {
         const userId = route.params.userId
-
         const response = await axios.get(`/user/relations/following`, {
-            params: {
-                userId,
-                page: followingCurrentPage.value,
-                size: followingPageSize.value
-            }
+            params: { userId, page: followingCurrentPage.value, size: followingPageSize.value }
         })
-
         if (response.data.code === 200) {
             followingpermission.value = true
             followingList.value = response.data.data.list || []
@@ -943,20 +807,17 @@ const fetchFollowingList = async () => {
     }
 }
 
+// 获取作品列表
 const fetchWorkList = async () => {
     workLoading.value = true
     try {
         const targetUserId = route.params.userId
-
-        // 获取原创作品列表和数量
         const worksResponse = await axios.post(`/quote/original`, {
-
             page: workCurrentPage.value,
             size: workPageSize.value,
             userId: targetUserId,
             original: 1
         })
-
         if (worksResponse.data.code === 200) {
             workpermission.value = true
             works.value = worksResponse.data.data.records || []
@@ -972,29 +833,117 @@ const fetchWorkList = async () => {
     }
 }
 
+// 获取点赞列表
+const fetchLikedList = async () => {
+    likedLoading.value = true
+    try {
+        const userId = store.state.user?.id
+        const response = await axios.get(`/like/list`, {
+            params: { userId, page: 1, size: 20 }
+        })
+        if (response.data.code === 200) {
+            likedList.value = response.data.data.records || []
+        }
+    } catch (error) {
+        console.error('获取点赞列表失败:', error)
+    } finally {
+        likedLoading.value = false
+    }
+}
+
+const getDefaultFolderId = () => {
+    // 防御性检查
+    if (!Array.isArray(favoriteFolders.value)) {
+        console.error('❌ favoriteFolders.value 不是数组');
+        return null;
+    }
+
+    // 空数组处理
+    if (favoriteFolders.value.length === 0) {
+        console.warn('⚠️ 收藏夹列表为空');
+        return null;
+    }
+
+    // 查找默认收藏夹（兼容不同后端格式）
+    const defaultFolder = favoriteFolders.value.find(f =>
+        f.isDefault === true ||
+        f.isDefault === 1 ||
+        f.name?.includes('默认') ||
+        f.name?.includes('我的收藏')
+    );
+
+    if (defaultFolder) {
+        console.log('✅ 找到默认收藏夹:', {
+            id: defaultFolder.id,
+            name: defaultFolder.name,
+            isDefault: defaultFolder.isDefault
+        });
+        return defaultFolder.id;
+    }
+
+    console.log('ℹ️ 未找到标记为默认的收藏夹，将按排序选择');
+
+    // 按排序选择（确保处理可能的undefined）
+    const sorted = [...favoriteFolders.value].sort((a, b) => {
+        const aOrder = Number(a.orderNum) || 0;
+        const bOrder = Number(b.orderNum) || 0;
+        return bOrder - aOrder;
+    });
+
+    const selected = sorted[0];
+    console.log(`🎯 自动选择排序最高的收藏夹:`, {
+        id: selected.id,
+        name: selected.name,
+        orderNum: selected.orderNum
+    });
+    activeFolderId.value = selected.id;
+    return activeFolderId.value;
+};
+// 获取收藏列表
+const fetchFavoriteList = async (defaultFolderId) => {
+
+    favoriteLoading.value = true
+    try {
+        const userId = store.state.user?.id
+        const response = await axios.get(`/favorite/list`, {
+            params: {
+                userId,
+                folderId: defaultFolderId == null ? activeFolderId.value : defaultFolderId,
+                page: 1,
+                size: 20
+            }
+        })
+        if (response.data.code === 200) {
+            favoriteList.value = response.data.data.records || []
+            console.log('收藏列表:', favoriteList.value)
+        }
+    } catch (error) {
+        console.error('获取收藏列表失败:', error)
+    } finally {
+        favoriteLoading.value = false
+    }
+}
+
+// 获取点赞状态
 const fetchLikeStatus = async () => {
     try {
         const contentIds = works.value.map(q => q.id)
         if (contentIds.length === 0) return
         const operatorUserId = store.state.user?.id
-        console.log('当前用户ID:', operatorUserId)
         const response = await axios.post('/like/status', {
             userId: operatorUserId,
             entities: contentIds.map(id => ({
-                entityType: 0, // 0表示文案
+                entityType: 0,
                 entityId: String(id)
             }))
         })
         if (response.data.code === 200) {
-            // 创建快速查找映射
             const statusMap = new Map(
                 response.data.data.results.map(item => [
                     item.entityId,
                     { liked: item.liked, count: item.count }
                 ])
             )
-            console.log('获取到的点赞状态:', Array.from(statusMap.entries()))
-            // 更新引文数据
             works.value = works.value.map(quote => ({
                 ...quote,
                 isLiked: statusMap.get(String(quote.id))?.liked || false,
@@ -1005,23 +954,20 @@ const fetchLikeStatus = async () => {
         console.error('获取点赞状态失败:', error)
     }
 }
+
+// 获取收藏数量
 const fetchFavoriteCounts = async () => {
     try {
         const quoteIds = works.value.map(q => q.id)
         if (quoteIds.length === 0) return
-
         const response = await axios.post('/favorite/quote/count', quoteIds)
-
         if (response.data.code === 200) {
-            // 创建快速查找映射
             const countsMap = new Map(
                 Object.entries(response.data.data).map(([quoteId, count]) => [
                     Number(quoteId),
                     Number(count)
                 ])
             )
-
-            // 更新引文数据
             works.value = works.value.map(quote => ({
                 ...quote,
                 favoriteCount: countsMap.get(quote.id) || 0
@@ -1037,15 +983,9 @@ const fetchFollowersList = async () => {
     followersLoading.value = true
     try {
         const userId = route.params.userId
-
         const response = await axios.get(`/user/relations/followers`, {
-            params: {
-                targetUserId: userId,
-                page: followersCurrentPage.value,
-                size: followersPageSize.value
-            }
+            params: { targetUserId: userId, page: followersCurrentPage.value, size: followersPageSize.value }
         })
-
         if (response.data.code === 200) {
             followersPermission.value = true
             followersList.value = response.data.data.list || []
@@ -1064,28 +1004,15 @@ const handleFollow = async (targetUserId) => {
     try {
         const userId = store.state.user?.id
         if (!userId) return
-
         await axios.post(`/user/relations/follow?targetUserId=${targetUserId}`)
-
-        // 更新列表中用户的关注状态
         const user = followersList.value.find(u => u.id === targetUserId)
-        if (user) {
-            user.follow = true
-        }
-
-        // 如果是在粉丝页面关注了粉丝，更新当前用户的关注数
-        if (isCurrentUser.value) {
-            followingCount.value += 1
-
-        } else if (targetUserId === route.params.userId) {
-            // 如果是在他人主页关注了该用户，更新关注状态
+        if (user) user.follow = true
+        if (isCurrentUser.value) followingCount.value += 1
+        else if (targetUserId === route.params.userId) {
             isFollowing.value = true
             followerCount.value += 1
-            if(activeTab.value === 'followers') {
-                fetchFollowersList()
-            }
+            if (activeTab.value === 'followers') fetchFollowersList()
         }
-
         showToast('关注成功')
     } catch (error) {
         showToast('关注失败，请稍后再试')
@@ -1098,32 +1025,17 @@ const handleUnfollow = async (targetUserId) => {
     try {
         const userId = store.state.user?.id
         if (!userId) return
-
         await axios.post(`/user/relations/unfollow?targetUserId=${targetUserId}`)
-
-
-        // 更新关注列表
         followingList.value = followingList.value.filter(u => u.id !== targetUserId)
         followingTotal.value -= 1
-
-        // 更新粉丝列表中用户的状态
         const user = followersList.value.find(u => u.id === targetUserId)
-        if (user) {
-            user.follow = false
-        }
-        if(isCurrentUser.value) {
-            followingCount.value -= 1
-        }
-
-        // 如果是在他人主页取消关注该用户
+        if (user) user.follow = false
+        if (isCurrentUser.value) followingCount.value -= 1
         if (!isCurrentUser.value && targetUserId === route.params.userId) {
             isFollowing.value = false
             followerCount.value -= 1
-            if(activeTab.value === 'followers') {
-                fetchFollowersList()
-            }
+            if (activeTab.value === 'followers') fetchFollowersList()
         }
-
         showToast('取消关注成功')
     } catch (error) {
         showToast('取消关注失败', error.response?.data?.message || '操作失败，请重试')
@@ -1131,15 +1043,12 @@ const handleUnfollow = async (targetUserId) => {
     }
 }
 
-// 切换对当前查看用户的关注状态
+// 切换关注状态
 const toggleFollow = async () => {
     followLoading.value = true
     try {
-        if (isFollowing.value) {
-            await handleUnfollow(route.params.userId)
-        } else {
-            await handleFollow(route.params.userId)
-        }
+        if (isFollowing.value) await handleUnfollow(route.params.userId)
+        else await handleFollow(route.params.userId)
     } catch (error) {
         console.error('切换关注状态失败:', error)
     } finally {
@@ -1153,19 +1062,14 @@ const savePrivacySettings = async () => {
     try {
         const userId = store.state.user?.id
         if (!userId) return
-
         const response = await axios.post('/user/privacy/update', {
             followingVisibility: Number(followingVisibility.value),
             followerVisibility: Number(followerVisibility.value),
             profileVisibility: Number(profileVisibility.value),
             workVisibility: Number(workVisibility.value)
         })
-
-        if (response.data.code === 200) {
-            showToast('隐私设置保存成功')
-        } else {
-            showToast('隐私设置保存失败')
-        }
+        if (response.data.code === 200) showToast('隐私设置保存成功')
+        else showToast('隐私设置保存失败')
     } catch (error) {
         console.error('保存隐私设置失败:', error)
         showToast('保存隐私设置失败，请重试')
@@ -1174,57 +1078,76 @@ const savePrivacySettings = async () => {
     }
 }
 
-// 监听标签页变化，加载对应数据
+// 监听收藏夹切换
+watch(activeFolderId, fetchFavoriteList)
+
+// 监听页签切换
 watch(activeTab, (newTab) => {
-    if (newTab === 'following') {
-        fetchFollowingList()
-    } else if (newTab === 'followers') {
-        fetchFollowersList()
-    } else if (newTab === 'works') {
-        fetchWorkList()
+    if (newTab === 'following') fetchFollowingList()
+    else if (newTab === 'followers') fetchFollowersList()
+    else if (newTab === 'works') fetchWorkList()
+    else if (newTab === 'favorite') {
+         fetchFavoriteFolders()
+         console.log('fetchFavoriteList')
+         activeFolderId.value = activeFolderId.value || getDefaultFolderId()
+         console.log("activeFolderId", activeFolderId.value)
+         fetchFavoriteList()
     }
+    else if (newTab === 'liked') fetchLikedList()
 })
 
-// 监听路由参数变化，重新加载数据
+// 监听用户ID变化
 watch(() => route.params.userId, () => {
-    // 重置状态
     loading.value = true
     works.value = []
     followingList.value = []
     followersList.value = []
     followingCurrentPage.value = 1
     followersCurrentPage.value = 1
-    // 同步校验个人主页权限
-    const hasPermission =  checkUserProfilePermission(route.params.userId)
-    console.log('hasPermission', !hasPermission)
+    const hasPermission = checkUserProfilePermission(route.params.userId)
     if (!hasPermission) {
-        console.log('无访问权限')
-        // 无权限访问，返回
         showToast('无权限访问该用户主页')
         router.push(`/quotes`)
         return
     }
-    // 重新加载数据
     fetchUserProfile()
 })
+// 初始化加载数据
+const setupDefaultFolder = async () => {
+    // 1. 先获取收藏夹列表
+    await fetchFavoriteFolders();
 
-// 初始化获取数据
+    // 2. 获取默认收藏夹ID
+    const defaultFolderId = getDefaultFolderId();
+
+    // 3. 使用默认ID加载内容
+    if (defaultFolderId) {
+        await fetchFavoriteList(defaultFolderId);
+    } else {
+        console.warn('没有可用的默认收藏夹');
+    }
+};
+// 挂载时初始化
 onMounted(() => {
-    // 同步校验个人主页权限
-    const hasPermission =  checkUserProfilePermission(route.params.userId)
-    console.log('hasPermission', !hasPermission)
+    window.addEventListener('scroll', handleScroll)
+    const hasPermission = checkUserProfilePermission(route.params.userId)
     if (!hasPermission) {
-        console.log('无访问权限')
-        // 无权限访问，返回
         showToast('无权限访问该用户主页')
         router.push(`/quotes`)
         return
     }
     fetchUserProfile()
+    setupDefaultFolder()
+})
+
+// 卸载时清理
+onUnmounted(() => {
+    window.removeEventListener('scroll', handleScroll)
 })
 </script>
 
 <style scoped>
+/* 基础动画 */
 @keyframes spin {
     to { transform: rotate(360deg); }
 }
@@ -1233,29 +1156,76 @@ onMounted(() => {
     animation: spin 1s linear infinite;
 }
 
-.stats-value {
-    transition: transform 0.2s ease;
+/* 滚动条隐藏 */
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
 }
 
-.stats-value:hover {
-    transform: scale(1.05);
-}
-
-/* 标签页样式 */
+/* 页签样式（抖音红色主题） */
 .tab-button {
     position: relative;
 }
 
-/* 隐私设置样式 */
-input[type="radio"]:checked + div .font-medium {
-    color: #f59e0b;
+/* 作品/收藏/点赞卡片交互 */
+.grid > div {
+    transition: all 0.2s ease;
+}
+.grid > div:hover {
+    transform: scale(1.02);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 }
 
-/* 移动端适配 */
+/* 移动端适配 - 同步调整头像位置 */
 @media (max-width: 768px) {
-    .tab-button {
-        font-size: 14px;
-        padding: 12px 8px;
+    /* 背景图与头像适配 */
+    .bgHeight {
+        height: 250px !important;
     }
+    .avatarTop {
+        top: 140px !important; /* 从160改为140，同步桌面端上移逻辑 */
+    }
+    /* 白色区域重叠量减少 */
+    .mt-\[-60px\] {
+        margin-top: -50px !important;
+    }
+    /* 统计数据间距调整 */
+    .gap-6.md\:gap-10 {
+        gap: 4px !important;
+    }
+    /* 作品网格适配 */
+    .grid-cols-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+}
+
+/* 按钮点击反馈 */
+button:active {
+    transform: scale(0.95);
+    transition: transform 0.1s ease;
+}
+
+/* 统计项点击反馈 */
+.cursor-pointer:active {
+    transform: scale(0.95);
+    transition: transform 0.1s ease;
+}
+
+/* 白色主区域阴影优化 */
+.shadow-md {
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+}
+
+/* 头像层级确保 */
+.absolute.left-4.z-20 {
+    z-index: 20 !important;
+}
+
+/* 用户信息层级确保 */
+.absolute.left-28.md\:left-32.z-20 {
+    z-index: 20 !important;
 }
 </style>
