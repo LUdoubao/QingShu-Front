@@ -13,6 +13,8 @@ import HotContentPage from '@/pages/QuoteHot.vue'
 import PersonalCenter from '@/pages/PersonalCenter.vue'
 import FollowFeed from '@/pages/FollowFeed.vue'
 import QuoteDetail from '@/pages/QuoteDetail.vue'
+import SettingsPage from '@/pages/SettingsPage.vue'
+import PrivacySettingsPage from '@/pages/PrivacySettingsPage.vue'
 import QuoteCard from '@/components/card/QuoteCard.vue'
 import ShareCard from '@/components/card/ShareCard.vue'
 import Card1 from '@/components/card/1.vue'
@@ -120,7 +122,23 @@ const routes = [
     meta: {
       requiresAuth: true
     }
-  }
+  },
+    {
+        path: '/settings',
+        name: 'SettingsPage',
+        component: SettingsPage,
+        meta: {
+            requiresAuth: true
+        }
+    },
+    {
+        path: '/settings/privacy',
+        name: 'PrivacySettingsPage',
+        component: PrivacySettingsPage,
+        meta: {
+            requiresAuth: true
+        }
+    }
 ]
 
 const router = createRouter({
