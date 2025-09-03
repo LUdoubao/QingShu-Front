@@ -924,7 +924,7 @@ const loadMoreReplies = async (commentId) => {
 
         if (response.data.code === 200) {
             const newReplies = response.data.data?.records || []
-            if (!comment.replyList) comment.replyList = []
+            if (!comment.replyList || comment.replyList.length < 5) comment.replyList = []
             comment.replyList.push(...newReplies)
         } else {
             showToast('加载回复失败')
