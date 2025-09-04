@@ -15,6 +15,8 @@ import FollowFeed from '@/pages/FollowFeed.vue'
 import QuoteDetail from '@/pages/QuoteDetail.vue'
 import SettingsPage from '@/pages/SettingsPage.vue'
 import PrivacySettingsPage from '@/pages/PrivacySettingsPage.vue'
+import UserFollowing from '@/pages/UserFollowing.vue'
+import UserFollowers from '@/pages/UserFollowers.vue'
 import QuoteCard from '@/components/card/QuoteCard.vue'
 import ShareCard from '@/components/card/ShareCard.vue'
 import Card1 from '@/components/card/1.vue'
@@ -138,12 +140,33 @@ const routes = [
         meta: {
             requiresAuth: true
         }
+    },
+    {
+        path: '/user/following/:userId', // 关注列表路由（带目标用户ID参数）
+        name: 'UserFollowing',
+        component: UserFollowing,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '关注列表' // 页面标题
+        }
+    },
+    {
+        path: '/user/followers/:userId', // 关注列表路由（带目标用户ID参数）
+        name: 'UserFollowers',
+        component: UserFollowers,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '粉丝列表' // 页面标题
+        }
     }
 ]
 
 const router = createRouter({
   history: createWebHistory(),
-  routes
+  routes,
+    scrollBehavior() {
+        return { top: 0 }
+    }
 })
 
 // 添加导航守卫
