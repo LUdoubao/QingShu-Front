@@ -18,6 +18,8 @@ import PrivacySettingsPage from '@/pages/PrivacySettingsPage.vue'
 import UserFollowing from '@/pages/UserFollowing.vue'
 import UserFollowers from '@/pages/UserFollowers.vue'
 import EditProfile from '@/pages/EditProfile.vue'
+import Nickname from '@/pages/Nickname.vue'
+import Signature from '@/pages/Signature.vue'
 import QuoteCard from '@/components/card/QuoteCard.vue'
 import ShareCard from '@/components/card/ShareCard.vue'
 import Card1 from '@/components/card/1.vue'
@@ -159,6 +161,24 @@ const routes = [
         meta: {
             requireAuth: true, // 需要登录才能访问
             title: '编辑主页' // 页面标题
+        }
+    },
+    {
+        path: '/user/edit/nickname/:userId',
+        name: 'Nickname',
+        component: Nickname,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '编辑昵称' // 页面标题
+        }
+    },
+    {
+        path: '/user/edit/signature/:userId',
+        name: 'Signature',
+        component: Signature,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '编辑签名' // 页面标题
         }
     }
 ]
