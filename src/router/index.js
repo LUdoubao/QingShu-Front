@@ -17,6 +17,7 @@ import SettingsPage from '@/pages/SettingsPage.vue'
 import PrivacySettingsPage from '@/pages/PrivacySettingsPage.vue'
 import UserFollowing from '@/pages/UserFollowing.vue'
 import UserFollowers from '@/pages/UserFollowers.vue'
+import EditProfile from '@/pages/EditProfile.vue'
 import QuoteCard from '@/components/card/QuoteCard.vue'
 import ShareCard from '@/components/card/ShareCard.vue'
 import Card1 from '@/components/card/1.vue'
@@ -90,14 +91,6 @@ const routes = [
     component: PersonalCenter,
     meta: { requiresAuth: true }
   },
-  // {
-  //   path: '/favorites',
-  //   name: 'FavoriteList',
-  //   component: FavoriteList,
-  //   meta: {
-  //     requiresAuth: true
-  //   }
-  // },
   {
     path: '/quotes/:id',
     name: 'QuoteDetail',
@@ -151,12 +144,21 @@ const routes = [
         }
     },
     {
-        path: '/user/followers/:userId', // 关注列表路由（带目标用户ID参数）
+        path: '/user/followers/:userId',
         name: 'UserFollowers',
         component: UserFollowers,
         meta: {
             requireAuth: true, // 需要登录才能访问
             title: '粉丝列表' // 页面标题
+        }
+    },
+    {
+        path: '/user/edit/:userId',
+        name: 'EditProfile',
+        component: EditProfile,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '编辑主页' // 页面标题
         }
     }
 ]
