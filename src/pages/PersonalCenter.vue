@@ -43,7 +43,8 @@
                 <!-- 自己可见的更换头像按钮 -->
                 <button
                     v-if="isCurrentUser"
-                    class="absolute bottom-0 right-0 w-6 h-6 md:w-8 md:h-8 rounded-full bg-black/50 text-white flex items-center justify-center cursor-pointer hover:bg-black/70 transition-colors"
+                    class="absolute bottom-0 right-0 w-6 h-6 md:w-8 md:h-8 rounded-full bg-black/50 text-white flex items-center justify-center cursor-pointer
+                     hover:bg-black/70 transition-colors"
                     @click="openAvatarModal"
                 >
                     <i class="iconfont icon-icon_camera text-xs"></i>
@@ -488,54 +489,6 @@ const navigateToSettings = () => {
 }
 const navigateToEditProfile = () => {
     router.push(`/user/edit/${user.value.id}`)
-}
-
-// 昵称修改
-const toggleEditNickname = async () => {
-    if (!editingNickname.value) {
-        editedNickname.value = user.value.nickname || '';
-    }
-    if (editingNickname.value) {
-        try {
-            const response = await axios.put('/user/updateInfo', {
-                userId: store.state.user?.id,
-                nickname: editedNickname.value
-            })
-            if (response.data.code === 200) {
-                user.value.nickname = editedNickname.value
-                store.commit('updateUser', { nickname: editedNickname.value })
-                showToast('更新昵称成功')
-            }
-        } catch (error) {
-            showToast('更新昵称失败，请稍后再试')
-            console.error('更新昵称失败:', error)
-        }
-    }
-    editingNickname.value = !editingNickname.value
-}
-
-// 签名修改
-const toggleEditSignature = async () => {
-    if (!editingSignature.value) {
-        editedSignature.value = user.value.signature || '';
-    }
-    if (editingSignature.value) {
-        try {
-            const response = await axios.put('/user/updateInfo', {
-                userId: store.state.user?.id,
-                signature: editedSignature.value
-            })
-            if (response.data.code === 200) {
-                user.value.signature = editedSignature.value
-                store.commit('updateUser', { signature: editedSignature.value })
-                showToast('更新签名成功')
-            }
-        } catch (error) {
-            showToast('更新签名失败，请稍后再试')
-            console.error('更新签名失败:', error)
-        }
-    }
-    editingSignature.value = !editingSignature.value
 }
 
 // 邮箱更新
