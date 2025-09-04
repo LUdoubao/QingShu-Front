@@ -20,6 +20,7 @@ import UserFollowers from '@/pages/UserFollowers.vue'
 import EditProfile from '@/pages/EditProfile.vue'
 import Nickname from '@/pages/Nickname.vue'
 import Signature from '@/pages/Signature.vue'
+import FolderManagement from '@/pages/FolderManagement.vue'
 import QuoteCard from '@/components/card/QuoteCard.vue'
 import ShareCard from '@/components/card/ShareCard.vue'
 import Card1 from '@/components/card/1.vue'
@@ -179,6 +180,15 @@ const routes = [
         meta: {
             requireAuth: true, // 需要登录才能访问
             title: '编辑签名' // 页面标题
+        }
+    },
+    {
+        path: '/folder/manage/:folderId',
+        name: 'FolderManagement',
+        component: FolderManagement,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '收藏夹管理' // 页面标题
         }
     }
 ]
