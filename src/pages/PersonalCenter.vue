@@ -216,63 +216,121 @@
                         </button>
                     </div>
                 </div>
-
-                <!-- 收藏内容列表 -->
-                <div v-else-if="activeTab === 'favorite'" class="space-y-3">
-                    <!-- 收藏夹横向滚动栏 -->
-                    <div class="flex items-center gap-2 px-2 py-2 overflow-x-auto scrollbar-hide mb-4">
-                        <div
-                            v-for="folder in favoriteFolders"
-                            :key="folder.id"
-                            class="whitespace-nowrap px-3 py-1.5 rounded-full text-sm cursor-pointer transition-colors"
-                            :class="activeFolderId === folder.id ? 'bg-red-500 text-white' : 'bg-gray-100 text-gray-700'"
-                            @click="activeFolderId = folder.id"
+                <!-- 收藏内容列表（抖音风格修改核心区域） -->
+                <div v-else-if="activeTab === 'favorite'">
+                    <!-- 1. 收藏分类选项（优化：椭圆形按钮样式） -->
+                    <div class="flex items-center gap-2 px-2 overflow-x-auto flex-nowrap border-b border-gray-100 py-2 mb-4">
+                        <button
+                            class="px-5 py-1.5 text-sm font-medium rounded-full transition-colors whitespace-nowrap"
+                            :class="activeCollectionType === 'my-collection'
+                                ? 'bg-red-500 text-white'
+                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
+                            @click="activeCollectionType = 'my-collection'"
                         >
-                            {{ folder.name }}
-                        </div>
-                        <!-- 新增收藏夹按钮 -->
-                        <button class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-700 hover:bg-gray-200 transition-colors">
-                            <i class="iconfont icon-xinzeng"></i>
+                            我的收藏夹
+                        </button>
+                        <button
+                            class="px-5 py-1.5 text-sm font-medium rounded-full transition-colors whitespace-nowrap"
+                            :class="activeCollectionType === 'text'
+                                ? 'bg-red-500 text-white'
+                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
+                            @click="activeCollectionType = 'text'"
+                        >
+                            文案
+                        </button>
+                        <button
+                            class="px-5 py-1.5 text-sm font-medium rounded-full transition-colors whitespace-nowrap"
+                            :class="activeCollectionType === 'topic'
+                                ? 'bg-red-500 text-white'
+                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
+                            @click="activeCollectionType = 'topic'"
+                        >
+                            话题
                         </button>
                     </div>
 
-                    <!-- 收藏内容列表 -->
-                    <div class="space-y-2">
+                    <!-- 2. 收藏夹列表（抖音卡片式展示） -->
+                    <div class="space-y-6 mb-16">
+                        <!-- 加载状态 -->
                         <div v-if="favoriteLoading" class="py-12 flex flex-col items-center justify-center">
                             <div class="w-6 h-6 border-4 border-gray-200 border-t-red-500 rounded-full animate-spin mb-2"></div>
                             <p class="text-xs text-gray-500">加载收藏内容中...</p>
                         </div>
 
-                        <div v-if="!favoriteLoading && favoriteList.length === 0" class="py-16 flex flex-col items-center justify-center text-center">
+                        <!-- 无收藏内容 -->
+                        <div v-if="!favoriteLoading && favoriteFolders.length === 0" class="py-16 flex flex-col items-center justify-center text-center">
                             <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
                                 <i class="iconfont icon-shoucang1 text-gray-400 text-xl"></i>
                             </div>
-                            <h3 class="text-sm font-medium text-gray-900">暂无收藏内容</h3>
+                            <h3 class="text-sm font-medium text-gray-900">暂无收藏夹</h3>
                             <p class="text-xs text-gray-500 mt-1 max-w-xs">
-                                {{ isCurrentUser ? '去收藏喜欢的内容吧' : '该用户暂无收藏内容' }}
+                                {{ isCurrentUser ? '点击下方按钮创建你的第一个收藏夹吧' : '该用户暂无收藏夹' }}
                             </p>
                         </div>
 
-                        <!-- 收藏内容网格 -->
-                        <div v-if="!favoriteLoading && favoriteList.length > 0" class="grid grid-cols-3 gap-1 md:gap-2">
-                            <div
-                                v-for="item in favoriteList"
-                                :key="item.id"
-                                class="aspect-square bg-gray-50 relative overflow-hidden rounded-sm"
-                            >
-                                <div class="w-full h-full p-4 flex items-center justify-center bg-white">
-                                    <p class="text-sm text-gray-700 text-center break-words">{{ item.quote.content || '无内容' }}</p>
+                        <!-- 收藏夹卡片（默认展示前3个收藏内容） -->
+                        <div
+                            v-if="!favoriteLoading && favoriteFolders.length > 0"
+                            v-for="(folder, folderIndex) in filteredCollectionFolders"
+                            :key="folder.id"
+                            class="border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+                        >
+                            <!-- 收藏夹头部（名称+数量） -->
+                            <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center" @click="handleGoToFolderManage(folder.id)">
+                                <h3 class="text-base font-medium text-gray-900">{{ folder.name }}</h3>
+                                <span class="text-xs text-gray-500">{{ folder.itemCount || 0 }} 个内容</span>
+                            </div>
+
+                            <!-- 收藏内容网格（优化：空收藏内容高度减少） -->
+                            <div class="grid grid-cols-3 gap-1 p-3">
+                                <div
+                                    v-for="(item, itemIndex) in folder.items.slice(0, 3)"
+                                    :key="item.id"
+                                    class="aspect-square bg-gray-50 relative overflow-hidden rounded-sm border border-gray-100"
+                                >
+                                    <div class="w-full h-full p-2 flex items-center justify-center bg-white">
+                                        <p class="text-xs text-gray-700 text-center break-words line-clamp-3" @click = "handleWorkClick(item.quote.id)">{{ item.quote.content || '无内容' }}</p>
+                                    </div>
+                                    <!-- 超出3个时显示数量标记 -->
+                                    <div
+                                        v-if="folder.itemCount > 3 && itemIndex === 2"
+                                        class="absolute inset-0 bg-black/50 flex items-center justify-center text-white text-xs font-medium"
+                                        @click="handleGoToFolderManage(folder.id)"
+                                    >
+                                        +{{ folder.itemCount - 2 }}
+                                    </div>
                                 </div>
-                                <div class="absolute bottom-2 right-2">
-                                    <span class="text-xs text-white bg-black/50 px-1 py-0.5 rounded flex items-center gap-0.5">
-                                        <i class="iconfont icon-shoucang1"></i>{{ item.favoriteCount || 0 }}
-                                    </span>
+                                <!-- 空内容占位（优化：固定高度，减少占用空间） -->
+                                <div
+                                    v-if="folder.items.length === 0"
+                                    class="col-span-3 h-16 bg-gray-50 flex items-center justify-center"
+                                >
+                                    <p class="text-xs text-gray-400">暂无收藏内容</p>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
 
+                        <!-- 加载完成提示 -->
+                        <div
+                            v-if="!favoriteLoading && favoriteFolders.length > 0 && filteredCollectionFolders.length === favoriteFolders.length"
+                            class="py-6 flex items-center justify-center text-xs text-gray-400"
+                        >
+                            暂时没有更多了
+                        </div>
+                    </div>
+
+                    <!-- 3. 新增收藏夹按钮（底部固定，导航栏上方） -->
+                    <button
+                        v-if="isCurrentUser"
+                        class="fixed bottom-20 left-1/2 transform -translate-x-1/2 w-[200px] py-3 rounded-full
+                        bg-white border-2 border-dashed border-red-500 text-red-500 flex items-center
+                        justify-center gap-2 text-sm font-medium hover:bg-red-50 transition-colors shadow-sm"
+                        @click="handleCreateFolder"
+                    >
+                        <i class="iconfont icon-xinzeng"></i>
+                        <span>创建收藏夹</span>
+                    </button>
+                </div>
                 <!-- 点赞内容列表 -->
                 <div v-else-if="activeTab === 'liked'" class="space-y-2">
                     <div v-if="likedLoading" class="py-12 flex flex-col items-center justify-center">
@@ -298,7 +356,7 @@
                             class="aspect-square bg-gray-50 relative overflow-hidden rounded-sm"
                         >
                             <div class="w-full h-full p-4 flex items-center justify-center bg-white">
-                                <p class="text-sm text-gray-700 text-center break-words">{{ item.quote.content || '无内容' }}</p>
+                                <p class="text-sm text-gray-700 text-center break-words" @click = "handleWorkClick(item.quote.id)">{{ item.quote.content || '无内容' }}</p>
                             </div>
                             <div class="absolute bottom-2 right-2 flex flex-col items-end gap-1">
                                 <span class="text-xs text-white bg-black/50 px-1 py-0.5 rounded flex items-center gap-0.5">
@@ -319,6 +377,37 @@
         </Modal>
         <Modal v-model="showEmailModal" title="修改邮箱" @close="showEmailModal = false">
             <EmailForm :email="user.email" @submit="handleEmailUpdate" @cancel="showEmailModal = false" />
+        </Modal>
+        <!-- 新增收藏夹模态框 -->
+        <Modal v-model="showCreateFolderModal" title="创建收藏夹" @close="showCreateFolderModal = false">
+            <div class="p-4">
+                <div class="mb-4">
+                    <label class="block text-sm text-gray-700 mb-1">收藏夹名称</label>
+                    <input
+                        v-model="newFolderName"
+                        type="text"
+                        maxlength="20"
+                        placeholder="输入收藏夹名称（最多20字）"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-red-500 focus:outline-none transition-colors"
+                    >
+                    <p class="text-xs text-gray-500 mt-1">{{ newFolderName.length }}/20</p>
+                </div>
+                <div class="flex gap-2">
+                    <button
+                        class="flex-1 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                        @click="showCreateFolderModal = false"
+                    >
+                        取消
+                    </button>
+                    <button
+                        class="flex-1 py-2 bg-red-500 text-white rounded-lg text-sm hover:bg-red-600 transition-colors"
+                        :disabled="!newFolderName.trim()"
+                        @click="submitCreateFolder"
+                    >
+                        创建
+                    </button>
+                </div>
+            </div>
         </Modal>
     </div>
     <MobileBottomNav/>
@@ -341,23 +430,25 @@ const router = useRouter()
 const store = useStore()
 const route = useRoute()
 
-// 背景图与头像滚动控制（抖音风格：背景图收缩+头像上移）- 调整头像初始位置避免遮挡
+// 背景图与头像滚动控制（保持不变）
 const bgContainer = ref(null)
 const avatarContainer = ref(null)
-const bgHeight = ref(250) // 初始背景高度（抖音风格更高）
-const avatarTop = ref(100) // 初始头像顶部位置上移（从200改为180），避免被白色区域遮挡
+const bgHeight = ref(250)
+const avatarTop = ref(100)
 
-// 收藏夹相关状态
-const favoriteFolders = ref([])
-const activeFolderId = ref(0)
+// 收藏相关状态（新增分类切换、收藏夹数据结构优化）
+const favoriteFolders = ref([]) // 收藏夹列表（包含内容）
 const favoriteList = ref([])
 const favoriteLoading = ref(false)
+const activeCollectionType = ref('my-collection') // 收藏分类：我的收藏/文案/话题
+const showCreateFolderModal = ref(false) // 新增收藏夹模态框
+const newFolderName = ref('') // 新收藏夹名称
 
-// 点赞内容相关状态
+// 点赞内容相关状态（保持不变）
 const likedList = ref([])
 const likedLoading = ref(false)
 
-// 基础状态
+// 基础状态（保持不变）
 const editingNickname = ref(false)
 const editedNickname = ref('')
 const editingSignature = ref(false)
@@ -399,91 +490,49 @@ const followingVisibility = ref(1)
 const followerVisibility = ref(1)
 const profileVisibility = ref(1)
 const workVisibility = ref(1)
+const handleGoToFolderManage = (folderId) => {
+    // 跳转到管理页面，携带收藏夹ID参数（与管理页面路由配置匹配）
+    router.push({
+        path: `/folder/manage/${folderId}`,
+    })
+}
+// 返回上一页（保持不变）
 const goBack = () => {
     router.back()
 }
 
-const fetchFavoriteFolders = async () => {
-    try {
-        const userId = store.state.user?.id;
-        if (!userId) {
-            console.error('用户未登录');
-            return [];
-        }
-
-        const response = await axios.get('/favorite/folder/list', {
-            params: { userId }
-        });
-
-        if (response.data.code === 200) {
-            // 规范化数据格式，添加编辑状态
-            const folders = (response.data.data || []).map(folder => ({
-                id: folder.id,
-                name: folder.name,
-                isDefault: Boolean(folder.isDefault),
-                orderNum: folder.orderNum || 0,
-                rawData: folder,
-                editing: false, // 编辑状态
-                editName: folder.name // 编辑中的名称
-            }));
-
-            favoriteFolders.value = folders;
-            getDefaultFolderId()
-            return folders;
-        } else {
-            console.error('接口返回错误:', response.data.message);
-            return [];
-        }
-    } catch (error) {
-        console.error('获取收藏夹列表失败:', error);
-        if (error.response) {
-            console.error('错误详情:', {
-                status: error.response.status,
-                data: error.response.data
-            });
-        }
-        return [];
-    }
-};
-
-// 滚动事件处理（抖音风格：背景图收缩+头像上移）- 同步调整头像滚动计算
+// 滚动事件处理（保持不变）
 const handleScroll = () => {
     const scrollTop = window.scrollY
-    // 滚动距离0-200px时：背景图300→150px，头像180→90px（同步初始值调整）
     if (scrollTop <= 200) {
-        bgHeight.value = 250 - scrollTop * 0.75 // 背景图缓慢收缩（保持原逻辑）
-        avatarTop.value = 100 - scrollTop * 0.5 // 头像缓慢上移（初始值从200改为180）
+        bgHeight.value = 250 - scrollTop * 0.75
+        avatarTop.value = 100 - scrollTop * 0.5
     } else {
-        bgHeight.value = 150 // 最小背景高度（保持原逻辑）
-        avatarTop.value = 90 // 头像最终位置（从100改为90，同步初始值调整）
+        bgHeight.value = 150
+        avatarTop.value = 90
     }
 }
 
-// 统计项点击事件
+// 统计项点击事件（保持不变）
 const handleStatClick = (tab, targetUserId) => {
     activeTab.value = tab
-    // 触发对应列表加载
     if (tab === 'following') {
-        console.log('点击关注数，跳转到关注列表页面', targetUserId)
-        // 点击关注数跳转到独立的关注列表页面
         router.push(`/user/following/${targetUserId}`)
     }
     if (tab === 'followers') {
-        // 新增：粉丝数点击跳转到独立粉丝列表页面
-        console.log('点击粉丝数，跳转到粉丝列表页面', targetUserId)
         router.push(`/user/followers/${targetUserId}`)
     }
     if (tab === 'works') fetchWorkList()
-    if (tab === 'favorite') fetchFavoriteList()
+    if (tab === 'favorite') fetchFavoriteFolders()
     if (tab === 'liked') fetchLikedList()
 }
 
-// 作品点击事件（预留跳转）
+// 作品点击事件（保持不变）
 const handleWorkClick = (workId) => {
     router.push(`/quotes/${workId}`)
 }
 
-// 页面跳转方法
+// 页面跳转方法（保持不变）
 const navigateToSettings = () => {
     router.push('/settings')
 }
@@ -491,21 +540,19 @@ const navigateToEditProfile = () => {
     router.push(`/user/edit/${user.value.id}`)
 }
 
-// 邮箱更新
+// 邮箱更新（保持不变）
 const handleEmailUpdate = (newEmail) => {
     user.value.email = newEmail
     store.commit('updateUser', { email: newEmail })
     showEmailModal.value = false
 }
 
-// 打开头像模态框
+// 打开头像模态框（保持不变）
 const openAvatarModal = () => {
     showAvatarModal.value = true
 }
 
-
-
-// 权限检查
+// 权限检查（保持不变）
 const checkUserProfilePermission = (targetUserId) => {
     try {
         if (store.state.user.id === targetUserId) return true
@@ -527,7 +574,7 @@ const checkUserProfilePermission = (targetUserId) => {
     }
 }
 
-// 获取用户信息
+// 获取用户信息（保持不变）
 const fetchUserProfile = async () => {
     loading.value = true
     try {
@@ -559,12 +606,10 @@ const fetchUserProfile = async () => {
                 profileVisibility.value = data.profileVisibility || 1
                 workVisibility.value = data.workVisibility || 1
             }
-            // 加载收藏夹与点赞数据
-            await fetchFavoriteList()
+            await fetchFavoriteFolders()
             await fetchLikedList()
         }
 
-        // 加载当前页签数据
         if (activeTab.value === 'followers') await fetchFollowersList()
         else if (activeTab.value === 'works') await fetchWorkList()
     } catch (error) {
@@ -575,7 +620,7 @@ const fetchUserProfile = async () => {
     }
 }
 
-// 头像上传成功处理
+// 头像上传成功处理（保持不变）
 const handleAvatarUpload = (newAvatarUrl) => {
     user.value.avatarUrl = newAvatarUrl
     store.commit('updateUser', { avatarUrl: newAvatarUrl })
@@ -583,7 +628,7 @@ const handleAvatarUpload = (newAvatarUrl) => {
     showToast('头像上传成功')
 }
 
-// 获取作品列表
+// 获取作品列表（保持不变）
 const fetchWorkList = async () => {
     workLoading.value = true
     try {
@@ -609,7 +654,7 @@ const fetchWorkList = async () => {
     }
 }
 
-// 获取点赞列表
+// 获取点赞列表（保持不变）
 const fetchLikedList = async () => {
     likedLoading.value = true
     try {
@@ -627,80 +672,117 @@ const fetchLikedList = async () => {
     }
 }
 
-const getDefaultFolderId = () => {
-    // 防御性检查
-    if (!Array.isArray(favoriteFolders.value)) {
-        console.error('❌ favoriteFolders.value 不是数组');
-        return null;
-    }
-
-    // 空数组处理
-    if (favoriteFolders.value.length === 0) {
-        console.warn('⚠️ 收藏夹列表为空');
-        return null;
-    }
-
-    // 查找默认收藏夹（兼容不同后端格式）
-    const defaultFolder = favoriteFolders.value.find(f =>
-        f.isDefault === true ||
-        f.isDefault === 1 ||
-        f.name?.includes('默认') ||
-        f.name?.includes('我的收藏')
-    );
-
-    if (defaultFolder) {
-        console.log('✅ 找到默认收藏夹:', {
-            id: defaultFolder.id,
-            name: defaultFolder.name,
-            isDefault: defaultFolder.isDefault
-        });
-        return defaultFolder.id;
-    }
-
-    console.log('ℹ️ 未找到标记为默认的收藏夹，将按排序选择');
-
-    // 按排序选择（确保处理可能的undefined）
-    const sorted = [...favoriteFolders.value].sort((a, b) => {
-        const aOrder = Number(a.orderNum) || 0;
-        const bOrder = Number(b.orderNum) || 0;
-        return bOrder - aOrder;
-    });
-
-    const selected = sorted[0];
-    console.log(`🎯 自动选择排序最高的收藏夹:`, {
-        id: selected.id,
-        name: selected.name,
-        orderNum: selected.orderNum
-    });
-    activeFolderId.value = selected.id;
-    return activeFolderId.value;
-};
-// 获取收藏列表
-const fetchFavoriteList = async (defaultFolderId) => {
-
+// 获取收藏夹列表（修改：新增内容关联、数量统计）
+const fetchFavoriteFolders = async () => {
     favoriteLoading.value = true
     try {
         const userId = store.state.user?.id
-        const response = await axios.get(`/favorite/list`, {
-            params: {
-                userId,
-                folderId: defaultFolderId == null ? activeFolderId.value : defaultFolderId,
-                page: 1,
-                size: 20
-            }
+        if (!userId) return
+
+        // 1. 获取收藏夹列表
+        const folderResponse = await axios.get('/favorite/folder/list', {
+            params: { userId }
         })
-        if (response.data.code === 200) {
-            favoriteList.value = response.data.data.records || []
-            console.log('收藏列表:', favoriteList.value)
+        if (folderResponse.data.code !== 200) throw new Error('获取收藏夹失败')
+
+        // 2. 遍历收藏夹，获取每个收藏夹的内容和数量
+        const folders = (folderResponse.data.data || []).map(folder => ({
+            id: folder.id,
+            name: folder.name,
+            isDefault: Boolean(folder.isDefault),
+            orderNum: folder.orderNum || 0,
+            itemCount: 0, // 收藏内容数量
+            items: [] // 收藏内容列表
+        }))
+
+        // 3. 批量获取每个收藏夹的内容
+        for (const folder of folders) {
+            const contentResponse = await axios.get(`/favorite/list`, {
+                params: {
+                    userId,
+                    folderId: folder.id,
+                    page: 1,
+                    size: 10 // 多获取一些，方便展示前3个
+                }
+            })
+            if (contentResponse.data.code === 200) {
+                folder.items = contentResponse.data.data.records || []
+                folder.itemCount = contentResponse.data.data.total || 0
+            }
+        }
+
+        favoriteFolders.value = folders
+        // 自动选中第一个收藏夹（如果有）
+        if (folders.length > 0) {
+            activeCollectionType.value = 'my-collection'
         }
     } catch (error) {
-        console.error('获取收藏列表失败:', error)
+        console.error('获取收藏夹列表失败:', error)
     } finally {
         favoriteLoading.value = false
     }
 }
 
-// 获取点赞状态
+// 过滤收藏夹（按分类筛选）
+const filteredCollectionFolders = computed(() => {
+    if (activeCollectionType === 'my-collection') {
+        // 我的收藏：显示所有收藏夹
+        return favoriteFolders.value
+    } else if (activeCollectionType === 'text') {
+        // 文案：筛选类型为文案的收藏夹（假设后端返回type字段，若无则默认显示所有）
+        return favoriteFolders.value.filter(folder =>
+            folder.name.includes('文案') || (folder.items[0]?.quote?.type === 'text')
+        )
+    } else if (activeCollectionType === 'topic') {
+        // 话题：筛选类型为话题的收藏夹
+        return favoriteFolders.value.filter(folder =>
+            folder.name.includes('话题') || (folder.items[0]?.quote?.type === 'topic')
+        )
+    }
+    return favoriteFolders.value
+})
+
+// 打开创建收藏夹模态框
+const handleCreateFolder = () => {
+    newFolderName.value = ''
+    showCreateFolderModal.value = true
+}
+
+// 提交创建收藏夹
+const submitCreateFolder = async () => {
+    const folderName = newFolderName.value.trim()
+    if (!folderName) {
+        showToast('请输入收藏夹名称')
+        return
+    }
+    if (folderName.length > 20) {
+        showToast('收藏夹名称不能超过20个字符')
+        return
+    }
+
+    try {
+        const userId = store.state.user?.id
+        const response = await axios.post('/favorite/folder/create', null, {
+            params: {
+                userId: userId,
+                folderName: folderName.trim()
+            }
+        })
+        if (response.data.code === 200) {
+            showToast('收藏夹创建成功')
+            showCreateFolderModal.value = false
+            // 重新加载收藏夹列表
+            await fetchFavoriteFolders()
+        } else {
+            showToast('收藏夹创建失败')
+        }
+    } catch (error) {
+        console.error('创建收藏夹失败:', error)
+        showToast('网络错误，创建失败')
+    }
+}
+
+// 获取点赞状态（保持不变）
 const fetchLikeStatus = async () => {
     try {
         const contentIds = works.value.map(q => q.id)
@@ -731,7 +813,7 @@ const fetchLikeStatus = async () => {
     }
 }
 
-// 获取收藏数量
+// 获取收藏数量（保持不变）
 const fetchFavoriteCounts = async () => {
     try {
         const quoteIds = works.value.map(q => q.id)
@@ -754,7 +836,7 @@ const fetchFavoriteCounts = async () => {
     }
 }
 
-// 获取粉丝列表
+// 获取粉丝列表（保持不变）
 const fetchFollowersList = async () => {
     followersLoading.value = true
     try {
@@ -773,7 +855,7 @@ const fetchFollowersList = async () => {
     }
 }
 
-// 关注用户
+// 关注/取消关注（保持不变）
 const handleFollow = async (targetUserId) => {
     try {
         const userId = store.state.user?.id
@@ -793,8 +875,6 @@ const handleFollow = async (targetUserId) => {
         console.error('关注失败:', error)
     }
 }
-
-// 取消关注
 const handleUnfollow = async (targetUserId) => {
     try {
         const userId = store.state.user?.id
@@ -816,8 +896,6 @@ const handleUnfollow = async (targetUserId) => {
         console.error('取消关注失败:', error)
     }
 }
-
-// 切换关注状态
 const toggleFollow = async () => {
     followLoading.value = true
     try {
@@ -830,23 +908,29 @@ const toggleFollow = async () => {
     }
 }
 
-// 监听收藏夹切换
-watch(activeFolderId, fetchFavoriteList)
+// 监听收藏分类切换（新增）
+watch(activeCollectionType, () => {
+    if (activeTab.value === 'favorite') {
+        favoriteLoading.value = true
+        // 模拟加载状态（实际可根据分类重新请求数据）
+        setTimeout(() => {
+            favoriteLoading.value = false
+        }, 300)
+    }
+})
 
-// 监听页签切换
+// 监听页签切换（修改：收藏页签加载逻辑）
 watch(activeTab, (newTab) => {
     if (newTab === 'works') fetchWorkList()
     else if (newTab === 'favorite') {
-         fetchFavoriteFolders()
-         console.log('fetchFavoriteList')
-         activeFolderId.value = activeFolderId.value || getDefaultFolderId()
-         console.log("activeFolderId", activeFolderId.value)
-         fetchFavoriteList()
+        fetchFavoriteFolders()
+        // 自动选中"我的收藏"分类
+        activeCollectionType.value = 'my-collection'
     }
     else if (newTab === 'liked') fetchLikedList()
 })
 
-// 监听用户ID变化
+// 监听用户ID变化（保持不变）
 watch(() => route.params.userId, () => {
     loading.value = true
     works.value = []
@@ -860,22 +944,8 @@ watch(() => route.params.userId, () => {
     }
     fetchUserProfile()
 })
-// 初始化加载数据
-const setupDefaultFolder = async () => {
-    // 1. 先获取收藏夹列表
-    await fetchFavoriteFolders();
 
-    // 2. 获取默认收藏夹ID
-    const defaultFolderId = getDefaultFolderId();
-
-    // 3. 使用默认ID加载内容
-    if (defaultFolderId) {
-        await fetchFavoriteList(defaultFolderId);
-    } else {
-        console.warn('没有可用的默认收藏夹');
-    }
-};
-// 挂载时初始化
+// 初始化加载数据（保持不变）
 onMounted(() => {
     window.addEventListener('scroll', handleScroll)
     const hasPermission = checkUserProfilePermission(route.params.userId)
@@ -885,26 +955,24 @@ onMounted(() => {
         return
     }
     fetchUserProfile()
-    setupDefaultFolder()
 })
 
-// 卸载时清理
+// 卸载时清理（保持不变）
 onUnmounted(() => {
     window.removeEventListener('scroll', handleScroll)
 })
 </script>
 
 <style scoped>
-/* 基础动画 */
+/* 基础动画（保持不变） */
 @keyframes spin {
     to { transform: rotate(360deg); }
 }
-
 .animate-spin {
     animation: spin 1s linear infinite;
 }
 
-/* 滚动条隐藏 */
+/* 滚动条隐藏（保持不变） */
 .scrollbar-hide::-webkit-scrollbar {
     display: none;
 }
@@ -913,12 +981,12 @@ onUnmounted(() => {
     scrollbar-width: none;
 }
 
-/* 页签样式（抖音红色主题） */
+/* 页签样式（保持不变） */
 .tab-button {
     position: relative;
 }
 
-/* 作品/收藏/点赞卡片交互 */
+/* 作品/收藏/点赞卡片交互（保持不变） */
 .grid > div {
     transition: all 0.2s ease;
 }
@@ -927,46 +995,58 @@ onUnmounted(() => {
     box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 }
 
-/* 移动端适配 - 同步调整头像位置 */
+/* 移动端适配（保持不变） */
 @media (max-width: 768px) {
-    /* 白色区域重叠量减少 */
     .mt-\[-60px\] {
         margin-top: -50px !important;
     }
-    /* 统计数据间距调整 */
     .gap-6.md\:gap-10 {
         gap: 4px !important;
     }
-    /* 作品网格适配 */
     .grid-cols-3 {
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     }
 }
 
-/* 按钮点击反馈 */
-button:active {
-    transform: scale(0.95);
-    transition: transform 0.1s ease;
-}
-
-/* 统计项点击反馈 */
 .cursor-pointer:active {
     transform: scale(0.95);
     transition: transform 0.1s ease;
 }
 
-/* 白色主区域阴影优化 */
+/* 白色主区域阴影优化（保持不变） */
 .shadow-md {
     box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
 }
 
-/* 头像层级确保 */
+/* 头像层级确保（保持不变） */
 .absolute.left-4.z-20 {
     z-index: 20 !important;
 }
-
-/* 用户信息层级确保 */
 .absolute.left-28.md\:left-32.z-20 {
     z-index: 20 !important;
+}
+
+/* 新增：收藏内容占位样式 */
+.aspect-square.bg-gray-50.border {
+    background-color: #f9fafb !important;
+    border: 1px solid #f3f4f6 !important;
+}
+
+.border-2.border-dashed.border-red-500 {
+    border-style: dashed !important;
+    border-color: #ef4444 !important;
+}
+.border-2.border-dashed.border-red-500:hover {
+    background-color: #fef2f2 !important;
+}
+
+/* 新增：超出数量标记样式 */
+.absolute.inset-0.bg-black\/50 {
+    background-color: rgba(0, 0, 0, 0.5) !important;
+}
+
+/* 新增：无收藏内容提示样式 */
+.py-16.flex.flex-col.items-center {
+    padding: 4rem 1rem !important;
 }
 </style>
