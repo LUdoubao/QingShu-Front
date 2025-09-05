@@ -327,7 +327,7 @@
             <!-- 3. 新增收藏夹按钮（底部固定，导航栏上方） -->
             <button
                 v-if="isCurrentUser"
-                class="fixed bottom-[calc(60px+env(safe-area-inset-bottom))] left-1/2 transform -translate-x-1/2 w-[200px] py-3 rounded-full
+                class="fixed bottom-20 left-1/2 transform -translate-x-1/2 w-[200px] py-3 rounded-full
                         bg-white border-2 border-dashed border-red-500 text-red-500 flex items-center
                         justify-center gap-2 text-sm font-medium hover:bg-red-50 transition-colors shadow-sm"
                 @click="handleCreateFolder"
