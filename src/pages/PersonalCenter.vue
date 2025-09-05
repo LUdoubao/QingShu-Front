@@ -194,9 +194,7 @@
                                 <span class="text-xs text-white bg-black/50 px-1 py-0.5 rounded flex items-center gap-0.5">
                                     <i class="iconfont icon-icon"></i>{{ work.likeCount || 0 }}
                                 </span>
-                            <span class="text-xs text-white bg-black/50 px-1 py-0.5 rounded flex items-center gap-0.5">
-                                    <i class="iconfont icon-shoucang1"></i>{{ work.favoriteCount || 0 }}
-                                </span>
+
                         </div>
                     </div>
                 </div>
@@ -243,15 +241,15 @@
                 >
                     文案
                 </button>
-                <button
-                    class="px-5 py-1.5 text-sm font-medium rounded-full transition-colors whitespace-nowrap"
-                    :class="activeCollectionType === 'topic'
-                                ? 'bg-red-500 text-white'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
-                    @click="activeCollectionType = 'topic'"
-                >
-                    话题
-                </button>
+<!--                <button-->
+<!--                    class="px-5 py-1.5 text-sm font-medium rounded-full transition-colors whitespace-nowrap"-->
+<!--                    :class="activeCollectionType === 'topic'-->
+<!--                                ? 'bg-red-500 text-white'-->
+<!--                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"-->
+<!--                    @click="activeCollectionType = 'topic'"-->
+<!--                >-->
+<!--                    话题-->
+<!--                </button>-->
             </div>
 
             <!-- 2. 收藏夹列表（抖音卡片式展示） -->
