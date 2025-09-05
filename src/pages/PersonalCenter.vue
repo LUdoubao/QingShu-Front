@@ -372,11 +372,8 @@
         <!-- 模态框 -->
         <Modal v-model="showAvatarModal" title="修改头像" @close="showAvatarModal = false">
             <AvatarUploader :userId="user.id"
-                            @upload-success="handleAvatarUpload"
+                            @upload-success="handleAvatarUpload()"
                             @close="showAvatarModal = false"/>
-        </Modal>
-        <Modal v-model="showEmailModal" title="修改邮箱" @close="showEmailModal = false">
-            <EmailForm :email="user.email" @submit="handleEmailUpdate" @cancel="showEmailModal = false" />
         </Modal>
         <!-- 新增收藏夹模态框 -->
         <Modal v-model="showCreateFolderModal" title="创建收藏夹" @close="showCreateFolderModal = false">
@@ -423,7 +420,6 @@ import { showToast } from '@/utils/toast'
 // 组件引用
 import Modal from '@/components/Modal.vue'
 import AvatarUploader from '@/components/AvatarUploader.vue'
-import EmailForm from '@/components/EmailForm.vue'
 import MobileBottomNav  from "@/components/MobileBottomNav.vue";
 
 const router = useRouter()
@@ -438,7 +434,6 @@ const avatarTop = ref(100)
 
 // 收藏相关状态（新增分类切换、收藏夹数据结构优化）
 const favoriteFolders = ref([]) // 收藏夹列表（包含内容）
-const favoriteList = ref([])
 const favoriteLoading = ref(false)
 const activeCollectionType = ref('my-collection') // 收藏分类：我的收藏/文案/话题
 const showCreateFolderModal = ref(false) // 新增收藏夹模态框
@@ -449,12 +444,7 @@ const likedList = ref([])
 const likedLoading = ref(false)
 
 // 基础状态（保持不变）
-const editingNickname = ref(false)
-const editedNickname = ref('')
-const editingSignature = ref(false)
-const editedSignature = ref('')
 const showAvatarModal = ref(false)
-const showEmailModal = ref(false)
 const user = ref({
     id: null,
     username: '',
@@ -540,12 +530,6 @@ const navigateToEditProfile = () => {
     router.push(`/user/edit/${user.value.id}`)
 }
 
-// 邮箱更新（保持不变）
-const handleEmailUpdate = (newEmail) => {
-    user.value.email = newEmail
-    store.commit('updateUser', { email: newEmail })
-    showEmailModal.value = false
-}
 
 // 打开头像模态框（保持不变）
 const openAvatarModal = () => {
@@ -683,7 +667,9 @@ const fetchFavoriteFolders = async () => {
         const folderResponse = await axios.get('/favorite/folder/list', {
             params: { userId }
         })
-        if (folderResponse.data.code !== 200) throw new Error('获取收藏夹失败')
+        if (folderResponse.data.code !== 200) {
+            showToast('获取收藏夹列表失败，请稍后再试')
+        }
 
         // 2. 遍历收藏夹，获取每个收藏夹的内容和数量
         const folders = (folderResponse.data.data || []).map(folder => ({
@@ -718,6 +704,7 @@ const fetchFavoriteFolders = async () => {
         }
     } catch (error) {
         console.error('获取收藏夹列表失败:', error)
+        showToast('获取收藏夹列表失败，请稍后再试')
     } finally {
         favoriteLoading.value = false
     }
