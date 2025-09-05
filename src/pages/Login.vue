@@ -191,13 +191,13 @@ const login = async () => {
     if (result.code === 200) {
       const assistantStore = useAssistantStore();
       // 保存用户信息到store
-      store.dispatch('login', {
-        id: result.data.id,
-        username: result.data.username,
-        isAdmin: result.data.id === 1,
-        nickname: result.data.nickname,
-        email: result.data.email,
-        avatarUrl: result.data.avatarUrl
+      await store.dispatch('login', {
+          id: result.data.id,
+          username: result.data.username,
+          isAdmin: result.data.id === 1,
+          nickname: result.data.nickname,
+          email: result.data.email,
+          avatarUrl: result.data.avatarUrl
       })
       assistantStore.setUserInfo(result.data);
       console.log('登录成功',JSON.stringify(result.data))
