@@ -14,7 +14,7 @@ export default defineConfig({
       '/api': {
         target: 'http://82.157.246.233:9005',
         changeOrigin: true,
-        pathRewrite: { '^/api': '' }
+        rewrite: (path) => path.replace(/^\/api/, '')
       }
     }
   }
