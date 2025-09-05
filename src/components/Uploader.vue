@@ -84,12 +84,16 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import {computed, ref, watch} from 'vue'
 import axios from '@/api'
-import { showToast } from '@/utils/toast'
+import {showToast} from '@/utils/toast'
 
 // 1. Props 定义（支持外部配置）
 const props = defineProps({
+    userId: {
+        type: Number,
+        required: true
+    },
     // 允许的文件类型（如 "image/*"、"image/jpeg,image/png"）
     accept: {
         type: String,
@@ -108,7 +112,7 @@ const props = defineProps({
     // 上传接口地址（默认使用项目统一OSS上传接口）
     uploadUrl: {
         type: String,
-        default: '/file/upload/oss'
+        default: '/user/upload/bg'
     },
     // 是否支持多文件上传（当前组件暂不支持，预留扩展）
     multiple: {
@@ -236,16 +240,13 @@ const handleUpload = async () => {
         // 构建FormData（适配后端文件上传格式）
         const formData = new FormData()
         formData.append('file', selectedFile.value)
-        // 可选：添加额外参数（如文件用途、用户ID等）
-        formData.append('bizType', 'user_profile') // 业务类型标识
-
+        formData.append('userId', props.userId)
         // 发起带进度的上传请求
         const response = await axios.post(props.uploadUrl, formData, {
             // 监听上传进度
             onUploadProgress: (progressEvent) => {
                 if (progressEvent.lengthComputable) {
-                    const percent = Math.round((progressEvent.loaded / progressEvent.total) * 100)
-                    progress.value = percent
+                    progress.value = Math.round((progressEvent.loaded / progressEvent.total) * 100)
                 }
             },
             // 设置请求头（FormData无需手动设置Content-Type）
@@ -255,8 +256,8 @@ const handleUpload = async () => {
         })
 
         // 处理上传结果（假设后端返回格式：{ code: 200, data: { fileUrl: 'xxx' }, message: 'success' }）
-        if (response.data.code === 200 && response.data.data?.fileUrl) {
-            const fileUrl = response.data.data.fileUrl
+        if (response.data.code === 200 && response.data.data) {
+            const fileUrl = response.data.data
             showToast('上传成功')
             // 通知父组件上传成功，并传递文件URL
             emit('upload-success', fileUrl)
