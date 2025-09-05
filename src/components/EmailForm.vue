@@ -61,24 +61,20 @@
                             :disabled="isCountingDown || !isEmailValid"
                             @click="sendVerifyCode"
                             class="whitespace-nowrap px-3 py-2.5 text-sm rounded-lg transition-colors
-                                ${isCountingDown || !isEmailValid
-                                    ? 'border border-gray-200 bg-gray-50 text-gray-400 cursor-not-allowed'
-                                    : 'border border-blue-500 bg-blue-50 text-blue-500 hover:bg-blue-100'}"
+                               border border-blue-500 bg-blue-50 text-blue-500 hover:bg-blue-100"
                         >
                             {{ countdown > 0 ? `${countdown}s后重新获取` : '获取验证码' }}
                         </button>
                     </div>
                 </div>
 
-                <!-- 按钮组：系统统一按钮样式与间距（取消按钮跳转代替$emit） -->
+                <!-- 按钮组：系统统一按钮样式与间距-->
                 <div class="form-actions flex gap-3">
                     <button
                         type="submit"
                         :disabled="!isFormValid"
                         class="flex-1 py-2.5 text-sm font-medium rounded-lg transition-colors
-                            ${!isFormValid
-                                ? 'bg-blue-100 text-blue-300 cursor-not-allowed'
-                                : 'bg-blue-500 text-white hover:bg-blue-600'}"
+                        bg-blue-500 text-white hover:bg-blue-600"
                     >
                         确认修改
                     </button>
@@ -212,15 +208,16 @@ const handleSubmit = async () => {
     try {
         const response = await axios.post('/user/update-email', {
             email: newEmail.value,
-            code: verifyCode.value
+            code: verifyCode.value,
+            userId: store.state.user?.id
         })
 
         if (response.data.code === 200) {
             // 1. 更新Vuex用户邮箱（保持状态同步）
-            store.commit('updateUserEmail', newEmail.value) // 假设Vuex有更新邮箱的mutation
+            store.commit('updateUser', { email: newEmail.value })
             // 2. 提示成功并跳转回上一页（如账号安全页）
             showToast('邮箱修改成功')
-            router.back() // 替代原$emit('submit')，返回触发页面
+            router.back()
         }
     } catch (error) {
         console.error('修改邮箱失败:', error)
