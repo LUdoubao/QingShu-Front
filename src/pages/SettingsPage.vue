@@ -40,7 +40,7 @@
             <div>
                 <h2 class="text-xs text-gray-500 px-2 py-2">其他设置</h2>
                 <div class="space-y-1">
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg" @click="developing">
                         <div class="flex items-center gap-3">
                             <div class="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center text-purple-500">
                                 <i class="iconfont icon-bangzhuyufankui"></i>
@@ -48,7 +48,7 @@
                             <span class="text-sm text-gray-900">帮助与反馈</span>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg" @click="developing">
                         <div class="flex items-center gap-3">
                             <div class="w-8 h-8 rounded-full bg-yellow-100 flex items-center justify-center text-yellow-600">
                                 <i class="iconfont icon-guanyuwomen"></i>
@@ -74,6 +74,7 @@
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import { useAssistantStore } from '../store/assistantStore';
+import { showToast } from '@/utils/toast'
 import axios from '@/api'
 const assistantStore = useAssistantStore();
 const router = useRouter()
@@ -124,6 +125,9 @@ const logout = async () => {
 // 跳转到隐私设置页
 const navigateToPrivacy = () => {
     router.push('/settings/privacy')
+}
+const developing = () => {
+    showToast('功能开发中...')
 }
 // 新增：跳转到账号安全页（携带当前用户ID，便于权限判断）
 const navigateToAccountSecurity = () => {
