@@ -23,6 +23,7 @@ import Signature from '@/pages/Signature.vue'
 import FolderManagement from '@/pages/FolderManagement.vue'
 import AccountSecurity from '@/pages/AccountSecurity.vue'
 import UpdateEmail from '@/components/EmailForm.vue'
+import ChangePassword from '@/pages/ChangePassword.vue'
 import QuoteCard from '@/components/card/QuoteCard.vue'
 import ShareCard from '@/components/card/ShareCard.vue'
 import Card1 from '@/components/card/1.vue'
@@ -209,6 +210,15 @@ const routes = [
         meta: {
             requireAuth: true, // 需要登录才能访问
             title: '更新邮箱' // 页面标题
+        }
+    },
+    {
+        path: '/user/changePwd',
+        name: 'ChangePassword',
+        component: ChangePassword,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '更新密码' // 页面标题
         }
     }
 ]
