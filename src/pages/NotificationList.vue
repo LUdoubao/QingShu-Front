@@ -31,38 +31,48 @@
             <div class="flex justify-around py-4">
                 <!-- 回复我的 -->
                 <button @click="goToNotificationType('COMMENT')" class="flex flex-col items-center gap-1">
-                    <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-500">
+                    <!-- 图标容器：保持relative定位作为基准 -->
+                    <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-500 relative">
                         <i class="iconfont icon-pinglun text-xl"></i>
+                        <!-- 未读标记：right-0.5+bottom-0.5（向右下微调），增加z-index确保层级 -->
+                        <span
+                            v-if="unreadTypeCountComment > 0"
+                            class="absolute right-0.5 bottom-0.5 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center z-10"
+                        >
+        {{ unreadTypeCountComment > 9 ? '9+' : unreadTypeCountComment }}
+      </span>
                     </div>
                     <span class="text-xs text-gray-700">回复我的</span>
-                    <!-- 未读标记 -->
-                    <span v-if="unreadTypeCountComment > 0" class="absolute mt-[-10px] w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center">
-            {{ unreadTypeCountComment > 9 ? '9+' : unreadTypeCountComment }}
-          </span>
                 </button>
 
                 <!-- 收到的赞 -->
                 <button @click="goToNotificationType('LIKE')" class="flex flex-col items-center gap-1">
-                    <div class="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center text-red-500">
+                    <div class="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center text-red-500 relative">
                         <i class="iconfont icon-icon text-xl"></i>
+                        <!-- 统一微调定位，避开图标 -->
+                        <span
+                            v-if="unreadTypeCountLike > 0"
+                            class="absolute right-0 bottom-0.5 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center z-10"
+                        >
+        {{ unreadTypeCountLike > 9 ? '9+' : unreadTypeCountLike }}
+      </span>
                     </div>
                     <span class="text-xs text-gray-700">收到的赞</span>
-                    <!-- 未读标记 -->
-                    <span v-if="unreadTypeCountLike > 0" class="absolute mt-[-10px] w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center">
-            {{unreadTypeCountLike> 9 ? '9+' : unreadTypeCountLike }}
-          </span>
                 </button>
 
                 <!-- 系统通知 -->
                 <button @click="goToNotificationType('SYSTEM')" class="flex flex-col items-center gap-1">
-                    <div class="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center text-amber-500">
+                    <div class="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center text-amber-500 relative">
                         <i class="iconfont icon-tongzhi text-xl"></i>
+                        <!-- 保持定位一致性 -->
+                        <span
+                            v-if="unreadTypeCountSystem > 0"
+                            class="absolute right-0.5 bottom-0.5 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center z-10"
+                        >
+        {{ unreadTypeCountSystem > 9 ? '9+' : unreadTypeCountSystem }}
+      </span>
                     </div>
                     <span class="text-xs text-gray-700">系统通知</span>
-                    <!-- 未读标记 -->
-                    <span v-if="unreadTypeCountSystem > 0" class="absolute mt-[-10px] w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center">
-            {{ unreadTypeCountSystem > 9 ? '9+' : unreadTypeCountSystem }}
-          </span>
                 </button>
             </div>
         </div>
@@ -309,9 +319,6 @@ const getChatPreview = (message) => {
     to { transform: rotate(360deg); }
 }
 
-.animate-spin {
-    animation: spin 1s linear infinite;
-}
 
 /* 移动端适配核心样式（完全重构） */
 * {
