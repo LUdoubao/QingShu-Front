@@ -125,6 +125,7 @@
                     >
                 </div>
                 <Uploader
+                    :userId="user.id"
                     accept="image/*"
                     @upload-success="handleBgUploadSuccess"
                     button-text="选择背景图"
@@ -220,20 +221,10 @@ const fetchUserInfo = async () => {
 // 背景图上传成功处理
 const handleBgUploadSuccess = async (fileUrl) => {
     try {
-        // 保存背景图地址到服务器
-        const response = await axios.put('/user/updateInfo', {
-            userId: user.value.id,
-            bgUrl: fileUrl
-        })
-
-        if (response.data.code === 200) {
-            user.value.bgUrl = fileUrl
-            store.commit('updateUser', { bgUrl: fileUrl })
-            showBgUploadModal.value = false
-            showToast('背景图更新成功')
-        } else {
-            showToast('背景图保存失败')
-        }
+        user.value.bgUrl = fileUrl
+        store.commit('updateUser', { bgUrl: fileUrl })
+        showBgUploadModal.value = false
+        showToast('背景图更新成功')
     } catch (error) {
         console.error('背景图上传失败:', error)
         showToast('网络错误，请稍后再试')
