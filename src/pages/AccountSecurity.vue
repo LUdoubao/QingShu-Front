@@ -30,7 +30,7 @@
 
             <!-- 2.3 用户账号（脱敏展示，示例：手机号/用户名） -->
             <div class="flex justify-center mb-10">
-                <p class="text-sm text-gray-500">{{ formattedUserAccount }}</p>
+                <p class="text-sm text-gray-500">@{{ formattedUserAccount }}</p>
             </div>
 
             <!-- 2.4 账号安全设置列表 -->
