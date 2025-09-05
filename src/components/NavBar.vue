@@ -449,7 +449,7 @@ const logout = async () => {
         delete axios.defaults.headers.common['X-User-Role']
 
         // 重置Vuex状态
-        store.dispatch('logout')
+        await store.dispatch('logout')
 
         // 关闭用户菜单和移动端菜单
         showUserMenu.value = false
