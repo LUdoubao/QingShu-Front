@@ -83,19 +83,13 @@
                 <p class="text-sm text-gray-500 mt-1">{{ itemCount }} 个收藏内容</p>
             </div>
 
-            <!-- 2.3 收藏内容列表（三列布局） -->
+            <!-- 2.3 收藏内容列表（三列布局）- 修复核心：加载状态不隐藏列表 -->
             <div class="px-4 py-3 bg-white mt-1 flex-1">
-                <!-- 加载状态 -->
-                <div v-if="loading" class="flex flex-col items-center justify-center py-12">
-                    <div class="w-6 h-6 border-4 border-gray-200 border-t-red-500 rounded-full animate-spin mb-2"></div>
-                    <p class="text-xs text-gray-500">加载中...</p>
-                </div>
-
-                <!-- 列表内容 -->
-                <div v-else class="grid grid-cols-3 gap-2">
+                <!-- 列表内容：始终显示（加载时不隐藏） -->
+                <div v-if="itemList.length > 0" class="grid grid-cols-3 gap-2">
                     <div
                         v-for="(item, index) in itemList"
-                        :key="item.id"
+                        :key="item.quote.id"
                         class="aspect-square bg-gray-50 rounded-sm border border-gray-100 relative overflow-hidden group"
                     >
                         <!-- 批量管理：选择框 -->
@@ -110,7 +104,7 @@
 
                         <!-- 收藏内容 -->
                         <div class="w-full h-full p-2 flex items-center justify-center bg-white">
-                            <p class="text-xs text-gray-700 text-center break-words line-clamp-3" @click = "handleWorkClick(item.quote.id)">{{ item.quote.content || '无内容' }}</p>
+                            <p class="text-xs text-gray-700 text-center break-words line-clamp-3" @click="handleWorkClick(item.quote.id)">{{ item.quote.content || '无内容' }}</p>
                         </div>
 
                         <!-- 内容统计 -->
@@ -122,7 +116,13 @@
                     </div>
                 </div>
 
-                <!-- 无数据提示 -->
+                <!-- 加载状态：在列表下方显示（不隐藏列表） -->
+                <div v-if="loading" class="flex flex-col items-center justify-center py-6">
+                    <div class="w-6 h-6 border-4 border-gray-200 border-t-red-500 rounded-full animate-spin mb-2"></div>
+                    <p class="text-xs text-gray-500">加载中...</p>
+                </div>
+
+                <!-- 无数据提示：仅无数据且未加载时显示 -->
                 <div v-if="!loading && itemList.length === 0" class="py-12 flex flex-col items-center justify-center text-center">
                     <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center mb-2">
                         <i class="iconfont icon-shoucang1 text-gray-400 text-base"></i>
@@ -131,9 +131,14 @@
                     <p class="text-xs text-gray-500 mt-1">去收藏喜欢的内容吧</p>
                 </div>
 
-                <!-- 加载更多提示 -->
-                <div v-if="!loading && itemList.length > 0" class="py-6 flex items-center justify-center text-xs text-gray-400">
-                    {{ hasMore ? '加载更多...' : '暂时没有更多了' }}
+                <!-- 加载更多提示：仅加载完成且有数据时显示 -->
+                <div v-if="!loading && itemList.length > 0 && hasMore" class="py-6 flex items-center justify-center text-xs text-gray-400">
+                    加载更多...
+                </div>
+
+                <!-- 无更多数据提示：仅加载完成且无更多时显示 -->
+                <div v-if="!loading && itemList.length > 0 && !hasMore" class="py-6 flex items-center justify-center text-xs text-gray-400">
+                    暂时没有更多了
                 </div>
             </div>
         </div>
@@ -221,7 +226,7 @@ const store = useStore()
 const folderId = ref(route.params.folderId) // 从路由获取收藏夹ID
 const showManageMenu = ref(false) // 管理下拉菜单显示状态
 const isBatchManage = ref(false) // 是否进入批量管理模式
-const selectedIds = ref([]) // 批量管理选中的内容ID
+const selectedIds = ref([]) // 批量管理选中的内容ID（存quote.id）
 const showRenameModal = ref(false) // 修改名称模态框
 const showDeleteConfirm = ref(false) // 删除确认模态框
 const newFolderName = ref('') // 新收藏夹名称
@@ -236,17 +241,20 @@ const userName = ref('') // 创建者昵称
 // 列表数据
 const itemList = ref([]) // 收藏内容列表
 const page = ref(1) // 当前页码
-const pageSize = ref(12) // 每页条数
+const pageSize = ref(15) // 每页条数
 const loading = ref(false) // 加载状态
 const hasMore = ref(true) // 是否有更多数据
 
-// 计算属性：是否全选
+// 计算属性：是否全选（判断选中数与quote列表数一致）
 const isSelectAll = computed(() => {
     return selectedIds.value.length > 0 && selectedIds.value.length === itemList.value.length
 })
+
+// 跳转作品详情
 const handleWorkClick = (workId) => {
     router.push(`/quotes/${workId}`)
 }
+
 // 格式化时间（例：2025-09-04 → 2025年9月4日）
 const formatCreateTime = (time) => {
     if (!time) return ''
@@ -281,14 +289,14 @@ const toggleSelectItem = (e, itemId) => {
     }
 }
 
-// 全选/取消全选
+// 全选/取消全选（全选时获取quote.id，与复选框绑定值一致）
 const toggleSelectAll = () => {
     if (isSelectAll.value) {
         // 取消全选
         selectedIds.value = []
     } else {
-        // 全选
-        selectedIds.value = itemList.value.map(item => item.id)
+        // 全选：获取所有item的quote.id（与复选框绑定的ID一致）
+        selectedIds.value = itemList.value.map(item => item.quote.id)
     }
 }
 
@@ -303,13 +311,14 @@ const batchDeleteItems = async () => {
         })
         if (response.data.code === 200) {
             showToast('删除成功')
-            // 刷新列表
+            // 刷新列表：重置页码和数据
             page.value = 1
             itemList.value = []
+            hasMore.value = true // 重置分页状态
             await fetchFolderItems(true)
-            // 清空选中
+            // 清空选中并退出批量管理
             selectedIds.value = []
-            isBatchManage.value = false;
+            isBatchManage.value = false
         } else {
             showToast('删除失败，请重试')
         }
@@ -344,10 +353,10 @@ const submitRenameFolder = async () => {
 // 提交删除收藏夹
 const submitDeleteFolder = async () => {
     try {
-        const response = await axios.delete(`/favorite/folder/${ folderId.value}`)
+        const response = await axios.delete(`/favorite/folder/${folderId.value}`)
         if (response.data.code === 200) {
             showToast('收藏夹已删除')
-            // 返回个人中心（收藏页签）
+            // 返回个人中心
             await router.push({
                 path: `/user/profile/${store.state.user.id}`
             })
@@ -384,9 +393,10 @@ const fetchFolderDetail = async () => {
     }
 }
 
-// 获取收藏夹内容列表（滚动分页）
+// 获取收藏夹内容列表（滚动分页）- 保留原有逻辑，确保数据追加正确
 const fetchFolderItems = async (force = false) => {
-    if (loading.value || !hasMore.value && !force) return
+    // 加载中或无更多数据（非强制刷新）时不请求
+    if (loading.value || (!hasMore.value && !force)) return
     loading.value = true
     try {
         const response = await axios.get(`/favorite/list`, {
@@ -399,73 +409,77 @@ const fetchFolderItems = async (force = false) => {
         if (response.data.code === 200) {
             const data = response.data.data
             const records = data.records || []
-            // 分页拼接数据
-            if (page.value === 1) {
+            const totalCount = data.total || 0 // 总数据量
+
+            // 强制刷新（如删除后）：重置列表
+            if (force) {
                 itemList.value = records
+                page.value = 2 // 下次加载第二页
             } else {
+                // 普通分页：拼接数据（追加而非替换，避免DOM重建）
                 itemList.value = [...itemList.value, ...records]
+                page.value += 1 // 页码自增
             }
-            // 判断是否有更多数据
-            hasMore.value = itemList.value.length < data.total
-            // 页码自增
-            page.value += 1
-            itemCount.value = data.total
+
+            // 判断是否有更多数据（列表长度 < 总数据量 且 本次有新数据）
+            hasMore.value = itemList.value.length < totalCount && records.length > 0
+            itemCount.value = totalCount // 同步更新总数量
         }
     } catch (error) {
         console.error('获取收藏内容失败:', error)
         showToast('加载收藏内容失败')
+        // 网络错误时停止加载更多
+        if (!force) hasMore.value = false
     } finally {
         loading.value = false
     }
 }
 
-// 滚动监听（触底加载更多）
+// 滚动监听（触底加载更多）- 防抖逻辑保留，确保不频繁触发
+let scrollDebounce = null
 const handleScroll = () => {
-    const scrollTop = document.documentElement.scrollTop || document.body.scrollTop
-    const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight
-    const clientHeight = document.documentElement.clientHeight || window.innerHeight
-    // 距离底部100px时加载更多
-    if (scrollTop + clientHeight >= scrollHeight - 100) {
-        fetchFolderItems()
-    }
+    // 防抖：300ms内只触发一次
+    clearTimeout(scrollDebounce)
+    scrollDebounce = setTimeout(() => {
+        const scrollTop = document.documentElement.scrollTop || document.body.scrollTop
+        const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight
+        const clientHeight = document.documentElement.clientHeight || window.innerHeight
+        // 距离底部100px时加载更多（批量管理时不触发，避免遮挡按钮）
+        if (!isBatchManage.value && scrollTop + clientHeight >= scrollHeight - 100) {
+            fetchFolderItems()
+        }
+    }, 300)
 }
 
-// 初始化页面
-onMounted(() => {
-    // 获取收藏夹详情
-    fetchFolderDetail()
-    // 获取初始内容列表
-    fetchFolderItems()
-    // 绑定滚动监听
-    window.addEventListener('scroll', handleScroll)
-    document.addEventListener('click', handleDocumentClick);
-})
-
-// 页面卸载清理
-onUnmounted(() => {
-    window.removeEventListener('scroll', handleScroll)
-    // 移除文档点击事件，避免页面卸载后仍触发
-    document.removeEventListener('click', handleDocumentClick);
-})
-
+// 点击空白处关闭管理菜单
 const handleDocumentClick = (e) => {
-    // 原生JS不支持:contains选择器，改用遍历检查文本的方式
     const relativeElements = document.querySelectorAll('.relative');
     let manageBtn = null;
-
-    // 遍历所有.relative元素，找到包含“管理”按钮的父容器
     relativeElements.forEach(relativeEl => {
         const btn = relativeEl.querySelector('button');
         if (btn && btn.textContent.trim().includes('管理')) {
             manageBtn = relativeEl;
         }
     });
-
-    // 若找到管理按钮容器，且点击的不是容器内部，则关闭菜单
     if (manageBtn && !manageBtn.contains(e.target)) {
         showManageMenu.value = false;
     }
 };
+
+// 初始化页面
+onMounted(() => {
+    fetchFolderDetail()
+    fetchFolderItems()
+    window.addEventListener('scroll', handleScroll)
+    document.addEventListener('click', handleDocumentClick)
+})
+
+// 页面卸载清理
+onUnmounted(() => {
+    window.removeEventListener('scroll', handleScroll)
+    document.removeEventListener('click', handleDocumentClick)
+    clearTimeout(scrollDebounce) // 清理防抖定时器
+})
 </script>
 
 <style scoped>
@@ -517,5 +531,11 @@ const handleDocumentClick = (e) => {
 button:active {
     transform: scale(0.98);
     transition: transform 0.1s ease;
+}
+
+/* 列表加载状态间距优化：避免分页时高度突变 */
+.py-6 {
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
 }
 </style>
