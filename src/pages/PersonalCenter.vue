@@ -9,7 +9,6 @@
             <!-- 返回按钮 -->
             <button
                 class="absolute top-4 left-4 z-20 w-8 h-8 rounded-full bg-black/20 flex items-center justify-center text-white backdrop-blur-sm hover:bg-black/30 transition-colors"
-
                 @click="goBack"
                 title="返回"
             >
@@ -117,7 +116,6 @@
                         </span>
                         <span v-else>{{ isFollowing ? '已关注' : '关注' }}</span>
                     </button>
-
                 </div>
             </div>
 
@@ -134,7 +132,7 @@
                         :class="activeTab === 'works' ? 'text-red-500 border-b-2 border-red-500' : 'text-gray-500'"
                         @click="activeTab = 'works'"
                     >
-                       作品
+                        作品
                     </button>
                     <button
                         class="tab-button flex-1 py-3 text-center font-medium transition-colors"
@@ -153,7 +151,7 @@
                 </div>
             </div>
 
-            <!-- 2.4 页签内容区 -->
+            <!-- 2.4 页签内容区（核心优化：添加底部内边距，适配底部导航） -->
             <div class="pt-0">
                 <!-- 加载状态 -->
                 <div v-if="loading" class="flex flex-col items-center justify-center min-h-[300px]">
@@ -161,251 +159,262 @@
                     <p class="text-sm text-gray-500">加载中...</p>
                 </div>
 
-                <!-- 作品列表 -->
-                <div v-else-if="activeTab === 'works'" class="space-y-2">
-                    <div v-if="workLoading" class="py-12 flex flex-col items-center justify-center">
-                        <div class="w-6 h-6 border-4 border-gray-200 border-t-red-500 rounded-full animate-spin mb-2"></div>
-                        <p class="text-xs text-gray-500">加载作品中...</p>
-                    </div>
+                <!-- 作品列表（优化：添加底部内边距，避免被导航遮挡） -->
+                <div
+                    v-else-if="activeTab === 'works'"
+                    class="space-y-2 pb-[calc(60px+env(safe-area-inset-bottom))]"
+                >
+                <div v-if="workLoading" class="py-12 flex flex-col items-center justify-center">
+                    <div class="w-6 h-6 border-4 border-gray-200 border-t-red-500 rounded-full animate-spin mb-2"></div>
+                    <p class="text-xs text-gray-500">加载作品中...</p>
+                </div>
 
-                    <div v-if="!workLoading && !workpermission" class="py-16 flex flex-col items-center justify-center text-center">
-                        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
-                            <i class="iconfont icon-suo text-gray-400 text-xl"></i>
+                <div v-if="!workLoading && !workpermission" class="py-16 flex flex-col items-center justify-center text-center">
+                    <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
+                        <i class="iconfont icon-suo text-gray-400 text-xl"></i>
+                    </div>
+                    <h3 class="text-sm font-medium text-gray-900">无法查看作品</h3>
+                    <p class="text-xs text-gray-500 mt-1 max-w-xs">该用户的作品未公开</p>
+                </div>
+
+                <!-- 作品网格（抖音风格：2列→3列） -->
+                <div v-if="!workLoading && workpermission" class="grid grid-cols-3 gap-2">
+                    <div
+                        v-for="work in works"
+                        :key="work.id"
+                        class="aspect-square bg-gray-50 rounded-sm border border-gray-100 relative overflow-hidden group"
+                        @click="handleWorkClick(work.id)"
+                    >
+                        <!-- 作品内容 -->
+                        <div class="w-full h-full p-2 flex items-center justify-center bg-white">
+                            <p class="text-xs text-gray-700 text-center break-words line-clamp-3" >{{ work.content || '无内容' }}</p>
                         </div>
-                        <h3 class="text-sm font-medium text-gray-900">无法查看作品</h3>
-                        <p class="text-xs text-gray-500 mt-1 max-w-xs">该用户的作品未公开</p>
-                    </div>
-
-                    <!-- 作品网格（抖音风格：2列→3列） -->
-                    <div v-if="!workLoading && workpermission" class="grid grid-cols-3 gap-2">
-                        <div
-                            v-for="work in works"
-                            :key="work.id"
-                            class="aspect-square bg-gray-50 rounded-sm border border-gray-100 relative overflow-hidden group"
-                            @click="handleWorkClick(work.id)"
-                        >
-                            <!-- 作品内容 -->
-                            <div class="w-full h-full p-2 flex items-center justify-center bg-white">
-                                <p class="text-xs text-gray-700 text-center break-words line-clamp-3" >{{ work.content || '无内容' }}</p>
-                            </div>
-                            <!-- 作品统计（底部悬浮） -->
-                            <div class="absolute bottom-2 right-2 flex flex-col items-end gap-1">
+                        <!-- 作品统计（底部悬浮） -->
+                        <div class="absolute bottom-2 right-2 flex flex-col items-end gap-1">
                                 <span class="text-xs text-white bg-black/50 px-1 py-0.5 rounded flex items-center gap-0.5">
                                     <i class="iconfont icon-icon"></i>{{ work.likeCount || 0 }}
                                 </span>
-                                <span class="text-xs text-white bg-black/50 px-1 py-0.5 rounded flex items-center gap-0.5">
+                            <span class="text-xs text-white bg-black/50 px-1 py-0.5 rounded flex items-center gap-0.5">
                                     <i class="iconfont icon-shoucang1"></i>{{ work.favoriteCount || 0 }}
                                 </span>
-                            </div>
                         </div>
-                    </div>
-
-                    <div v-if="!workLoading && workpermission && works.length === 0" class="py-16 flex flex-col items-center justify-center text-center">
-                        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
-                            <i class="iconfont icon-wenzhang text-gray-400 text-xl"></i>
-                        </div>
-                        <h3 class="text-sm font-medium text-gray-900">暂无作品</h3>
-                        <p class="text-xs text-gray-500 mt-1 max-w-xs">
-                            {{ isCurrentUser ? '快去发布你的第一条作品吧' : '该用户尚未发布作品' }}
-                        </p>
-                        <button
-                            v-if="isCurrentUser"
-                            class="mt-3 px-4 py-1.5 bg-red-500 text-white rounded-full text-xs font-medium hover:bg-red-600 transition-colors"
-                        >
-                            发布作品
-                        </button>
                     </div>
                 </div>
-                <!-- 收藏内容列表（抖音风格修改核心区域） -->
-                <div v-else-if="activeTab === 'favorite'">
-                    <!-- 1. 收藏分类选项（优化：椭圆形按钮样式） -->
-                    <div class="flex items-center gap-2 px-2 overflow-x-auto flex-nowrap border-b border-gray-100 py-2 mb-4">
-                        <button
-                            class="px-5 py-1.5 text-sm font-medium rounded-full transition-colors whitespace-nowrap"
-                            :class="activeCollectionType === 'my-collection'
-                                ? 'bg-red-500 text-white'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
-                            @click="activeCollectionType = 'my-collection'"
-                        >
-                            我的收藏夹
-                        </button>
-                        <button
-                            class="px-5 py-1.5 text-sm font-medium rounded-full transition-colors whitespace-nowrap"
-                            :class="activeCollectionType === 'text'
-                                ? 'bg-red-500 text-white'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
-                            @click="activeCollectionType = 'text'"
-                        >
-                            文案
-                        </button>
-                        <button
-                            class="px-5 py-1.5 text-sm font-medium rounded-full transition-colors whitespace-nowrap"
-                            :class="activeCollectionType === 'topic'
-                                ? 'bg-red-500 text-white'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
-                            @click="activeCollectionType = 'topic'"
-                        >
-                            话题
-                        </button>
+
+                <div v-if="!workLoading && workpermission && works.length === 0" class="py-16 flex flex-col items-center justify-center text-center">
+                    <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
+                        <i class="iconfont icon-wenzhang text-gray-400 text-xl"></i>
                     </div>
-
-                    <!-- 2. 收藏夹列表（抖音卡片式展示） -->
-                    <div class="space-y-6 mb-16">
-                        <!-- 加载状态 -->
-                        <div v-if="favoriteLoading" class="py-12 flex flex-col items-center justify-center">
-                            <div class="w-6 h-6 border-4 border-gray-200 border-t-red-500 rounded-full animate-spin mb-2"></div>
-                            <p class="text-xs text-gray-500">加载收藏内容中...</p>
-                        </div>
-
-                        <!-- 无收藏内容 -->
-                        <div v-if="!favoriteLoading && favoriteFolders.length === 0" class="py-16 flex flex-col items-center justify-center text-center">
-                            <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
-                                <i class="iconfont icon-shoucang1 text-gray-400 text-xl"></i>
-                            </div>
-                            <h3 class="text-sm font-medium text-gray-900">暂无收藏夹</h3>
-                            <p class="text-xs text-gray-500 mt-1 max-w-xs">
-                                {{ isCurrentUser ? '点击下方按钮创建你的第一个收藏夹吧' : '该用户暂无收藏夹' }}
-                            </p>
-                        </div>
-
-                        <!-- 收藏夹卡片（默认展示前3个收藏内容） -->
-                        <div
-                            v-if="!favoriteLoading && favoriteFolders.length > 0"
-                            v-for="(folder, folderIndex) in filteredCollectionFolders"
-                            :key="folder.id"
-                            class="border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
-                        >
-                            <!-- 收藏夹头部（名称+数量） -->
-                            <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center" @click="handleGoToFolderManage(folder.id)">
-                                <h3 class="text-base font-medium text-gray-900">{{ folder.name }}</h3>
-                                <span class="text-xs text-gray-500">{{ folder.itemCount || 0 }} 个内容</span>
-                            </div>
-
-                            <!-- 收藏内容网格（优化：空收藏内容高度减少） -->
-                            <div class="grid grid-cols-3 gap-1 p-3">
-                                <div
-                                    v-for="(item, itemIndex) in folder.items.slice(0, 3)"
-                                    :key="item.id"
-                                    class="aspect-square bg-gray-50 relative overflow-hidden rounded-sm border border-gray-100"
-                                >
-                                    <div class="w-full h-full p-2 flex items-center justify-center bg-white">
-                                        <p class="text-xs text-gray-700 text-center break-words line-clamp-3" @click = "handleWorkClick(item.quote.id)">{{ item.quote.content || '无内容' }}</p>
-                                    </div>
-                                    <!-- 超出3个时显示数量标记 -->
-                                    <div
-                                        v-if="folder.itemCount > 3 && itemIndex === 2"
-                                        class="absolute inset-0 bg-black/50 flex items-center justify-center text-white text-xs font-medium"
-                                        @click="handleGoToFolderManage(folder.id)"
-                                    >
-                                        +{{ folder.itemCount - 2 }}
-                                    </div>
-                                </div>
-                                <!-- 空内容占位（优化：固定高度，减少占用空间） -->
-                                <div
-                                    v-if="folder.items.length === 0"
-                                    class="col-span-3 h-16 bg-gray-50 flex items-center justify-center"
-                                >
-                                    <p class="text-xs text-gray-400">暂无收藏内容</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 加载完成提示 -->
-                        <div
-                            v-if="!favoriteLoading && favoriteFolders.length > 0 && filteredCollectionFolders.length === favoriteFolders.length"
-                            class="py-6 flex items-center justify-center text-xs text-gray-400"
-                        >
-                            暂时没有更多了
-                        </div>
-                    </div>
-
-                    <!-- 3. 新增收藏夹按钮（底部固定，导航栏上方） -->
+                    <h3 class="text-sm font-medium text-gray-900">暂无作品</h3>
+                    <p class="text-xs text-gray-500 mt-1 max-w-xs">
+                        {{ isCurrentUser ? '快去发布你的第一条作品吧' : '该用户尚未发布作品' }}
+                    </p>
                     <button
                         v-if="isCurrentUser"
-                        class="fixed bottom-20 left-1/2 transform -translate-x-1/2 w-[200px] py-3 rounded-full
-                        bg-white border-2 border-dashed border-red-500 text-red-500 flex items-center
-                        justify-center gap-2 text-sm font-medium hover:bg-red-50 transition-colors shadow-sm"
-                        @click="handleCreateFolder"
+                        class="mt-3 px-4 py-1.5 bg-red-500 text-white rounded-full text-xs font-medium hover:bg-red-600 transition-colors"
                     >
-                        <i class="iconfont icon-xinzeng"></i>
-                        <span>创建收藏夹</span>
+                        发布作品
                     </button>
                 </div>
-                <!-- 点赞内容列表 -->
-                <div v-else-if="activeTab === 'liked'" class="space-y-2">
-                    <div v-if="likedLoading" class="py-12 flex flex-col items-center justify-center">
-                        <div class="w-6 h-6 border-4 border-gray-200 border-t-red-500 rounded-full animate-spin mb-2"></div>
-                        <p class="text-xs text-gray-500">加载点赞内容中...</p>
+            </div>
+
+            <!-- 收藏内容列表（优化：替换mb为pb，适配导航） -->
+            <div
+                v-else-if="activeTab === 'favorite'"
+                class="pb-[calc(60px+env(safe-area-inset-bottom))]"
+            >
+            <!-- 1. 收藏分类选项（优化：椭圆形按钮样式） -->
+            <div class="flex items-center gap-2 px-2 overflow-x-auto flex-nowrap border-b border-gray-100 py-2 mb-4">
+                <button
+                    class="px-5 py-1.5 text-sm font-medium rounded-full transition-colors whitespace-nowrap"
+                    :class="activeCollectionType === 'my-collection'
+                                ? 'bg-red-500 text-white'
+                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
+                    @click="activeCollectionType = 'my-collection'"
+                >
+                    我的收藏夹
+                </button>
+                <button
+                    class="px-5 py-1.5 text-sm font-medium rounded-full transition-colors whitespace-nowrap"
+                    :class="activeCollectionType === 'text'
+                                ? 'bg-red-500 text-white'
+                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
+                    @click="activeCollectionType = 'text'"
+                >
+                    文案
+                </button>
+                <button
+                    class="px-5 py-1.5 text-sm font-medium rounded-full transition-colors whitespace-nowrap"
+                    :class="activeCollectionType === 'topic'
+                                ? 'bg-red-500 text-white'
+                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
+                    @click="activeCollectionType = 'topic'"
+                >
+                    话题
+                </button>
+            </div>
+
+            <!-- 2. 收藏夹列表（抖音卡片式展示） -->
+            <div class="space-y-6">
+                <!-- 加载状态 -->
+                <div v-if="favoriteLoading" class="py-12 flex flex-col items-center justify-center">
+                    <div class="w-6 h-6 border-4 border-gray-200 border-t-red-500 rounded-full animate-spin mb-2"></div>
+                    <p class="text-xs text-gray-500">加载收藏内容中...</p>
+                </div>
+
+                <!-- 无收藏内容 -->
+                <div v-if="!favoriteLoading && favoriteFolders.length === 0" class="py-16 flex flex-col items-center justify-center text-center">
+                    <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
+                        <i class="iconfont icon-shoucang1 text-gray-400 text-xl"></i>
+                    </div>
+                    <h3 class="text-sm font-medium text-gray-900">暂无收藏夹</h3>
+                    <p class="text-xs text-gray-500 mt-1 max-w-xs">
+                        {{ isCurrentUser ? '点击下方按钮创建你的第一个收藏夹吧' : '该用户暂无收藏夹' }}
+                    </p>
+                </div>
+
+                <!-- 收藏夹卡片（默认展示前3个收藏内容） -->
+                <div
+                    v-if="!favoriteLoading && favoriteFolders.length > 0"
+                    v-for="(folder, folderIndex) in filteredCollectionFolders"
+                    :key="folder.id"
+                    class="border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+                >
+                    <!-- 收藏夹头部（名称+数量） -->
+                    <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center" @click="handleGoToFolderManage(folder.id)">
+                        <h3 class="text-base font-medium text-gray-900">{{ folder.name }}</h3>
+                        <span class="text-xs text-gray-500">{{ folder.itemCount || 0 }} 个内容</span>
                     </div>
 
-                    <div v-if="!likedLoading && likedList.length === 0" class="py-16 flex flex-col items-center justify-center text-center">
-                        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
-                            <i class="iconfont icon-icon text-gray-400 text-xl"></i>
-                        </div>
-                        <h3 class="text-sm font-medium text-gray-900">暂无点赞内容</h3>
-                        <p class="text-xs text-gray-500 mt-1 max-w-xs">
-                            {{ isCurrentUser ? '去点赞喜欢的内容吧' : '该用户暂无点赞内容' }}
-                        </p>
-                    </div>
-
-                    <!-- 点赞内容网格 -->
-                    <div v-if="!likedLoading && likedList.length > 0" class="grid grid-cols-3 gap-2">
+                    <!-- 收藏内容网格（优化：空收藏内容高度减少） -->
+                    <div class="grid grid-cols-3 gap-1 p-3">
                         <div
-                            v-for="item in likedList"
+                            v-for="(item, itemIndex) in folder.items.slice(0, 3)"
                             :key="item.id"
-                            class="aspect-square bg-gray-50 rounded-sm border border-gray-100 relative overflow-hidden group"
+                            class="aspect-square bg-gray-50 relative overflow-hidden rounded-sm border border-gray-100"
                         >
                             <div class="w-full h-full p-2 flex items-center justify-center bg-white">
-                                <p class="text-xs text-gray-700 text-center break-words line-clamp-3"  @click = "handleWorkClick(item.quote.id)">{{ item.quote.content || '无内容' }}</p>
+                                <p class="text-xs text-gray-700 text-center break-words line-clamp-3" @click = "handleWorkClick(item.quote.id)">{{ item.quote.content || '无内容' }}</p>
                             </div>
-                            <div class="absolute bottom-2 right-2 flex flex-col items-end gap-1">
+                            <!-- 超出3个时显示数量标记 -->
+                            <div
+                                v-if="folder.itemCount > 3 && itemIndex === 2"
+                                class="absolute inset-0 bg-black/50 flex items-center justify-center text-white text-xs font-medium"
+                                @click="handleGoToFolderManage(folder.id)"
+                            >
+                                +{{ folder.itemCount - 2 }}
+                            </div>
+                        </div>
+                        <!-- 空内容占位（优化：固定高度，减少占用空间） -->
+                        <div
+                            v-if="folder.items.length === 0"
+                            class="col-span-3 h-16 bg-gray-50 flex items-center justify-center"
+                        >
+                            <p class="text-xs text-gray-400">暂无收藏内容</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 加载完成提示 -->
+                <div
+                    v-if="!favoriteLoading && favoriteFolders.length > 0 && filteredCollectionFolders.length === favoriteFolders.length"
+                    class="py-6 flex items-center justify-center text-xs text-gray-400"
+                >
+                    暂时没有更多了
+                </div>
+            </div>
+
+            <!-- 3. 新增收藏夹按钮（底部固定，导航栏上方） -->
+            <button
+                v-if="isCurrentUser"
+                class="fixed bottom-[calc(60px+env(safe-area-inset-bottom))] left-1/2 transform -translate-x-1/2 w-[200px] py-3 rounded-full
+                        bg-white border-2 border-dashed border-red-500 text-red-500 flex items-center
+                        justify-center gap-2 text-sm font-medium hover:bg-red-50 transition-colors shadow-sm"
+                @click="handleCreateFolder"
+            >
+            <i class="iconfont icon-xinzeng"></i>
+            <span>创建收藏夹</span>
+            </button>
+        </div>
+
+        <!-- 点赞内容列表（优化：添加底部内边距） -->
+        <div
+            v-else-if="activeTab === 'liked'"
+            class="space-y-2 pb-[calc(60px+env(safe-area-inset-bottom))]"
+        >
+            <div v-if="likedLoading" class="py-12 flex flex-col items-center justify-center">
+                <div class="w-6 h-6 border-4 border-gray-200 border-t-red-500 rounded-full animate-spin mb-2"></div>
+                <p class="text-xs text-gray-500">加载点赞内容中...</p>
+            </div>
+
+            <div v-if="!likedLoading && likedList.length === 0" class="py-16 flex flex-col items-center justify-center text-center">
+                <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
+                    <i class="iconfont icon-icon text-gray-400 text-xl"></i>
+                </div>
+                <h3 class="text-sm font-medium text-gray-900">暂无点赞内容</h3>
+                <p class="text-xs text-gray-500 mt-1 max-w-xs">
+                    {{ isCurrentUser ? '去点赞喜欢的内容吧' : '该用户暂无点赞内容' }}
+                </p>
+            </div>
+
+            <!-- 点赞内容网格 -->
+            <div v-if="!likedLoading && likedList.length > 0" class="grid grid-cols-3 gap-2">
+                <div
+                    v-for="item in likedList"
+                    :key="item.id"
+                    class="aspect-square bg-gray-50 rounded-sm border border-gray-100 relative overflow-hidden group"
+                >
+                    <div class="w-full h-full p-2 flex items-center justify-center bg-white">
+                        <p class="text-xs text-gray-700 text-center break-words line-clamp-3"  @click = "handleWorkClick(item.quote.id)">{{ item.quote.content || '无内容' }}</p>
+                    </div>
+                    <div class="absolute bottom-2 right-2 flex flex-col items-end gap-1">
                                 <span class="text-xs text-white bg-black/50 px-1 py-0.5 rounded flex items-center gap-0.5">
                                     <i class="iconfont icon-icon"></i>{{ item.likeCount || 0 }}
                                 </span>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
+    </div>
 
-        <!-- 模态框 -->
-        <Modal v-model="showAvatarModal" title="修改头像" @close="showAvatarModal = false">
-            <AvatarUploader :userId="user.id"
-                            @upload-success="handleAvatarUpload()"
-                            @close="showAvatarModal = false"/>
-        </Modal>
-        <!-- 新增收藏夹模态框 -->
-        <Modal v-model="showCreateFolderModal" title="创建收藏夹" @close="showCreateFolderModal = false">
-            <div class="p-4">
-                <div class="mb-4">
-                    <label class="block text-sm text-gray-700 mb-1">收藏夹名称</label>
-                    <input
-                        v-model="newFolderName"
-                        type="text"
-                        maxlength="20"
-                        placeholder="输入收藏夹名称（最多20字）"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-red-500 focus:outline-none transition-colors"
-                    >
-                    <p class="text-xs text-gray-500 mt-1">{{ newFolderName.length }}/20</p>
-                </div>
-                <div class="flex gap-2">
-                    <button
-                        class="flex-1 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-100 transition-colors"
-                        @click="showCreateFolderModal = false"
-                    >
-                        取消
-                    </button>
-                    <button
-                        class="flex-1 py-2 bg-red-500 text-white rounded-lg text-sm hover:bg-red-600 transition-colors"
-                        :disabled="!newFolderName.trim()"
-                        @click="submitCreateFolder"
-                    >
-                        创建
-                    </button>
-                </div>
+    <!-- 模态框 -->
+    <Modal v-model="showAvatarModal" title="修改头像" @close="showAvatarModal = false">
+        <AvatarUploader :userId="user.id"
+                        @upload-success="handleAvatarUpload()"
+                        @close="showAvatarModal = false"/>
+    </Modal>
+    <!-- 新增收藏夹模态框 -->
+    <Modal v-model="showCreateFolderModal" title="创建收藏夹" @close="showCreateFolderModal = false">
+        <div class="p-4">
+            <div class="mb-4">
+                <label class="block text-sm text-gray-700 mb-1">收藏夹名称</label>
+                <input
+                    v-model="newFolderName"
+                    type="text"
+                    maxlength="20"
+                    placeholder="输入收藏夹名称（最多20字）"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-red-500 focus:outline-none transition-colors"
+                >
+                <p class="text-xs text-gray-500 mt-1">{{ newFolderName.length }}/20</p>
             </div>
-        </Modal>
+            <div class="flex gap-2">
+                <button
+                    class="flex-1 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                    @click="showCreateFolderModal = false"
+                >
+                    取消
+                </button>
+                <button
+                    class="flex-1 py-2 bg-red-500 text-white rounded-lg text-sm hover:bg-red-600 transition-colors"
+                    :disabled="!newFolderName.trim()"
+                    @click="submitCreateFolder"
+                >
+                    创建
+                </button>
+            </div>
+        </div>
+    </Modal>
     </div>
     <MobileBottomNav/>
 </template>
