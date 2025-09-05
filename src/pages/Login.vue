@@ -197,7 +197,8 @@ const login = async () => {
           isAdmin: result.data.id === 1,
           nickname: result.data.nickname,
           email: result.data.email,
-          avatarUrl: result.data.avatarUrl
+          avatarUrl: result.data.avatarUrl,
+          bgUrl: result.data.bgUrl
       })
       assistantStore.setUserInfo(result.data);
       console.log('登录成功',JSON.stringify(result.data))
