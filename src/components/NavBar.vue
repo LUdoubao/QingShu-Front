@@ -425,7 +425,7 @@ const toggleMobileMenu = () => {
 const toPersonalCenter = async (userId) => {
     console.log('toPersonalCenter', userId)
     showUserMenu.value = false
-    router.push(`/user/profile/${userId}`)
+    await router.push(`/user/profile/${userId}`)
 }
 
 // 退出登录
