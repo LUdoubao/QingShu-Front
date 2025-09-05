@@ -107,12 +107,6 @@
                             <p class="text-xs text-gray-700 text-center break-words line-clamp-3" @click="handleWorkClick(item.quote.id)">{{ item.quote.content || '无内容' }}</p>
                         </div>
 
-                        <!-- 内容统计 -->
-                        <div class="absolute bottom-1 right-1 flex flex-col items-end gap-0.5 z-0">
-                            <span class="text-[10px] text-white bg-black/50 px-0.5 py-0.25 rounded flex items-center gap-0.25">
-                                <i class="iconfont icon-icon"></i>{{ item.likeCount || 0 }}
-                            </span>
-                        </div>
                     </div>
                 </div>
 
