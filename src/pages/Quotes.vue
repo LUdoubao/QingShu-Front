@@ -604,10 +604,11 @@ const fetchFavoriteCounts = async () => {
 
 // 点赞操作
 const toggleLike = async (quote) => {
+    const wasLiked = quote.isLiked
+
     try {
-        const wasLiked = quote.isLiked
         quote.isLiked = !wasLiked
-        quote.likeCount = wasLiked ? quote.likeCount - 1 : quote.likeCount + 1
+        quote.likeCount = wasLiked ? Math.max(0, (quote.likeCount || 0) - 1) : quote.likeCount + 1
         const operatorUserId = store.state.user?.id
         const response = await axios.post('/like/toggle', {
             userId: quote.createdId,
@@ -623,8 +624,14 @@ const toggleLike = async (quote) => {
         }
         quote.likeCount = response.data.data.currentCount
     } catch (error) {
+        console.log('点赞操作失败:', wasLiked)
+        quote.isLiked = wasLiked
+        console.log("quote", quote)
+        quote.likeCount = wasLiked
+            ? (quote.likeCount || 0) + 1
+            : Math.max(0, (quote.likeCount || 0) - 1)
         console.error('点赞操作失败:', error)
-        showToast(error.message || '点赞失败，请重试')
+        showToast(error.response?.data?.message || '操作失败，请重试')
     }
 }
 
