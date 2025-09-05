@@ -10,7 +10,7 @@
             <!-- 主内容区：保持网格布局 -->
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
                 <!-- 筛选侧边栏：固定在左侧（大屏幕） -->
-                <div class="lg:col-span-1">
+                <div class="lg:col-span-1" v-if="!isMobile">
                     <div class="sticky top-20 space-y-4">
                         <!-- 分类筛选：保持原有样式 -->
                         <div class="bg-white/90 backdrop-blur-sm rounded-lg shadow-sm p-4 border border-amber-100">
