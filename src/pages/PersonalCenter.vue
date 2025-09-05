@@ -17,8 +17,8 @@
             </button>
             <!-- 背景图（默认图+用户自定义） -->
             <img
-                :src="user.bgUrl || 'http://82.157.246.233/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O'"
-                alt="用户背景图"
+                :src="bgUrl"
+                :alt="displayName"
                 class="w-full h-full object-cover"
             >
             <!-- 顶部设置按钮 -->
@@ -177,16 +177,16 @@
                     </div>
 
                     <!-- 作品网格（抖音风格：2列→3列） -->
-                    <div v-if="!workLoading && workpermission" class="grid grid-cols-3 gap-1 md:gap-2">
+                    <div v-if="!workLoading && workpermission" class="grid grid-cols-3 gap-2">
                         <div
                             v-for="work in works"
                             :key="work.id"
-                            class="aspect-square bg-gray-50 relative overflow-hidden rounded-sm"
+                            class="aspect-square bg-gray-50 rounded-sm border border-gray-100 relative overflow-hidden group"
                             @click="handleWorkClick(work.id)"
                         >
                             <!-- 作品内容 -->
-                            <div class="w-full h-full p-4 flex items-center justify-center bg-white">
-                                <p class="text-sm text-gray-700 text-center break-words">{{ work.content || '无内容' }}</p>
+                            <div class="w-full h-full p-2 flex items-center justify-center bg-white">
+                                <p class="text-xs text-gray-700 text-center break-words line-clamp-3" >{{ work.content || '无内容' }}</p>
                             </div>
                             <!-- 作品统计（底部悬浮） -->
                             <div class="absolute bottom-2 right-2 flex flex-col items-end gap-1">
@@ -349,14 +349,14 @@
                     </div>
 
                     <!-- 点赞内容网格 -->
-                    <div v-if="!likedLoading && likedList.length > 0" class="grid grid-cols-3 gap-1 md:gap-2">
+                    <div v-if="!likedLoading && likedList.length > 0" class="grid grid-cols-3 gap-2">
                         <div
                             v-for="item in likedList"
                             :key="item.id"
-                            class="aspect-square bg-gray-50 relative overflow-hidden rounded-sm"
+                            class="aspect-square bg-gray-50 rounded-sm border border-gray-100 relative overflow-hidden group"
                         >
-                            <div class="w-full h-full p-4 flex items-center justify-center bg-white">
-                                <p class="text-sm text-gray-700 text-center break-words" @click = "handleWorkClick(item.quote.id)">{{ item.quote.content || '无内容' }}</p>
+                            <div class="w-full h-full p-2 flex items-center justify-center bg-white">
+                                <p class="text-xs text-gray-700 text-center break-words line-clamp-3"  @click = "handleWorkClick(item.quote.id)">{{ item.quote.content || '无内容' }}</p>
                             </div>
                             <div class="absolute bottom-2 right-2 flex flex-col items-end gap-1">
                                 <span class="text-xs text-white bg-black/50 px-1 py-0.5 rounded flex items-center gap-0.5">
@@ -463,6 +463,7 @@ const isCurrentUser = computed(() => String(store.state.user?.id) === String(rou
 const activeTab = ref(isCurrentUser.value ? 'works' : 'works')
 const displayName = computed(() => user.value.nickname || user.value.username || '用户')
 const avatarUrl = computed(() => user.value.avatarUrl || '/images/default-avatar.jpg')
+const bgUrl = computed(() => user.value.bgUrl || '/images/default-avatar.jpg')
 const isFollowing = ref(false)
 const followLoading = ref(false)
 const works = ref([])
