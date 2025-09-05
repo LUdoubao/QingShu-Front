@@ -24,6 +24,7 @@ import FolderManagement from '@/pages/FolderManagement.vue'
 import AccountSecurity from '@/pages/AccountSecurity.vue'
 import UpdateEmail from '@/components/EmailForm.vue'
 import ChangePassword from '@/pages/ChangePassword.vue'
+import SystemNotification from '@/pages/SystemNotification.vue'
 import QuoteCard from '@/components/card/QuoteCard.vue'
 import ShareCard from '@/components/card/ShareCard.vue'
 import Card1 from '@/components/card/1.vue'
@@ -220,7 +221,16 @@ const routes = [
             requireAuth: true, // 需要登录才能访问
             title: '更新密码' // 页面标题
         }
-    }
+    },
+    {
+        path: '/notifications/type/:type',
+        name: 'SystemNotification',
+        component: SystemNotification,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '系统通知' // 页面标题
+        }
+    },
 ]
 
 const router = createRouter({
