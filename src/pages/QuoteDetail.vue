@@ -463,12 +463,12 @@ import FavoritePanel from '@/components/FavoritePanel.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import ViewCount from '@/components/ViewCount.vue'
 import ShareLink from '@/components/ShareLink.vue'
-import { computed, onMounted, ref, watch, onUnmounted, nextTick } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import {computed, nextTick, onMounted, onUnmounted, ref} from 'vue'
+import {useRoute, useRouter} from 'vue-router'
 import axios from '@/api'
-import { showToast } from '@/utils/toast'
-import { useStore } from 'vuex'
-import { marked } from 'marked'
+import {showToast} from '@/utils/toast'
+import {useStore} from 'vuex'
+import {marked} from 'marked'
 import DOMPurify from 'dompurify'
 
 // 基础状态
@@ -487,6 +487,8 @@ const emojiList = ref([
     '😂', '👍', '❤️', '✨', '🎉', '😊', '👏', '💯', '🔥', '🌟',
     '😎', '🤔', '🤩', '🥰', '😘', '😉', '🙏', '💪', '加油', '666'
 ])
+
+const replyLikeStatus = ref({})
 
 // 滚动相关新增状态（核心）
 const userInfoRef = ref(null) // 引用用户信息区DOM
@@ -531,7 +533,6 @@ const showDeleteConfirm = ref(false)
 const deleteDialogTitle = ref('')
 const deleteDialogContent = ref('')
 const deleteTarget = ref({ type: '', commentId: null, replyId: null })
-const following = ref(false)
 const followLoading = ref({})
 
 // ---------------------- 滚动监听核心方法（新增） ----------------------
@@ -757,7 +758,7 @@ const fetchAIAnalysis = async () => {
     aiError.value = false
     aiContent.value = ''
 
-    const isPoetry = quote.value.tags?.some(tag => tag.id === 31) ? 'true' : 'false'
+    const isPoetry = quote.value.tags?.some(tag => tag.id === 31 || tag.id === 33) ? 'true' : 'false'
 
     try {
         const response = await axios.post('/ai/appreciation', {
@@ -779,7 +780,7 @@ const fetchAIAnalysis = async () => {
     } catch (error) {
         console.error('获取AI解读失败:', error)
         aiError.value = true
-        showToast('获取AI解读失败，请重试')
+        showToast(error.response.data.message || '获取AI解读失败，请重试')
     } finally {
         aiLoading.value = false
     }
@@ -985,7 +986,12 @@ const toggleReplyLike = async (replyId) => {
 
     try {
         const response = await axios.post(`/comment/${replyId}/like`)
-        if (response.data.code !== 200) throw new Error()
+        if (response.data.code !== 200) {
+            targetReply.liked = wasLiked
+            targetReply.likeCount = wasLiked
+                ? (targetReply.likeCount || 0) + 1
+                : Math.max(0, (targetReply.likeCount || 0) - 1)
+        }
     } catch (error) {
         targetReply.liked = wasLiked
         targetReply.likeCount = wasLiked
@@ -1017,14 +1023,19 @@ const toggleLike = async () => {
             content: quote.value.content
         })
 
-        if (response.data.code !== 200) throw new Error()
-        quote.value.likeCount = response.data.data.currentCount
+        if (response.data.code !== 200) {
+            quote.value.isLiked = wasLiked
+            quote.value.likeCount = wasLiked
+                ? (quote.value.likeCount || 0) + 1
+                : Math.max(0, (quote.value.likeCount || 0) - 1)
+            showToast('操作失败')
+        }
     } catch (error) {
         quote.value.isLiked = wasLiked
         quote.value.likeCount = wasLiked
             ? (quote.value.likeCount || 0) + 1
             : Math.max(0, (quote.value.likeCount || 0) - 1)
-        showToast('点赞操作失败')
+        showToast(error.response.data.message || '操作失败')
     }
 }
 
