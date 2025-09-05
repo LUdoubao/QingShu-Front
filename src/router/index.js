@@ -21,6 +21,8 @@ import EditProfile from '@/pages/EditProfile.vue'
 import Nickname from '@/pages/Nickname.vue'
 import Signature from '@/pages/Signature.vue'
 import FolderManagement from '@/pages/FolderManagement.vue'
+import AccountSecurity from '@/pages/AccountSecurity.vue'
+import UpdateEmail from '@/components/EmailForm.vue'
 import QuoteCard from '@/components/card/QuoteCard.vue'
 import ShareCard from '@/components/card/ShareCard.vue'
 import Card1 from '@/components/card/1.vue'
@@ -165,6 +167,15 @@ const routes = [
         }
     },
     {
+        path: '/settings/account-security/:userId',
+        name: 'AccountSecurity',
+        component: AccountSecurity,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '账号安全' // 页面标题
+        }
+    },
+    {
         path: '/user/edit/nickname/:userId',
         name: 'Nickname',
         component: Nickname,
@@ -189,6 +200,15 @@ const routes = [
         meta: {
             requireAuth: true, // 需要登录才能访问
             title: '收藏夹管理' // 页面标题
+        }
+    },
+    {
+        path: '/user/updateEmail',
+        name: 'UpdateEmail',
+        component: UpdateEmail,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '更新邮箱' // 页面标题
         }
     }
 ]
