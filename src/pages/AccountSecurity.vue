@@ -52,7 +52,7 @@
                 </div>
 
                 <!-- 密码设置 -->
-                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg" @click="navigateToChangePassword">
                     <div class="flex items-center gap-3">
                         <div class="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center text-purple-500">
                             <i class="iconfont icon-xiugaimima"></i>
@@ -86,7 +86,10 @@ const userAvatar = computed(() => {
 const userName = computed(() => {
     return userInfo.value.nickname  || '未知用户'
 })
-
+// 新增：跳转修改密码页面（指向独立页面路由）
+const navigateToChangePassword = () => {
+    router.push({ name: 'ChangePassword' }) // 匹配路由配置的name
+}
 // 2. 脱敏处理函数
 /**
  * 手机号脱敏：保留前3位 + 后4位，中间用*代替（示例：138****5678）
