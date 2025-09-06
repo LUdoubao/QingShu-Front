@@ -30,7 +30,7 @@
         <div class="bg-white border-b border-gray-100">
             <div class="flex justify-around py-4">
                 <!-- 回复我的 -->
-                <button @click="goToNotificationType('COMMENT')" class="flex flex-col items-center gap-1">
+                <button @click="goToNotificationType('comment')" class="flex flex-col items-center gap-1">
                     <!-- 图标容器：保持relative定位作为基准 -->
                     <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-500 relative">
                         <i class="iconfont icon-pinglun text-xl"></i>
@@ -133,7 +133,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted,onUnmounted,watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import axios from '@/api'
@@ -199,7 +199,8 @@ const chatConversations = ref([
 const unreadTypeCountComment = ref(0)
 const unreadTypeCountLike = ref(0)
 const unreadTypeCountSystem= ref(0)
-
+const pollInterval = ref(null)
+const pollingIntervalTime = 30000 // 一分钟
 // ---------------------- 原有计算属性（保持不变） ----------------------
 const totalPages = computed(() => {
     return Math.ceil(totalNotifications.value / pageSize.value)
@@ -207,11 +208,36 @@ const totalPages = computed(() => {
 
 // ---------------------- 生命周期（保持不变） ----------------------
 onMounted(() => {
+    startPolling()
     fetchUnreadCount('SYSTEM', "")
     fetchUnreadCount('LIKE', "")
     fetchUnreadCount('COMMENT', "")
 })
+// 启动轮询
+const startPolling = () => {
+    // 先立即获取一次
+    fetchUnreadCountAll()
 
+    // 设置定时器
+    if (!pollInterval.value) {
+        pollInterval.value = setInterval(() => {
+            fetchUnreadCountAll()
+        }, pollingIntervalTime)
+    }
+}
+const fetchUnreadCountAll = async () => {
+    try {
+        const userId = store.state.user?.id
+        if (!userId) return
+
+        const response = await axios.get(`/notifications/unread-count/${userId}`)
+        if (response.data.code === 200) {
+            notificationStore.setUnreadCount(response.data.data.unreadCount)
+        }
+    } catch (error) {
+        console.error('获取未读消息数量失败:', error)
+    }
+}
 const fetchUnreadCount = async (type, action) => {
     try {
         const userId = store.state.user?.id
@@ -311,6 +337,28 @@ const getChatPreview = (message) => {
     if (message.startsWith('[语音]')) return '[语音]'
     return message || '无消息内容'
 }
+
+// 清理
+onUnmounted(() => {
+    stopPolling()
+})
+// 监听用户登录状态
+watch(() => store.state.user, (newUser) => {
+    if (newUser) {
+        startPolling()
+    } else {
+        stopPolling()
+        notificationStore.setUnreadCount(0)
+    }
+}, { immediate: true })
+// 停止轮询
+const stopPolling = () => {
+    if (pollInterval.value) {
+        clearInterval(pollInterval.value)
+        pollInterval.value = null
+    }
+}
+
 </script>
 
 <style scoped>
