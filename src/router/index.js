@@ -25,6 +25,7 @@ import AccountSecurity from '@/pages/AccountSecurity.vue'
 import UpdateEmail from '@/components/EmailForm.vue'
 import ChangePassword from '@/pages/ChangePassword.vue'
 import SystemNotification from '@/pages/SystemNotification.vue'
+import LikeNotification from '@/pages/LikeNotification.vue'
 import VerifyQuoteDetail from '@/pages/VerifyQuoteDetail.vue'
 import AuditQuoteDetail from '@/pages/AuditQuoteDetail.vue'
 import QuoteCard from '@/components/card/QuoteCard.vue'
@@ -225,9 +226,18 @@ const routes = [
         }
     },
     {
-        path: '/notifications/type/:type',
+        path: '/notifications/type/system',
         name: 'SystemNotification',
         component: SystemNotification,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '系统通知' // 页面标题
+        }
+    },
+    {
+        path: '/notifications/type/like',
+        name: 'LikeNotification',
+        component: LikeNotification,
         meta: {
             requireAuth: true, // 需要登录才能访问
             title: '系统通知' // 页面标题
