@@ -46,7 +46,7 @@
                 </button>
 
                 <!-- 收到的赞 -->
-                <button @click="goToNotificationType('LIKE')" class="flex flex-col items-center gap-1">
+                <button @click="goToNotificationType('like')" class="flex flex-col items-center gap-1">
                     <div class="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center text-red-500 relative">
                         <i class="iconfont icon-icon text-xl"></i>
                         <!-- 统一微调定位，避开图标 -->
@@ -61,7 +61,7 @@
                 </button>
 
                 <!-- 系统通知 -->
-                <button @click="goToNotificationType('SYSTEM')" class="flex flex-col items-center gap-1">
+                <button @click="goToNotificationType('system')" class="flex flex-col items-center gap-1">
                     <div class="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center text-amber-500 relative">
                         <i class="iconfont icon-tongzhi text-xl"></i>
                         <!-- 保持定位一致性 -->
