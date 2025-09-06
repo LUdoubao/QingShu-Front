@@ -2,10 +2,10 @@
     <!-- 1. 顶部返回栏（调整高度适配30px图标，避免内容溢出） -->
     <div class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-100">
         <!-- 顶部操作区：h-14 → h-16（适配30px返回图标，避免高度溢出） -->
-        <div class="h-16 flex items-center justify-between px-4">
+        <div class="h-12 flex items-center justify-between px-4">
             <!-- 返回按钮：保持30px图标，调整内边距避免顶边溢出 -->
             <button @click="goBack" class="p-2 text-gray-800 flex items-center">
-                <i class="iconfont icon-fanhui text-[30px]"></i>
+                <i class="iconfont icon-fanhui " style="font-size: 1.5rem !important;"></i>
             </button>
             <!-- 标题：垂直居中对齐 -->
             <h1 class="text-lg font-semibold text-gray-900">通知消息</h1>
@@ -44,59 +44,70 @@
         <!-- 空状态：保持原有 -->
         <div v-else-if="notifications.length === 0" class="flex flex-col items-center justify-center py-16 px-4">
             <div class="w-20 h-20 bg-gray-100 rounded-full-full flex items-center justify-center mb-4">
-                <i class="iconfont icon-tongzhi text-3xl text-gray-300"></i>
+                <i class="iconfont icon-tongzhi  text-purple-500" c></i>
             </div>
             <h3 class="text-base font-medium text-gray-800 mb-1">暂无通知</h3>
             <p class="text-xs text-gray-500 text-center">
                 {{ activeFilter === 'VERIFY_QUOTE' ? '暂无待审核通知' : activeFilter === 'AUDIT_QUOTE' ? '暂无审核结果通知' : '暂无系统通知' }}
             </p>
         </div>
-
-        <!-- 通知卡片列表：新增mt-2增加顶部间距，避免紧贴筛选栏 -->
+        <!-- 通知卡片列表：新增已读未读标志 -->
         <div v-else class="notification-list px-4 pb-20 mt-2">
             <div
                 v-for="(notify, idx) in notifications"
                 :key="notify.id"
-                class="notification-card bg-white rounded-xl shadow-sm mb-3 overflow-hidden overflow-hidden hover:shadow-md transition transition-shadow"
+                class="notification-card notification-card bg-white rounded-xl shadow-sm mb-3 overflow-hidden hover:shadow-md transition transition transition-shadow"
+            :class="notify.status === 0 ? 'border-l-2 border-red-500' : ''"
             >
-                <!-- 卡片顶部：保持原有 -->
-                <div class="card-header flex items-center justify-between px-4 py-3">
-                    <div class="flex items-center">
-                        <div
-                            class="w-8 h-8 rounded-full-full flex items-center justify-center mr-3"
-                            :class="getIconBgClass(notify.action)"
-                        >
-                            <i class="iconfont" :class="getIconClass(notify.action)" text-lg></i>
-                        </div>
-                        <h3 class="text-sm font font-medium text-gray-800">{{ notify.title }}</h3>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs text-gray-400">{{ formatTime(notify.createdTime) }}</span>
-                        <button
-                            @click.stop="handleDeleteNotify(notify.id, idx)"
-                            class="w-6 h-6 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
-                        >
-                            <i class="iconfont icon-shanchu text-xs text-gray-950"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 卡片中部：保持原有 -->
-                <div class="card-body px-4 py-0 pb-3">
-                    <p class="text-sm text-gray-600 leading-relaxed">{{ notify.content.quoteContent }}</p>
-                </div>
-
-                <!-- 卡片底部：保持原有 -->
-                <div class="card-footer px-4 py-3 border-t border-gray-100">
-                    <button
-                        @click="goToDetail(notify.id)"
-                        class="w-full flex items-center justify-between text-blue-500"
+            <!-- 卡片顶部顶部：新增未读红点标志 -->
+            <div class="card-header flex items-center justify-between px-4 py-3">
+                <div class="flex items-center">
+                    <!-- 原有图标容器 -->
+                    <div
+                        class="w-8 h-8 rounded-full flex items-center justify-center mr-3"
+                        :class="getIconBgClass(notify.action)"
                     >
-                        <span class="text-sm font-medium">查看详情</span>
-                        <i class="iconfont icon-jiantouyou text-xs"></i>
+                        <i class="iconfont" :class="getIconClass(notify.action)" style="font-size: 1rem !important;"></i>
+                    </div>
+                    <!-- 标题：未读通知标题加粗，强化一步强化区分 -->
+                    <h3 class="text-sm font-medium text-gray-800" :class="notify.status === 0 ? 'font-bold' : ''">
+                        {{ notify.title }}
+                    </h3>
+                </div>
+                <!-- 原有时间与删除按钮 -->
+                <div class="flex items-center gap-2">
+                    <span
+                        v-if="notify.status === 0"
+                        class="w-2 h-2 bg-red-500 rounded-full ml-2 align-self-center"
+                        title="未读通知"
+                    ></span>
+                    <span class="text-xs text-gray-400">{{ formatTime(notify.createdTime) }}</span>
+
+                    <button
+                        @click.stop="handleDeleteNotify(notify.id, idx)"
+                        class="w-6 h-6 rounded-full-full flex items-center justify-center-center text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+                    >
+                        <i class="iconfont icon-shanchu text-xs text-gray-950"></i>
                     </button>
                 </div>
             </div>
+
+            <!-- 卡片中部：保持原有 -->
+            <div class="card-body px-4 py-0 pb-3">
+                <p class="text-sm text-gray-600 leading-relaxed">{{ notify.content.quoteContent }}</p>
+            </div>
+
+            <!-- 卡片底部：保持原有 -->
+            <div class="card-footer px-4 py-3 border-t border-gray-100">
+                <button
+                    @click="goToDetail(notify.id)"
+                    class="w-full flex items-center justify-between text-blue-500"
+                >
+                    <span class="text-sm font-medium">查看详情</span>
+                    <i class="iconfont icon-youjiantou text-xs"></i>
+                </button>
+            </div>
+        </div>
         </div>
     </div>
 
@@ -121,6 +132,7 @@ import { useStore } from 'vuex'
 import axios from '@/api'
 
 import CustomConfirmDialog from '@/components/CustomConfirmDialog.vue'
+import {showToast} from "@/utils/toast.js";
 
 const router = useRouter()
 const store = useStore()
@@ -185,14 +197,14 @@ const handleDeleteNotify = (id, index) => {
     currentDeleteIndex.value = index
     showDeleteDialog.value = true
 }
-
 const confirmDelete = async () => {
     try {
-        await axios.delete(`/notifications/${currentDeleteId.value}`)
+        await axios.get(`/notifications/${currentDeleteId.value}`)
         notifications.value.splice(currentDeleteIndex.value, 1)
+        showToast('删除成功')
     } catch (error) {
         console.error('删除通知失败:', error)
-        window.alert('删除失败，请稍后重试')
+        showToast('删除通知失败')
     } finally {
         showDeleteDialog.value = false
         currentDeleteId.value = ''
@@ -201,8 +213,15 @@ const confirmDelete = async () => {
 }
 
 const goToDetail = (id) => {
-    router.push(`/notifications/detail/${id}`)
     const targetNotify = notifications.value.find(item => item.id === id)
+    if (targetNotify) {
+        if (targetNotify.action === 'VERIFY_QUOTE') {
+            router.push(`/notifications/verifyQuote/detail/${id}`)
+        }
+        if (targetNotify.action === 'AUDIT_QUOTE') {
+            router.push(`/notifications/auditQuote/detail/${id}`)
+        }
+    }
     if (targetNotify && targetNotify.status === 'UNREAD') {
         targetNotify.status = 'READ'
     }
