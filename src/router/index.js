@@ -25,6 +25,8 @@ import AccountSecurity from '@/pages/AccountSecurity.vue'
 import UpdateEmail from '@/components/EmailForm.vue'
 import ChangePassword from '@/pages/ChangePassword.vue'
 import SystemNotification from '@/pages/SystemNotification.vue'
+import VerifyQuoteDetail from '@/pages/VerifyQuoteDetail.vue'
+import AuditQuoteDetail from '@/pages/AuditQuoteDetail.vue'
 import QuoteCard from '@/components/card/QuoteCard.vue'
 import ShareCard from '@/components/card/ShareCard.vue'
 import Card1 from '@/components/card/1.vue'
@@ -231,6 +233,24 @@ const routes = [
             title: '系统通知' // 页面标题
         }
     },
+    {
+        path: '/notifications/verifyQuote/detail/:id',
+        name: 'VerifyQuoteDetail',
+        component: VerifyQuoteDetail,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '引文待审核详情'
+        }
+    },
+    {
+        path: '/notifications/auditQuote/detail/:id',
+        name: 'AuditQuoteDetail',
+        component: AuditQuoteDetail,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '引文审核结果详情'
+        }
+    }
 ]
 
 const router = createRouter({
