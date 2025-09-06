@@ -208,7 +208,8 @@ const form = ref({
   author: '',
   source: '',
   categoryId: '',
-  tagIds: []
+  tagIds: [],
+    createdId: ''
 })
 
 const originalQuote = ref(null) // 保存原始引文数据
@@ -235,7 +236,8 @@ const fetchQuoteDetail = async (id) => {
         author: quote.author || '',
         source: quote.source || '',
         categoryId: quote.categoryId || '',
-        tagIds: quote.tags ? quote.tags.map(tag => tag.id) : []
+        tagIds: quote.tags ? quote.tags.map(tag => tag.id) : [],
+          createdId: quote.createdId
       }
       allSelectedTags.value = quote.tags || []
       
@@ -367,7 +369,8 @@ const buildAfterQuoteVo = () => {
     categoryName: selectedCategory ? selectedCategory.name : '',
     original: originalQuote.value.original || 0,
     categoryId: form.value.categoryId || '',
-    tags: allSelectedTags.value.filter(tag => form.value.tagIds.includes(tag.id))
+    tags: allSelectedTags.value.filter(tag => form.value.tagIds.includes(tag.id)),
+      createdId: form.value.createdId
   }
 }
 
