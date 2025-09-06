@@ -228,6 +228,7 @@ const fetchNotifications = async (isLoadMore = false) => {
 
             // 7. 更新列表数据+判断是否有更多
             notifications.value = uniqueRecords
+            await readMark()
             hasMore.value = uniqueRecords.length < total
             console.log(`数据更新完成：当前${uniqueRecords.length}条，是否有更多${hasMore.value}`)
         } else {
@@ -244,7 +245,24 @@ const fetchNotifications = async (isLoadMore = false) => {
         console.log('请求结束，释放状态锁')
     }
 }
+const readMark= async () => {
+    try {
+        const ids = notifications.value
+            .filter(n => n.status === 0 || n.status === 'UNREAD')
+            .map(n => n.id);
 
+        if (ids.length === 0) {
+            console.log("无未读数据")
+            return;
+        }
+        console.log("未读ids", ids)
+        await axios.post('/notifications/batch-read', ids);
+        notifications.value.forEach(n => n.status = 'READ');
+
+    } catch (error) {
+        console.error('标记全部为已读失败:', error);
+    }
+};
 /**
  * 筛选切换：重置状态+重新加载
  * @param {string} filterValue - 选中的筛选值
