@@ -26,6 +26,7 @@ import UpdateEmail from '@/components/EmailForm.vue'
 import ChangePassword from '@/pages/ChangePassword.vue'
 import SystemNotification from '@/pages/SystemNotification.vue'
 import LikeNotification from '@/pages/LikeNotification.vue'
+import CommentNotification from '@/pages/CommentNotification.vue'
 import VerifyQuoteDetail from '@/pages/VerifyQuoteDetail.vue'
 import AuditQuoteDetail from '@/pages/AuditQuoteDetail.vue'
 import QuoteCard from '@/components/card/QuoteCard.vue'
@@ -240,7 +241,16 @@ const routes = [
         component: LikeNotification,
         meta: {
             requireAuth: true, // 需要登录才能访问
-            title: '系统通知' // 页面标题
+            title: '点赞通知' // 页面标题
+        }
+    },
+    {
+        path: '/notifications/type/comment',
+        name: 'CommentNotification',
+        component: CommentNotification,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '评论通知' // 页面标题
         }
     },
     {
