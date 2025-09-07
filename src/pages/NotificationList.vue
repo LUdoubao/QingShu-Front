@@ -107,7 +107,7 @@
                 <!-- 会话列表项 -->
                 <div
                     v-for="chat in filteredChats"
-                    :key="chat.conversationId"
+                    :key="chat.id"
                     class="chat-item flex items-center px-4 py-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors"
                     @click="viewChatDetail(chat)"
                     :class="isCurrentChat(chat) ? 'bg-blue-50' : ''"
@@ -356,24 +356,25 @@ const filterChatConversations = () => {
  */
 const viewChatDetail = (chat) => {
     // 1. 跳转前标记当前会话未读为已读（本地+接口）
-    if (chat.unreadCount > 0) {
-        chat.unreadCount = 0
-        chat.lastMsgIsRead = true
-        // 调用接口标记已读（实际项目需实现）
-        axios.post('/chat/read', {
-            userId: store.state.user.id,
-            conversationId: chat.conversationId
-        }).catch(error => console.error('标记会话已读失败:', error))
-    }
+    // if (chat.unreadCount > 0) {
+    //     chat.unreadCount = 0
+    //     chat.lastMsgIsRead = true
+    //     // 调用接口标记已读（实际项目需实现）
+    //     axios.post('/chat/read', {
+    //         userId: store.state.user.id,
+    //         conversationId: chat.conversationId
+    //     }).catch(error => console.error('标记会话已读失败:', error))
+    // }
 
+    console.log('跳转到私聊详情页:', chat)
     // 2. 跳转私聊详情页
     router.push({
         path: '/chat/detail',
         query: {
-            conversationId: chat.conversationId,
-            targetUserId: chat.targetUser.id,
-            targetUserName: chat.targetUser.nickname,
-            targetUserAvatar: chat.targetUser.avatarUrl
+            conversationId: chat.id,
+            targetUserId: chat.targetId,
+            targetUserName: chat.targetNickname,
+            targetUserAvatar: chat.targetAvatarUrl
         }
     })
 }
