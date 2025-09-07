@@ -7,23 +7,24 @@
                 <i class="iconfont icon-fanhui text-[20px]"></i>
             </button>
             <!-- 标题 -->
-            <h1 class="text-lg  text-gray-900">消息</h1>
+            <h1 class="text-lg text-gray-900">消息</h1>
             <!-- 全部已读按钮（右侧操作：新增红点+二次确认） -->
             <button
                 @click="showConfirmDialog = true"
                 class="px-2 py-1 relative"
-            :disabled="unreadCount === 0"
-            :class="unreadCount === 0 ? 'opacity-40 cursor-not-allowed' : 'text-gray-950 transition-colors'"
+                :disabled="unreadCount === 0"
+                :class="unreadCount === 0 ? 'opacity-40 cursor-not-allowed' : 'text-gray-950 transition-colors'"
             >
-            <i class="iconfont icon-qingchu text-[20px]"></i>
-            <!-- 新增：未读红点（仅unreadCount>0时显示） -->
-            <span
-                v-if="unreadCount > 0"
-                class="unread-dot absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full"
-            ></span>
+                <i class="iconfont icon-qingchu text-[20px]"></i>
+                <!-- 未读红点（仅unreadCount>0时显示） -->
+                <span
+                    v-if="unreadCount > 0"
+                    class="unread-dot absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full"
+                ></span>
             </button>
         </div>
     </div>
+
     <!-- 主容器（顶部留14px高度给返回栏） -->
     <div class="pt-14 bg-gray-50 min-h-screen">
         <!-- 2. 消息类型导航（仿B站：回复/赞/系统通知） -->
@@ -31,16 +32,14 @@
             <div class="flex justify-around py-4">
                 <!-- 回复我的 -->
                 <button @click="goToNotificationType('comment')" class="flex flex-col items-center gap-1">
-                    <!-- 图标容器：保持relative定位作为基准 -->
                     <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-500 relative">
                         <i class="iconfont icon-pinglun text-xl"></i>
-                        <!-- 未读标记：right-0.5+bottom-0.5（向右下微调），增加z-index确保层级 -->
                         <span
                             v-if="unreadTypeCountComment > 0"
                             class="absolute right-0.5 bottom-0.5 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center z-10"
                         >
-        {{ unreadTypeCountComment > 9 ? '9+' : unreadTypeCountComment }}
-      </span>
+                            {{ unreadTypeCountComment > 9 ? '9+' : unreadTypeCountComment }}
+                        </span>
                     </div>
                     <span class="text-xs text-gray-700">回复我的</span>
                 </button>
@@ -49,13 +48,12 @@
                 <button @click="goToNotificationType('like')" class="flex flex-col items-center gap-1">
                     <div class="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center text-red-500 relative">
                         <i class="iconfont icon-icon text-xl"></i>
-                        <!-- 统一微调定位，避开图标 -->
                         <span
                             v-if="unreadTypeCountLike > 0"
                             class="absolute right-0 bottom-0.5 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center z-10"
                         >
-        {{ unreadTypeCountLike > 9 ? '9+' : unreadTypeCountLike }}
-      </span>
+                            {{ unreadTypeCountLike > 9 ? '9+' : unreadTypeCountLike }}
+                        </span>
                     </div>
                     <span class="text-xs text-gray-700">收到的赞</span>
                 </button>
@@ -64,62 +62,114 @@
                 <button @click="goToNotificationType('system')" class="flex flex-col items-center gap-1">
                     <div class="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center text-amber-500 relative">
                         <i class="iconfont icon-tongzhi text-xl"></i>
-                        <!-- 保持定位一致性 -->
                         <span
                             v-if="unreadTypeCountSystem > 0"
-                            class="absolute right-0.5 bottom-0.5 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center z-10"
+                            class="absolute right-0.5 bottom-0.5 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items items-center justify-center z-10"
                         >
-        {{ unreadTypeCountSystem > 9 ? '9+' : unreadTypeCountSystem }}
-      </span>
+                            {{ unreadTypeCountSystem > 9 ? '9+' : unreadTypeCountSystem }}
+                        </span>
                     </div>
                     <span class="text-xs text-gray-700">系统通知</span>
                 </button>
             </div>
         </div>
 
-        <!-- 3. 私聊对话框区域（仿B站：用户头像+昵称+消息预览+时间+未读） -->
+        <!-- 3. 私聊对话框区域（完整实现：含搜索、分组、会话列表） -->
         <div class="mt-2 bg-white">
+            <!-- 3.1 搜索栏 -->
+            <div class="px-4 py-3 border-b border-gray-100">
+                <div class="relative">
+                    <i class="iconfont icon-sousuo absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[16px]"></i>
+                    <input
+                        type="text"
+                        v-model="searchKeyword"
+                        placeholder="搜索聊天对象..."
+                        class="w-full pl-10 pr-4 py-2 rounded-full bg-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+                        @input="filterChatConversations"
+                    >
+                </div>
+            </div>
 
-            <!-- 私聊列表（模拟数据，接口后续补充） -->
+            <!-- 3.2 会话分组（最近聊天/常用联系人） -->
+            <div class="px-4 py-2 text-xs text-gray-500 bg-gray-50">最近聊天</div>
+
+            <!-- 3.3 私聊列表（对接后端接口数据） -->
             <div class="chat-list">
+                <!-- 无会话时显示空状态 -->
+                <div v-if="filteredChats.length === 0" class="flex flex-col items-center justify-center py-10 text-gray-400">
+                    <i class="iconfont icon-kongshuju text-[40px] mb-3"></i>
+                    <p class="text-sm">暂无聊天记录</p>
+                    <button @click="goToContactList" class="mt-4 px-4 py-1.5 bg-blue-500 text-white text-sm rounded-full">
+                        找朋友聊天
+                    </button>
+                </div>
+
+                <!-- 会话列表项 -->
                 <div
-                    v-for="chat in chatConversations"
-                    :key="chat.id"
-                    class="chat-item flex items-center px-4 py-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer"
+                    v-for="chat in filteredChats"
+                    :key="chat.conversationId"
+                    class="chat-item flex items-center px-4 py-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors"
                     @click="viewChatDetail(chat)"
+                    :class="isCurrentChat(chat) ? 'bg-blue-50' : ''"
                 >
-                    <!-- 用户头像 -->
+                    <!-- 用户头像（带在线状态） -->
                     <div class="relative">
                         <img
-                            :src="chat.user.avatarUrl || defaultAvatar"
+                            :src="chat.targetAvatarUrl || defaultAvatar"
                             alt="用户头像"
-                            class="w-12 h-12 rounded-full object-cover"
+                            class="w-12 h-12 rounded-full object-cover border-2"
+                            :class="chat?.targetUser?.isOnline ? 'border-green-400' : 'border-transparent'"
                         >
-                        <!-- 在线状态（可选） -->
-                        <span v-if="chat.user.isOnline" class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></span>
+                        <!-- 在线状态 -->
+                        <span
+                            v-if="chat?.targetUser?.isOnline"
+                            class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"
+                        ></span>
+                        <!-- 正在输入状态 -->
+                        <span v-if="chat?.isTyping" class="absolute bottom-0 left-1/2 -translate-x-1/2 bg-white text-[10px] px-1.5 py-0.5 rounded-full text-gray-600">
+                            正在输入...
+                        </span>
                     </div>
 
-                    <!-- 聊天内容（昵称+消息预览） -->
+                    <!-- 聊天内容（昵称+消息预览+时间） -->
                     <div class="flex-1 ml-3 min-w-0">
                         <div class="flex justify-between items-baseline">
-                            <h3 class="text-sm font-medium text-gray-800 truncate">{{ chat.user.nickname }}</h3>
-                            <span class="text-xs text-gray-400 ml-2">{{ formatChatTime(chat.sendTime) }}</span>
+                            <h3 class="text-sm font-medium text-gray-800 truncate">
+                                {{ chat.targetNickname }}
+                                <span v-if="chat?.targetUser?.isOfficial" class="ml-1 text-blue-500">
+                                    <i class="iconfont icon-guanfang text-[12px]"></i>
+                                </span>
+                            </h3>
+                            <span class="text-xs text-gray-400 ml-2">{{ formatChatTime(chat.lastMsgTime) }}</span>
                         </div>
                         <p class="text-xs text-gray-500 truncate mt-1">
-                            {{ getChatPreview(chat.lastMessage) }}
+                            <span v-if="chat?.lastMsgSenderId === store.state.user.id" class="text-gray-400">我：</span>
+                            {{ getChatPreview(chat?.lastMsgContent, chat?.lastMsgType) }}
                         </p>
                     </div>
 
-                    <!-- 未读标记 -->
-                    <div v-if="chat.unreadCount > 0" class="ml-2">
-            <span class="w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
-              {{ chat.unreadCount > 9 ? '9+' : chat.unreadCount }}
-            </span>
+                    <!-- 未读标记+消息状态 -->
+                    <div class="ml-2 flex flex-col items-end">
+                        <!-- 未读计数 -->
+                        <span
+                            v-if="chat.unreadCount > 0"
+                            class="w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center mb-1"
+                        >
+                            {{ chat.unreadCount > 9 ? '9+' : chat.unreadCount }}
+                        </span>
+                        <!-- 消息状态（已读/未读） -->
+                        <i
+                            v-if="chat?.lastMsgSenderId === store.state.user.id"
+                            class="iconfont text-[14px]"
+                            :class="chat.lastMsgIsRead ? 'text-blue-400 icon-yidu' : 'text-gray-300 icon-weidu'"
+                        ></i>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- 全部已读确认弹窗 -->
     <CustomConfirmDialog
         title="一键已读"
         content="确定清除全部新消息提醒？"
@@ -129,229 +179,72 @@
         @confirm="handleConfirmMarkAll"
         @cancel="showConfirmDialog = false"
         @close="showConfirmDialog = false"
-        />
+    />
 </template>
 
 <script setup>
-import { ref, computed, onMounted,onUnmounted,watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import axios from '@/api'
 import CustomConfirmDialog from '@/components/CustomConfirmDialog.vue'
 import { useNotificationStore } from '@/store/notification'
-import {showToast} from "@/utils/toast.js";
+import { showToast } from "@/utils/toast.js";
 
+// 状态管理与路由
 const notificationStore = useNotificationStore()
-const unreadCount = computed(() => notificationStore.unreadCount)
-
 const router = useRouter()
 const store = useStore()
-// 新增：控制弹框显示/隐藏的状态
+
+// 基础状态
 const showConfirmDialog = ref(false)
-// ---------------------- 原有核心状态（保持不变） ----------------------
-const notifications = ref([])
-const loading = ref(true)
-const pageNo = ref(1)
-const pageSize = ref(10)
-const totalQuotes = ref(0)
-const totalNotifications = ref(0)
-const filterStatus = ref('ALL') // ALL, UNREAD
-
-// ---------------------- 新增：私聊相关模拟数据（接口后续补充） ----------------------
+const searchKeyword = ref('')
 const defaultAvatar = '/images/default-avatar.jpg'
-const chatConversations = ref([
-    {
-        id: 1,
-        user: {
-            id: 1001,
-            nickname: '张三',
-            isOnline: true
-        },
-        lastMessage: '你上次分享的引文我很喜欢！',
-        sendTime: '2025-09-05 14:30:00',
-        unreadCount: 2
-    },
-    {
-        id: 2,
-        user: {
-            id: 1002,
-            nickname: '李四',
-            isOnline: false
-        },
-        lastMessage: '[图片]',
-        sendTime: '2025-09-04 20:15:00',
-        unreadCount: 0
-    },
-    {
-        id: 3,
-        user: {
-            id: 1003,
-            nickname: '系统助手',
-            isOnline: true
-        },
-        lastMessage: '你的账号已完成实名认证',
-        sendTime: '2025-09-03 10:00:00',
-        unreadCount: 1
-    }
-])
+const chatConversations = ref([]) // 原始会话列表（接口返回）
+const filteredChats = ref([])     // 筛选后会话列表（搜索用）
+const pollInterval = ref(null)
+const pollingIntervalTime = 30000 // 30秒轮询一次
 
-// ---------------------- 新增：消息类型未读计数（模拟） ----------------------
+// 未读计数状态
+const unreadCount = computed(() => notificationStore.unreadCount)
 const unreadTypeCountComment = ref(0)
 const unreadTypeCountLike = ref(0)
-const unreadTypeCountSystem= ref(0)
-const pollInterval = ref(null)
-const pollingIntervalTime = 30000 // 一分钟
-// ---------------------- 原有计算属性（保持不变） ----------------------
-const totalPages = computed(() => {
-    return Math.ceil(totalNotifications.value / pageSize.value)
-})
+const unreadTypeCountSystem = ref(0)
 
-// ---------------------- 生命周期（保持不变） ----------------------
+// 生命周期钩子
 onMounted(() => {
     startPolling()
-    fetchUnreadCount('SYSTEM', "")
-    fetchUnreadCount('LIKE', "")
-    fetchUnreadCount('COMMENT', "")
+    fetchChatConversations() // 获取私聊会话列表
+    fetchUnreadCountByType() // 获取各类型未读计数
 })
-// 启动轮询
-const startPolling = () => {
-    // 先立即获取一次
-    fetchUnreadCountAll()
 
-    // 设置定时器
-    if (!pollInterval.value) {
-        pollInterval.value = setInterval(() => {
-            fetchUnreadCountAll()
-        }, pollingIntervalTime)
-    }
-}
-const fetchUnreadCountAll = async () => {
-    try {
-        const userId = store.state.user?.id
-        if (!userId) return
-
-        const response = await axios.get(`/notifications/unread-count/${userId}`)
-        if (response.data.code === 200) {
-            notificationStore.setUnreadCount(response.data.data.unreadCount)
-        }
-    } catch (error) {
-        console.error('获取未读消息数量失败:', error)
-    }
-}
-const fetchUnreadCount = async (type, action) => {
-    try {
-        const userId = store.state.user?.id
-        if (!userId) return
-
-        const response = await axios.post('/notifications/unread-count-type', {
-            userId,
-            action: action,
-            type: type,
-            page: 1,
-            size: 20
-        })
-        if (response.data.code === 200) {
-            if (type === 'COMMENT') {
-                unreadTypeCountComment.value = response.data.data.unreadCount
-            } else if (type === 'LIKE') {
-                unreadTypeCountLike.value = response.data.data.unreadCount
-            } else if (type === 'SYSTEM') {
-                unreadTypeCountSystem.value = response.data.data.unreadCount
-            }
-        }
-    } catch (error) {
-        console.error('获取未读消息数量失败:', error)
-        showToast('获取未读消息数量失败')
-    }
-}
-
-
-const handleConfirmMarkAll = async () => {
-    try {
-        const ids = notifications.value
-            .filter(n => n.status === 0 || n.status === 'UNREAD')
-            .map(n => n.id);
-
-        await axios.post('/notifications/batch-read', ids);
-        notifications.value.forEach(n => n.status = 'READ');
-        notificationStore.setUnreadCount(0);
-        // 同步更新类型未读计数（模拟）
-
-        unreadTypeCountComment.value = 0;
-        unreadTypeCountLike.value = 0;
-        unreadTypeCountSystem.value = 0;
-        // 同步更新私聊未读（实际需接口）
-        chatConversations.value.forEach(chat => chat.unreadCount = 0);
-
-        if(filterStatus.value === 'UNREAD') {
-            totalNotifications.value = 0;
-            notifications.value = [];
-        }
-    } catch (error) {
-        console.error('标记全部为已读失败:', error);
-        showToast('标记全部为已读失败')
-    } finally {
-        showConfirmDialog.value = false
-    }
-};
-
-// ---------------------- 新增：顶部返回方法 ----------------------
-const goBack = () => {
-    router.back()
-}
-
-// ---------------------- 新增：消息类型跳转方法 ----------------------
-const goToNotificationType = (type) => {
-    // 跳转对应消息类型列表页（页面后续补充）
-    router.push(`/notifications/type/${type}`)
-}
-
-// ---------------------- 新增：私聊相关方法 ----------------------
-const viewChatDetail = (chat) => {
-    // 跳转私聊详情页（页面后续补充）
-    router.push(`/chat/detail/${chat.user.id}`)
-    // 标记私聊未读为已读（实际需接口）
-    chat.unreadCount = 0
-}
-
-// 私聊时间格式化（更简洁）
-const formatChatTime = (dateString) => {
-    const date = new Date(dateString)
-    const now = new Date()
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-    const msgDate = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-
-    if (msgDate.getTime() === today.getTime()) {
-        return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
-    }
-    if (date.getFullYear() === now.getFullYear()) {
-        return `${date.getMonth() + 1}-${date.getDate()}`
-    }
-    return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
-}
-
-// 私聊消息预览（处理特殊类型）
-const getChatPreview = (message) => {
-    if (message.startsWith('[图片]')) return '[图片]'
-    if (message.startsWith('[文件]')) return '[文件]'
-    if (message.startsWith('[语音]')) return '[语音]'
-    return message || '无消息内容'
-}
-
-// 清理
 onUnmounted(() => {
     stopPolling()
 })
+
 // 监听用户登录状态
 watch(() => store.state.user, (newUser) => {
     if (newUser) {
         startPolling()
+        fetchChatConversations()
     } else {
         stopPolling()
+        chatConversations.value = []
+        filteredChats.value = []
         notificationStore.setUnreadCount(0)
     }
 }, { immediate: true })
-// 停止轮询
+
+// 轮询相关方法
+const startPolling = () => {
+    if (!pollInterval.value) {
+        pollInterval.value = setInterval(() => {
+            fetchChatConversations()
+            fetchUnreadCountByType()
+        }, pollingIntervalTime)
+    }
+}
+
 const stopPolling = () => {
     if (pollInterval.value) {
         clearInterval(pollInterval.value)
@@ -359,71 +252,281 @@ const stopPolling = () => {
     }
 }
 
+// 接口请求方法
+/**
+ * 获取私聊会话列表（对接后端接口）
+ */
+const fetchChatConversations = async () => {
+    try {
+        const userId = store.state.user?.id
+        if (!userId) return
+
+        const response = await axios.get(`/dialog/session/list`, {
+            params: {
+                userId,
+                pageNo: 1,
+                pageSize: 10 // 分页获取最近20条会话
+            }
+        })
+
+        if (response.data.code === 200) {
+            chatConversations.value = response.data.data.records
+            filteredChats.value = [...chatConversations.value] // 初始化筛选列表
+        }
+    } catch (error) {
+        console.error('获取私聊会话列表失败:', error)
+        showToast('获取聊天记录失败')
+    }
+}
+
+/**
+ * 获取各类型未读计数
+ */
+const fetchUnreadCountByType = async () => {
+    try {
+        const userId = store.state.user?.id
+        if (!userId) return
+
+        const response = await axios.get(`/notifications/unread-count/${ userId}`)
+
+        if (response.data.code === 200) {
+            const { commentCount, likeCount, SystemCount, unreadCount } = response.data.data
+            unreadTypeCountComment.value = commentCount
+            unreadTypeCountLike.value = likeCount
+            unreadTypeCountSystem.value = SystemCount
+            notificationStore.setUnreadCount(unreadCount) // 总未读=各类型之和
+        }
+    } catch (error) {
+        console.error('获取未读计数失败:', error)
+    }
+}
+
+/**
+ * 标记全部消息为已读
+ */
+const handleConfirmMarkAll = async () => {
+    try {
+        const userId = store.state.user?.id
+        if (!userId) return
+
+        // 1. 标记系统通知/赞/回复为已读
+        await axios.post('/notifications/batch-read', { userId, type: 'ALL' })
+        // 2. 标记所有私聊会话为已读
+        await axios.post('/chat/batch-read', { userId })
+
+        // 3. 更新本地状态
+        notificationStore.setUnreadCount(0)
+        unreadTypeCountComment.value = 0
+        unreadTypeCountLike.value = 0
+        unreadTypeCountSystem.value = 0
+        chatConversations.value.forEach(chat => {
+            chat.unreadCount = 0
+            chat.lastMsgIsRead = true
+        })
+        filteredChats.value = [...chatConversations.value]
+
+        showToast('全部消息已标记为已读')
+    } catch (error) {
+        console.error('标记全部已读失败:', error)
+        showToast('操作失败，请重试')
+    } finally {
+        showConfirmDialog.value = false
+    }
+}
+
+// 业务逻辑方法
+/**
+ * 搜索筛选聊天会话
+ */
+const filterChatConversations = () => {
+    if (!searchKeyword.value.trim()) {
+        filteredChats.value = [...chatConversations.value]
+        return
+    }
+
+    const keyword = searchKeyword.value.trim().toLowerCase()
+    filteredChats.value = chatConversations.value.filter(chat =>
+        chat.targetNickname.toLowerCase().includes(keyword) ||
+        (chat.lastMsgContent && chat.lastMsgContent.toLowerCase().includes(keyword))
+    )
+}
+
+/**
+ * 跳转到私聊详情页
+ */
+const viewChatDetail = (chat) => {
+    // 1. 跳转前标记当前会话未读为已读（本地+接口）
+    if (chat.unreadCount > 0) {
+        chat.unreadCount = 0
+        chat.lastMsgIsRead = true
+        // 调用接口标记已读（实际项目需实现）
+        axios.post('/chat/read', {
+            userId: store.state.user.id,
+            conversationId: chat.conversationId
+        }).catch(error => console.error('标记会话已读失败:', error))
+    }
+
+    // 2. 跳转私聊详情页
+    router.push({
+        path: '/chat/detail',
+        query: {
+            conversationId: chat.conversationId,
+            targetUserId: chat.targetUser.id,
+            targetUserName: chat.targetUser.nickname,
+            targetUserAvatar: chat.targetUser.avatarUrl
+        }
+    })
+}
+
+/**
+ * 判断是否为当前正在聊天的会话（用于高亮显示）
+ */
+const isCurrentChat = (chat) => {
+    const currentConvId = router.currentRoute.value.query.conversationId
+    return currentConvId && currentConvId === chat.conversationId.toString()
+}
+
+/**
+ * 格式化聊天时间
+ */
+const formatChatTime = (timeStr) => {
+    const date = new Date(timeStr)
+    const now = new Date()
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+    const msgDate = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+    // 显示几分钟前
+    if (now - date < 60 * 60 * 1000) {
+        return `${Math.floor((now - date) / 60000)}分钟前`
+    }
+    // 今天：显示时分
+    if (msgDate.getTime() === today.getTime()) {
+        return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+    }
+    // 今年：显示月日
+    if (date.getFullYear() === now.getFullYear()) {
+        return `${date.getMonth() + 1}-${date.getDate()}`
+    }
+    // 往年：显示年月日
+    return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
+}
+
+/**
+ * 获取聊天消息预览（处理特殊类型）
+ */
+const getChatPreview = (content, type) => {
+    switch (type) {
+        case 'IMAGE':
+            return '[图片]'
+        case 'FILE':
+            return '[文件]'
+        case 'VOICE':
+            return '[语音]'
+        case 'EMOJI':
+            return '[表情]'
+        case 'SYSTEM':
+            return `【系统通知】${content}`
+        default:
+            return content || '无消息内容'
+    }
+}
+
+// 导航方法
+const goBack = () => {
+    router.back()
+}
+
+const goToNotificationType = (type) => {
+    router.push(`/notifications/type/${type}`)
+}
+
+const goToContactList = () => {
+    router.push('/contacts')
+}
 </script>
 
 <style scoped>
-/* 基础动画（保留） */
-@keyframes spin {
-    to { transform: rotate(360deg); }
-}
-
-
-/* 移动端适配核心样式（完全重构） */
+/* 基础样式 */
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
 }
 
-/* 顶部返回栏阴影 */
+/* 顶部栏样式 */
 .shadow-sm {
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
-/* 列表项hover效果 */
-.chat-item:hover, .notification-item:hover {
-    background-color: rgba(0, 0, 0, 0.02);
-    transition: background-color 0.2s ease;
+/* 会话项样式 */
+.chat-item {
+    -webkit-tap-highlight-color: transparent;
 }
 
-/* 未读标记样式优化 */
+.chat-item:hover {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+/* 未读标记样式 */
 .bg-red-500 {
     background-color: #ef4444;
 }
 
-/* 图标颜色适配 */
-.icon-fanhui {
+/* 图标样式 */
+.icon-fanhui, .icon-qingchu {
     font-size: 18px;
 }
 
-.icon-huifu, .icon-icon, .icon-tongzhi, .icon-kongshuju {
+.icon-pinglun, .icon-icon, .icon-tongzhi, .icon-sousuo {
     font-size: 16px;
 }
 
-/* 防止文字溢出 */
+.icon-kongshuju {
+    font-size: 40px;
+}
+
+.icon-yidu, .icon-weidu {
+    font-size: 14px;
+}
+
+.icon-guanfang {
+    font-size: 12px;
+}
+
+/* 文本样式 */
+.text-xs {
+    font-size: 12px;
+}
+
+.text-sm {
+    font-size: 14px;
+}
+
+.text-lg {
+    font-size: 16px;
+}
+
 .truncate {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.line-clamp-2 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+/* 输入框样式 */
+input:focus {
+    outline: none;
 }
 
-/* 移动端触摸反馈 */
-button {
-    -webkit-tap-highlight-color: transparent;
-    tap-highlight-color: transparent;
-    border: none;
-    background: none;
-    cursor: pointer;
+/* 空状态样式 */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 0;
+    color: #9ca3af;
 }
 
-/* 适配小屏手机 */
+/* 响应式适配 */
 @media (max-width: 320px) {
     .chat-item .w-12 {
         width: 10px;
