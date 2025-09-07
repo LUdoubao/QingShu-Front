@@ -29,6 +29,7 @@ import LikeNotification from '@/pages/LikeNotification.vue'
 import CommentNotification from '@/pages/CommentNotification.vue'
 import VerifyQuoteDetail from '@/pages/VerifyQuoteDetail.vue'
 import AuditQuoteDetail from '@/pages/AuditQuoteDetail.vue'
+import DialogDetail from '@/pages/DialogDetail.vue'
 import QuoteCard from '@/components/card/QuoteCard.vue'
 import ShareCard from '@/components/card/ShareCard.vue'
 import Card1 from '@/components/card/1.vue'
@@ -269,6 +270,36 @@ const routes = [
         meta: {
             requireAuth: true, // 需要登录才能访问
             title: '引文审核结果详情'
+        }
+    },
+    {
+        path: '/chat/detail', // 完整路径：/chat/detail（与router.push的path匹配）
+        name: 'DialogDetail', // 路由名称（推荐用name跳转，路径变更时无需修改）
+        component: DialogDetail, // 懒加载聊天详情组件
+        props: (route) => ({
+            // 将query参数映射为组件props（组件内可直接通过props接收，无需依赖$route.query）
+            conversationId: route.query.conversationId,
+            targetUserId: route.query.targetUserId,
+            targetUserName: route.query.targetUserName,
+            targetUserAvatar: route.query.targetUserAvatar
+        }),
+        meta: {
+            title: '聊天详情', // 基础标题（组件内可动态更新为“用户名 - 聊天”）
+            requiresAuth: true, // 聊天页面需登录权限
+            keepAlive: false, // 不缓存（避免切换会话时显示旧数据）
+            noSidebar: true // 自定义meta：聊天详情页隐藏侧边栏（可选，根据布局需求）
+        },
+        // 路由导航守卫：进入前校验必填参数（避免参数缺失导致页面报错）
+        beforeEnter: (to, from, next) => {
+            const {conversationId, targetUserId} = to.query
+            // 校验核心必填参数（参考ChatDetail组件initPageParams的参数校验逻辑）
+            if (!conversationId || !targetUserId) {
+                showToast('聊天参数缺失，无法进入聊天页')
+                next({name: 'ChatList'}) // 参数缺失时跳回聊天列表
+                return
+            }
+            // 校验通过，允许进入页面
+            next()
         }
     }
 ]
