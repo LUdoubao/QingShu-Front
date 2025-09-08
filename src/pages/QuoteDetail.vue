@@ -658,7 +658,7 @@ const submitCommentOrReply = async () => {
         showToast(isReplyMode.value ? '回复成功' : '评论发布成功')
     } catch (error) {
         console.error(isReplyMode.value ? '回复失败' : '评论失败', error)
-        showToast(isReplyMode.value ? '回复提交失败，请重试' : '评论提交失败，请重试')
+        showToast(error.response.data.message || (isReplyMode.value ? '回复提交失败，请重试' : '评论提交失败，请重试'))
     } finally {
         submittingComment.value = false
     }
