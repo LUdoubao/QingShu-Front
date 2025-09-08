@@ -223,17 +223,17 @@ onUnmounted(() => {
 })
 
 // 监听用户登录状态
-watch(() => store.state.user, (newUser) => {
-    if (newUser) {
-        startPolling()
-        fetchChatConversations()
-    } else {
-        stopPolling()
-        chatConversations.value = []
-        filteredChats.value = []
-        notificationStore.setUnreadCount(0)
-    }
-}, { immediate: true })
+// watch(() => store.state.user, (newUser) => {
+//     if (newUser) {
+//         startPolling()
+//         fetchChatConversations()
+//     } else {
+//         stopPolling()
+//         chatConversations.value = []
+//         filteredChats.value = []
+//         notificationStore.setUnreadCount(0)
+//     }
+// }, { immediate: true })
 
 // 轮询相关方法
 const startPolling = () => {
