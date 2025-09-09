@@ -52,7 +52,8 @@
     </div>
 
     <!-- 2. 消息内容区域（顶部留14px，底部留60px给输入框） -->
-    <div  class="pt-[45px] pb-[calc(1.5rem+env(safe-area-inset-bottom))] bg-gray-50 h-[calc(100vh-90px)] overflow-y-auto flex-1"
+    <div  class="pt-[45px] pb-[calc(1.5rem+env(safe-area-inset-bottom))] bg-gray-50 h-[calc(100vh-115px)]
+        overflow-y-auto flex-1"
 
                      ref="messageContainer"
          @scroll="handleMessageScroll"
@@ -235,39 +236,39 @@
     <!-- 3. 消息输入区域（固定底部） -->
     <div ref="inputArea" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-2">
         <!-- 功能按钮区 -->
-        <div class="flex items-center justify-between px-2 mb-1">
-            <div class="flex items-center gap-3">
-                <!-- 表情按钮 -->
-                <button @click="showEmojiPanel = !showEmojiPanel" class="text-gray-500" :disabled="isRecording || isUploading">
-                    <i class="iconfont icon-biaoqing text-xl"></i>
-                </button>
-                <!-- 图片按钮 -->
-                <label class="text-gray-500 cursor-pointer" :disabled="isRecording || isUploading">
-                    <i class="iconfont icon-tupian text-xl"></i>
-                    <input type="file" accept="image/*" class="hidden" @change="handleImageUpload" :disabled="isRecording || isUploading">
-                </label>
-                <!-- 文件按钮 -->
-                <label class="text-gray-500 cursor-pointer" :disabled="isRecording || isUploading">
-                    <i class="iconfont icon-wenjian text-xl"></i>
-                    <input type="file" class="hidden" @change="handleFileUpload" :disabled="isRecording || isUploading">
-                </label>
-                <!-- 语音按钮 -->
-                <button
-                    class="text-gray-500"
-                    :class="isRecording ? 'text-red-500' : ''"
-                    @mousedown="startRecordVoice"
-                    @mouseup="stopRecordVoice"
-                    @mouseleave="stopRecordVoice"
-                    :disabled="isUploading"
-                >
-                    <i class="iconfont icon-yuyin text-xl"></i>
-                </button>
-            </div>
-            <!-- 语音录制时长（仅录制时显示） -->
-            <span v-if="isRecording" class="text-xs text-red-500">
-                {{ formatRecordDuration(recordDuration) }}
-            </span>
-        </div>
+<!--        <div class="flex items-center justify-between px-2 mb-1">-->
+<!--            <div class="flex items-center gap-3">-->
+<!--                &lt;!&ndash; 表情按钮 &ndash;&gt;-->
+<!--                <button @click="showEmojiPanel = !showEmojiPanel" class="text-gray-500" :disabled="isRecording || isUploading">-->
+<!--                    <i class="iconfont icon-biaoqing text-xl"></i>-->
+<!--                </button>-->
+<!--                &lt;!&ndash; 图片按钮 &ndash;&gt;-->
+<!--                <label class="text-gray-500 cursor-pointer" :disabled="isRecording || isUploading">-->
+<!--                    <i class="iconfont icon-tupian text-xl"></i>-->
+<!--                    <input type="file" accept="image/*" class="hidden" @change="handleImageUpload" :disabled="isRecording || isUploading">-->
+<!--                </label>-->
+<!--                &lt;!&ndash; 文件按钮 &ndash;&gt;-->
+<!--                <label class="text-gray-500 cursor-pointer" :disabled="isRecording || isUploading">-->
+<!--                    <i class="iconfont icon-wenjian text-xl"></i>-->
+<!--                    <input type="file" class="hidden" @change="handleFileUpload" :disabled="isRecording || isUploading">-->
+<!--                </label>-->
+<!--                &lt;!&ndash; 语音按钮 &ndash;&gt;-->
+<!--                <button-->
+<!--                    class="text-gray-500"-->
+<!--                    :class="isRecording ? 'text-red-500' : ''"-->
+<!--                    @mousedown="startRecordVoice"-->
+<!--                    @mouseup="stopRecordVoice"-->
+<!--                    @mouseleave="stopRecordVoice"-->
+<!--                    :disabled="isUploading"-->
+<!--                >-->
+<!--                    <i class="iconfont icon-yuyin text-xl"></i>-->
+<!--                </button>-->
+<!--            </div>-->
+<!--            &lt;!&ndash; 语音录制时长（仅录制时显示） &ndash;&gt;-->
+<!--            <span v-if="isRecording" class="text-xs text-red-500">-->
+<!--                {{ formatRecordDuration(recordDuration) }}-->
+<!--            </span>-->
+<!--        </div>-->
 
         <!-- 输入框区域 -->
         <div class="relative">
