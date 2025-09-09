@@ -25,8 +25,14 @@
         </div>
     </div>
 
+    <!-- 加载状态 -->
+    <div v-if="isLoading" class="fixed top-14 left-0 right-0 h-10 flex items-center justify-center bg-white">
+        <i class="iconfont icon-loading animate-spin text-gray-500 mr-2"></i>
+        <span class="text-sm text-gray-500">加载中...</span>
+    </div>
+
     <!-- 主容器（顶部留14px高度给返回栏） -->
-    <div class="pt-14 bg-gray-50 min-h-screen">
+    <div class="pt-14 bg-gray-50 min-h-screen" :class="isLoading ? 'opacity-50' : ''">
         <!-- 2. 消息类型导航（仿B站：回复/赞/系统通知） -->
         <div class="bg-white border-b border-gray-100">
             <div class="flex justify-around py-4">
@@ -86,6 +92,7 @@
                         placeholder="搜索聊天对象..."
                         class="w-full pl-10 pr-4 py-2 rounded-full bg-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
                         @input="filterChatConversations"
+                        :disabled="isLoading"
                     >
                 </div>
             </div>
@@ -96,7 +103,7 @@
             <!-- 3.3 私聊列表（对接后端接口数据） -->
             <div class="chat-list">
                 <!-- 无会话时显示空状态 -->
-                <div v-if="filteredChats.length === 0" class="flex flex-col items-center justify-center py-10 text-gray-400">
+                <div v-if="filteredChats.length === 0 && !isLoading" class="flex flex-col items-center justify-center py-10 text-gray-400">
                     <i class="iconfont icon-kongshuju text-[40px] mb-3"></i>
                     <p class="text-sm">暂无聊天记录</p>
                     <button @click="goToContactList" class="mt-4 px-4 py-1.5 bg-blue-500 text-white text-sm rounded-full">
@@ -144,7 +151,7 @@
                         </div>
                         <p class="text-xs text-gray-500 truncate mt-1">
                             <span v-if="chat?.lastMsgSenderId === store.state.user.id" class="text-gray-400">我：</span>
-                            {{ getChatPreview(chat?.lastMsgContent, chat?.lastMsgType) }}
+                            {{ getChatPreview(chat?.lastMsgContent, chat?.lastMsgType, chat?.isLastMsgOwner) }}
                         </p>
                     </div>
 
@@ -204,55 +211,28 @@ const chatConversations = ref([]) // 原始会话列表（接口返回）
 const filteredChats = ref([])     // 筛选后会话列表（搜索用）
 const pollInterval = ref(null)
 const pollingIntervalTime = 30000 // 30秒轮询一次
+const isLoading = ref(false)      // 加载状态
 
 // 未读计数状态
 const unreadCount = computed(() => notificationStore.unreadCount)
 const unreadTypeCountComment = ref(0)
 const unreadTypeCountLike = ref(0)
 const unreadTypeCountSystem = ref(0)
-
-// 生命周期钩子
-onMounted(() => {
-    startPolling()
-    fetchChatConversations() // 获取私聊会话列表
-    fetchUnreadCountByType() // 获取各类型未读计数
-})
-
-onUnmounted(() => {
-    stopPolling()
-})
-
-// 监听用户登录状态
-// watch(() => store.state.user, (newUser) => {
-//     if (newUser) {
-//         startPolling()
-//         fetchChatConversations()
-//     } else {
-//         stopPolling()
-//         chatConversations.value = []
-//         filteredChats.value = []
-//         notificationStore.setUnreadCount(0)
-//     }
-// }, { immediate: true })
-
 // 轮询相关方法
 const startPolling = () => {
-    if (!pollInterval.value) {
+    if (!pollInterval.value && store.state.user?.id) {
         pollInterval.value = setInterval(() => {
             fetchChatConversations()
             fetchUnreadCountByType()
         }, pollingIntervalTime)
     }
 }
-
 const stopPolling = () => {
     if (pollInterval.value) {
         clearInterval(pollInterval.value)
         pollInterval.value = null
     }
 }
-
-// 接口请求方法
 /**
  * 获取私聊会话列表（对接后端接口）
  */
@@ -261,24 +241,28 @@ const fetchChatConversations = async () => {
         const userId = store.state.user?.id
         if (!userId) return
 
+        isLoading.value = true
         const response = await axios.get(`/dialog/session/list`, {
             params: {
                 userId,
                 pageNo: 1,
-                pageSize: 10 // 分页获取最近20条会话
+                pageSize: 10 // 分页获取最近10条会话
             }
         })
 
         if (response.data.code === 200) {
-            chatConversations.value = response.data.data.records
+            chatConversations.value = response.data.data.records || []
             filteredChats.value = [...chatConversations.value] // 初始化筛选列表
+        } else {
+            showToast(`获取会话失败: ${response.data.msg || '未知错误'}`)
         }
     } catch (error) {
         console.error('获取私聊会话列表失败:', error)
-        showToast('获取聊天记录失败')
+        showToast('获取聊天记录失败，请检查网络')
+    } finally {
+        isLoading.value = false
     }
 }
-
 /**
  * 获取各类型未读计数
  */
@@ -287,19 +271,96 @@ const fetchUnreadCountByType = async () => {
         const userId = store.state.user?.id
         if (!userId) return
 
-        const response = await axios.get(`/notifications/unread-count/${ userId}`)
+        const response = await axios.get(`/notifications/unread-count/${userId}`)
 
         if (response.data.code === 200) {
-            const { commentCount, likeCount, SystemCount, unreadCount } = response.data.data
-            unreadTypeCountComment.value = commentCount
-            unreadTypeCountLike.value = likeCount
-            unreadTypeCountSystem.value = SystemCount
-            notificationStore.setUnreadCount(unreadCount) // 总未读=各类型之和
+            const { commentCount, likeCount, systemCount, unreadCount } = response.data.data
+            unreadTypeCountComment.value = commentCount || 0
+            unreadTypeCountLike.value = likeCount || 0
+            unreadTypeCountSystem.value = systemCount || 0
+            notificationStore.setUnreadCount(unreadCount || 0) // 总未读=各类型之和
         }
     } catch (error) {
         console.error('获取未读计数失败:', error)
     }
 }
+
+// WebSocket会话更新监听
+const listenWebSocketConversationUpdate = () => {
+    const ws = store.state.webSocket
+    if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.addEventListener('message', handleConversationUpdate)
+    }
+}
+
+const removeWebSocketConversationUpdate = () => {
+    const ws = store.state.webSocket
+    if (ws) {
+        ws.removeEventListener('message', handleConversationUpdate)
+    }
+}
+
+
+// 生命周期钩子
+onMounted(() => {
+    startPolling()
+    fetchChatConversations() // 获取私聊会话列表
+    fetchUnreadCountByType() // 获取各类型未读计数
+
+    // 监听WebSocket会话更新
+    listenWebSocketConversationUpdate()
+})
+
+onUnmounted(() => {
+    stopPolling()
+    removeWebSocketConversationUpdate()
+})
+
+// 监听用户登录状态
+watch(() => store.state.user, (newUser) => {
+    if (newUser?.id) {
+        startPolling()
+        fetchChatConversations()
+        fetchUnreadCountByType()
+    } else {
+        stopPolling()
+        chatConversations.value = []
+        filteredChats.value = []
+        notificationStore.setUnreadCount(0)
+        unreadTypeCountComment.value = 0
+        unreadTypeCountLike.value = 0
+        unreadTypeCountSystem.value = 0
+    }
+}, { immediate: true, deep: true })
+
+
+
+
+
+const handleConversationUpdate = (event) => {
+    try {
+        const data = JSON.parse(event.data)
+        // 处理会话更新、新消息、正在输入状态
+        if (data.msgType === 'CONVERSATION_UPDATE') {
+            const updatedChat = data.data
+            // 更新会话列表中的对应会话
+            const index = chatConversations.value.findIndex(c => c.id === updatedChat.id)
+            if (index > -1) {
+                chatConversations.value.splice(index, 1, updatedChat)
+            } else {
+                // 新增会话插入到列表头部
+                chatConversations.value.unshift(updatedChat)
+            }
+            filterChatConversations() // 重新筛选
+            fetchUnreadCountByType()  // 更新未读计数
+        }
+    } catch (error) {
+        console.error('处理会话更新失败:', error)
+    }
+}
+
+// 接口请求方法
+
 
 /**
  * 标记全部消息为已读
@@ -309,28 +370,67 @@ const handleConfirmMarkAll = async () => {
         const userId = store.state.user?.id
         if (!userId) return
 
+        isLoading.value = true
         // 1. 标记系统通知/赞/回复为已读
-        await axios.post('/notifications/batch-read', { userId, type: 'ALL' })
-        // 2. 标记所有私聊会话为已读
-        await axios.post('/chat/batch-read', { userId })
-
-        // 3. 更新本地状态
-        notificationStore.setUnreadCount(0)
-        unreadTypeCountComment.value = 0
-        unreadTypeCountLike.value = 0
-        unreadTypeCountSystem.value = 0
-        chatConversations.value.forEach(chat => {
-            chat.unreadCount = 0
-            chat.lastMsgIsRead = true
+        const notifyRes = await axios.post('/notifications/batch-read', {
+            userId,
+            type: 'ALL'
         })
-        filteredChats.value = [...chatConversations.value]
+        // 2. 标记所有私聊会话为已读
+        const chatRes = await axios.post('/chat/batch-read', {
+            userId,
+            conversationIds: chatConversations.value.map(c => c.id) // 传递所有会话ID
+        })
 
-        showToast('全部消息已标记为已读')
+        if (notifyRes.data.code === 200 && chatRes.data.code === 200) {
+            // 3. 更新本地状态
+            notificationStore.setUnreadCount(0)
+            unreadTypeCountComment.value = 0
+            unreadTypeCountLike.value = 0
+            unreadTypeCountSystem.value = 0
+            chatConversations.value.forEach(chat => {
+                chat.unreadCount = 0
+                chat.lastMsgIsRead = true
+            })
+            filteredChats.value = [...chatConversations.value]
+            showToast('全部消息已标记为已读')
+        } else {
+            throw new Error('部分操作失败，请重试')
+        }
     } catch (error) {
         console.error('标记全部已读失败:', error)
         showToast('操作失败，请重试')
     } finally {
+        isLoading.value = false
         showConfirmDialog.value = false
+    }
+}
+
+/**
+ * 标记单个会话为已读
+ */
+const markConversationAsRead = async (conversationId) => {
+    try {
+        const userId = store.state.user?.id
+        if (!userId || !conversationId) return
+
+        await axios.post('/chat/batch-read', {
+            userId,
+            conversationIds: [conversationId]
+        })
+
+        // 更新本地未读计数
+        const chatIndex = chatConversations.value.findIndex(c => c.id === conversationId)
+        if (chatIndex > -1) {
+            const unreadNum = chatConversations.value[chatIndex].unreadCount
+            chatConversations.value[chatIndex].unreadCount = 0
+            chatConversations.value[chatIndex].lastMsgIsRead = true
+            // 更新总未读计数
+            notificationStore.setUnreadCount(Math.max(0, unreadCount.value - unreadNum))
+        }
+        filterChatConversations()
+    } catch (error) {
+        console.error('标记会话已读失败:', error)
     }
 }
 
@@ -346,32 +446,25 @@ const filterChatConversations = () => {
 
     const keyword = searchKeyword.value.trim().toLowerCase()
     filteredChats.value = chatConversations.value.filter(chat =>
-        chat.targetNickname.toLowerCase().includes(keyword) ||
-        (chat.lastMsgContent && chat.lastMsgContent.toLowerCase().includes(keyword))
+        (chat.targetNickname || '').toLowerCase().includes(keyword) ||
+        (chat.lastMsgContent || '').toLowerCase().includes(keyword)
     )
 }
 
 /**
  * 跳转到私聊详情页
  */
-const viewChatDetail = (chat) => {
+const viewChatDetail = async (chat) => {
     // 1. 跳转前标记当前会话未读为已读（本地+接口）
-    // if (chat.unreadCount > 0) {
-    //     chat.unreadCount = 0
-    //     chat.lastMsgIsRead = true
-    //     // 调用接口标记已读（实际项目需实现）
-    //     axios.post('/chat/read', {
-    //         userId: store.state.user.id,
-    //         conversationId: chat.conversationId
-    //     }).catch(error => console.error('标记会话已读失败:', error))
-    // }
+    if (chat.unreadCount > 0) {
+        await markConversationAsRead(chat.id)
+    }
 
-    console.log('跳转到私聊详情页:', chat)
     // 2. 跳转私聊详情页
-    router.push({
+    await router.push({
         path: '/chat/detail',
         query: {
-            conversationId: chat.id,
+            sessionId: chat.id,
             targetUserId: chat.targetId,
             targetUserName: chat.targetNickname,
             targetUserAvatar: chat.targetAvatarUrl
@@ -383,25 +476,34 @@ const viewChatDetail = (chat) => {
  * 判断是否为当前正在聊天的会话（用于高亮显示）
  */
 const isCurrentChat = (chat) => {
-    const currentConvId = router.currentRoute.value.query.conversationId
-    return currentConvId && currentConvId === chat.conversationId.toString()
+    const currentConvId = router.currentRoute.value.query.sessionId
+    return currentConvId && currentConvId === chat.id.toString() // 修正为chat.id（会话ID）
 }
 
 /**
  * 格式化聊天时间
  */
 const formatChatTime = (timeStr) => {
+    if (!timeStr) return ''
+
     const date = new Date(timeStr)
     const now = new Date()
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
     const msgDate = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-    // 显示几分钟前
+    const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000)
+
+    // 显示几分钟前（1小时内）
     if (now - date < 60 * 60 * 1000) {
-        return `${Math.floor((now - date) / 60000)}分钟前`
+        const minutes = Math.floor((now - date) / 60000)
+        return minutes === 0 ? '刚刚' :`${minutes}分钟前`
     }
     // 今天：显示时分
     if (msgDate.getTime() === today.getTime()) {
         return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+    }
+    // 昨天：显示"昨天 时分"
+    if (msgDate.getTime() === yesterday.getTime()) {
+        return `昨天 ${date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
     }
     // 今年：显示月日
     if (date.getFullYear() === now.getFullYear()) {
@@ -414,21 +516,30 @@ const formatChatTime = (timeStr) => {
 /**
  * 获取聊天消息预览（处理特殊类型）
  */
-const getChatPreview = (content, type) => {
+const getChatPreview = (content, type, isLastMsgOwner) => {
+    if (!content) return '无消息内容'
+
     switch (type) {
         case 'IMAGE':
-            return '[图片]'
+            content =  '[图片]'
+            break
         case 'FILE':
-            return '[文件]'
+            content =  '[文件]'
+             break
         case 'VOICE':
-            return '[语音]'
+            content =  '[语音]'
+             break
         case 'EMOJI':
-            return '[表情]'
+            content =  '[表情]'
+             break
         case 'SYSTEM':
-            return `【系统通知】${content}`
-        default:
-            return content || '无消息内容'
+            content =  `【系统通知】${content}`
+            break
     }
+    if (isLastMsgOwner === 1) {
+        content = '我：' +  content
+    }
+    return content
 }
 
 // 导航方法
@@ -485,7 +596,7 @@ const goToContactList = () => {
     font-size: 40px;
 }
 
-.icon-yidu, .icon-weidu {
+.icon-yidu, .icon-weidu, .icon-loading {
     font-size: 14px;
 }
 
@@ -525,6 +636,20 @@ input:focus {
     justify-content: center;
     padding: 20px 0;
     color: #9ca3af;
+}
+
+/* 加载动画 */
+.animate-spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* 响应式适配 */
