@@ -21,6 +21,8 @@ export default createStore({
             // ---------------------- 新增：聊天消息状态 ----------------------
             messages: [],            // 全局聊天消息列表
             currentSessionId: '',    // 当前选中的会话ID（用于过滤消息）
+            // 新增：滚动控制标记
+            needScrollToBottom: false,  // 是否需要滚动到底部
             // ---------------------- WebSocket相关状态 ----------------------
             webSocket: null,          // WebSocket实例
             wsStatus: 'closed',       // 连接状态：closed/connecting/open/error
@@ -78,7 +80,17 @@ export default createStore({
                     selfSend: msg.senderId?.toString() === state.user?.id?.toString(),
                     sendTimeFormatted: formatMsgTime(msg.sendTime) // 复用组件中的时间格式化逻辑
                 })
+                // 新增：设置滚动标记为true（收到新消息时需要滚动）
+                // 只有非自己发送的消息或当前窗口可见时才自动滚动
+                const isCurrentWindowActive = !document.hidden;
+                if (isCurrentWindowActive || msg.selfSend) {
+                    state.needScrollToBottom = true;
+                }
             }
+        },
+        // 新增：重置滚动标记
+        resetScrollFlag(state) {
+            state.needScrollToBottom = false;
         },
         // 清空当前会话消息（如切换会话时）
         clearCurrentSessionMessages(state) {
@@ -344,7 +356,8 @@ export default createStore({
         isAdmin: state => {
             return state.user?.id === 1 && state.user?.username === 'admin'
         },
-
+        // 新增：获取滚动状态
+        shouldScrollToBottom: state => state.needScrollToBottom,
         // ---------------------- WebSocket状态getters ----------------------
         // 获取WebSocket连接状态文本（用于UI展示）
         wsStatusText: state => {
