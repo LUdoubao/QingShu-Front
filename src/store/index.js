@@ -2,49 +2,392 @@ import { createStore } from 'vuex'
 import createPersistedState from 'vuex-persistedstate'
 import axios from "@/api";
 
+// WebSocket常量配置（可根据环境变量调整）
+const WS_CONFIG = {
+    // WS连接地址（示例：基于API地址拼接，携带用户ID）
+    getBaseUrl: (token) => {
+        const apiHost = '82.157.246.233/api/dialog'
+        return `ws://${apiHost}/ws/chat?token=${token}`
+    },
+    RECONNECT_INTERVAL: 3000, // 重连间隔（毫秒）
+    MAX_RECONNECT_COUNT: 5,   // 最大重连次数
+    HEARTBEAT_INTERVAL: 30000 // 心跳间隔（毫秒，防止连接超时）
+}
+
 export default createStore({
-  state() { 
-    return {
-      user: null
-    }
-  },
-  mutations: {
-    setUser(state, user) {
-      state.user = user
+    state() {
+        return {
+            user: null,
+            // ---------------------- 新增：聊天消息状态 ----------------------
+            messages: [],            // 全局聊天消息列表
+            currentSessionId: '',    // 当前选中的会话ID（用于过滤消息）
+            // ---------------------- WebSocket相关状态 ----------------------
+            webSocket: null,          // WebSocket实例
+            wsStatus: 'closed',       // 连接状态：closed/connecting/open/error
+            wsMessageQueue: [],       // 未发送消息队列（连接断开时缓存）
+            wsReconnectCount: 0,      // 当前重连次数
+            wsReconnectTimer: null,   // 重连定时器
+            wsHeartbeatTimer: null    // 心跳定时器
+        }
     },
-    resetAuth(state) {
-      state.user = null
+    mutations: {
+        // ---------------------- 原有用户状态mutations ----------------------
+        setUser(state, user) {
+            state.user = user
+        },
+        resetAuth(state) {
+            state.user = null
+        },
+        updateUser(state, payload) {
+            if (state.user) {
+                state.user = { ...state.user, ...payload }
+            }
+        },
+
+        // ---------------------- 新增：聊天消息相关mutations ----------------------
+        // 设置当前会话ID（用于过滤消息）
+        setCurrentSessionId(state, sessionId) {
+            state.currentSessionId = sessionId
+        },
+        // 追加聊天消息（核心：修复unknown mutation错误）
+        appendMessage(state, newMsg) {
+            console.log('appendMessage:', newMsg.data)
+            const msg = newMsg?.data
+
+            // 1. 校验消息合法性（避免无效数据）
+            if (!msg?.id || !msg?.contentType || newMsg?.msgType !== 'PRIVATE_MSG') {
+                console.error('无效消息，跳过追加：', newMsg)
+                return
+            }
+            console.log('msg:', msg)
+
+            // 2. 去重：避免重复接收同一消息
+            const isDuplicate = state.messages.some(existMsg => existMsg.id === msg.id)
+            if (isDuplicate) {
+                console.log(`消息已存在，跳过追加：${msg.id}`)
+                return
+            }
+
+            console.log('currentSessionId:', state.currentSessionId)
+            console.log('msg.sessionId:', msg.sessionId)
+            // 3. 追加消息到列表（仅保留当前会话和对方与自己会话的消息，避免跨会话干扰）
+            if (String(msg.sessionId) === String(state.currentSessionId) || String(msg.showSessionId) === String(state.currentSessionId)) {
+                state.messages.push({
+                    ...msg,
+                    // 补充前端所需字段（与组件逻辑对齐）
+                    selfSend: msg.senderId?.toString() === state.user?.id?.toString(),
+                    sendTimeFormatted: formatMsgTime(msg.sendTime) // 复用组件中的时间格式化逻辑
+                })
+            }
+        },
+        // 清空当前会话消息（如切换会话时）
+        clearCurrentSessionMessages(state) {
+            state.messages = state.messages.filter(
+                msg => msg.sessionId !== state.currentSessionId || msg.showSessionId !== state.currentSessionId
+            )
+        },
+
+        // ---------------------- WebSocket状态mutations ----------------------
+        // 设置WebSocket实例
+        setWebSocket(state, wsInstance) {
+            state.webSocket = wsInstance
+        },
+        // 更新连接状态
+        setWsStatus(state, status) {
+            state.wsStatus = status
+        },
+        // 添加消息到队列
+        addWsMessageQueue(state, message) {
+            state.wsMessageQueue.push(message)
+        },
+        // 清空消息队列
+        clearWsMessageQueue(state) {
+            state.wsMessageQueue = []
+        },
+        // 更新重连次数
+        setWsReconnectCount(state, count) {
+            state.wsReconnectCount = count
+        },
+        // 设置重连定时器
+        setWsReconnectTimer(state, timer) {
+            // 清除原有定时器防止内存泄漏
+            if (state.wsReconnectTimer) clearTimeout(state.wsReconnectTimer)
+            state.wsReconnectTimer = timer
+        },
+        // 设置心跳定时器
+        setWsHeartbeatTimer(state, timer) {
+            // 清除原有心跳防止内存泄漏
+            if (state.wsHeartbeatTimer) clearInterval(state.wsHeartbeatTimer)
+            state.wsHeartbeatTimer = timer
+        }
     },
-     updateUser(state, payload) {
-      if (state.user) {
-        state.user = { ...state.user, ...payload }
-      }
-    }
-  },
-  actions: {
-    login({ commit }, user) {
-      commit('setUser', user)
+    actions: {
+        // ---------------------- 原有用户行为actions ----------------------
+        login({ commit, dispatch }, user) {
+            commit('setUser', user)
+            // 登录成功后初始化WebSocket
+            commit('setWsReconnectCount', 0) // 重置重连次数
+            console.log('initWebSocket')
+            dispatch('initWebSocket')
+        },
+        logout({ commit, dispatch }) {
+            // 登出时关闭WebSocket连接
+            dispatch('closeWebSocket')
+            commit('resetAuth')
+        },
+
+        // ---------------------- WebSocket核心actions ----------------------
+        /**
+         * 初始化WebSocket连接
+         * 依赖用户状态（userId），需在用户登录后调用
+         */
+        initWebSocket({ state, commit, dispatch }) {
+            // 1. 校验前置条件（用户已登录 + 未处于连接中）
+            console.log('initWebSocket1', state.user)
+            console.log('initWebSocket2', state.wsStatus)
+            if (!state.user?.id || state.wsStatus === 'connecting' || state.wsStatus === 'open') return
+
+            console.log('initWebSocket3')
+            // 2. 构建WS连接地址
+            console.log("user", state.user)
+            const wsUrl = WS_CONFIG.getBaseUrl(state.user.token)
+            console.log('wsUrl:', wsUrl)
+            const ws = new WebSocket(wsUrl)
+            commit('setWebSocket', ws)
+            commit('setWsStatus', 'connecting')
+
+            console.log('initWebSocket4', state.webSocket)
+            // 3. 监听WS事件
+            // 连接成功
+            ws.onopen = () => {
+                console.log('WebSocket连接成功')
+                commit('setWsStatus', 'open')
+                commit('setWsReconnectCount', 0) // 重置重连次数
+                dispatch('startWsHeartbeat')     // 启动心跳
+                dispatch('sendWsQueueMessages')  // 发送队列中缓存的消息
+            }
+
+            // 接收消息（可根据业务扩展消息类型处理）
+            ws.onmessage = (event) => {
+                try {
+                    console.log('收到WebSocket消息')
+                    const message = JSON.parse(event.data)
+                    console.log('收到WebSocket消息:', message)
+                    // 此处可扩展：根据消息类型分发处理（如更新聊天消息、在线状态等）
+                    commit('appendMessage', message, { root: true })
+                } catch (error) {
+                    console.error('解析WebSocket消息失败:', error)
+                }
+            }
+
+            // 连接错误
+            ws.onerror = (error) => {
+                console.error('WebSocket连接错误:', error)
+                commit('setWsStatus', 'error')
+                dispatch('handleWsReconnect') // 触发重连
+            }
+
+            // 连接关闭
+            ws.onclose = (event) => {
+                console.log('WebSocket连接关闭:', event)
+                commit('setWsStatus', 'closed')
+                commit('setWebSocket', null)
+                // 停止心跳
+                commit('setWsHeartbeatTimer', null)
+                // 非主动关闭（如网络断开）则触发重连
+                if (!event.wasClean) {
+                    dispatch('handleWsReconnect')
+                }
+            }
+        },
+
+        /**
+         * 辅助mutation：切换当前选中的会话（用于重置未读计数）
+         * @param {Object} state - Vuex状态
+         * @param {String/Number} sessionId - 要切换的会话ID
+         */
+        setCurrentSessionId(state, sessionId) {
+            // 切换前重置原会话的“滚动标记”
+            state.needScrollToBottom = false
+            // 切换到新会话，重置该会话的未读计数
+            if (sessionId && state.sessions[sessionId]) {
+                state.sessions[sessionId].unreadCount = 0
+            }
+            // 更新当前会话ID
+            state.currentSessionId = sessionId
+        },
+        /**
+         * 发送WebSocket消息
+         * @param state
+         * @param commit
+         * @param {Object} message - 待发送的消息（需包含msgType、data等结构）
+         */
+        sendWsMessage({ state, commit }, message) {
+            // 1. 校验消息格式
+            if (!message?.msgType) {
+                console.error('WebSocket消息缺少msgType字段')
+                return
+            }
+
+            const stringifiedMsg = JSON.stringify(message)
+
+            // 2. 根据连接状态处理消息
+            if (state.wsStatus === 'open' && state.webSocket) {
+                // 连接正常：直接发送
+                try {
+                    state.webSocket.send(stringifiedMsg)
+                } catch (error) {
+                    console.error('WebSocket消息发送失败:', error)
+                    commit('addWsMessageQueue', stringifiedMsg) // 发送失败加入队列
+                }
+            } else {
+                // 连接异常：加入消息队列
+                console.warn('WebSocket未连接，消息已加入队列')
+                commit('addWsMessageQueue', stringifiedMsg)
+            }
+        },
+
+        /**
+         * 发送队列中缓存的消息（连接恢复后调用）
+         */
+        sendWsQueueMessages({ state, commit }) {
+            if (state.wsStatus !== 'open' || !state.webSocket || state.wsMessageQueue.length === 0) return
+
+            // 批量发送队列消息
+            state.wsMessageQueue.forEach((msg) => {
+                try {
+                    state.webSocket.send(msg)
+                } catch (error) {
+                    console.error('队列消息发送失败:', error)
+                    // 保留发送失败的消息（下次重连再试）
+                    commit('addWsMessageQueue', msg)
+                }
+            })
+
+            // 全部发送成功后清空队列
+            commit('clearWsMessageQueue')
+        },
+
+        /**
+         * 处理WebSocket重连逻辑
+         */
+        handleWsReconnect({ state, commit, dispatch }) {
+            // 1. 校验重连条件（未超过最大重连次数 + 用户已登录）
+            if (state.wsReconnectCount >= WS_CONFIG.MAX_RECONNECT_COUNT || !state.user?.id) {
+                console.error('WebSocket重连次数已达上限，停止重连')
+                commit('setWsReconnectCount', 0)
+                return
+            }
+
+            // 2. 计算下次重连时间（指数退避：3s → 6s → 12s...，最大不超过30s）
+            const reconnectDelay = Math.min(
+                WS_CONFIG.RECONNECT_INTERVAL * Math.pow(2, state.wsReconnectCount),
+                30000
+            )
+
+            // 3. 设置重连定时器
+            const timer = setTimeout(() => {
+                console.log(`WebSocket第${state.wsReconnectCount + 1}次重连...`)
+                commit('setWsReconnectCount', state.wsReconnectCount + 1)
+                dispatch('initWebSocket') // 重新初始化连接
+            }, reconnectDelay)
+
+            commit('setWsReconnectTimer', timer)
+        },
+
+        /**
+         * 启动WebSocket心跳（防止长连接超时）
+         */
+        startWsHeartbeat({ state, commit, dispatch }) {
+            // 清除原有心跳
+            commit('setWsHeartbeatTimer', null)
+
+            // 定时发送心跳消息
+            const timer = setInterval(() => {
+                if (state.wsStatus === 'open' && state.webSocket) {
+                    dispatch('sendWsMessage', {
+                        msgType: 'HEARTBEAT',
+                        data: { userId: state.user.id, timestamp: Date.now() }
+                    })
+                }
+            }, WS_CONFIG.HEARTBEAT_INTERVAL)
+
+            commit('setWsHeartbeatTimer', timer)
+        },
+
+        /**
+         * 主动关闭WebSocket连接
+         * @param state
+         * @param commit
+         * @param {boolean} isLogout - 是否因登出触发（登出时不重连）
+         */
+        closeWebSocket({ state, commit }, isLogout = false) {
+            // 1. 关闭WebSocket实例
+            if (state.webSocket) {
+                // 标记为主动关闭（避免触发重连）
+                state.webSocket.close(1000, isLogout ? 'user-logout' : 'manual-close')
+                commit('setWebSocket', null)
+            }
+
+            // 2. 清理状态
+            commit('setWsStatus', 'closed')
+            commit('setWsReconnectTimer', null)   // 清除重连定时器
+            commit('setWsHeartbeatTimer', null)   // 清除心跳定时器
+            if (isLogout) {
+                commit('clearWsMessageQueue')       // 登出时清空消息队列
+                commit('setWsReconnectCount', 0)    // 重置重连次数
+            }
+        }
     },
-    logout({ commit }) {
-      commit('resetAuth')
+    getters: {
+        // ---------------------- 原有用户权限getter ----------------------
+        isAdmin: state => {
+            return state.user?.id === 1 && state.user?.username === 'admin'
+        },
+
+        // ---------------------- WebSocket状态getters ----------------------
+        // 获取WebSocket连接状态文本（用于UI展示）
+        wsStatusText: state => {
+            const statusMap = {
+                closed: '已断开',
+                connecting: '连接中...',
+                open: '已连接',
+                error: '连接错误'
+            }
+            return statusMap[state.wsStatus] || '未知状态'
+        },
+        // 判断WebSocket是否可发送消息
+        canSendWsMessage: state => {
+            return state.wsStatus === 'open' && !!state.webSocket
+        },
+        // 获取未发送消息队列长度
+        wsQueueLength: state => {
+            return state.wsMessageQueue.length
+        }
     },
-    async fetchUserProfile({ commit }) {
-      const response = await axios.get('/user/profile')
-      if (response.data.code === 200) {
-        commit('setUser', response.data.data)
-      }
-    }
-  },
-  getters: {
-    isAdmin: state => {
-      console.log(state.user)
-      return state.user?.id === 1 && state.user?.username === 'admin'
-    },
-  },
-  plugins: [
-    createPersistedState({
-      key: 'quote-manager', // 存储的key名
-      paths: ['user'] // 只持久化user状态
-    })
-  ]
+    plugins: [
+        createPersistedState({
+            key: 'quote-manager',
+            paths: ['user'] // WebSocket实例不可序列化，仅持久化用户状态
+        })
+    ]
 })
+// ---------------------- 辅助函数：消息时间格式化（与组件逻辑一致） ----------------------
+function formatMsgTime(timeStr) {
+    if (!timeStr) return ''
+    const date = new Date(timeStr)
+    const now = new Date()
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+    const msgDate = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+
+    if (msgDate.getTime() === today.getTime()) {
+        return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+    }
+    if (msgDate.getTime() === today.getTime() - 24 * 60 * 60 * 1000) {
+        return `昨天 ${date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
+    }
+    if (date.getFullYear() === now.getFullYear()) {
+        return `${date.getMonth() + 1}-${date.getDate()} ${date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
+    }
+    return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()} ${date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
+}
