@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { showToast } from "@/utils/toast.js";
+
 import HomePage from '@/pages/HomePage.vue'
 import Login from '@/pages/Login.vue'
 import Register from '@/pages/Register.vue'
@@ -278,7 +280,7 @@ const routes = [
         component: DialogDetail, // 懒加载聊天详情组件
         props: (route) => ({
             // 将query参数映射为组件props（组件内可直接通过props接收，无需依赖$route.query）
-            conversationId: route.query.conversationId,
+            sessionId: route.query.sessionId,
             targetUserId: route.query.targetUserId,
             targetUserName: route.query.targetUserName,
             targetUserAvatar: route.query.targetUserAvatar
@@ -291,11 +293,11 @@ const routes = [
         },
         // 路由导航守卫：进入前校验必填参数（避免参数缺失导致页面报错）
         beforeEnter: (to, from, next) => {
-            const {conversationId, targetUserId} = to.query
+            const {sessionId, targetUserId} = to.query
             // 校验核心必填参数（参考ChatDetail组件initPageParams的参数校验逻辑）
-            if (!conversationId || !targetUserId) {
+            if (!sessionId || !targetUserId) {
                 showToast('聊天参数缺失，无法进入聊天页')
-                next({name: 'ChatList'}) // 参数缺失时跳回聊天列表
+                next({name: 'NotificationList'}) // 参数缺失时跳回聊天列表
                 return
             }
             // 校验通过，允许进入页面
