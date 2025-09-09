@@ -52,7 +52,12 @@
     </div>
 
     <!-- 2. 消息内容区域（顶部留14px，底部留60px给输入框） -->
-    <div class="pt-14 pb-20 bg-gray-50 min-h-screen overflow-y-auto" ref="messageContainer" @scroll="handleMessageScroll" :class="isLoading ? 'opacity-50' : ''">
+    <div  class="pt-[45px] pb-[calc(1.5rem+env(safe-area-inset-bottom))] bg-gray-50 h-[calc(100vh-90px)] overflow-y-auto flex-1"
+
+                     ref="messageContainer"
+         @scroll="handleMessageScroll"
+
+         :class="isLoading ? 'opacity-50' : ''">
         <!-- 加载更多提示 -->
         <div v-if="isLoadingMore && !isLoading" class="text-center py-2 text-xs text-gray-500">
             加载更多消息...
@@ -228,7 +233,7 @@
     </div>
 
     <!-- 3. 消息输入区域（固定底部） -->
-    <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-2">
+    <div ref="inputArea" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-2">
         <!-- 功能按钮区 -->
         <div class="flex items-center justify-between px-2 mb-1">
             <div class="flex items-center gap-3">
@@ -387,7 +392,9 @@ const uploadType = ref('')           // 上传类型（IMAGE/FILE/VOICE）（视
 const voicePlayProgress = ref({})    // 语音播放进度（视图专用）
 const currentPlayingVoice = ref(null)// 当前播放的语音消息（视图专用）
 const audioContext = ref(null)       // 音频上下文（用于语音播放）（视图专用）
-
+// 新增：动态计算底部内边距，避免内容被输入框遮挡
+const contentBottomPadding = ref(80) // 默认值
+const inputArea = ref(null)
 // Props定义
 const props = defineProps({
     sessionId: {
@@ -417,6 +424,7 @@ const goBack = () => {
     store.commit('clearCurrentSessionMessages')
     router.back()
 }
+
 
 // ---------------------- 核心修改2：初始化时同步会话状态到Vuex ----------------------
 /**
@@ -582,6 +590,7 @@ const sendLeaveConversationNotice = () => {
 
 // 生命周期钩子（核心修改：移除页面WebSocket监听）
 onMounted(() => {
+    setupScrollWatcher()
     initAudioContext()
     initPageParams()                // 同步会话状态到Vuex
     fetchMessageHistory()           // 加载历史消息（交给Vuex）
@@ -650,7 +659,7 @@ const sendTextMessage = async (content = inputContent.value.trim()) => {
         // 临时消息先添加到页面（Vuex会在收到服务器消息后替换）
         store.commit('appendMessage', { msgType: 'PRIVATE_MSG', data: tempMsg })
         inputContent.value = ''
-        scrollToBottom()
+        await nextTick(() => scrollToBottom())
 
         // 2. 调用接口发送（不变）
         const response = await axios.post('/dialog/message/send', {
@@ -1165,14 +1174,46 @@ const insertEmoji = (emoji) => {
 }
 
 /**
- * 滚动到底部（新消息位置）
+ * 滚动到底部（新消息位置）- 修复版
  */
 const scrollToBottom = () => {
-    if (messageContainer.value) {
-        messageContainer.value.scrollTop = messageContainer.value.scrollHeight
+    // 使用nextTick确保DOM已更新
+    nextTick(() => {
+        if (messageContainer.value) {
+            console.log('滚动到底部')
+            // 强制刷新布局
+            messageContainer.value.offsetHeight; // 触发重排
+            messageContainer.value.scrollTop = messageContainer.value.scrollHeight + 10;
+        }
+    });
+};
+// 监听滚动状态变化
+const setupScrollWatcher = () => {
+    // 监听Vuex中的滚动标记
+    watch(
+        () => store.getters.shouldScrollToBottom,
+        () => {
+            if (messageContainer.value) {
+                handleAutoScroll()
+            }
+        },
+        { immediate: true }
+    )
+}
+// 处理自动滚动逻辑
+const handleAutoScroll = async () => {
+    try {
+        // 执行滚动
+        scrollToBottom()
+
+        // 无论是否滚动，都重置标记
+        store.commit('resetScrollFlag')
+    } catch (error) {
+        console.error('自动滚动失败:', error)
+        // 出错时也需要重置标记，避免死循环
+        store.commit('resetScrollFlag')
     }
 }
-
 /**
  * 处理消息列表滚动（加载更多历史消息）
  */
