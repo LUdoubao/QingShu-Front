@@ -198,7 +198,8 @@ const login = async () => {
           nickname: result.data.nickname,
           email: result.data.email,
           avatarUrl: result.data.avatarUrl,
-          bgUrl: result.data.bgUrl
+          bgUrl: result.data.bgUrl,
+          token: result.data.token
       })
       assistantStore.setUserInfo(result.data);
       console.log('登录成功',JSON.stringify(result.data))
