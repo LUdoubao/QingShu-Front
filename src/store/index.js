@@ -23,13 +23,15 @@ export default createStore({
             currentSessionId: '',    // 当前选中的会话ID（用于过滤消息）
             // 新增：滚动控制标记
             needScrollToBottom: false,  // 是否需要滚动到底部
+            sessions: {},  // 新增：会话信息存储
             // ---------------------- WebSocket相关状态 ----------------------
             webSocket: null,          // WebSocket实例
             wsStatus: 'closed',       // 连接状态：closed/connecting/open/error
             wsMessageQueue: [],       // 未发送消息队列（连接断开时缓存）
             wsReconnectCount: 0,      // 当前重连次数
             wsReconnectTimer: null,   // 重连定时器
-            wsHeartbeatTimer: null    // 心跳定时器
+            wsHeartbeatTimer: null,   // 心跳定时器
+            lastHeartbeatTime: 0   // 最后一次心跳时间戳
         }
     },
     mutations: {
@@ -51,40 +53,73 @@ export default createStore({
         setCurrentSessionId(state, sessionId) {
             state.currentSessionId = sessionId
         },
-        // 追加聊天消息（核心：修复unknown mutation错误）
+        handleHeartBeatRespMessage(state, newMsg) {
+            state.lastHeartbeatTime = newMsg?.data?.timestamp || Date.now()
+            console.log(`收到心跳响应 | 服务器时间: ${new Date(state.lastHeartbeatTime).toLocaleTimeString()}`)
+        },
+        // 追加消息
         appendMessage(state, newMsg) {
-            console.log('appendMessage:', newMsg.data)
             const msg = newMsg?.data
 
+            const firstPage = state.messages.length === 0;
+            console.log('appendMessage:', newMsg)
             // 1. 校验消息合法性（避免无效数据）
             if (!msg?.id || !msg?.contentType || newMsg?.msgType !== 'PRIVATE_MSG') {
                 console.error('无效消息，跳过追加：', newMsg)
                 return
             }
-            console.log('msg:', msg)
 
             // 2. 去重：避免重复接收同一消息
-            const isDuplicate = state.messages.some(existMsg => existMsg.id === msg.id)
+            const isDuplicate = state.messages.some(existMsg => String(existMsg.id) === String(msg.id))
             if (isDuplicate) {
-                console.log(`消息已存在，跳过追加：${msg.id}`)
+                console.log('跳过重复消息：', newMsg)
                 return
             }
 
-            console.log('currentSessionId:', state.currentSessionId)
-            console.log('msg.sessionId:', msg.sessionId)
             // 3. 追加消息到列表（仅保留当前会话和对方与自己会话的消息，避免跨会话干扰）
             if (String(msg.sessionId) === String(state.currentSessionId) || String(msg.showSessionId) === String(state.currentSessionId)) {
-                state.messages.push({
-                    ...msg,
-                    // 补充前端所需字段（与组件逻辑对齐）
-                    selfSend: msg.senderId?.toString() === state.user?.id?.toString(),
-                    sendTimeFormatted: formatMsgTime(msg.sendTime) // 复用组件中的时间格式化逻辑
-                })
+                if (msg.status === 'SENDING' || newMsg?.new) {
+                    state.messages.push({
+                        ...msg,
+                        // 补充前端所需字段（与组件逻辑对齐）
+                        selfSend: msg.senderId?.toString() === state.user?.id?.toString(),
+                        sendTimeFormatted: formatMsgTime(msg.sendTime) // 复用组件中的时间格式化逻辑
+                    })
+                } else {
+                    state.messages.unshift({
+                        ...msg,
+                        // 补充前端所需字段（与组件逻辑对齐）
+                        selfSend: msg.senderId?.toString() === state.user?.id?.toString(),
+                        sendTimeFormatted: formatMsgTime(msg.sendTime) // 复用组件中的时间格式化逻辑
+                    })
+                }
+
                 // 新增：设置滚动标记为true（收到新消息时需要滚动）
-                // 只有非自己发送的消息或当前窗口可见时才自动滚动
                 const isCurrentWindowActive = !document.hidden;
-                if (isCurrentWindowActive || msg.selfSend) {
-                    state.needScrollToBottom = true;
+                if ((isCurrentWindowActive || !msg.selfSend) && (firstPage || newMsg?.new)) {
+                    state.needScrollToBottom = true
+                }
+            }
+            console.log('appendMessage结束:', state.messages)
+        },
+
+        updateMessage(state, newMsg) {
+            if (!newMsg?.msgType || newMsg?.msgType !== 'UPDATE_MSG') {
+                console.error('无效消息，跳过更新：', newMsg)
+                return
+            }
+            console.log('updateMessage:', newMsg)
+            const id =  newMsg?.data?.id;
+            const newId =  newMsg?.data?.newId;
+
+            const msgIndex = state.messages.findIndex(m => String(m.id) === String(id))
+            console.log('updateMessage3:', msgIndex)
+            if (msgIndex !== -1) {
+                console.log('updateMessage 1:', state.messages[msgIndex])
+                state.messages[msgIndex] = {
+                    ...state.messages[msgIndex],
+                    id: newId,
+                    status: newMsg?.data?.status
                 }
             }
         },
@@ -94,9 +129,11 @@ export default createStore({
         },
         // 清空当前会话消息（如切换会话时）
         clearCurrentSessionMessages(state) {
+            console.log("currentSessionId", state.currentSessionId)
             state.messages = state.messages.filter(
-                msg => msg.sessionId !== state.currentSessionId || msg.showSessionId !== state.currentSessionId
+                msg => String(msg.sessionId) !== String(state.currentSessionId) && String(msg.showSessionId) !== String(state.currentSessionId)
             )
+            console.log('clearCurrentSessionMessages:', state.messages)
         },
 
         // ---------------------- WebSocket状态mutations ----------------------
@@ -131,7 +168,10 @@ export default createStore({
             // 清除原有心跳防止内存泄漏
             if (state.wsHeartbeatTimer) clearInterval(state.wsHeartbeatTimer)
             state.wsHeartbeatTimer = timer
-        }
+        },
+        setNeedScrollToBottom(state, value) {
+            state.needScrollToBottom = value
+        },
     },
     actions: {
         // ---------------------- 原有用户行为actions ----------------------
@@ -186,7 +226,7 @@ export default createStore({
                     const message = JSON.parse(event.data)
                     console.log('收到WebSocket消息:', message)
                     // 此处可扩展：根据消息类型分发处理（如更新聊天消息、在线状态等）
-                    commit('appendMessage', message, { root: true })
+                    dispatch('dispatchMessage', message);  // 这里是关键
                 } catch (error) {
                     console.error('解析WebSocket消息失败:', error)
                 }
@@ -212,7 +252,26 @@ export default createStore({
                 }
             }
         },
+        // 新增：处理消息路由（根据类型分发到不同 mutation）
+        dispatchMessage({ commit }, newMsg) {
+            if (!newMsg?.msgType) return;
 
+            // 根据消息类型触发不同的 mutation
+            switch (newMsg.msgType) {
+                case 'PRIVATE_MSG':
+                    newMsg.new = true;
+                    // 私发消息：触发 appendMessage
+                    commit('appendMessage', newMsg);
+                    break;
+                case 'HEARTBEAT_RESP':
+                    // 心跳响应：触发 handleMessage
+                    commit('handleHeartBeatRespMessage', newMsg);
+                    break;
+                // 其他消息类型...
+                default:
+                    console.log('未处理的消息类型:', newMsg.msgType);
+            }
+        },
         /**
          * 辅助mutation：切换当前选中的会话（用于重置未读计数）
          * @param {Object} state - Vuex状态
@@ -247,6 +306,7 @@ export default createStore({
             if (state.wsStatus === 'open' && state.webSocket) {
                 // 连接正常：直接发送
                 try {
+                    console.log('发送WebSocket消息,msgType:', message, message.msgType)
                     state.webSocket.send(stringifiedMsg)
                 } catch (error) {
                     console.error('WebSocket消息发送失败:', error)
@@ -310,7 +370,7 @@ export default createStore({
         /**
          * 启动WebSocket心跳（防止长连接超时）
          */
-        startWsHeartbeat({ state, commit, dispatch }) {
+        startWsHeartbeat({ state, commit, dispatch, getters  }) {
             // 清除原有心跳
             commit('setWsHeartbeatTimer', null)
 
@@ -323,7 +383,12 @@ export default createStore({
                     })
                 }
             }, WS_CONFIG.HEARTBEAT_INTERVAL)
-
+            console.log(`发送心跳 | 时间: ${new Date().toLocaleTimeString()}`)
+            // 检查心跳超时（防止后端无响应）
+            if (getters.isHeartbeatTimeout) {
+                console.warn('心跳超时，触发重连')
+                dispatch('handleWsReconnect')
+            }
             commit('setWsHeartbeatTimer', timer)
         },
 
@@ -376,6 +441,11 @@ export default createStore({
         // 获取未发送消息队列长度
         wsQueueLength: state => {
             return state.wsMessageQueue.length
+        },
+        // 心跳是否超时（30秒未收到响应则视为超时）
+        isHeartbeatTimeout: (state) => {
+            return state.lastHeartbeatTime > 0 &&
+                Date.now() - state.lastHeartbeatTime > 30000
         }
     },
     plugins: [
