@@ -94,32 +94,6 @@
                     >
                         <!-- 文本消息 -->
                         <p v-if="msg.contentType === 'TEXT'" class="whitespace-pre-wrap">{{ msg.content }}</p>
-                        <!-- 图片消息 -->
-                        <div v-if="msg.contentType === 'IMAGE'" class="relative cursor-pointer" @click="previewImage(msg.content)">
-                            <img :src="msg.content" alt="聊天图片" class="max-h-64 rounded-md object-contain">
-                            <i class="iconfont icon-preview absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white text-xl opacity-0 hover:opacity-100 transition-opacity bg-black/50 p-2 rounded-full"></i>
-                        </div>
-                        <!-- 文件消息 -->
-                        <div v-if="msg.contentType === 'FILE'" class="flex items-center gap-2 p-2 bg-gray-50 rounded-md">
-                            <i class="iconfont icon-file text-gray-500 text-xl"></i>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-xs text-gray-800 truncate">{{ msg.extra?.fileName || '未知文件' }}</p>
-                                <p class="text-[10px] text-gray-500">{{ formatFileSize(msg.extra?.fileSize || 0) }}</p>
-                            </div>
-                            <button @click="downloadFile(msg.content)" class="text-blue-500">
-                                <i class="iconfont icon-xiazai text-sm"></i>
-                            </button>
-                        </div>
-                        <!-- 语音消息 -->
-                        <div v-if="msg.contentType === 'VOICE'" class="flex items-center gap-2 p-3 bg-gray-50 rounded-md">
-                            <button @click="playVoice(msg)" class="text-blue-500">
-                                <i class="iconfont icon-yuyinbofang text-xl"></i>
-                            </button>
-                            <div class="flex-1 h-1 bg-gray-200 rounded-full overflow-hidden">
-                                <div class="voice-progress h-full bg-blue-500" :style="{ width: voicePlayProgress[msg.id] + '%' || '0%' }"></div>
-                            </div>
-                            <span class="text-[10px] text-gray-500">{{ formatVoiceDuration(msg.extra?.voiceDuration || 0) }}</span>
-                        </div>
                     </div>
                     <!-- 消息时间 -->
                     <p class="text-[10px] text-gray-500 mt-1 ml-1">{{ msg.sendTimeFormatted || formatMsgTime(msg.sendTime) }}</p>
@@ -148,44 +122,6 @@
                         >
                             {{ msg.content }}
                         </p>
-                        <!-- 图片消息 -->
-                        <div
-                            v-if="msg.contentType === 'IMAGE'"
-                            class="relative cursor-pointer"
-                            @click="msg.status === 'FAILED' ? retrySendMsg(msg) : previewImage(msg.content)"
-                        >
-                            <img :src="msg.content" alt="聊天图片" class="max-h-64 rounded-md object-contain">
-                            <i class="iconfont icon-preview absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white text-xl opacity-0 hover:opacity-100 transition-opacity bg-black/50 p-2 rounded-full"></i>
-                        </div>
-                        <!-- 文件消息 -->
-                        <div
-                            v-if="msg.contentType === 'FILE'"
-                            class="flex items-center gap-2 p-2 bg-blue-600 rounded-md"
-                            @click="msg.status === 'FAILED' && retrySendMsg(msg)"
-                        >
-                            <i class="iconfont icon-file text-white text-xl"></i>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-xs text-white truncate">{{ msg.extra?.fileName || '未知文件' }}</p>
-                                <p class="text-[10px] text-blue-200">{{ formatFileSize(msg.extra?.fileSize || 0) }}</p>
-                            </div>
-                            <button @click="downloadFile(msg.content)" class="text-white">
-                                <i class="iconfont icon-xiazai text-sm"></i>
-                            </button>
-                        </div>
-                        <!-- 语音消息 -->
-                        <div
-                            v-if="msg.contentType === 'VOICE'"
-                            class="flex items-center gap-2 p-3 bg-blue-600 rounded-md"
-                            @click="msg.status === 'FAILED' && retrySendMsg(msg)"
-                        >
-                            <button @click="playVoice(msg)" class="text-white">
-                                <i class="iconfont icon-yuyinbofang text-xl"></i>
-                            </button>
-                            <div class="flex-1 h-1 bg-blue-400 rounded-full overflow-hidden">
-                                <div class="voice-progress h-full bg-white" :style="{ width: voicePlayProgress[msg.id] + '%' || '0%' }"></div>
-                            </div>
-                            <span class="text-[10px] text-white">{{ formatVoiceDuration(msg.extra?.voiceDuration || 0) }}</span>
-                        </div>
                     </div>
                     <!-- 消息时间+状态：右对齐，与消息框间距统一 -->
                     <div class="flex justify-end items-center gap-1 mt-1 text-[10px]">
@@ -193,7 +129,7 @@
                         <i
                             class="iconfont text-gray-500"
                             :class="[
-                                    msg.status === 'SENT' ? 'icon-yidu text-blue-400' : '',
+                                    msg.status === 'SENT' ? 'icon-yifasong text-blue-400' : '',
                                     msg.status === 'FAILED' ? 'icon-fail text-red-500 cursor-pointer hover:text-red-600' : '',
                                     msg.status === 'SENDING' ? 'icon-loading animate-spin text-gray-400' : ''
                                 ]"
@@ -235,41 +171,6 @@
 
     <!-- 3. 消息输入区域（固定底部） -->
     <div ref="inputArea" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-2">
-        <!-- 功能按钮区 -->
-<!--        <div class="flex items-center justify-between px-2 mb-1">-->
-<!--            <div class="flex items-center gap-3">-->
-<!--                &lt;!&ndash; 表情按钮 &ndash;&gt;-->
-<!--                <button @click="showEmojiPanel = !showEmojiPanel" class="text-gray-500" :disabled="isRecording || isUploading">-->
-<!--                    <i class="iconfont icon-biaoqing text-xl"></i>-->
-<!--                </button>-->
-<!--                &lt;!&ndash; 图片按钮 &ndash;&gt;-->
-<!--                <label class="text-gray-500 cursor-pointer" :disabled="isRecording || isUploading">-->
-<!--                    <i class="iconfont icon-tupian text-xl"></i>-->
-<!--                    <input type="file" accept="image/*" class="hidden" @change="handleImageUpload" :disabled="isRecording || isUploading">-->
-<!--                </label>-->
-<!--                &lt;!&ndash; 文件按钮 &ndash;&gt;-->
-<!--                <label class="text-gray-500 cursor-pointer" :disabled="isRecording || isUploading">-->
-<!--                    <i class="iconfont icon-wenjian text-xl"></i>-->
-<!--                    <input type="file" class="hidden" @change="handleFileUpload" :disabled="isRecording || isUploading">-->
-<!--                </label>-->
-<!--                &lt;!&ndash; 语音按钮 &ndash;&gt;-->
-<!--                <button-->
-<!--                    class="text-gray-500"-->
-<!--                    :class="isRecording ? 'text-red-500' : ''"-->
-<!--                    @mousedown="startRecordVoice"-->
-<!--                    @mouseup="stopRecordVoice"-->
-<!--                    @mouseleave="stopRecordVoice"-->
-<!--                    :disabled="isUploading"-->
-<!--                >-->
-<!--                    <i class="iconfont icon-yuyin text-xl"></i>-->
-<!--                </button>-->
-<!--            </div>-->
-<!--            &lt;!&ndash; 语音录制时长（仅录制时显示） &ndash;&gt;-->
-<!--            <span v-if="isRecording" class="text-xs text-red-500">-->
-<!--                {{ formatRecordDuration(recordDuration) }}-->
-<!--            </span>-->
-<!--        </div>-->
-
         <!-- 输入框区域 -->
         <div class="relative">
             <textarea
@@ -305,16 +206,6 @@
                 </button>
             </div>
         </div>
-
-        <!-- 上传进度条（仅上传时显示） -->
-        <div v-if="isUploading" class="mt-1 px-4">
-            <div class="w-full bg-gray-200 rounded-full h-1">
-                <div class="bg-blue-500 h-1 rounded-full" :style="{ width: uploadProgress + '%' }"></div>
-            </div>
-            <p class="text-[10px] text-gray-500 mt-0.5 text-center">
-                {{ uploadProgress }}% {{ uploadType === 'IMAGE' ? '图片上传中...' : uploadType === 'FILE' ? '文件上传中...' : '语音上传中...' }}
-            </p>
-        </div>
     </div>
 
     <!-- 图片预览弹窗 -->
@@ -348,7 +239,6 @@ import { showToast } from "@/utils/toast.js";
 
 // 状态管理与路由
 const router = useRouter()
-const route = useRoute()
 const store = useStore()
 
 // ---------------------- 核心修改1：从Vuex获取统一状态 ----------------------
@@ -361,7 +251,7 @@ const canSendWsMessage = computed(() => store.getters.canSendWsMessage)
 const defaultAvatar = '/images/default-avatar.jpg'
 const messageContainer = ref(null) // 消息容器（用于滚动到底部）
 const emojiList = ref(['😀', '😂', '🤣', '😃', '😄', '😅', '😆', '😉', '😊', '😋', '😎', '😍', '😘', '🥰', '😗', '😙', '😚', '🙂', '🤗', '🤩', '🤔', '🤨', '😐', '😑', '😶', '🙄', '😏', '😣', '😥', '😮', '🤐', '😯', '😪', '😫', '🥱', '😴', '😌', '😛', '😜', '😝', '🤤', '😒', '😓', '😔', '😕', '🙃', '🤑', '😲', '☹️', '🙁', '😖', '😞', '😟', '😤', '😢', '😭', '😦', '😧', '😨', '😩', '🥺', '😬', '😰', '😱', '😳', '🥵', '🥶', '😡', '😠', '😤', '😪', '🤢', '🤮', '🤧', '😷', '🤒', '🤕'])
-
+const goBackFlag = ref(false);
 // 页面状态（仅保留视图相关，数据状态交给Vuex）
 const targetUserId = ref('')         // 对方用户ID
 const targetUserName = ref('')       // 对方用户名
@@ -383,18 +273,8 @@ const pageNo = ref(1)                // 消息分页页码（视图专用）
 const pageSize = ref(20)             // 每页消息数量（视图专用）
 const isTargetTyping = ref(false)    // 对方正在输入（视图专用）
 const isRecording = ref(false)       // 是否正在录制语音（视图专用）
-const recordDuration = ref(0)        // 语音录制时长（秒）（视图专用）
-const recordTimer = ref(null)        // 录制计时器（视图专用）
-const mediaRecorder = ref(null)      // 媒体录制器（视图专用）
-const recordBlob = ref(null)         // 录制的语音Blob（视图专用）
 const isUploading = ref(false)       // 是否正在上传文件（视图专用）
-const uploadProgress = ref(0)        // 上传进度（%）（视图专用）
-const uploadType = ref('')           // 上传类型（IMAGE/FILE/VOICE）（视图专用）
-const voicePlayProgress = ref({})    // 语音播放进度（视图专用）
-const currentPlayingVoice = ref(null)// 当前播放的语音消息（视图专用）
-const audioContext = ref(null)       // 音频上下文（用于语音播放）（视图专用）
 // 新增：动态计算底部内边距，避免内容被输入框遮挡
-const contentBottomPadding = ref(80) // 默认值
 const inputArea = ref(null)
 // Props定义
 const props = defineProps({
@@ -423,15 +303,16 @@ const props = defineProps({
 // 导航方法
 const goBack = () => {
     store.commit('clearCurrentSessionMessages')
+    goBackFlag.value = true
     router.back()
 }
-
 
 // ---------------------- 核心修改2：初始化时同步会话状态到Vuex ----------------------
 /**
  * 初始化页面参数（同步会话ID到Vuex）
  */
 const initPageParams = (newProps = props) => {
+    goBackFlag.value = false
     // 1. 赋值基础参数
     targetUserId.value = newProps.targetUserId
     targetUserName.value = newProps.targetUserName
@@ -469,11 +350,10 @@ const fetchMessageHistory = async () => {
         if (response.data.code === 200) {
             const { records = [], total = 0} = response.data.data
             // 后端按时间倒序返回，反转数组转为正序（旧→新）
-            const reversedRecords = [...records].reverse()
+            // const reversedRecords = [...records].reverse()
 
             // ---------------------- 核心修改：历史消息通过Vuex appendMessage添加 ----------------------
-            reversedRecords.forEach(msg => {
-                // 格式对齐Vuex的appendMessage要求（contentType+data）
+            records.forEach(msg => {
                 store.commit('appendMessage', {
                     msgType: 'PRIVATE_MSG',
                     data: {
@@ -494,7 +374,7 @@ const fetchMessageHistory = async () => {
             }
 
             // 标记当前会话所有未读消息为已读
-            const unreadMsgIds = reversedRecords.filter(msg => !msg.readTime && !msg.selfSend).map(msg => msg.id)
+            const unreadMsgIds = records.filter(msg => !msg.readTime && !msg.selfSend).map(msg => msg.id)
             if (unreadMsgIds.length > 0) {
                 // await markMessagesAsRead(unreadMsgIds)
             }
@@ -510,20 +390,7 @@ const fetchMessageHistory = async () => {
     }
 }
 
-// 初始化音频上下文（不变）
-const initAudioContext = () => {
-    try {
-        window.AudioContext = window.AudioContext || window.webkitAudioContext
-        audioContext.value = new AudioContext()
-    } catch (error) {
-        console.error('初始化音频上下文失败:', error)
-        showToast('您的浏览器不支持语音播放功能')
-    }
-}
 
-// ---------------------- 核心修改3：移除页面冗余的WebSocket逻辑（交给Vuex） ----------------------
-// 1. 删除页面内的initWebSocketListener、bindWsMessageListener等方法
-// 2. 简化对方输入状态监听（仅保留发送逻辑，接收逻辑在Vuex）
 /**
  * 监听输入框变化，发送"正在输入"状态（通过Vuex发送）
  */
@@ -536,7 +403,7 @@ const listenTargetTypingStatus = () => {
             clearTimeout(typingTimer)
             // 通过Vuex发送状态（自动处理连接状态和队列）
             store.dispatch('sendWsMessage', {
-                contentType: 'TYPING_STATUS',
+                msgType: 'TYPING_STATUS',
                 data: {
                     sessionId: sessionId.value,
                     targetUserId: targetUserId.value,
@@ -547,7 +414,7 @@ const listenTargetTypingStatus = () => {
             // 停止输入3秒后发送"停止输入"
             typingTimer = setTimeout(() => {
                 store.dispatch('sendWsMessage', {
-                    contentType: 'TYPING_STATUS',
+                    msgType: 'TYPING_STATUS',
                     data: {
                         sessionId: sessionId.value,
                         targetUserId: targetUserId.value,
@@ -592,7 +459,6 @@ const sendLeaveConversationNotice = () => {
 // 生命周期钩子（核心修改：移除页面WebSocket监听）
 onMounted(() => {
     setupScrollWatcher()
-    initAudioContext()
     initPageParams()                // 同步会话状态到Vuex
     fetchMessageHistory()           // 加载历史消息（交给Vuex）
     listenTargetTypingStatus()      // 仅保留输入状态发送
@@ -601,20 +467,11 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-    // 停止语音播放、清理录制资源（不变）
-    stopVoicePlay()
-    if (recordTimer.value) clearInterval(recordTimer.value)
-    if (mediaRecorder.value && mediaRecorder.value.state === 'recording') {
-        mediaRecorder.value.stop()
-    }
+    goBackFlag.value = true
     // 发送离开通知（通过Vuex）
     sendLeaveConversationNotice()
     store.commit('clearCurrentSessionMessages')
     window.removeEventListener('beforeunload', handleWindowBeforeUnload)
-})
-
-onUnmounted(() => {
-    if (audioContext.value) audioContext.value.close()
 })
 
 // 监听Props变化（同步会话状态到Vuex）
@@ -622,7 +479,6 @@ watch(() => props, (newProps) => {
     initPageParams(newProps)        // 重新同步会话ID
     pageNo.value = 1
     hasMore.value = true
-    fetchMessageHistory()
     if (canSendWsMessage.value) {
         sendEnterConversationNotice()
     }
@@ -670,15 +526,12 @@ const sendTextMessage = async (content = inputContent.value.trim()) => {
         })
 
         if (response.data.code === 200) {
-            // 3. 更新消息状态为成功
-            const msgIndex = messages.value.findIndex(m => m.id === tempMsg.id)
-            if (msgIndex !== -1) {
-                messages.value[msgIndex] = {
-                    ...tempMsg,
-                    id: response.data.data,
-                    status: 'SEND'
-                }
+            const newMsg = {
+                id: tempMsg.id,
+                status: 'SENT',
+                newId: response.data.data
             }
+            store.commit('updateMessage', { msgType: 'UPDATE_MSG', data: newMsg })
         } else {
             throw new Error(response.data.message || '发送失败')
         }
@@ -690,63 +543,6 @@ const sendTextMessage = async (content = inputContent.value.trim()) => {
         const msgIndex = store.state.messages.findIndex(m => m.id === tempMsgId)
         if (msgIndex !== -1) {
             store.state.messages[msgIndex].status = 'FAILED'
-        }
-    }
-}
-
-/**
- * 发送媒体消息（图片/文件/语音）
- */
-const sendMediaMessage = async (contentType, content, extra = {}) => {
-    try {
-        if (!content || !targetUserId.value || !sessionId.value || !store.state.user?.id) return
-
-        // 1. 本地添加临时消息（格式对齐Vuex）
-        const tempMsg = {
-            id: `temp-${Date.now()}`,
-            content,
-            contentType,
-            sessionId: sessionId.value,
-            sendTime: new Date().toISOString(),
-            sendTimeFormatted: formatMsgTime(formatCurrentTime()),
-            senderId: store.state.user.id,
-            receiverId: targetUserId.value,
-            status: 'SENDING',
-            selfSend: true,
-            isRead: false,
-            extra
-        }
-        store.commit('appendMessage', { msgType: 'PRIVATE_MSG', data: tempMsg })
-        scrollToBottom()
-
-        // 2. 调用接口发送（不变）
-        const response = await axios.post('/dialog/message/send', {
-            sessionId: sessionId.value,
-            contentType,
-            content,
-            extInfo: extra
-        })
-
-        if (response.data.code === 200) {
-            // 3. 等待Vuex同步服务器消息
-            console.log(`${contentType}消息发送成功，等待Vuex同步`)
-        } else {
-            throw new Error(response.data.message || '发送失败')
-        }
-    } catch (error) {
-        console.error(`发送${contentType}消息失败:`, error)
-        showToast(`媒体消息发送失败: ${error.message || '请重试'}`)
-        // 更新临时消息状态为失败
-        const tempMsgId = `temp-${Date.now().toString().slice(0, -3)}`
-        const msgIndex = store.state.messages.findIndex(m => m.id === tempMsgId)
-        if (msgIndex !== -1) {
-            store.state.messages[msgIndex].status = 'FAILED'
-        }
-        isUploading.value = false
-        uploadProgress.value = 0
-    } finally {
-        if (contentType === 'VOICE') {
-            recordBlob.value = null
         }
     }
 }
@@ -842,304 +638,6 @@ const markMessagesAsRead = async (msgIds) => {
     }
 }
 
-/**
- * 处理图片上传
- */
-const handleImageUpload = async (e) => {
-    const file = e.target.files[0]
-    if (!file) return
-
-    const isImage = file.type.startsWith('image/')
-    const isLt5M = file.size / 1024 / 1024 < 5
-    if (!isImage) {
-        showToast('请选择图片文件（JPG/PNG/GIF等）')
-        return
-    }
-    if (!isLt5M) {
-        showToast('图片大小不能超过5MB')
-        return
-    }
-
-    isUploading.value = true
-    uploadType.value = 'IMAGE'
-    uploadProgress.value = 0
-
-    try {
-        const formData = new FormData()
-        formData.append('file', file)
-        formData.append('type', 'IMAGE')
-        formData.append('sessionId', sessionId.value)
-
-        const response = await axios.post('/file/upload', formData, {
-            onUploadProgress: (progressEvent) => {
-                const percent = Math.round((progressEvent.loaded / progressEvent.total) * 100)
-                uploadProgress.value = percent
-            }
-        })
-
-        if (response.data.code === 200) {
-            await sendMediaMessage('IMAGE', response.data.data.fileUrl, {
-                imageWidth: response.data.data.width || 0,
-                imageHeight: response.data.data.height || 0,
-                fileName: file.name,
-                fileSize: file.size
-            })
-        } else {
-            throw new Error(response.data.msg || '图片上传失败')
-        }
-    } catch (error) {
-        console.error('图片上传失败:', error)
-        showToast(`图片上传失败: ${error.message || '请重试'}`)
-        isUploading.value = false
-        uploadProgress.value = 0
-    }
-
-    e.target.value = ''
-}
-
-/**
- * 处理文件上传
- */
-const handleFileUpload = async (e) => {
-    const file = e.target.files[0]
-    if (!file) return
-
-    const isLt20M = file.size / 1024 / 1024 < 20
-    if (!isLt20M) {
-        showToast('文件大小不能超过20MB')
-        return
-    }
-
-    isUploading.value = true
-    uploadType.value = 'FILE'
-    uploadProgress.value = 0
-
-    try {
-        const formData = new FormData()
-        formData.append('file', file)
-        formData.append('type', 'FILE')
-        formData.append('sessionId', sessionId.value)
-
-        const response = await axios.post('/file/upload', formData, {
-            onUploadProgress: (progressEvent) => {
-                const percent = Math.round((progressEvent.loaded / progressEvent.total) * 100)
-                uploadProgress.value = percent
-            }
-        })
-
-        if (response.data.code === 200) {
-            await sendMediaMessage('FILE', response.data.data.fileUrl, {
-                fileName: file.name,
-                fileSize: file.size,
-                fileType: file.type
-            })
-        } else {
-            throw new Error(response.data.msg || '文件上传失败')
-        }
-    } catch (error) {
-        console.error('文件上传失败:', error)
-        showToast(`文件上传失败: ${error.message || '请重试'}`)
-        isUploading.value = false
-        uploadProgress.value = 0
-    }
-
-    e.target.value = ''
-}
-
-/**
- * 开始录制语音
- */
-const startRecordVoice = async () => {
-    try {
-        stopVoicePlay()
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-        mediaRecorder.value = new MediaRecorder(stream)
-        const audioChunks = []
-
-        mediaRecorder.value.ondataavailable = (event) => {
-            if (event.data.size > 0) audioChunks.push(event.data)
-        }
-
-        mediaRecorder.value.onstop = () => {
-            recordBlob.value = new Blob(audioChunks, { type: 'audio/mpeg' })
-            stream.getTracks().forEach(track => track.stop())
-        }
-
-        mediaRecorder.value.start()
-        isRecording.value = true
-        recordDuration.value = 0
-
-        recordTimer.value = setInterval(() => {
-            recordDuration.value += 1
-            if (recordDuration.value >= 60) stopRecordVoice()
-        }, 1000)
-
-        showToast('开始录制语音，松开结束')
-    } catch (error) {
-        console.error('开始录制语音失败:', error)
-        showToast('录制失败，请允许麦克风权限或检查设备')
-        isRecording.value = false
-        if (recordTimer.value) clearInterval(recordTimer.value)
-    }
-}
-
-/**
- * 停止录制语音
- */
-const stopRecordVoice = () => {
-    if (!isRecording.value || !mediaRecorder.value) return
-
-    mediaRecorder.value.stop()
-    isRecording.value = false
-    clearInterval(recordTimer.value)
-
-    if (recordDuration.value < 1) {
-        showToast('录制时间过短（至少1秒）')
-        recordBlob.value = null
-        return
-    }
-
-    uploadVoice()
-}
-
-/**
- * 上传语音文件
- */
-const uploadVoice = async () => {
-    if (!recordBlob.value) return
-
-    isUploading.value = true
-    uploadType.value = 'VOICE'
-    uploadProgress.value = 0
-
-    try {
-        const formData = new FormData()
-        const fileName = `voice_${Date.now()}.mp3`
-        formData.append('file', recordBlob.value, fileName)
-        formData.append('type', 'VOICE')
-        formData.append('sessionId', sessionId.value)
-
-        const response = await axios.post('/file/upload', formData, {
-            onUploadProgress: (progressEvent) => {
-                const percent = Math.round((progressEvent.loaded / progressEvent.total) * 100)
-                uploadProgress.value = percent
-            }
-        })
-
-        if (response.data.code === 200) {
-            await sendMediaMessage('VOICE', response.data.data.fileUrl, {
-                voiceDuration: recordDuration.value,
-                fileName: fileName,
-                fileSize: recordBlob.value.size
-            })
-        } else {
-            throw new Error(response.data.msg || '语音上传失败')
-        }
-    } catch (error) {
-        console.error('语音上传失败:', error)
-        showToast(`语音上传失败: ${error.message || '请重试'}`)
-        isUploading.value = false
-        uploadProgress.value = 0
-    }
-}
-
-/**
- * 播放语音
- */
-const playVoice = async (msg) => {
-    try {
-        if (!msg || !msg.content) return
-
-        stopVoicePlay()
-        currentPlayingVoice.value = msg
-        voicePlayProgress.value[msg.id] = 0
-
-        if (audioContext.value.state === 'suspended') {
-            await audioContext.value.resume()
-        }
-
-        const response = await fetch(msg.content)
-        const arrayBuffer = await response.arrayBuffer()
-        const audioBuffer = await audioContext.value.decodeAudioData(arrayBuffer)
-        const source = audioContext.value.createBufferSource()
-        const gainNode = audioContext.value.createGain()
-
-        source.buffer = audioBuffer
-        source.connect(gainNode)
-        gainNode.connect(audioContext.value.destination)
-
-        const duration = audioBuffer.duration
-        const updateInterval = 100
-        let startTime = audioContext.value.currentTime
-        let progressTimer = setInterval(() => {
-            const currentTime = audioContext.value.currentTime - startTime
-            const progress = Math.min(100, Math.round((currentTime / duration) * 100))
-            voicePlayProgress.value[msg.id] = progress
-
-            if (currentTime >= duration) {
-                clearInterval(progressTimer)
-                voicePlayProgress.value[msg.id] = 100
-                currentPlayingVoice.value = null
-            }
-        }, updateInterval)
-
-        source.onended = () => {
-            clearInterval(progressTimer)
-            voicePlayProgress.value[msg.id] = 100
-            currentPlayingVoice.value = null
-        }
-
-        source.start()
-    } catch (error) {
-        console.error('播放语音失败:', error)
-        showToast('语音播放失败，请重试')
-        voicePlayProgress.value[msg.id] = 0
-        currentPlayingVoice.value = null
-    }
-}
-
-/**
- * 停止语音播放
- */
-const stopVoicePlay = () => {
-    if (currentPlayingVoice.value) {
-        if (audioContext.value) {
-            audioContext.value.close().then(() => {
-                initAudioContext()
-            })
-        }
-        voicePlayProgress.value[currentPlayingVoice.value.id] = 0
-        currentPlayingVoice.value = null
-    }
-}
-
-/**
- * 下载文件
- */
-const downloadFile = (fileUrl) => {
-    if (!fileUrl) return
-
-    try {
-        const a = document.createElement('a')
-        a.href = fileUrl.startsWith('http') ? fileUrl : `${process.env.VUE_APP_BASE_API}${fileUrl}`
-        const fileName = fileUrl.split('/').pop() || `file_${Date.now()}`
-        a.download = fileName
-        document.body.appendChild(a)
-        a.click()
-        document.body.removeChild(a)
-        showToast(`开始下载: ${fileName}`)
-    } catch (error) {
-        console.error('文件下载失败:', error)
-        showToast('文件下载失败，请重试')
-    }
-}
-
-/**
- * 预览图片
- */
-const previewImage = (imageUrl) => {
-    if (imageUrl) previewImageUrl.value = imageUrl
-}
 
 /**
  * 发送消息（文本/媒体）
@@ -1219,7 +717,7 @@ const handleAutoScroll = async () => {
  * 处理消息列表滚动（加载更多历史消息）
  */
 const handleMessageScroll = () => {
-    if (!messageContainer.value || isLoading.value || isLoadingMore.value || !hasMore.value) return
+    if (!messageContainer.value || isLoading.value || isLoadingMore.value || !hasMore.value || goBackFlag.value) return
 
     if (messageContainer.value.scrollTop <= 100) {
         pageNo.value += 1
@@ -1249,44 +747,6 @@ const formatMsgTime = (timeStr) => {
         return `${date.getMonth() + 1}-${date.getDate()} ${date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
     }
     return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()} ${date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
-}
-
-/**
- * 格式化当前时间（用于本地临时消息）
- */
-const formatCurrentTime = () => {
-    const date = new Date()
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:${String(date.getSeconds()).padStart(2, '0')}`
-}
-
-/**
- * 格式化语音时长
- */
-const formatVoiceDuration = (seconds) => {
-    if (seconds < 0) return '00:00'
-    const min = Math.floor(seconds / 60)
-    const sec = Math.floor(seconds % 60)
-    return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`
-}
-
-/**
- * 格式化文件大小
- */
-const formatFileSize = (bytes) => {
-    if (bytes < 0) return '0 B'
-    if (bytes < 1024) return `${bytes} B`
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-    if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`
-    return `${(bytes / 1024 / 1024 / 1024).toFixed(1)} GB`
-}
-
-/**
- * 格式化录制时长
- */
-const formatRecordDuration = (seconds) => {
-    const min = Math.floor(seconds / 60)
-    const sec = seconds % 60
-    return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`
 }
 
 /**
