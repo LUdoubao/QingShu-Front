@@ -242,46 +242,6 @@ import { showToast } from "@/utils/toast.js";
 // 状态管理与路由
 const router = useRouter()
 const store = useStore()
-
-// ---------------------- 核心修改1：从Vuex获取统一状态 ----------------------
-// 1. 聊天消息：直接复用Vuex的currentSessionMessages（自动过滤当前会话）
-const messages = computed(() => store.state.messages)
-// 2. WebSocket状态：从Vuex获取（避免页面重复维护）
-const canSendWsMessage = computed(() => store.getters.canSendWsMessage)
-// 新增：添加加载锁，确保同一时间只能有一个加载请求
-const isLoadingLocked = ref(false);
-// 基础配置
-const defaultAvatar = '/images/default-avatar.jpg'
-const messageContainer = ref(null) // 消息容器（用于滚动到底部）
-const messageRefs = ref([]) // 存储消息DOM引用，用于计算位置
-const emojiList = ref(['😀', '😂', '🤣', '😃', '😄', '😅', '😆', '😉', '😊', '😋', '😎', '😍', '😘', '🥰', '😗', '😙', '😚', '🙂', '🤗', '🤩', '🤔', '🤨', '😐', '😑', '😶', '🙄', '😏', '😣', '😥', '😮', '🤐', '😯', '😪', '😫', '🥱', '😴', '😌', '😛', '😜', '😝', '🤤', '😒', '😓', '😔', '😕', '🙃', '🤑', '😲', '☹️', '🙁', '😖', '😞', '😟', '😤', '😢', '😭', '😦', '😧', '😨', '😩', '🥺', '😬', '😰', '😱', '😳', '🥵', '🥶', '😡', '😠', '😤', '😪', '🤢', '🤮', '🤧', '😷', '🤒', '🤕'])
-const goBackFlag = ref(false);
-// 页面状态（仅保留视图相关，数据状态交给Vuex）
-const targetUserId = ref('')         // 对方用户ID
-const targetUserName = ref('')       // 对方用户名
-const targetUserAvatar = ref('')     // 对方头像
-const targetUserIsOnline = ref(false)// 对方在线状态
-const sessionId = ref('')            // 会话ID
-const systemMessages = ref([         // 系统消息列表（视图专用）
-    { content: '请友好发言，共同维护良好聊天环境' }
-])
-const inputContent = ref('')         // 输入框内容（视图专用）
-const showEmojiPanel = ref(false)    // 表情面板显示状态（视图专用）
-const showActionMenu = ref(false)    // 操作菜单显示状态（视图专用）
-const showClearConfirm = ref(false)  // 清空聊天确认弹窗（视图专用）
-const previewImageUrl = ref('')      // 图片预览地址（视图专用）
-const isLoading = ref(false)         // 整体加载状态（视图专用）
-const isLoadingMore = ref(false)     // 加载更多消息中（视图专用）
-const hasMore = ref(true)            // 是否有更多历史消息（视图专用）
-const pageNo = ref(1)                // 消息分页页码（视图专用）
-const pageSize = ref(30)             // 每页消息数量（视图专用）
-const isTargetTyping = ref(false)    // 对方正在输入（视图专用）
-const isRecording = ref(false)       // 是否正在录制语音（视图专用）
-const isUploading = ref(false)       // 是否正在上传文件（视图专用）
-const loadMoreThreshold = ref(10)     // 提前加载阈值（剩余5条时加载）
-const scrollTimeout = ref(null)      // 滚动防抖计时器
-// 新增：动态计算底部内边距，避免内容被输入框遮挡
-const inputArea = ref(null)
 // Props定义
 const props = defineProps({
     sessionId: {
@@ -305,6 +265,51 @@ const props = defineProps({
         default: '/images/default-avatar.jpg'
     }
 })
+// ---------------------- 核心修改1：从Vuex获取统一状态 ----------------------
+// 1. 聊天消息：直接复用Vuex的currentSessionMessages（自动过滤当前会话）
+const messages = computed(() => store.state.messages)
+// 2. WebSocket状态：从Vuex获取（避免页面重复维护）
+const canSendWsMessage = computed(() => store.getters.canSendWsMessage)
+// 新增：添加加载锁，确保同一时间只能有一个加载请求
+const isLoadingLocked = ref(false);
+// 基础配置
+const defaultAvatar = '/images/default-avatar.jpg'
+const messageContainer = ref(null) // 消息容器（用于滚动到底部）
+const messageRefs = ref([]) // 存储消息DOM引用，用于计算位置
+const emojiList = ref(['😀', '😂', '🤣', '😃', '😄', '😅', '😆', '😉', '😊', '😋', '😎', '😍', '😘', '🥰', '😗', '😙', '😚', '🙂', '🤗', '🤩', '🤔', '🤨', '😐', '😑', '😶', '🙄', '😏', '😣', '😥', '😮', '🤐', '😯', '😪', '😫', '🥱', '😴', '😌', '😛', '😜', '😝', '🤤', '😒', '😓', '😔', '😕', '🙃', '🤑', '😲', '☹️', '🙁', '😖', '😞', '😟', '😤', '😢', '😭', '😦', '😧', '😨', '😩', '🥺', '😬', '😰', '😱', '😳', '🥵', '🥶', '😡', '😠', '😤', '😪', '🤢', '🤮', '🤧', '😷', '🤒', '🤕'])
+const goBackFlag = ref(false);
+// 页面状态（仅保留视图相关，数据状态交给Vuex）
+const targetUserId = ref('')         // 对方用户ID
+const targetUserName = ref('')       // 对方用户名
+const targetUserAvatar = ref('')     // 对方头像
+const targetUserIsOnline = computed(() => {
+    console.log("id", props.sessionId)
+    const session = store.getters.getSession(props.sessionId)
+    console.log('session:', session)
+    return session?.online || false
+})
+const sessionId = ref('')            // 会话ID
+const systemMessages = ref([         // 系统消息列表（视图专用）
+    { content: '请友好发言，共同维护良好聊天环境' }
+])
+const inputContent = ref('')         // 输入框内容（视图专用）
+const showEmojiPanel = ref(false)    // 表情面板显示状态（视图专用）
+const showActionMenu = ref(false)    // 操作菜单显示状态（视图专用）
+const showClearConfirm = ref(false)  // 清空聊天确认弹窗（视图专用）
+const previewImageUrl = ref('')      // 图片预览地址（视图专用）
+const isLoading = ref(false)         // 整体加载状态（视图专用）
+const isLoadingMore = ref(false)     // 加载更多消息中（视图专用）
+const hasMore = ref(true)            // 是否有更多历史消息（视图专用）
+const pageNo = ref(1)                // 消息分页页码（视图专用）
+const pageSize = ref(30)             // 每页消息数量（视图专用）
+const isTargetTyping = ref(false)    // 对方正在输入（视图专用）
+const isRecording = ref(false)       // 是否正在录制语音（视图专用）
+const isUploading = ref(false)       // 是否正在上传文件（视图专用）
+const loadMoreThreshold = ref(10)     // 提前加载阈值（剩余5条时加载）
+const scrollTimeout = ref(null)      // 滚动防抖计时器
+// 新增：动态计算底部内边距，避免内容被输入框遮挡
+const inputArea = ref(null)
+
 
 // 导航方法
 const goBack = () => {
