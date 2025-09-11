@@ -55,10 +55,10 @@
     <div  class="pt-[45px] pb-[calc(1.5rem+env(safe-area-inset-bottom))] bg-gray-50 h-[calc(100vh-115px)]
         overflow-y-auto flex-1"
 
-                     ref="messageContainer"
-         @scroll="handleMessageScroll"
+          ref="messageContainer"
+          @scroll="handleMessageScroll"
 
-         :class="isLoading ? 'opacity-50' : ''">
+          :class="isLoading ? 'opacity-50' : ''">
         <!-- 加载更多提示 -->
         <div v-if="isLoadingMore && !isLoading" class="text-center py-2 text-xs text-gray-500">
             加载更多消息...
@@ -77,96 +77,98 @@
             <div
                 v-for="(msg, idx) in messages"
                 :key="msg.id || `temp-${idx}`"
-            class="flex mb-4"
-            :class="msg.selfSend ? 'justify-end' : 'justify-start'"
+                :ref="el => messageRefs[idx] = el"
+                class="flex mb-4"
+                :class="msg.selfSend ? 'justify-end' : 'justify-start'"
             >
-            <!-- 对方消息 -->
-            <div v-if="!msg.selfSend" class="flex items-start">
+                <!-- 对方消息 -->
+                <div v-if="!msg.selfSend" class="flex items-start">
+                    <img
+                        :src="targetUserAvatar || defaultAvatar"
+                        alt="对方头像"
+                        class="w-7 h-7 rounded-full object-cover mr-2 mt-0.5"
+                    >
+                    <div class="max-w-[70%]">
+                        <!-- 消息内容 -->
+                        <div
+                            class="bg-white rounded-lg rounded-tl-none px-3 py-2 text-sm text-gray-800 shadow-sm"
+                        >
+                            <!-- 文本消息 -->
+                            <p v-if="msg.contentType === 'TEXT'" class="whitespace-pre-wrap">{{ msg.content }}</p>
+                        </div>
+                        <!-- 消息时间 -->
+                        <p class="text-[10px] text-gray-500 mt-1 ml-1">{{ msg.sendTimeFormatted || formatMsgTime(msg.sendTime) }}</p>
+                    </div>
+                </div>
+
+                <!-- 自己消息（直接用Vuex的selfSend标记） -->
+                <div v-if="msg.selfSend" class="flex items-start justify-end gap-2">
+                    <!-- 消息内容容器：占比70%以内，文本右对齐 -->
+                    <div class="max-w-[70%] text-left">
+                        <!-- 消息框：优化圆角、背景色，增加长文本换行保障 -->
+                        <div
+                            class="bg-blue-500 rounded-lg rounded-tr-none px-3 py-2 text-sm text-white shadow-sm break-words"
+                            :class="msg.status === 'FAILED' ? 'bg-gray-400' : ''"
+                        >
+                            <!-- 发送失败提示 -->
+                            <div v-if="msg.status === 'FAILED'" class="flex items-center gap-1 mb-1 text-xs">
+                                <i class="iconfont icon-fail"></i>
+                                <span>发送失败，点击重试</span>
+                            </div>
+                            <!-- 文本消息：支持自动换行（含长单词/连续字符） -->
+                            <p
+                                v-if="msg.contentType === 'TEXT'"
+                                class="whitespace-pre-wrap"
+                                @click="msg.status === 'FAILED' && retrySendMsg(msg)"
+                            >
+                                {{ msg.content }}
+                            </p>
+                        </div>
+                        <!-- 消息时间+状态：右对齐，与消息框间距统一 -->
+                        <div class="flex justify-end items-center gap-1 mt-1 text-[10px]">
+                            <span class="text-gray-500">{{ msg.sendTimeFormatted || formatMsgTime(msg.sendTime) }}</span>
+                            <i
+                                class="iconfont text-gray-500"
+                                :class="[
+                                    msg.status === 'SENT' ? 'icon-yifasong text-blue-400' : '',
+                                    msg.status === 'READ' ? 'icon-yidu1 text-green-800' : '',
+                                    msg.status === 'FAILED' ? 'icon-fail text-red-500 cursor-pointer hover:text-red-600' : '',
+                                    msg.status === 'SENDING' ? 'icon-loading animate-spin text-gray-400' : ''
+                                ]"
+                                @click="msg.status === 'FAILED' && retrySendMsg(msg)"
+                            ></i>
+                        </div>
+                    </div>
+                    <!-- 自己头像：右侧布局，修正间距和alt文本 -->
+                    <img
+                        :src="store.state.user?.avatarUrl || defaultAvatar"
+                        alt="自己头像"
+                        class="w-7 h-7 rounded-full object-cover mt-0.5"
+                        :title="store.state.user?.nickname || '我'"
+                    >
+                </div>
+            </div>
+
+            <!-- 正在输入提示 -->
+            <div v-if="isTargetTyping && !isLoading" class="flex justify-start mb-4">
                 <img
                     :src="targetUserAvatar || defaultAvatar"
                     alt="对方头像"
                     class="w-7 h-7 rounded-full object-cover mr-2 mt-0.5"
                 >
-                <div class="max-w-[70%]">
-                    <!-- 消息内容 -->
-                    <div
-                        class="bg-white rounded-lg rounded-tl-none px-3 py-2 text-sm text-gray-800 shadow-sm"
-                    >
-                        <!-- 文本消息 -->
-                        <p v-if="msg.contentType === 'TEXT'" class="whitespace-pre-wrap">{{ msg.content }}</p>
-                    </div>
-                    <!-- 消息时间 -->
-                    <p class="text-[10px] text-gray-500 mt-1 ml-1">{{ msg.sendTimeFormatted || formatMsgTime(msg.sendTime) }}</p>
+                <div class="bg-white rounded-lg px-3 py-2 text-sm text-gray-500 shadow-sm">
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
                 </div>
             </div>
 
-            <!-- 自己消息（直接用Vuex的selfSend标记） -->
-            <div v-if="msg.selfSend" class="flex items-start justify-end gap-2">
-                <!-- 消息内容容器：占比70%以内，文本右对齐 -->
-                <div class="max-w-[70%] text-left">
-                    <!-- 消息框：优化圆角、背景色，增加长文本换行保障 -->
-                    <div
-                        class="bg-blue-500 rounded-lg rounded-tr-none px-3 py-2 text-sm text-white shadow-sm break-words"
-                        :class="msg.status === 'FAILED' ? 'bg-gray-400' : ''"
-                    >
-                        <!-- 发送失败提示 -->
-                        <div v-if="msg.status === 'FAILED'" class="flex items-center gap-1 mb-1 text-xs">
-                            <i class="iconfont icon-fail"></i>
-                            <span>发送失败，点击重试</span>
-                        </div>
-                        <!-- 文本消息：支持自动换行（含长单词/连续字符） -->
-                        <p
-                            v-if="msg.contentType === 'TEXT'"
-                            class="whitespace-pre-wrap"
-                            @click="msg.status === 'FAILED' && retrySendMsg(msg)"
-                        >
-                            {{ msg.content }}
-                        </p>
-                    </div>
-                    <!-- 消息时间+状态：右对齐，与消息框间距统一 -->
-                    <div class="flex justify-end items-center gap-1 mt-1 text-[10px]">
-                        <span class="text-gray-500">{{ msg.sendTimeFormatted || formatMsgTime(msg.sendTime) }}</span>
-                        <i
-                            class="iconfont text-gray-500"
-                            :class="[
-                                    msg.status === 'SENT' ? 'icon-yifasong text-blue-400' : '',
-                                    msg.status === 'FAILED' ? 'icon-fail text-red-500 cursor-pointer hover:text-red-600' : '',
-                                    msg.status === 'SENDING' ? 'icon-loading animate-spin text-gray-400' : ''
-                                ]"
-                            @click="msg.status === 'FAILED' && retrySendMsg(msg)"
-                        ></i>
-                    </div>
-                </div>
-                <!-- 自己头像：右侧布局，修正间距和alt文本 -->
-                <img
-                    :src="store.state.user?.avatarUrl || defaultAvatar"
-                    alt="自己头像"
-                    class="w-7 h-7 rounded-full object-cover mt-0.5"
-                    :title="store.state.user?.nickname || '我'"
-                >
+            <!-- 无消息时显示空状态 -->
+            <div v-if="messages?.length === 0 && !isLoading && !isLoadingMore" class="flex flex-col items-center justify-center py-10 text-gray-400">
+                <i class="iconfont icon-kongshuju text-[40px] mb-3"></i>
+                <p class="text-sm">开始聊天吧～</p>
             </div>
         </div>
-
-        <!-- 正在输入提示 -->
-        <div v-if="isTargetTyping && !isLoading" class="flex justify-start mb-4">
-            <img
-                :src="targetUserAvatar || defaultAvatar"
-                alt="对方头像"
-                class="w-7 h-7 rounded-full object-cover mr-2 mt-0.5"
-            >
-            <div class="bg-white rounded-lg px-3 py-2 text-sm text-gray-500 shadow-sm">
-                <span class="typing-dot"></span>
-                <span class="typing-dot"></span>
-                <span class="typing-dot"></span>
-            </div>
-        </div>
-
-        <!-- 无消息时显示空状态 -->
-        <div v-if="messages?.length === 0 && !isLoading && !isLoadingMore" class="flex flex-col items-center justify-center py-10 text-gray-400">
-            <i class="iconfont icon-kongshuju text-[40px] mb-3"></i>
-            <p class="text-sm">开始聊天吧～</p>
-        </div>
-    </div>
     </div>
 
     <!-- 3. 消息输入区域（固定底部） -->
@@ -246,10 +248,12 @@ const store = useStore()
 const messages = computed(() => store.state.messages)
 // 2. WebSocket状态：从Vuex获取（避免页面重复维护）
 const canSendWsMessage = computed(() => store.getters.canSendWsMessage)
-
+// 新增：添加加载锁，确保同一时间只能有一个加载请求
+const isLoadingLocked = ref(false);
 // 基础配置
 const defaultAvatar = '/images/default-avatar.jpg'
 const messageContainer = ref(null) // 消息容器（用于滚动到底部）
+const messageRefs = ref([]) // 存储消息DOM引用，用于计算位置
 const emojiList = ref(['😀', '😂', '🤣', '😃', '😄', '😅', '😆', '😉', '😊', '😋', '😎', '😍', '😘', '🥰', '😗', '😙', '😚', '🙂', '🤗', '🤩', '🤔', '🤨', '😐', '😑', '😶', '🙄', '😏', '😣', '😥', '😮', '🤐', '😯', '😪', '😫', '🥱', '😴', '😌', '😛', '😜', '😝', '🤤', '😒', '😓', '😔', '😕', '🙃', '🤑', '😲', '☹️', '🙁', '😖', '😞', '😟', '😤', '😢', '😭', '😦', '😧', '😨', '😩', '🥺', '😬', '😰', '😱', '😳', '🥵', '🥶', '😡', '😠', '😤', '😪', '🤢', '🤮', '🤧', '😷', '🤒', '🤕'])
 const goBackFlag = ref(false);
 // 页面状态（仅保留视图相关，数据状态交给Vuex）
@@ -270,10 +274,12 @@ const isLoading = ref(false)         // 整体加载状态（视图专用）
 const isLoadingMore = ref(false)     // 加载更多消息中（视图专用）
 const hasMore = ref(true)            // 是否有更多历史消息（视图专用）
 const pageNo = ref(1)                // 消息分页页码（视图专用）
-const pageSize = ref(20)             // 每页消息数量（视图专用）
+const pageSize = ref(30)             // 每页消息数量（视图专用）
 const isTargetTyping = ref(false)    // 对方正在输入（视图专用）
 const isRecording = ref(false)       // 是否正在录制语音（视图专用）
 const isUploading = ref(false)       // 是否正在上传文件（视图专用）
+const loadMoreThreshold = ref(10)     // 提前加载阈值（剩余5条时加载）
+const scrollTimeout = ref(null)      // 滚动防抖计时器
 // 新增：动态计算底部内边距，避免内容被输入框遮挡
 const inputArea = ref(null)
 // Props定义
@@ -303,6 +309,7 @@ const props = defineProps({
 // 导航方法
 const goBack = () => {
     store.commit('clearCurrentSessionMessages')
+    store.commit('clearChatting')
     goBackFlag.value = true
     router.back()
 }
@@ -321,6 +328,7 @@ const initPageParams = (newProps = props) => {
 
     // 2. 同步当前会话ID到Vuex（关键：让Vuex过滤当前会话消息）
     store.commit('setCurrentSessionId', sessionId.value)
+    store.commit('setChatting', true)
 
     // 3. 校验参数
     if (!targetUserId.value || !sessionId.value) {
@@ -330,14 +338,17 @@ const initPageParams = (newProps = props) => {
 }
 
 /**
- * 获取消息历史记录（核心修改：历史消息交给Vuex管理）
+ * 获取消息历史记录 - 增强版
  */
 const fetchMessageHistory = async () => {
     try {
-        if (!targetUserId.value || !sessionId.value || !store.state.user?.id) return
+        if (!targetUserId.value || !sessionId.value || !store.state.user?.id) return;
 
-        isLoadingMore.value = pageNo.value > 1
-        if (pageNo.value === 1) isLoading.value = true
+        isLoadingMore.value = pageNo.value > 1;
+        if (pageNo.value === 1) isLoading.value = true;
+
+        // 增加请求延迟，避免请求过于密集
+        await new Promise(resolve => setTimeout(resolve, 300));
 
         const response = await axios.get(`/dialog/message/history`, {
             params: {
@@ -345,50 +356,67 @@ const fetchMessageHistory = async () => {
                 pageNum: pageNo.value,
                 pageSize: pageSize.value
             }
-        })
+        });
 
         if (response.data.code === 200) {
-            const { records = [], total = 0} = response.data.data
-            // 后端按时间倒序返回，反转数组转为正序（旧→新）
-            // const reversedRecords = [...records].reverse()
+            const { records = [], total = 0} = response.data.data;
 
-            // ---------------------- 核心修改：历史消息通过Vuex appendMessage添加 ----------------------
+            // 检查返回的记录数，如果小于pageSize，说明是最后一页
+            if (records.length < pageSize.value) {
+                hasMore.value = false;
+            }
+
+            // 保存当前滚动位置
+            const scrollTop = messageContainer.value?.scrollTop || 0;
+            const currentHeight = messageContainer.value?.scrollHeight || 0;
+
+            // 历史消息通过Vuex appendMessage添加
             records.forEach(msg => {
                 store.commit('appendMessage', {
                     msgType: 'PRIVATE_MSG',
                     data: {
                         ...msg,
-                        // 补充Vuex需要的字段（避免mutation内缺失）
                         selfSend: msg.senderId?.toString() === store.state.user?.id?.toString(),
                         sendTimeFormatted: formatMsgTime(msg.sendTime)
                     }
-                })
-            })
+                });
+            });
 
-            // 判断是否有更多消息
-            hasMore.value = pageNo.value * pageSize.value < total
+            // 更精确地判断是否还有更多数据
+            const totalLoaded = (pageNo.value - 1) * pageSize.value + records.length;
+            hasMore.value = totalLoaded < total;
 
-            // 滚动到底部（新消息在底部）
-            if (pageNo.value === 1) {
-                await nextTick(() => scrollToBottom())
+            // 优化滚动位置恢复逻辑
+            if (pageNo.value > 1 && messageContainer.value) {
+                await nextTick(() => {
+                    const newHeight = messageContainer.value.scrollHeight;
+                    const newScrollTop = scrollTop + (newHeight - currentHeight);
+                    messageContainer.value.scrollTop = newScrollTop;
+                });
+            } else if (pageNo.value === 1) {
+                await nextTick(() => scrollToBottom());
             }
 
-            // 标记当前会话所有未读消息为已读
-            const unreadMsgIds = records.filter(msg => !msg.readTime && !msg.selfSend).map(msg => msg.id)
+            // 标记未读消息
+            const unreadMsgIds = records.filter(msg => !msg.readTime && !msg.selfSend).map(msg => msg.id);
             if (unreadMsgIds.length > 0) {
                 // await markMessagesAsRead(unreadMsgIds)
             }
         } else {
-            showToast(`加载聊天记录失败: ${response.data.message || '未知错误'}`)
+            showToast(`加载聊天记录失败: ${response.data.message || '未知错误'}`);
+            // 加载失败时恢复页码
+            pageNo.value -= 1;
         }
     } catch (error) {
-        console.error('获取消息历史失败:', error)
-        showToast('加载聊天记录失败，请检查网络')
+        console.error('获取消息历史失败:', error);
+        showToast('加载聊天记录失败，请检查网络');
+        // 加载失败时恢复页码
+        pageNo.value -= 1;
     } finally {
-        isLoading.value = false
-        isLoadingMore.value = false
+        isLoading.value = false;
+        isLoadingMore.value = false;
     }
-}
+};
 
 
 /**
@@ -456,7 +484,7 @@ const sendLeaveConversationNotice = () => {
     })
 }
 
-// 生命周期钩子（核心修改：移除页面WebSocket监听）
+// 生命周期钩子
 onMounted(() => {
     setupScrollWatcher()
     initPageParams()                // 同步会话状态到Vuex
@@ -471,6 +499,8 @@ onBeforeUnmount(() => {
     // 发送离开通知（通过Vuex）
     sendLeaveConversationNotice()
     store.commit('clearCurrentSessionMessages')
+    store.commit('clearChatting')
+
     window.removeEventListener('beforeunload', handleWindowBeforeUnload)
 })
 
@@ -484,14 +514,14 @@ watch(() => props, (newProps) => {
     }
 }, { immediate: true, deep: true })
 
-// 监听输入框内容变化（不变）
+// 监听输入框内容变化
 watch(inputContent, () => {
     if (inputContent.value.trim() && showEmojiPanel.value) {
         showEmojiPanel.value = false
     }
 })
 
-// ---------------------- 发送消息逻辑（微调：本地临时消息格式对齐Vuex） ----------------------
+// ---------------------- 发送消息逻辑 ----------------------
 /**
  * 发送文本消息
  */
@@ -518,7 +548,7 @@ const sendTextMessage = async (content = inputContent.value.trim()) => {
         inputContent.value = ''
         await nextTick(() => scrollToBottom())
 
-        // 2. 调用接口发送（不变）
+        // 2. 调用接口发送
         const response = await axios.post('/dialog/message/send', {
             sessionId: sessionId.value,
             contentType: 'TEXT',
@@ -557,7 +587,7 @@ const retrySendMsg = async (msg) => {
         if (msgIndex === -1) return
         store.state.messages[msgIndex].status = 'SENDING'
 
-        // 重新发送消息（不变）
+        // 重新发送消息
         let response
         if (msg.contentType === 'TEXT') {
             response = await axios.post('/dialog/message/send', {
@@ -592,7 +622,84 @@ const retrySendMsg = async (msg) => {
     }
 }
 
-// ---------------------- 核心修改4：清空聊天记录调用Vuex mutation ----------------------
+// ---------------------- 核心修改3：优化滚动分页逻辑 ----------------------
+/**
+ * 处理消息列表滚动（增强版：更严格的加载控制）
+ */
+const handleMessageScroll = () => {
+    // 防抖处理，避免频繁触发
+    if (scrollTimeout.value) {
+        clearTimeout(scrollTimeout.value);
+    }
+
+    scrollTimeout.value = setTimeout(() => {
+        // 增强检查：确保没有加载中、有更多数据、没有锁定且不在返回状态
+        if (!messageContainer.value || isLoading.value || isLoadingMore.value ||
+            !hasMore.value || goBackFlag.value || isLoadingLocked.value) {
+            return;
+        }
+
+        const container = messageContainer.value;
+        const { scrollTop, scrollHeight, clientHeight } = container;
+
+        // 计算滚动百分比（距离顶部的距离/总滚动高度）
+        const scrollPercentage = scrollTop / (scrollHeight - clientHeight || 1);
+
+        // 情况1：滚动到顶部区域（更严格的触发条件）
+        if (scrollTop <= 100 && scrollPercentage < 0.2) {
+            loadNextPage();
+            return;
+        }
+
+        // 情况2：计算可见区域内的消息，优化判断逻辑
+        if (messages.value.length > 0 && messageRefs.value.length > 0) {
+            // 找到第一个可见的消息索引
+            let firstVisibleIndex = -1;
+
+            // 从顶部开始查找第一个可见元素
+            for (let i = 0; i < messageRefs.value.length; i++) {
+                const msgEl = messageRefs.value[i];
+                if (!msgEl) continue;
+
+                const rect = msgEl.getBoundingClientRect();
+                const containerRect = container.getBoundingClientRect();
+
+                // 消息底部在容器可见区域内（更严格的可见判断）
+                if (rect.bottom >= containerRect.top + 10 && rect.top <= containerRect.bottom - 10) {
+                    firstVisibleIndex = i;
+                    break;
+                }
+            }
+
+            // 当第一个可见消息索引小于阈值时，加载更多
+            // 增加随机延迟，避免快速滚动时的连续触发
+            if (firstVisibleIndex !== -1 && firstVisibleIndex <= loadMoreThreshold.value) {
+                // 随机延迟100-300ms，避免同时触发多次请求
+                const randomDelay = Math.floor(Math.random() * 200) + 100;
+                setTimeout(() => {
+                    loadNextPage();
+                }, randomDelay);
+            }
+        }
+    }, 200); // 进一步延长防抖时间到200ms
+};
+
+/**
+ * 加载下一页消息 - 增强版保护机制
+ */
+const loadNextPage = () => {
+    // 多重保护：确保在加载中、锁定状态或没有更多数据时不执行
+    if (isLoadingMore.value || !hasMore.value || isLoadingLocked.value) return;
+
+    // 加锁
+    isLoadingLocked.value = true;
+
+    pageNo.value += 1;
+    fetchMessageHistory().finally(() => {
+        // 无论成功失败，最终都解锁
+        isLoadingLocked.value = false;
+    });
+};
 /**
  * 确认清空聊天
  */
@@ -618,7 +725,7 @@ const handleConfirmClear = async () => {
     }
 }
 
-// ---------------------- 其他方法（媒体操作、格式处理等，保持不变） ----------------------
+// ---------------------- 其他方法 ----------------------
 /**
  * 标记消息为已读
  */
@@ -713,17 +820,6 @@ const handleAutoScroll = async () => {
         store.commit('resetScrollFlag')
     }
 }
-/**
- * 处理消息列表滚动（加载更多历史消息）
- */
-const handleMessageScroll = () => {
-    if (!messageContainer.value || isLoading.value || isLoadingMore.value || !hasMore.value || goBackFlag.value) return
-
-    if (messageContainer.value.scrollTop <= 100) {
-        pageNo.value += 1
-        fetchMessageHistory()
-    }
-}
 
 /**
  * 格式化消息时间
@@ -783,6 +879,13 @@ const goToChatHistory = () => {
  */
 const handleWindowBeforeUnload = () => {
     sendLeaveConversationNotice()
+}
+
+/**
+ * 清空聊天确认
+ */
+const handleClearChat = () => {
+    showClearConfirm.value = true
 }
 </script>
 
