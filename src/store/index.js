@@ -23,7 +23,7 @@ export default createStore({
             currentSessionId: '',    // 当前选中的会话ID（用于过滤消息）
             // 新增：滚动控制标记
             needScrollToBottom: false,  // 是否需要滚动到底部
-            sessions: {},  // 新增：会话信息存储
+            sessions: [],  // 新增：会话信息存储
             chatting: false, // 是否正在聊天页面
             // ---------------------- WebSocket相关状态 ----------------------
             webSocket: null,          // WebSocket实例
@@ -53,6 +53,41 @@ export default createStore({
         // 设置当前会话ID（用于过滤消息）
         setCurrentSessionId(state, sessionId) {
             state.currentSessionId = sessionId
+        },
+        setSessions(state, sessions) {
+            // online状态：更新会话列表
+            state.sessions = sessions.map(session => {
+                return {
+                    ...session,
+                    online: session?.targetUserIsOnline || false
+                }
+            })
+        },
+        updateSession(state, payload) {
+            // store.commit('updateSession', { index, session: updatedChat })
+            state.sessions = state.sessions.map((session, index) => {
+                if (index === payload.index) {
+                    return {
+                        ...session,
+                        ...payload.session
+                    }
+                }
+            })
+        },
+        prependSession(state, session) {
+            // store.commit('prependSession', updatedChat)
+            state.sessions.unshift(session)
+        },
+        markSessionAsRead(state, sessionId) {
+            state.sessions = state.sessions.map((session, index) => {
+                if (session.id === sessionId) {
+                    return {
+                        ...session,
+                        unreadCount: 0
+                    }
+                }
+                return session
+            })
         },
         setChatting(state, chatting) {
             state.chatting = chatting
@@ -143,7 +178,30 @@ export default createStore({
                 return m
             })
         },
-
+        handleUserOnlineMessage (state, newMsg) {
+            if (!newMsg?.msgType || newMsg?.msgType !== 'USER_ONLINE') {
+                console.error('无效消息，跳过更新：', newMsg)
+                return
+            }
+            console.log('handleUserOnlineMessage:', newMsg)
+            state.sessions.filter(s => {
+                if (s.id === newMsg?.data?.sessionId) {
+                    s.online = true
+                }
+            })
+        },
+        handleUserOfflineMessage (state, newMsg) {
+            if (!newMsg?.msgType || newMsg?.msgType !== 'USER_OFFLINE') {
+                console.error('无效消息，跳过更新：', newMsg)
+                return
+            }
+            console.log('handleUserOfflineMessage:', newMsg)
+            state.sessions.filter(s => {
+                if (s.id === newMsg?.data?.sessionId) {
+                    s.online = false
+                }
+            })
+        },
         updateMessage(state, newMsg) {
             if (!newMsg?.msgType || newMsg?.msgType !== 'UPDATE_MSG') {
                 console.error('无效消息，跳过更新：', newMsg)
@@ -196,6 +254,9 @@ export default createStore({
         // 清空消息队列
         clearWsMessageQueue(state) {
             state.wsMessageQueue = []
+        },
+        clearSessions(state) {
+            state.sessions = []
         },
         // 更新重连次数
         setWsReconnectCount(state, count) {
@@ -314,6 +375,12 @@ export default createStore({
                 case 'MSG_READ':
                     commit('handleMsgReadMessage', newMsg);
                     break;
+                case 'USER_ONLINE':
+                    commit('handleUserOnlineMessage', newMsg);
+                    break;
+                case 'USER_OFFLINE':
+                    commit('handleUserOfflineMessage', newMsg);
+                    break;
                 // 其他消息类型...
                 default:
                     console.log('未处理的消息类型:', newMsg.msgType);
@@ -328,9 +395,11 @@ export default createStore({
             // 切换前重置原会话的“滚动标记”
             state.needScrollToBottom = false
             // 切换到新会话，重置该会话的未读计数
-            if (sessionId && state.sessions[sessionId]) {
-                state.sessions[sessionId].unreadCount = 0
-            }
+            state.sessions.forEach(session => {
+                if (session.id === sessionId) {
+                    session.unreadCount = 0
+                }
+            })
             // 更新当前会话ID
             state.currentSessionId = sessionId
         },
@@ -459,6 +528,9 @@ export default createStore({
             commit('setWsHeartbeatTimer', null)   // 清除心跳定时器
             if (isLogout) {
                 commit('clearWsMessageQueue')       // 登出时清空消息队列
+                commit('clearSessions')
+                commit('clearChatting')
+                commit('setCurrentSessionId', null) // 登出时重置当前会话ID
                 commit('setWsReconnectCount', 0)    // 重置重连次数
             }
         }
@@ -493,6 +565,14 @@ export default createStore({
         isHeartbeatTimeout: (state) => {
             return state.lastHeartbeatTime > 0 &&
                 Date.now() - state.lastHeartbeatTime > 30000
+        },
+        getSessions: state => {
+            return state.sessions
+        },
+        getSession: state => {
+            return (sessionId) => {
+                return state.sessions.find(session => String(session.id) === String(sessionId))
+            }
         }
     },
     plugins: [
