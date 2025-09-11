@@ -125,11 +125,11 @@
                             :src="chat.targetAvatarUrl || defaultAvatar"
                             alt="用户头像"
                             class="w-12 h-12 rounded-full object-cover border-2"
-                            :class="chat?.targetUser?.isOnline ? 'border-green-400' : 'border-transparent'"
+                            :class="chat?.online ? 'border-green-400' : 'border-transparent'"
                         >
                         <!-- 在线状态 -->
                         <span
-                            v-if="chat?.targetUser?.isOnline"
+                            v-if="chat.online"
                             class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"
                         ></span>
                         <!-- 正在输入状态 -->
@@ -207,7 +207,8 @@ const store = useStore()
 const showConfirmDialog = ref(false)
 const searchKeyword = ref('')
 const defaultAvatar = '/images/default-avatar.jpg'
-const chatConversations = ref([]) // 原始会话列表（接口返回）
+const chatConversations = computed(() => store.getters.getSessions)
+
 const filteredChats = ref([])     // 筛选后会话列表（搜索用）
 const pollInterval = ref(null)
 const pollingIntervalTime = 30000 // 30秒轮询一次
@@ -218,6 +219,7 @@ const unreadCount = computed(() => notificationStore.unreadCount)
 const unreadTypeCountComment = ref(0)
 const unreadTypeCountLike = ref(0)
 const unreadTypeCountSystem = ref(0)
+
 // 轮询相关方法
 const startPolling = () => {
     if (!pollInterval.value && store.state.user?.id) {
@@ -233,6 +235,7 @@ const stopPolling = () => {
         pollInterval.value = null
     }
 }
+
 /**
  * 获取私聊会话列表（对接后端接口）
  */
@@ -251,7 +254,8 @@ const fetchChatConversations = async () => {
         })
 
         if (response.data.code === 200) {
-            chatConversations.value = response.data.data.records || []
+            // 重构：通过mutation更新会话列表，而非直接修改state
+            store.commit('setSessions', response.data.data.records || [])
             filteredChats.value = [...chatConversations.value] // 初始化筛选列表
         } else {
             showToast(`获取会话失败: ${response.data.msg || '未知错误'}`)
@@ -263,6 +267,7 @@ const fetchChatConversations = async () => {
         isLoading.value = false
     }
 }
+
 /**
  * 获取各类型未读计数
  */
@@ -300,7 +305,6 @@ const removeWebSocketConversationUpdate = () => {
     }
 }
 
-
 // 生命周期钩子
 onMounted(() => {
     startPolling()
@@ -324,7 +328,7 @@ watch(() => store.state.user, (newUser) => {
         fetchUnreadCountByType()
     } else {
         stopPolling()
-        chatConversations.value = []
+        store.commit('setSessions',[])
         filteredChats.value = []
         notificationStore.setUnreadCount(0)
         unreadTypeCountComment.value = 0
@@ -332,10 +336,6 @@ watch(() => store.state.user, (newUser) => {
         unreadTypeCountSystem.value = 0
     }
 }, { immediate: true, deep: true })
-
-
-
-
 
 const handleConversationUpdate = (event) => {
     try {
@@ -346,10 +346,9 @@ const handleConversationUpdate = (event) => {
             // 更新会话列表中的对应会话
             const index = chatConversations.value.findIndex(c => c.id === updatedChat.id)
             if (index > -1) {
-                chatConversations.value.splice(index, 1, updatedChat)
+                store.commit('updateSession', { index, session: updatedChat })
             } else {
-                // 新增会话插入到列表头部
-                chatConversations.value.unshift(updatedChat)
+                store.commit('prependSession', updatedChat)
             }
             filterChatConversations() // 重新筛选
             fetchUnreadCountByType()  // 更新未读计数
@@ -358,9 +357,6 @@ const handleConversationUpdate = (event) => {
         console.error('处理会话更新失败:', error)
     }
 }
-
-// 接口请求方法
-
 
 /**
  * 标记全部消息为已读
@@ -388,10 +384,9 @@ const handleConfirmMarkAll = async () => {
             unreadTypeCountComment.value = 0
             unreadTypeCountLike.value = 0
             unreadTypeCountSystem.value = 0
-            chatConversations.value.forEach(chat => {
-                chat.unreadCount = 0
-                chat.lastMsgIsRead = true
-            })
+            // 重构：通过mutation更新所有会话的未读状态
+            store.commit('markAllSessionsAsRead')
+
             filteredChats.value = [...chatConversations.value]
             showToast('全部消息已标记为已读')
         } else {
@@ -420,14 +415,7 @@ const markConversationAsRead = async (conversationId) => {
         })
 
         // 更新本地未读计数
-        const chatIndex = chatConversations.value.findIndex(c => c.id === conversationId)
-        if (chatIndex > -1) {
-            const unreadNum = chatConversations.value[chatIndex].unreadCount
-            chatConversations.value[chatIndex].unreadCount = 0
-            chatConversations.value[chatIndex].lastMsgIsRead = true
-            // 更新总未读计数
-            notificationStore.setUnreadCount(Math.max(0, unreadCount.value - unreadNum))
-        }
+        store.commit('markSessionAsRead', conversationId)
         filterChatConversations()
     } catch (error) {
         console.error('标记会话已读失败:', error)
@@ -525,13 +513,13 @@ const getChatPreview = (content, type, isLastMsgOwner) => {
             break
         case 'FILE':
             content =  '[文件]'
-             break
+            break
         case 'VOICE':
             content =  '[语音]'
-             break
+            break
         case 'EMOJI':
             content =  '[表情]'
-             break
+            break
         case 'SYSTEM':
             content =  `【系统通知】${content}`
             break
