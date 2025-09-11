@@ -24,6 +24,7 @@ export default createStore({
             // 新增：滚动控制标记
             needScrollToBottom: false,  // 是否需要滚动到底部
             sessions: {},  // 新增：会话信息存储
+            chatting: false, // 是否正在聊天页面
             // ---------------------- WebSocket相关状态 ----------------------
             webSocket: null,          // WebSocket实例
             wsStatus: 'closed',       // 连接状态：closed/connecting/open/error
@@ -53,6 +54,9 @@ export default createStore({
         setCurrentSessionId(state, sessionId) {
             state.currentSessionId = sessionId
         },
+        setChatting(state, chatting) {
+            state.chatting = chatting
+        },
         handleHeartBeatRespMessage(state, newMsg) {
             state.lastHeartbeatTime = newMsg?.data?.timestamp || Date.now()
             console.log(`收到心跳响应 | 服务器时间: ${new Date(state.lastHeartbeatTime).toLocaleTimeString()}`)
@@ -78,6 +82,19 @@ export default createStore({
 
             // 3. 追加消息到列表（仅保留当前会话和对方与自己会话的消息，避免跨会话干扰）
             if (String(msg.sessionId) === String(state.currentSessionId) || String(msg.showSessionId) === String(state.currentSessionId)) {
+                // 如果此时正在聊天页面且当前消息不是自己发送的，则更新该消息的已读状态
+                if (state.chatting && !msg.selfSend) {
+                    msg.status = 'READ'
+                    // websocket推送已读状态且发送者
+                    this.dispatch('sendWsMessage', {
+                        msgType: 'MSG_READ_CONFIRM',
+                        data: {
+                            sessionId: String(msg.sessionId),
+                            sendId: msg.senderId,
+                            msgId: msg.id
+                        }
+                    })
+                }
                 if (msg.status === 'SENDING' || newMsg?.new) {
                     state.messages.push({
                         ...msg,
@@ -94,13 +111,35 @@ export default createStore({
                     })
                 }
 
+
+
                 // 新增：设置滚动标记为true（收到新消息时需要滚动）
                 const isCurrentWindowActive = !document.hidden;
                 if ((isCurrentWindowActive || !msg.selfSend) && (firstPage || newMsg?.new)) {
                     state.needScrollToBottom = true
                 }
             }
-            console.log('appendMessage结束:', state.messages)
+        },
+
+        handleMsgReadMessage(state, newMsg) {
+            const data = newMsg?.data
+            if (newMsg?.msgType !== 'MSG_READ') {
+                console.error('无效消息，跳过更新：', newMsg)
+                return
+            }
+            console.log('handleMsgReadMessage:', newMsg)
+            const sessionId = data?.sessionId
+            const msgIds = data?.msgIds
+            const readTime = data?.readTime
+            state.messages = state.messages.map(m => {
+                if (String(m.sessionId) === String(sessionId)) {
+                    m.readTime = readTime
+                    if (msgIds.includes(m.id)) {
+                        m.status = 'READ'
+                    }
+                }
+                return m
+            })
         },
 
         updateMessage(state, newMsg) {
@@ -134,6 +173,9 @@ export default createStore({
                 msg => String(msg.sessionId) !== String(state.currentSessionId) && String(msg.showSessionId) !== String(state.currentSessionId)
             )
             console.log('clearCurrentSessionMessages:', state.messages)
+        },
+        clearChatting(state) {
+            state.chatting = false
         },
 
         // ---------------------- WebSocket状态mutations ----------------------
@@ -266,6 +308,9 @@ export default createStore({
                 case 'HEARTBEAT_RESP':
                     // 心跳响应：触发 handleMessage
                     commit('handleHeartBeatRespMessage', newMsg);
+                    break;
+                case 'MSG_READ':
+                    commit('handleMsgReadMessage', newMsg);
                     break;
                 // 其他消息类型...
                 default:
