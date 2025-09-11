@@ -131,8 +131,10 @@ export default createStore({
             const sessionId = data?.sessionId
             const msgIds = data?.msgIds
             const readTime = data?.readTime
+            console.log('handleMsgReadMessage messages:', state.messages)
             state.messages = state.messages.map(m => {
-                if (String(m.sessionId) === String(sessionId)) {
+                // 判断消息id是否包含temp字符
+                if (String(m.sessionId) === String(sessionId) || m.id.includes('temp')) {
                     m.readTime = readTime
                     if (msgIds.includes(m.id)) {
                         m.status = 'READ'
