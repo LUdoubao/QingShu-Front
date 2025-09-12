@@ -283,9 +283,7 @@ const targetUserId = ref('')         // 对方用户ID
 const targetUserName = ref('')       // 对方用户名
 const targetUserAvatar = ref('')     // 对方头像
 const targetUserIsOnline = computed(() => {
-    console.log("id", props.sessionId)
     const session = store.getters.getSession(props.sessionId)
-    console.log('session:', session)
     return session?.online || false
 })
 const sessionId = ref('')            // 会话ID
