@@ -791,7 +791,6 @@ const scrollToBottom = () => {
     // 使用nextTick确保DOM已更新
     nextTick(() => {
         if (messageContainer.value) {
-            console.log('滚动到底部')
             // 强制刷新布局
             messageContainer.value.offsetHeight; // 触发重排
             messageContainer.value.scrollTop = messageContainer.value.scrollHeight + 10;
