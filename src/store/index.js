@@ -24,6 +24,7 @@ export default createStore({
             // 新增：滚动控制标记
             needScrollToBottom: false,  // 是否需要滚动到底部
             sessions: [],  // 新增：会话信息存储
+            totalUnread: 0, // 总未读数量（所有会话之和）
             chatting: false, // 是否正在聊天页面
             // ---------------------- WebSocket相关状态 ----------------------
             webSocket: null,          // WebSocket实例
@@ -53,6 +54,22 @@ export default createStore({
         // 设置当前会话ID（用于过滤消息）
         setCurrentSessionId(state, sessionId) {
             state.currentSessionId = sessionId
+        },
+        clearSessionUnReadCount(state, sessionId) {
+            state.sessions = state.sessions.map(session => {
+                if (String(session.id) === String(sessionId)) {
+                    // 通知后端清零会话未读数
+                    this.dispatch('sendWsMessage', {
+                        msgType: 'UNREAD_COUNT_CHANGE',
+                        data: {
+                            sessionId: sessionId,
+                            unreadCount: 0
+                        }
+                    })
+                    session.unreadCount = 0
+                }
+                return session
+            })
         },
         setSessions(state, sessions) {
             // online状态：更新会话列表
@@ -115,9 +132,19 @@ export default createStore({
                 return
             }
 
+            if (!state.chatting && !msg.selfSend && newMsg?.new && msg.status !== 'READ') {
+                // 聊天页面未打开时且不是自己发送的且是新消息且不是已读状态，更新会话列表未读数量
+                const session = state.sessions.find(session => String(session.id) === String(msg.showSessionId))
+                if (session) {
+                    session.unreadCount = (session?.unreadCount || 0) + 1
+                } else {
+                    console.log('未找到消息所属的会话：', msg)
+                }
+            }
+
             // 3. 追加消息到列表（仅保留当前会话和对方与自己会话的消息，避免跨会话干扰）
             if (String(msg.sessionId) === String(state.currentSessionId) || String(msg.showSessionId) === String(state.currentSessionId)) {
-                // 如果此时正在聊天页面且当前消息不是自己发送的，则更新该消息的已读状态
+                // 如果此时正在聊天页面且当前消息不是自己发送的，则更新该消息的已读状态并清零该会话未读数
                 if (state.chatting && !msg.selfSend) {
                     msg.status = 'READ'
                     // websocket推送已读状态且发送者
@@ -128,6 +155,23 @@ export default createStore({
                             sendId: msg.senderId,
                             msgId: msg.id
                         }
+                    })
+                    // 清零该会话未读数，通知服务端清零+本地清零
+                    this.dispatch('sendWsMessage', {
+                        msgType: 'UNREAD_COUNT_CHANGE',
+                        data: {
+                            sessionId: String(msg.showSessionId),
+                            unreadCount: 0
+                        }
+                    })
+                    state.sessions = state.sessions.map(session => {
+                        if (String(session.id) === String(msg.showSessionId)) {
+                            return {
+                                ...session,
+                                unreadCount: 0
+                            }
+                        }
+                        return session
                     })
                 }
                 if (msg.status === 'SENDING' || newMsg?.new) {
@@ -145,8 +189,6 @@ export default createStore({
                         sendTimeFormatted: formatMsgTime(msg.sendTime) // 复用组件中的时间格式化逻辑
                     })
                 }
-
-
 
                 // 新增：设置滚动标记为true（收到新消息时需要滚动）
                 const isCurrentWindowActive = !document.hidden;
@@ -196,8 +238,9 @@ export default createStore({
                 return
             }
             console.log('handleUserOfflineMessage:', newMsg)
-            state.sessions.filter(s => {
+            state.sessions = state.sessions.map(s => {
                 if (s.id === newMsg?.data?.sessionId) {
+                    console.log('下线成功', s.id)
                     s.online = false
                 }
             })
@@ -300,20 +343,17 @@ export default createStore({
          */
         initWebSocket({ state, commit, dispatch }) {
             // 1. 校验前置条件（用户已登录 + 未处于连接中）
-            console.log('initWebSocket1', state.user)
-            console.log('initWebSocket2', state.wsStatus)
-            if (!state.user?.id || state.wsStatus === 'connecting' || state.wsStatus === 'open') return
+            if (!state.user?.id || state.wsStatus === 'connecting' || state.wsStatus === 'open') {
+                console.log('initWebSocket: 前置条件不满足，跳过初始化')
+                return
+            }
 
-            console.log('initWebSocket3')
             // 2. 构建WS连接地址
-            console.log("user", state.user)
             const wsUrl = WS_CONFIG.getBaseUrl(state.user.token)
-            console.log('wsUrl:', wsUrl)
             const ws = new WebSocket(wsUrl)
             commit('setWebSocket', ws)
             commit('setWsStatus', 'connecting')
 
-            console.log('initWebSocket4', state.webSocket)
             // 3. 监听WS事件
             // 连接成功
             ws.onopen = () => {
@@ -327,7 +367,6 @@ export default createStore({
             // 接收消息（可根据业务扩展消息类型处理）
             ws.onmessage = (event) => {
                 try {
-                    console.log('收到WebSocket消息')
                     const message = JSON.parse(event.data)
                     console.log('收到WebSocket消息:', message)
                     // 此处可扩展：根据消息类型分发处理（如更新聊天消息、在线状态等）
