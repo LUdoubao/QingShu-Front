@@ -10,8 +10,6 @@ const instance = axios.create({
 // 请求拦截器可添加 token
 instance.interceptors.request.use(config => {
   const token = localStorage.getItem('token')
-  console.log("Token",token)
-  console.log("请求路径:",config.url)
   // 登录接口不需要 Authorization
   if (token && config.url !== '/user/login') {
     config.headers['Authorization'] = 'Bearer ' + token
