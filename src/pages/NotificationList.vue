@@ -218,7 +218,7 @@ const unreadTypeCountSystem = ref(0)
 const startPolling = () => {
     if (!pollInterval.value && store.state.user?.id) {
         pollInterval.value = setInterval(() => {
-            fetchChatConversations()
+            fetchChatConversations(false)
             fetchUnreadCountByType()
         }, pollingIntervalTime)
     }
@@ -233,12 +233,14 @@ const stopPolling = () => {
 /**
  * 获取私聊会话列表（对接后端接口）
  */
-const fetchChatConversations = async () => {
+const fetchChatConversations = async (loading) => {
     try {
         const userId = store.state.user?.id
         if (!userId) return
 
-        isLoading.value = true
+        if (loading) {
+            isLoading.value = true
+        }
         const response = await axios.get(`/dialog/session/list`, {
             params: {
                 userId,
@@ -248,11 +250,17 @@ const fetchChatConversations = async () => {
         })
 
         if (response.data.code === 200) {
-            // 重构：通过mutation更新会话列表，而非直接修改state
-            store.commit('updateSessions', response.data.data.records || [])
-            filteredChats.value = [...chatConversations.value] // 初始化筛选列表
-        } else {
-            showToast(`获取会话失败: ${response.data.msg || '未知错误'}`)
+            // 1. 先判断整体是否有变化，无变化则直接返回
+            if (isDeepEqual(chatConversations.value, response.data.data.records)) {
+                if (filteredChats.value.length === 0) {
+                    filteredChats.value = [...chatConversations.value]
+                }
+                console.log('会话列表无变化，不更新DOM');
+            } else {
+                console.log('会话列表有变化，更新DOM');
+                store.commit('updateSessions', response.data.data.records || [])
+                filteredChats.value = [...chatConversations.value] // 初始化筛选列表
+            }
         }
     } catch (error) {
         console.error('获取私聊会话列表失败:', error)
@@ -284,13 +292,41 @@ const fetchUnreadCountByType = async () => {
         console.error('获取未读计数失败:', error)
     }
 }
+// 新增：深度对比两个对象是否相同（用于检测数据是否真的变化）
+function isDeepEqual(a, b) {
+    // 基本类型对比
+    if (a === b) return true;
 
+    // 类型或null判断
+    if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') {
+        return false;
+    }
+
+    // 数组对比
+    if (Array.isArray(a) && Array.isArray(b)) {
+        if (a.length !== b.length) return false;
+        for (let i = 0; i < a.length; i++) {
+            if (!isDeepEqual(a[i], b[i])) return false;
+        }
+        return true;
+    }
+
+    // 对象对比
+    const keysA = Object.keys(a);
+    const keysB = Object.keys(b);
+    if (keysA.length !== keysB.length) return false;
+
+    for (const key of keysA) {
+        if (!keysB.includes(key) || !isDeepEqual(a[key], b[key])) return false;
+    }
+    return true;
+}
 // 生命周期钩子
 onMounted(() => {
     startPolling()
+    fetchChatConversations(true)
+    fetchUnreadCountByType()
     store.dispatch("initWebSocket")
-    fetchChatConversations() // 获取私聊会话列表
-    fetchUnreadCountByType() // 获取各类型未读计数
 })
 
 onUnmounted(() => {
@@ -301,7 +337,7 @@ onUnmounted(() => {
 watch(() => store.state.user, (newUser) => {
     if (newUser?.id) {
         startPolling()
-        fetchChatConversations()
+        fetchChatConversations(true)
         fetchUnreadCountByType()
     } else {
         stopPolling()
