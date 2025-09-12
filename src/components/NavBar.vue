@@ -352,7 +352,6 @@ onUnmounted(() => {
 const fetchFavoriteCount = async () => {
     const userId = store.state.user?.id
     if (!userId) return
-    console.log('获取收藏数量')
     try {
         const response = await axios.get(`/favorite/count?userId=${userId}`)
 
@@ -504,8 +503,9 @@ const fetchUnreadCount = async () => {
         if (!userId) return
 
         const response = await axios.get(`/notifications/unread-count/${userId}`)
-        if (response.data.code === 200) {
-            notificationStore.setUnreadCount(response.data.data.unreadCount)
+        const chatResp = await axios.get(`/dialog/session/unreadCount/get`)
+        if (response.data.code === 200 && chatResp.data.code === 200) {
+            notificationStore.setUnreadCount(response.data.data.unreadCount + chatResp.data.data || 0)
         }
     } catch (error) {
         console.error('获取未读消息数量失败:', error)

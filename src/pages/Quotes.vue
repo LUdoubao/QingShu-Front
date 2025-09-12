@@ -278,6 +278,7 @@ import axios from '@/api'
 import {useRouter} from 'vue-router'
 import {useStore} from 'vuex'
 import {showToast} from '@/utils/toast'
+import { useNotificationStore } from '@/store/notification'
 
 const router = useRouter()
 const store = useStore()
@@ -626,7 +627,6 @@ const toggleLike = async (quote) => {
     } catch (error) {
         console.log('点赞操作失败:', wasLiked)
         quote.isLiked = wasLiked
-        console.log("quote", quote)
         quote.likeCount = wasLiked
             ? (quote.likeCount || 0) + 1
             : Math.max(0, (quote.likeCount || 0) - 1)

@@ -160,9 +160,9 @@
                         <!-- 未读计数 -->
                         <span
                             v-if="chat.unreadCount > 0"
-                            class="w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center mb-1"
+                            class="w-5 h-5 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center mb-1"
                         >
-                            {{ chat.unreadCount > 9 ? '9+' : chat.unreadCount }}
+                            {{ chat.unreadCount > 99 ? '99+' : chat.unreadCount }}
                         </span>
                     </div>
                 </div>
