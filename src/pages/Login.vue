@@ -203,6 +203,8 @@ const login = async () => {
       })
       assistantStore.setUserInfo(result.data);
       console.log('登录成功',JSON.stringify(result.data))
+       await store.dispatch('initWebSocket')
+
       // 保存到本地存储
       localStorage.setItem('token', result.data.token)
       localStorage.setItem('user', JSON.stringify(result.data))
@@ -215,7 +217,7 @@ const login = async () => {
       // 关闭弹窗并跳转
       closeModal()
       const redirectPath = route.query.redirect || '/quotes';
-      router.push(redirectPath)
+      await router.push(redirectPath)
     } else {
       errorMessage.value = result.msg || '登录失败'
     }
