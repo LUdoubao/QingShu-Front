@@ -334,6 +334,8 @@ const initPageParams = (newProps = props) => {
     // 2. 同步当前会话ID到Vuex（关键：让Vuex过滤当前会话消息）
     store.commit('setCurrentSessionId', sessionId.value)
     store.commit('setChatting', true)
+    // 清零当前会话未读数
+    store.commit('clearSessionUnReadCount', sessionId.value)
 
     // 3. 校验参数
     if (!targetUserId.value || !sessionId.value) {
