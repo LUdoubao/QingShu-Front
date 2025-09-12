@@ -249,7 +249,7 @@ const fetchChatConversations = async () => {
 
         if (response.data.code === 200) {
             // 重构：通过mutation更新会话列表，而非直接修改state
-            store.commit('setSessions', response.data.data.records || [])
+            store.commit('updateSessions', response.data.data.records || [])
             filteredChats.value = [...chatConversations.value] // 初始化筛选列表
         } else {
             showToast(`获取会话失败: ${response.data.msg || '未知错误'}`)
@@ -271,13 +271,14 @@ const fetchUnreadCountByType = async () => {
         if (!userId) return
 
         const response = await axios.get(`/notifications/unread-count/${userId}`)
+        const chatResp = await axios.get(`/dialog/session/unreadCount/get`)
 
-        if (response.data.code === 200) {
+        if (response.data.code === 200 && chatResp.data.code === 200) {
             const { commentCount, likeCount, systemCount, unreadCount } = response.data.data
             unreadTypeCountComment.value = commentCount || 0
             unreadTypeCountLike.value = likeCount || 0
             unreadTypeCountSystem.value = systemCount || 0
-            notificationStore.setUnreadCount(unreadCount || 0) // 总未读=各类型之和
+            notificationStore.setUnreadCount(unreadCount + chatResp.data.data || 0) // 总未读=各类型之和
         }
     } catch (error) {
         console.error('获取未读计数失败:', error)
@@ -323,10 +324,8 @@ const handleConfirmMarkAll = async () => {
 
         isLoading.value = true
         // 1. 标记系统通知/赞/回复为已读
-        const notifyRes = await axios.post('/notifications/batch-read', {
-            userId,
-            type: 'ALL'
-        })
+        const notifyRes = await axios.post(`/notifications/batch-read`, [])
+        const chatRes = await axios.post(`/dialog/session/unread/clearAll`)
 
         if (notifyRes.data.code === 200 && chatRes.data.code === 200) {
             // 3. 更新本地状态
