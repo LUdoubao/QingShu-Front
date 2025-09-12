@@ -189,7 +189,7 @@ const login = async () => {
     const result = response.data
 
     if (result.code === 200) {
-      const assistantStore = useAssistantStore();
+      // const assistantStore = useAssistantStore();
       // 保存用户信息到store
       await store.dispatch('login', {
           id: result.data.id,
@@ -201,7 +201,7 @@ const login = async () => {
           bgUrl: result.data.bgUrl,
           token: result.data.token
       })
-      assistantStore.setUserInfo(result.data);
+      // assistantStore.setUserInfo(result.data);
       console.log('登录成功',JSON.stringify(result.data))
        await store.dispatch('initWebSocket')
 

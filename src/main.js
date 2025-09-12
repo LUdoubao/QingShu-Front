@@ -16,8 +16,8 @@ import './styles/assistant.css'
 
 const app = createApp(App)
 // 全局注册组件
-app.component('AssistantIcon', AssistantIcon)
-app.component('ChatWindow', ChatWindow)
+// app.component('AssistantIcon', AssistantIcon)
+// app.component('ChatWindow', ChatWindow)
 // 先安装Vuex（必须在使用useStore之前）
 app.use(store);
 app.use(createPinia())
