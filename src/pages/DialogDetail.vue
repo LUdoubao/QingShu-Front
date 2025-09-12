@@ -52,7 +52,7 @@
     </div>
 
     <!-- 2. 消息内容区域（顶部留14px，底部留60px给输入框） -->
-    <div  class="pt-[45px] pb-[calc(1.5rem+env(safe-area-inset-bottom))] bg-gray-50 h-[calc(100vh-115px)]
+    <div  class="pt-[45px] pb-[calc(1.5rem+env(safe-area-inset-bottom))] bg-gray-50 h-[calc(100vh-100px)]
         overflow-y-auto flex-1"
 
           ref="messageContainer"
@@ -171,53 +171,47 @@
         </div>
     </div>
 
-    <!-- 3. 消息输入区域（固定底部） -->
-    <div ref="inputArea" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-2">
-        <!-- 输入框区域 -->
-        <div class="relative">
-            <textarea
+    <!-- 消息输入区域（固定底部，仿照示例样式） -->
+    <div ref="inputArea" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 px-4 py-3">
+        <div class="flex items-center gap-3">
+            <!-- 左侧相机图标 -->
+            <button class="text-gray-600 hover:text-gray-800 transition-colors">
+                <i class="iconfont icon-zhaoxiangji text-xl"></i>
+            </button>
+
+            <!-- 输入框 -->
+            <input
                 v-model="inputContent"
-                placeholder="输入消息..."
-                class="w-full px-4 py-2 rounded-full bg-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 resize-none min-h-[40px] max-h-[120px]"
-                @input="autoResizeTextarea"
+                placeholder="发送消息"
+                class="flex-1 px-4 py-2.5 rounded-full bg-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
                 @keydown.enter.prevent="handleSendMsg"
                 :disabled="isRecording || isUploading"
-            ></textarea>
-
-            <!-- 发送按钮 -->
-            <button
-                @click="handleSendMsg"
-                class="absolute right-2 bottom-2 px-3 py-1 bg-blue-500 text-white text-sm rounded-full"
-                :disabled="(!inputContent.trim() && !isUploading) || isRecording || isUploading"
-                :class="(!inputContent.trim() && !isUploading) || isRecording || isUploading ? 'opacity-40 cursor-not-allowed' : ''"
             >
-                发送
-            </button>
-        </div>
 
-        <!-- 表情面板（弹出式） -->
-        <div v-if="showEmojiPanel && !isRecording && !isUploading" class="absolute bottom-[100px] left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-lg p-3 max-h-[200px] overflow-y-auto z-20">
-            <div class="flex flex-wrap gap-2">
+            <!-- 右侧操作按钮组 -->
+            <div class="flex items-center gap-3">
+                <!-- 表情按钮 -->
+                <button class="text-gray-600 hover:text-gray-800 transition-colors">
+                    <i class="iconfont icon-biaoqing1 text-[18px]"></i>
+                </button>
+
+                <!-- 有内容时显示「发送」按钮，无内容时显示「加号」按钮 -->
                 <button
-                    v-for="(emoji, idx) in emojiList"
-                    :key="idx"
-                    class="text-xl p-1 hover:bg-gray-100 rounded"
-                    @click="insertEmoji(emoji)"
+                    v-if="inputContent.trim() && !isRecording && !isUploading"
+                    @click="handleSendMsg"
+                    class="w-10 h-7 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 transition-colors"
                 >
-                    {{ emoji }}
+                    <i class="iconfont icon-fasong text-[18px]"></i>
+                </button>
+                <button
+                    v-else-if="!isRecording && !isUploading"
+                    class="text-gray-600 hover:text-gray-800 transition-colors"
+                >
+                    <i class="iconfont icon-xinzeng text-[18px]"></i>
                 </button>
             </div>
         </div>
     </div>
-
-    <!-- 图片预览弹窗 -->
-    <div v-if="previewImageUrl" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-        <button @click="previewImageUrl = ''" class="absolute top-4 right-4 text-white text-2xl">
-            <i class="iconfont icon-guanbi"></i>
-        </button>
-        <img :src="previewImageUrl" alt="预览图片" class="max-w-full max-h-full object-contain">
-    </div>
-
     <!-- 清空聊天确认弹窗 -->
     <CustomConfirmDialog
         title="清空聊天"
@@ -265,8 +259,6 @@ const props = defineProps({
         default: '/images/default-avatar.jpg'
     }
 })
-// ---------------------- 核心修改1：从Vuex获取统一状态 ----------------------
-// 1. 聊天消息：直接复用Vuex的currentSessionMessages（自动过滤当前会话）
 const messages = computed(() => store.state.messages)
 // 2. WebSocket状态：从Vuex获取（避免页面重复维护）
 const canSendWsMessage = computed(() => store.getters.canSendWsMessage)
@@ -276,7 +268,6 @@ const isLoadingLocked = ref(false);
 const defaultAvatar = '/images/default-avatar.jpg'
 const messageContainer = ref(null) // 消息容器（用于滚动到底部）
 const messageRefs = ref([]) // 存储消息DOM引用，用于计算位置
-const emojiList = ref(['😀', '😂', '🤣', '😃', '😄', '😅', '😆', '😉', '😊', '😋', '😎', '😍', '😘', '🥰', '😗', '😙', '😚', '🙂', '🤗', '🤩', '🤔', '🤨', '😐', '😑', '😶', '🙄', '😏', '😣', '😥', '😮', '🤐', '😯', '😪', '😫', '🥱', '😴', '😌', '😛', '😜', '😝', '🤤', '😒', '😓', '😔', '😕', '🙃', '🤑', '😲', '☹️', '🙁', '😖', '😞', '😟', '😤', '😢', '😭', '😦', '😧', '😨', '😩', '🥺', '😬', '😰', '😱', '😳', '🥵', '🥶', '😡', '😠', '😤', '😪', '🤢', '🤮', '🤧', '😷', '🤒', '🤕'])
 const goBackFlag = ref(false);
 // 页面状态（仅保留视图相关，数据状态交给Vuex）
 const targetUserId = ref('')         // 对方用户ID
@@ -307,7 +298,6 @@ const loadMoreThreshold = ref(10)     // 提前加载阈值（剩余5条时加�
 const scrollTimeout = ref(null)      // 滚动防抖计时器
 // 新增：动态计算底部内边距，避免内容被输入框遮挡
 const inputArea = ref(null)
-
 
 // 导航方法
 const goBack = () => {
@@ -422,7 +412,6 @@ const fetchMessageHistory = async () => {
         isLoadingMore.value = false;
     }
 };
-
 
 /**
  * 监听输入框变化，发送"正在输入"状态（通过Vuex发送）
@@ -730,27 +719,6 @@ const handleConfirmClear = async () => {
     }
 }
 
-// ---------------------- 其他方法 ----------------------
-/**
- * 标记消息为已读
- */
-const markMessagesAsRead = async (msgIds) => {
-    try {
-        if (!msgIds || msgIds.length === 0 || !sessionId.value || !store.state.user?.id) return
-
-        await axios.post('/dialog/message/read', {
-            sessionId: sessionId.value,
-            msgIds: msgIds
-        })
-
-        // 同步到Vuex（需在Vuex新增updateMsgReadStatus mutation）
-        store.commit('updateMsgReadStatus', msgIds)
-    } catch (error) {
-        console.error('标记消息已读失败:', error)
-    }
-}
-
-
 /**
  * 发送消息（文本/媒体）
  */
@@ -770,18 +738,6 @@ const autoResizeTextarea = (e) => {
     const maxHeight = 120
     const scrollHeight = textarea.scrollHeight
     textarea.style.height = `${Math.min(scrollHeight, maxHeight)}px`
-}
-
-/**
- * 插入表情到输入框
- */
-const insertEmoji = (emoji) => {
-    inputContent.value += emoji
-    const textarea = document.querySelector('textarea')
-    if (textarea) {
-        const event = new Event('input', { bubbles: true })
-        textarea.dispatchEvent(event)
-    }
 }
 
 /**
