@@ -164,12 +164,6 @@
                         >
                             {{ chat.unreadCount > 9 ? '9+' : chat.unreadCount }}
                         </span>
-                        <!-- 消息状态（已读/未读） -->
-                        <i
-                            v-if="chat?.lastMsgSenderId === store.state.user.id"
-                            class="iconfont text-[14px]"
-                            :class="chat.lastMsgIsRead ? 'text-blue-400 icon-yidu' : 'text-gray-300 icon-weidu'"
-                        ></i>
                     </div>
                 </div>
             </div>
@@ -211,7 +205,7 @@ const chatConversations = computed(() => store.getters.getSessions)
 
 const filteredChats = ref([])     // 筛选后会话列表（搜索用）
 const pollInterval = ref(null)
-const pollingIntervalTime = 30000 // 30秒轮询一次
+const pollingIntervalTime = 10000 // 10秒轮询一次
 const isLoading = ref(false)      // 加载状态
 
 // 未读计数状态
@@ -290,34 +284,16 @@ const fetchUnreadCountByType = async () => {
     }
 }
 
-// WebSocket会话更新监听
-const listenWebSocketConversationUpdate = () => {
-    const ws = store.state.webSocket
-    if (ws && ws.readyState === WebSocket.OPEN) {
-        ws.addEventListener('message', handleConversationUpdate)
-    }
-}
-
-const removeWebSocketConversationUpdate = () => {
-    const ws = store.state.webSocket
-    if (ws) {
-        ws.removeEventListener('message', handleConversationUpdate)
-    }
-}
-
 // 生命周期钩子
 onMounted(() => {
     startPolling()
+    store.dispatch("initWebSocket")
     fetchChatConversations() // 获取私聊会话列表
     fetchUnreadCountByType() // 获取各类型未读计数
-
-    // 监听WebSocket会话更新
-    listenWebSocketConversationUpdate()
 })
 
 onUnmounted(() => {
     stopPolling()
-    removeWebSocketConversationUpdate()
 })
 
 // 监听用户登录状态
@@ -337,27 +313,6 @@ watch(() => store.state.user, (newUser) => {
     }
 }, { immediate: true, deep: true })
 
-const handleConversationUpdate = (event) => {
-    try {
-        const data = JSON.parse(event.data)
-        // 处理会话更新、新消息、正在输入状态
-        if (data.msgType === 'CONVERSATION_UPDATE') {
-            const updatedChat = data.data
-            // 更新会话列表中的对应会话
-            const index = chatConversations.value.findIndex(c => c.id === updatedChat.id)
-            if (index > -1) {
-                store.commit('updateSession', { index, session: updatedChat })
-            } else {
-                store.commit('prependSession', updatedChat)
-            }
-            filterChatConversations() // 重新筛选
-            fetchUnreadCountByType()  // 更新未读计数
-        }
-    } catch (error) {
-        console.error('处理会话更新失败:', error)
-    }
-}
-
 /**
  * 标记全部消息为已读
  */
@@ -371,11 +326,6 @@ const handleConfirmMarkAll = async () => {
         const notifyRes = await axios.post('/notifications/batch-read', {
             userId,
             type: 'ALL'
-        })
-        // 2. 标记所有私聊会话为已读
-        const chatRes = await axios.post('/chat/batch-read', {
-            userId,
-            conversationIds: chatConversations.value.map(c => c.id) // 传递所有会话ID
         })
 
         if (notifyRes.data.code === 200 && chatRes.data.code === 200) {
@@ -401,27 +351,6 @@ const handleConfirmMarkAll = async () => {
     }
 }
 
-/**
- * 标记单个会话为已读
- */
-const markConversationAsRead = async (conversationId) => {
-    try {
-        const userId = store.state.user?.id
-        if (!userId || !conversationId) return
-
-        await axios.post('/chat/batch-read', {
-            userId,
-            conversationIds: [conversationId]
-        })
-
-        // 更新本地未读计数
-        store.commit('markSessionAsRead', conversationId)
-        filterChatConversations()
-    } catch (error) {
-        console.error('标记会话已读失败:', error)
-    }
-}
-
 // 业务逻辑方法
 /**
  * 搜索筛选聊天会话
@@ -443,11 +372,6 @@ const filterChatConversations = () => {
  * 跳转到私聊详情页
  */
 const viewChatDetail = async (chat) => {
-    // 1. 跳转前标记当前会话未读为已读（本地+接口）
-    if (chat.unreadCount > 0) {
-        await markConversationAsRead(chat.id)
-    }
-
     // 2. 跳转私聊详情页
     await router.push({
         path: '/chat/detail',
