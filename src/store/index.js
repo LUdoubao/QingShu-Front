@@ -72,13 +72,59 @@ export default createStore({
             })
         },
         setSessions(state, sessions) {
-            // online状态：更新会话列表
-            state.sessions = sessions.map(session => {
-                return {
-                    ...session,
-                    online: session?.targetUserIsOnline || false
+            state.sessions = sessions
+        },
+        // 增量更新会话列表（核心优化）
+        updateSessions(state, newSessions) {
+            if (!newSessions || !newSessions.length) return;
+
+            // 1. 构建新旧会话的映射表（用id作为唯一标识）
+            const newSessionMap = new Map(newSessions.map(chat => [chat.id, chat]));
+
+            const updatedSessions = [];
+
+            console.log('state.sessions', state.sessions)
+            if (state.sessions) {
+                // 2. 处理现有会话：只更新有变化的项
+                state.sessions.forEach(oldChat => {
+                    const newChat = newSessionMap.get(oldChat.id);
+                    if (newChat) {
+                        // 对比关键字段，只有变化时才更新（避免无意义的重渲染）
+                        if (
+                            newChat.lastMsgContent !== oldChat.lastMsgContent ||
+                            newChat.lastMsgTime !== oldChat.lastMsgTime ||
+                            newChat.unreadCount !== oldChat.unreadCount ||
+                            (newChat.online !== oldChat?.online)
+                        ) {
+                            updatedSessions.push({ ...newChat }); // 合并新数据
+                        } else {
+                            updatedSessions.push(oldChat); // 无变化则复用旧数据
+                        }
+                        newSessionMap.delete(oldChat.id); // 标记为已处理
+                    } else {
+                        updatedSessions.push(oldChat); // 保留不在新列表中的旧会话（可能是分页外数据）
+                    }
+                });
+
+                // 3. 添加全新的会话（新会话放在列表头部，符合聊天习惯）
+                const newChats = Array.from(newSessionMap.values());
+                if (newChats.length) {
+                    // 给新会话添加标识，用于过渡动画
+                    newChats.forEach(chat => (chat.isNew = true));
+                    state.sessions = [...newChats, ...updatedSessions];
+                } else {
+                    state.sessions = updatedSessions;
                 }
-            })
+            } else {
+                // 旧会话列表为空时，直接使用新会话列表
+                state.sessions = newSessions;
+            }
+        },
+        // 清除"新会话"标识（用于动画结束后）
+        clearNewFlag(state) {
+            state.sessions.forEach(chat => {
+                if (chat.isNew) delete chat.isNew;
+            });
         },
         updateSession(state, payload) {
             // store.commit('updateSession', { index, session: updatedChat })
@@ -104,6 +150,14 @@ export default createStore({
                     }
                 }
                 return session
+            })
+        },
+        markAllSessionsAsRead( state) {
+            state.sessions = state.sessions.map(session => {
+                return {
+                    ...session,
+                    unreadCount: 0
+                }
             })
         },
         setChatting(state, chatting) {
@@ -136,7 +190,13 @@ export default createStore({
                 // 聊天页面未打开时且不是自己发送的且是新消息且不是已读状态，更新会话列表未读数量
                 const session = state.sessions.find(session => String(session.id) === String(msg.showSessionId))
                 if (session) {
+                    // 更新未读数
                     session.unreadCount = (session?.unreadCount || 0) + 1
+                    // 更新会话最新消息
+                    session.lastMsgContent = msg.content
+                    session.lastMsgTime = msg.sendTime
+                    session.isLastMsgOwner = 0
+                    session.lastMsgId = msg.id
                 } else {
                     console.log('未找到消息所属的会话：', msg)
                 }
@@ -226,10 +286,12 @@ export default createStore({
                 return
             }
             console.log('handleUserOnlineMessage:', newMsg)
-            state.sessions.filter(s => {
+            state.sessions = state.sessions.map(s => {
                 if (s.id === newMsg?.data?.sessionId) {
+                    console.log('上线成功', s.id)
                     s.online = true
                 }
+                return s
             })
         },
         handleUserOfflineMessage (state, newMsg) {
@@ -239,10 +301,12 @@ export default createStore({
             }
             console.log('handleUserOfflineMessage:', newMsg)
             state.sessions = state.sessions.map(s => {
+                console.log('下线中', s)
                 if (s.id === newMsg?.data?.sessionId) {
                     console.log('下线成功', s.id)
                     s.online = false
                 }
+                return s
             })
         },
         updateMessage(state, newMsg) {
@@ -250,14 +314,11 @@ export default createStore({
                 console.error('无效消息，跳过更新：', newMsg)
                 return
             }
-            console.log('updateMessage:', newMsg)
             const id =  newMsg?.data?.id;
             const newId =  newMsg?.data?.newId;
 
             const msgIndex = state.messages.findIndex(m => String(m.id) === String(id))
-            console.log('updateMessage3:', msgIndex)
             if (msgIndex !== -1) {
-                console.log('updateMessage 1:', state.messages[msgIndex])
                 state.messages[msgIndex] = {
                     ...state.messages[msgIndex],
                     id: newId,
