@@ -1,6 +1,6 @@
 import { createStore } from 'vuex'
 import createPersistedState from 'vuex-persistedstate'
-import axios from "@/api";
+import {useNotificationStore} from "@/store/notification.js";
 
 // WebSocket常量配置（可根据环境变量调整）
 const WS_CONFIG = {
@@ -74,49 +74,40 @@ export default createStore({
         setSessions(state, sessions) {
             state.sessions = sessions
         },
-        // 增量更新会话列表（核心优化）
+        // 增量更新会话列表（优化版：仅在实际变化时更新）
         updateSessions(state, newSessions) {
             if (!newSessions || !newSessions.length) return;
 
-            // 1. 构建新旧会话的映射表（用id作为唯一标识）
+            // 2. 构建新旧会话的映射表（用id作为唯一标识）
             const newSessionMap = new Map(newSessions.map(chat => [chat.id, chat]));
-
             const updatedSessions = [];
 
-            console.log('state.sessions', state.sessions)
             if (state.sessions) {
-                // 2. 处理现有会话：只更新有变化的项
+                // 3. 处理现有会话：只更新有变化的项（复用无变化项的引用）
                 state.sessions.forEach(oldChat => {
                     const newChat = newSessionMap.get(oldChat.id);
                     if (newChat) {
-                        // 对比关键字段，只有变化时才更新（避免无意义的重渲染）
-                        if (
-                            newChat.lastMsgContent !== oldChat.lastMsgContent ||
-                            newChat.lastMsgTime !== oldChat.lastMsgTime ||
-                            newChat.unreadCount !== oldChat.unreadCount ||
-                            (newChat.online !== oldChat?.online)
-                        ) {
-                            updatedSessions.push({ ...newChat }); // 合并新数据
+                        // 深度对比，只有实际变化时才创建新对象（否则复用旧引用）
+                        if (!isDeepEqual(oldChat, newChat)) {
+                            updatedSessions.push({ ...newChat }); // 变化项：新引用
                         } else {
-                            updatedSessions.push(oldChat); // 无变化则复用旧数据
+                            updatedSessions.push(oldChat); // 无变化项：复用旧引用
                         }
-                        newSessionMap.delete(oldChat.id); // 标记为已处理
+                        newSessionMap.delete(oldChat.id);
                     } else {
-                        updatedSessions.push(oldChat); // 保留不在新列表中的旧会话（可能是分页外数据）
+                        updatedSessions.push(oldChat); // 保留不在新列表中的旧会话
                     }
                 });
 
-                // 3. 添加全新的会话（新会话放在列表头部，符合聊天习惯）
+                // 4. 添加全新的会话（新会话放在列表头部）
                 const newChats = Array.from(newSessionMap.values());
                 if (newChats.length) {
-                    // 给新会话添加标识，用于过渡动画
                     newChats.forEach(chat => (chat.isNew = true));
                     state.sessions = [...newChats, ...updatedSessions];
                 } else {
                     state.sessions = updatedSessions;
                 }
             } else {
-                // 旧会话列表为空时，直接使用新会话列表
                 state.sessions = newSessions;
             }
         },
@@ -172,7 +163,6 @@ export default createStore({
             const msg = newMsg?.data
 
             const firstPage = state.messages.length === 0;
-            console.log('appendMessage:', newMsg)
             // 1. 校验消息合法性（避免无效数据）
             if (!msg?.id || !msg?.contentType || newMsg?.msgType !== 'PRIVATE_MSG') {
                 console.error('无效消息，跳过追加：', newMsg)
@@ -182,7 +172,6 @@ export default createStore({
             // 2. 去重：避免重复接收同一消息
             const isDuplicate = state.messages.some(existMsg => String(existMsg.id) === String(msg.id))
             if (isDuplicate) {
-                console.log('跳过重复消息：', newMsg)
                 return
             }
 
@@ -197,8 +186,10 @@ export default createStore({
                     session.lastMsgTime = msg.sendTime
                     session.isLastMsgOwner = 0
                     session.lastMsgId = msg.id
-                } else {
-                    console.log('未找到消息所属的会话：', msg)
+
+                    // 通知数+1
+                    const notificationStore = useNotificationStore()
+                    notificationStore.incrementUnreadCount()
                 }
             }
 
@@ -264,11 +255,9 @@ export default createStore({
                 console.error('无效消息，跳过更新：', newMsg)
                 return
             }
-            console.log('handleMsgReadMessage:', newMsg)
             const sessionId = data?.sessionId
             const msgIds = data?.msgIds
             const readTime = data?.readTime
-            console.log('handleMsgReadMessage messages:', state.messages)
             state.messages = state.messages.map(m => {
                 // 判断消息id是否包含temp字符
                 if (String(m.sessionId) === String(sessionId) || m.id.includes('temp')) {
@@ -285,7 +274,6 @@ export default createStore({
                 console.error('无效消息，跳过更新：', newMsg)
                 return
             }
-            console.log('handleUserOnlineMessage:', newMsg)
             state.sessions = state.sessions.map(s => {
                 if (s.id === newMsg?.data?.sessionId) {
                     console.log('上线成功', s.id)
@@ -299,9 +287,7 @@ export default createStore({
                 console.error('无效消息，跳过更新：', newMsg)
                 return
             }
-            console.log('handleUserOfflineMessage:', newMsg)
             state.sessions = state.sessions.map(s => {
-                console.log('下线中', s)
                 if (s.id === newMsg?.data?.sessionId) {
                     console.log('下线成功', s.id)
                     s.online = false
@@ -332,11 +318,9 @@ export default createStore({
         },
         // 清空当前会话消息（如切换会话时）
         clearCurrentSessionMessages(state) {
-            console.log("currentSessionId", state.currentSessionId)
             state.messages = state.messages.filter(
                 msg => String(msg.sessionId) !== String(state.currentSessionId) && String(msg.showSessionId) !== String(state.currentSessionId)
             )
-            console.log('clearCurrentSessionMessages:', state.messages)
         },
         clearChatting(state) {
             state.chatting = false
@@ -522,7 +506,6 @@ export default createStore({
             if (state.wsStatus === 'open' && state.webSocket) {
                 // 连接正常：直接发送
                 try {
-                    console.log('发送WebSocket消息,msgType:', message, message.msgType)
                     state.webSocket.send(stringifiedMsg)
                 } catch (error) {
                     console.error('WebSocket消息发送失败:', error)
@@ -700,4 +683,33 @@ function formatMsgTime(timeStr) {
         return `${date.getMonth() + 1}-${date.getDate()} ${date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
     }
     return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()} ${date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
+}
+// 新增：深度对比两个对象是否相同（用于检测数据是否真的变化）
+function isDeepEqual(a, b) {
+    // 基本类型对比
+    if (a === b) return true;
+
+    // 类型或null判断
+    if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') {
+        return false;
+    }
+
+    // 数组对比
+    if (Array.isArray(a) && Array.isArray(b)) {
+        if (a.length !== b.length) return false;
+        for (let i = 0; i < a.length; i++) {
+            if (!isDeepEqual(a[i], b[i])) return false;
+        }
+        return true;
+    }
+
+    // 对象对比
+    const keysA = Object.keys(a);
+    const keysB = Object.keys(b);
+    if (keysA.length !== keysB.length) return false;
+
+    for (const key of keysA) {
+        if (!keysB.includes(key) || !isDeepEqual(a[key], b[key])) return false;
+    }
+    return true;
 }
