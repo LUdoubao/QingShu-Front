@@ -4,7 +4,7 @@
         <div class="h-14 flex items-center justify-between px-4">
             <!-- 返回按钮 -->
             <button @click="goBack" class="text-gray-900 p-2">
-                <i class="iconfont icon-fanhui text-[20px]"></i>
+                <i class="iconfont icon-fanhui1 text-[20px]"></i>
             </button>
             <!-- 标题 -->
             <h1 class="text-lg text-gray-900">消息</h1>
@@ -534,7 +534,7 @@ const goToContactList = () => {
 }
 
 /* 图标样式 */
-.icon-fanhui, .icon-qingchu {
+.icon-fanhui1, .icon-qingchu {
     font-size: 18px;
 }
 

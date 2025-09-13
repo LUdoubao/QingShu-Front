@@ -5,7 +5,7 @@
         <div class="h-12 flex items-center justify-between px-4">
             <!-- 返回按钮：保持30px图标，调整内边距避免顶边溢出 -->
             <button @click="goBack" class="p-2 text-gray-800 flex items-center">
-                <i class="iconfont icon-fanhui " style="font-size: 1.5rem !important;"></i>
+                <i class="iconfont icon-fanhui1 " style="font-size: 1.5rem !important;"></i>
             </button>
             <!-- 标题：垂直居中对齐 -->
             <h1 class="text-lg font-semibold text-gray-900">系统通知</h1>
@@ -389,7 +389,7 @@ const getIconClass = (type) => {
 }
 
 /* 图标样式：统一30px返回图标与其他图标的视觉平衡 */
-.icon-fanhui {
+.icon-fanhui1 {
     font-size: 30px;
 }
 

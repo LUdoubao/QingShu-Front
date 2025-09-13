@@ -6,7 +6,7 @@
                 class="w-8 h-8 flex items-center justify-center text-gray-900 hover:text-gray-600 transition-colors"
                 @click="handleBack"
             >
-                <i class="iconfont icon-fanhui text-[24px]"></i>
+                <i class="iconfont icon-fanhui1 text-[24px]"></i>
             </button>
             <h1 class="text-lg font-bold text-gray-900">修改密码</h1>
             <div class="w-8 h-8"></div> <!-- 右侧占位保持对称 -->

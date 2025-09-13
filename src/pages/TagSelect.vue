@@ -7,7 +7,7 @@
                     class="text-gray-500 hover:text-gray-900 transition-colors flex items-center gap-1"
                     @click="goBack"
                 >
-                    <i class="iconfont icon-fanhui text-[18px]"></i>
+                    <i class="iconfont icon-fanhui1 text-[18px]"></i>
                     <span>返回</span>
                 </button>
                 <h1 class="text-lg font-medium text-gray-900">标签</h1>

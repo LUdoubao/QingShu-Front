@@ -4,7 +4,7 @@
         <div class="h-14 flex items-center justify-between px-4">
             <!-- 返回按钮 -->
             <button @click="goBack" class="text-gray-900 p-2">
-                <i class="iconfont icon-fanhui text-[20px]"></i>
+                <i class="iconfont icon-fanhui1 text-[20px]"></i>
             </button>
 
             <!-- 用户信息（头像+昵称+在线状态） -->
@@ -973,7 +973,7 @@ const handleClearChat = () => {
 }
 
 /* 图标样式 */
-.icon-fanhui, .icon-gengduo {
+.icon-fanhui1, .icon-gengduo {
     font-size: 18px;
 }
 
@@ -1077,7 +1077,7 @@ img[alt="预览图片"] {
         font-size: 11px;
     }
 
-    .icon-fanhui, .icon-gengduo {
+    .icon-fanhui1, .icon-gengduo {
         font-size: 16px;
     }
 

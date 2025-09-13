@@ -12,7 +12,7 @@
                 @click="goBack"
                 title="返回"
             >
-                <i class="iconfont icon-fanhui text-[30px]"></i>
+                <i class="iconfont icon-fanhui1 text-lg"></i>
             </button>
             <!-- 背景图（默认图+用户自定义） -->
             <img

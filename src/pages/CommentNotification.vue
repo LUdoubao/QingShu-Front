@@ -4,7 +4,7 @@
         <div class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-100">
             <div class="h-12 flex items-center justify-between px-4">
                 <button @click="goBack" class="p-2 text-gray-800 flex items-center">
-                    <i class="iconfont icon-fanhui" style="font-size: 1.5rem !important;"></i>
+                    <i class="iconfont icon-fanhui1" style="font-size: 1.5rem !important;"></i>
                 </button>
                 <h1 class="text-lg font-semibold text-gray-900">回复我的</h1>
                 <button class="p-2 text-sm font-medium text-gray-800 flex items-center">

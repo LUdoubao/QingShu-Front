@@ -10,7 +10,7 @@
                     @click="goBack"
                     title="返回"
                 >
-                    <i class="iconfont icon-fanhui text-[30px]"></i>
+                    <i class="iconfont icon-fanhui1 text-lg"></i>
                     <span class="sm:inline hidden text-sm font-medium">返回</span>
                 </button>
 

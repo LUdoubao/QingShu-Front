@@ -7,7 +7,7 @@
                 class="w-10 h-10 rounded-full bg-black/20 flex items-center justify-center text-white backdrop-blur-sm hover:bg-black/30 transition-colors"
                 @click="handleGoBack"
             >
-                <i class="iconfont icon-fanhui text-lg"></i>
+                <i class="iconfont icon-fanhui1 text-lg"></i>
             </button>
 
             <!-- 标题 -->

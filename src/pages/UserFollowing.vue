@@ -8,7 +8,7 @@
                     class="w-8 h-8 flex items-center justify-center"
                     @click="goBack"
                 >
-                    <i class="iconfont icon-fanhui text-lg text-gray-900"></i>
+                    <i class="iconfont icon-fanhui1 text-lg text-gray-900"></i>
                 </button>
                 <!-- 页面标题 -->
                 <h1 class="text-lg font-semibold text-gray-900">关注列表</h1>

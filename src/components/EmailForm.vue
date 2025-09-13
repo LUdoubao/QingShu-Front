@@ -5,7 +5,7 @@
         <div class="sticky top-0 z-10 bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
             <!-- 返回按钮 -->
             <button class="w-8 h-8 flex items-center justify-center" @click="handleBack">
-                <i class="iconfont icon-fanhui text-[24px] text-gray-900"></i>
+                <i class="iconfont icon-fanhui1 text-[24px] text-gray-900"></i>
             </button>
             <!-- 标题 -->
             <h1 class="text-lg font-bold text-gray-900">修改邮箱</h1>

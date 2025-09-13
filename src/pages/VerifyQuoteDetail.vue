@@ -4,7 +4,7 @@
         <div class="h-16 flex items-center justify-between px-4">
             <!-- 返回按钮 -->
             <button @click="goBack" class="p-2 text-gray-800 flex items-center">
-                <i class="iconfont icon-fanhui" style="font-size: 1.5rem !important;"></i>
+                <i class="iconfont icon-fanhui1" style="font-size: 1.5rem !important;"></i>
             </button>
             <!-- 页面标题（匹配数据title） -->
             <h1 class="text-lg font-semibold text-gray-900">{{ quoteData.title }}</h1>

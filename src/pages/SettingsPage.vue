@@ -3,7 +3,7 @@
         <!-- 顶部导航 -->
         <div class="sticky top-0 z-10 bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
             <button class="w-8 h-8 flex items-center justify-center" @click="router.back()">
-                <i class="iconfont icon-fanhui text-[30px] text-gray-900"></i>
+                <i class="iconfont icon-fanhui1 text-lg text-gray-900"></i>
             </button>
             <h1 class="text-lg font-bold text-gray-900">设置</h1>
             <div class="w-8 h-8"></div> <!-- 占位 -->

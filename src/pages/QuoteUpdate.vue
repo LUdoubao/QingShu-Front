@@ -13,7 +13,7 @@
           class="flex items-center gap-2 px-4 py-2 bg-white border border-amber-200 rounded-md text-amber-700 hover:bg-amber-50 transition-colors text-sm"
           @click="goBack"
         >
-          <i class="iconfont icon-fanhui"></i>
+          <i class="iconfont icon-fanhui1"></i>
           返回列表
         </button>
       </div>

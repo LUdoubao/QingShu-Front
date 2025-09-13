@@ -4,7 +4,7 @@
         <div class="h-16 flex items-center justify-between px-4">
             <!-- 返回按钮 -->
             <button @click="goBack" class="p-2 text-gray-800 flex items-center">
-                <i class="iconfont icon-fanhui " style="font-size: 1.5rem !important;"></i>
+                <i class="iconfont icon-fanhui1 " style="font-size: 1.5rem !important;"></i>
             </button>
             <!-- 页面标题（直接使用数据中的title字段） -->
             <h1 class="text-lg font-semibold text-gray-900">{{ auditData.title }}</h1>
@@ -105,7 +105,7 @@
             <!-- 卡片底部：仅返回按钮（审核结果页无需操作，简化布局） -->
             <div class="px-5 py-4 border-t border-gray-100 bg-gray-50">
                 <button @click="goBack" class="w-full py-3 bg-gray-800 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors flex items-center justify-center gap-2">
-                    <i class="iconfont icon-fanhui text-sm"></i>
+                    <i class="iconfont icon-fanhui1 text-sm"></i>
                     <span>返回通知列表</span>
                 </button>
             </div>

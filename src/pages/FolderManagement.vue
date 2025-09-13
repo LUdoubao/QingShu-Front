@@ -7,7 +7,7 @@
                 class="flex items-center gap-1 text-gray-900 hover:text-red-500 transition-colors"
                 @click="handleBackOrCancel"
             >
-                <i class="iconfont icon-fanhui text-lg"></i>
+                <i class="iconfont icon-fanhui1 text-lg"></i>
                 <span>{{ isBatchManage ? '取消' : '返回' }}</span>
             </button>
 

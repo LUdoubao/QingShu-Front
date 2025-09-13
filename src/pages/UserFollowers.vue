@@ -9,7 +9,7 @@
                     @click="goBack"
                     title="返回上一页"
                 >
-                    <i class="iconfont icon-fanhui text-lg text-gray-900"></i>
+                    <i class="iconfont icon-fanhui1 text-lg text-gray-900"></i>
                 </button>
                 <!-- 页面标题（明确标识粉丝列表） -->
                 <h1 class="text-lg font-semibold text-gray-900">粉丝列表</h1>
