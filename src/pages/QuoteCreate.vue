@@ -24,7 +24,7 @@
 
         <!-- 表单主体 -->
         <form id="quoteForm" @submit.prevent="submitForm" class="max-w-3xl mx-auto bg-white p-4">
-            <!-- 用边框包裹内容输入区和添加标签按钮 -->
+            <!-- 内容输入区 -->
             <div class="mb-4 border border-gray-200 rounded-lg p-4">
                 <!-- 内容输入区 - 仿QQ简洁输入框 -->
                 <textarea
@@ -59,99 +59,132 @@
                     </span>
                 </div>
             </div>
-            <!-- 作者和来源 -->
-            <div class="space-y-4 mb-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">作者</label>
-                    <input
-                        v-model="form.author"
-                        type="text"
-                        placeholder="例如：鲁迅"
-                        class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm"
-                        @input="saveFormData"
-                    >
-                </div>
 
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">来源</label>
-                    <input
-                        v-model="form.source"
-                        type="text"
-                        placeholder="例如：《朝花夕拾》"
-                        class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm"
-                        @input="saveFormData"
-                    >
-                </div>
-            </div>
-
-            <!-- 分类选择 - 自定义下拉框 -->
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700 mb-2">分类 <span class="text-red-500">*</span></label>
-
-                <!-- 自定义下拉框触发器 -->
-                <div
-                    class="relative"
-                    @click="isCategoryOpen = !isCategoryOpen"
-                >
-                    <div class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm bg-white cursor-pointer hover:border-gray-300 transition-all flex justify-between items-center">
-                        <span v-if="form.categoryId">
-                            {{ categories.find(c => c.id === form.categoryId)?.name || '选择分类' }}
-                        </span>
-                        <span v-else class="text-gray-400">选择分类</span>
-                        <i class="iconfont" :class="isCategoryOpen ? 'icon-xiala-copy' : 'icon-xiala'" style="font-size: 16px; color: #9CA3AF;"></i>
+            <!-- 整合的功能区域 -->
+            <div class="mb-4 border border-gray-200 rounded-lg p-4">
+                <!-- 作者 -->
+                <div class="flex items-center py-3">
+                    <div class="flex items-center w-1/3">
+                        <i class="iconfont icon-zuozhe text-gray-900 mr-2 text-[16px]"></i>
+                        <label class="text-sm font-medium text-gray-700">作者</label>
                     </div>
-
-                    <!-- 下拉选项列表 -->
-                    <div
-                        v-if="isCategoryOpen"
-                        class="absolute top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-lg border border-gray-100 z-10 max-h-60 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200"
-                    >
-                        <div
-                            v-for="category in categories"
-                            :key="category.id"
-                            class="px-3 py-2.5 text-sm hover:bg-gray-50 cursor-pointer transition-colors flex items-center"
-                            @click.stop="selectCategory(category.id)"
+                    <div class="w-2/3">
+                        <input
+                            v-model="form.author"
+                            type="text"
+                            placeholder="例如：鲁迅"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm"
+                            @input="saveFormData"
                         >
-                            <i
-                                class="iconfont icon-duigou text-blue-500 mr-2"
-                                v-if="form.categoryId === category.id"
-                                style="font-size: 14px;"
-                            ></i>
-                            <span v-else class="w-4"></span> <!-- 占位元素，保持对齐 -->
-                            {{ category.name }}
+                    </div>
+                </div>
+
+                <!-- 分隔线 -->
+                <div class="border-t border-gray-100"></div>
+
+                <!-- 来源 -->
+                <div class="flex items-center py-3">
+                    <div class="flex items-center w-1/3">
+                        <i class="iconfont icon-book text-gray-900 mr-2 text-[16px]"></i>
+                        <label class="text-sm font-medium text-gray-700">来源</label>
+                    </div>
+                    <div class="w-2/3">
+                        <input
+                            v-model="form.source"
+                            type="text"
+                            placeholder="例如：朝花夕拾"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm"
+                            @input="saveFormData"
+                        >
+                    </div>
+                </div>
+
+                <!-- 分隔线 -->
+                <div class="border-t border-gray-100"></div>
+
+                <!-- 分类选择 -->
+                <div class="flex items-center py-3">
+                    <div class="flex items-center w-1/3">
+                        <i class="iconfont icon-fenlei text-gray-900 mr-2 text-[16px]"></i>
+                        <label class="text-sm font-medium text-gray-700">
+                            分类 <span class="text-red-500">*</span>
+                        </label>
+                    </div>
+                    <div class="w-2/3">
+                        <!-- 自定义下拉框触发器 -->
+                        <div
+                            class="relative"
+                            @click="isCategoryOpen = !isCategoryOpen"
+                        >
+                            <div class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm bg-white cursor-pointer hover:border-gray-300 transition-all flex justify-between items-center">
+                                <span v-if="form.categoryId">
+                                    {{ categories.find(c => c.id === form.categoryId)?.name || '选择分类' }}
+                                </span>
+                                <span v-else class="text-gray-400">选择分类</span>
+                                <i class="iconfont" :class="isCategoryOpen ? 'icon-xiala-copy' : 'icon-xiala'" style="font-size: 16px; color: #9CA3AF;"></i>
+                            </div>
+
+                            <!-- 下拉选项列表 -->
+                            <div
+                                v-if="isCategoryOpen"
+                                class="absolute top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-lg border border-gray-100 z-10 max-h-60 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200"
+                            >
+                                <div
+                                    v-for="category in categories"
+                                    :key="category.id"
+                                    class="px-3 py-2.5 text-sm hover:bg-gray-50 cursor-pointer transition-colors flex items-center"
+                                    @click.stop="selectCategory(category.id)"
+                                >
+                                    <i
+                                        class="iconfont icon-duigou text-blue-500 mr-2"
+                                        v-if="form.categoryId === category.id"
+                                        style="font-size: 14px;"
+                                    ></i>
+                                    <span v-else class="w-4"></span> <!-- 占位元素，保持对齐 -->
+                                    {{ category.name }}
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- 是否原创选择 -->
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700 mb-2">是否为原创 <span class="text-red-500">*</span></label>
-                <div class="flex gap-4">
-                    <label class="inline-flex items-center cursor-pointer flex-1">
-                        <input
-                            type="radio"
-                            value="1"
-                            v-model="form.original"
-                            required
-                            class="w-4 h-4 text-blue-600 focus:ring-blue-500 border-gray-300"
-                            @change="saveFormData"
-                        >
-                        <span class="ml-2 text-gray-700">原创</span>
-                        <span class="ml-2 text-xs text-gray-500">可设置分享权限</span>
-                    </label>
-                    <label class="inline-flex items-center cursor-pointer flex-1">
-                        <input
-                            type="radio"
-                            value="0"
-                            v-model="form.original"
-                            required
-                            class="w-4 h-4 text-blue-600 focus:ring-blue-500 border-gray-300"
-                            @change="saveFormData"
-                        >
-                        <span class="ml-2 text-gray-700">非原创</span>
-                        <span class="ml-2 text-xs text-gray-500">默认公开分享</span>
-                    </label>
+                <!-- 分隔线 -->
+                <div class="border-t border-gray-100"></div>
+
+                <!-- 是否原创选择 -->
+                <div class="flex items-center py-3">
+                    <div class="flex items-center w-1/3">
+                        <i class="iconfont icon-yuanchuang text-gray-900 mr-2 text-[16px]"></i>
+                        <label class="text-sm font-medium text-gray-700">
+                            是否为原创 <span class="text-red-500">*</span>
+                        </label>
+                    </div>
+                    <div class="w-2/3 flex gap-4">
+                        <label class="inline-flex items-center cursor-pointer flex-1">
+                            <input
+                                type="radio"
+                                value="1"
+                                v-model="form.original"
+                                required
+                                class="w-4 h-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                                @change="saveFormData"
+                            >
+                            <span class="ml-2 text-gray-700">原创</span>
+                            <span class="ml-2 text-xs text-gray-500">可设置分享权限</span>
+                        </label>
+                        <label class="inline-flex items-center cursor-pointer flex-1">
+                            <input
+                                type="radio"
+                                value="0"
+                                v-model="form.original"
+                                required
+                                class="w-4 h-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                                @change="saveFormData"
+                            >
+                            <span class="ml-2 text-gray-700">非原创</span>
+                            <span class="ml-2 text-xs text-gray-500">默认公开分享</span>
+                        </label>
+                    </div>
                 </div>
             </div>
         </form>
