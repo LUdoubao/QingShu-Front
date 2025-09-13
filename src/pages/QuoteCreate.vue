@@ -43,7 +43,10 @@
                     v-if="selectedTags.length === 0"
                 >
                     <i class="iconfont icon-biaoqian_o text-[14px] text-gray-500"></i>
-                    <span class="text-[13px] text-gray-700">添加标签</span>
+                    <span class="text-[13px] text-gray-700">
+                        添加标签
+                        <span class="text-red-500">*</span>
+                    </span>
                 </button>
 
                 <!-- 显示已选择的标签 - 优化样式 -->
@@ -64,11 +67,11 @@
             <div class="mb-4 border border-gray-200 rounded-lg p-4">
                 <!-- 作者 -->
                 <div class="flex items-center py-3">
-                    <div class="flex items-center w-1/3">
+                    <div class="flex items-center w-2/12">
                         <i class="iconfont icon-zuozhe text-gray-900 mr-2 text-[16px]"></i>
                         <label class="text-sm font-medium text-gray-700">作者</label>
                     </div>
-                    <div class="w-2/3">
+                    <div class="w-9/12">
                         <input
                             v-model="form.author"
                             type="text"
@@ -84,11 +87,11 @@
 
                 <!-- 来源 -->
                 <div class="flex items-center py-3">
-                    <div class="flex items-center w-1/3">
+                    <div class="flex items-center w-1/6">
                         <i class="iconfont icon-book text-gray-900 mr-2 text-[16px]"></i>
                         <label class="text-sm font-medium text-gray-700">来源</label>
                     </div>
-                    <div class="w-2/3">
+                    <div class="w-5/6">
                         <input
                             v-model="form.source"
                             type="text"
@@ -104,13 +107,13 @@
 
                 <!-- 分类选择 -->
                 <div class="flex items-center py-3">
-                    <div class="flex items-center w-1/3">
+                    <div class="flex items-center w-2/12">
                         <i class="iconfont icon-fenlei text-gray-900 mr-2 text-[16px]"></i>
                         <label class="text-sm font-medium text-gray-700">
-                            分类 <span class="text-red-500">*</span>
+                            分类
                         </label>
                     </div>
-                    <div class="w-2/3">
+                    <div class="w-9/12">
                         <!-- 自定义下拉框触发器 -->
                         <div
                             class="relative"
@@ -151,39 +154,58 @@
                 <!-- 分隔线 -->
                 <div class="border-t border-gray-100"></div>
 
-                <!-- 是否原创选择 -->
+                <!-- 是否原创选择 - 调整高度为h-12的自定义按钮 -->
                 <div class="flex items-center py-3">
-                    <div class="flex items-center w-1/3">
+                    <div class="flex items-center w-2/12">
                         <i class="iconfont icon-yuanchuang text-gray-900 mr-2 text-[16px]"></i>
                         <label class="text-sm font-medium text-gray-700">
-                            是否为原创 <span class="text-red-500">*</span>
+                            原创
                         </label>
                     </div>
-                    <div class="w-2/3 flex gap-4">
-                        <label class="inline-flex items-center cursor-pointer flex-1">
-                            <input
-                                type="radio"
-                                value="1"
-                                v-model="form.original"
-                                required
-                                class="w-4 h-4 text-blue-600 focus:ring-blue-500 border-gray-300"
-                                @change="saveFormData"
+                    <div class="w-9/12">
+                        <div class="flex rounded-lg overflow-hidden border border-gray-200 h-12">
+                            <!-- 原创选项 -->
+                            <div
+                                @click="form.original = '1'; saveFormData()"
+                                class="flex-1 transition-all duration-200 cursor-pointer flex flex-col justify-center px-2"
+                                :class="form.original === '1'
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-white text-gray-700 hover:bg-gray-50'"
                             >
-                            <span class="ml-2 text-gray-700">原创</span>
-                            <span class="ml-2 text-xs text-gray-500">可设置分享权限</span>
-                        </label>
-                        <label class="inline-flex items-center cursor-pointer flex-1">
-                            <input
-                                type="radio"
-                                value="0"
-                                v-model="form.original"
-                                required
-                                class="w-4 h-4 text-blue-600 focus:ring-blue-500 border-gray-300"
-                                @change="saveFormData"
+                                <div class="text-center">
+                                    <span class="font-medium text-sm">原创</span>
+                                </div>
+                                <div class="text-center mt-0.5">
+                        <span class="text-[11px]" :class="form.original === '1' ? 'text-blue-100' : 'text-gray-500'">
+                            可设置分享权限
+                        </span>
+                                </div>
+                            </div>
+
+                            <!-- 分隔线 -->
+                            <div class="w-px bg-gray-200" :class="form.original === '1' ? 'bg-blue-400' : ''"></div>
+
+                            <!-- 非原创选项 -->
+                            <div
+                                @click="form.original = '0'; saveFormData()"
+                                class="flex-1 transition-all duration-200 cursor-pointer flex flex-col justify-center px-2"
+                                :class="form.original === '0'
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-white text-gray-700 hover:bg-gray-50'"
                             >
-                            <span class="ml-2 text-gray-700">非原创</span>
-                            <span class="ml-2 text-xs text-gray-500">默认公开分享</span>
-                        </label>
+                                <div class="text-center">
+                                    <span class="font-medium text-sm">非原创</span>
+                                </div>
+                                <div class="text-center mt-0.5">
+                        <span class="text-[11px]" :class="form.original === '0' ? 'text-blue-100' : 'text-gray-500'">
+                            默认公开分享
+                        </span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 隐藏的原生单选按钮用于表单验证 -->
+                        <input type="radio" name="original" value="1" v-model="form.original" class="hidden" required>
+                        <input type="radio" name="original" value="0" v-model="form.original" class="hidden" required>
                     </div>
                 </div>
             </div>
@@ -296,11 +318,13 @@ onMounted(async () => {
 
     // 先尝试从本地存储加载数据
     const loadedFromStorage = loadFormData()
+    console.log('loadedFromStorage:', loadedFromStorage)
 
+    console.log('form.value.tagIds:', form.value.tagIds)
     // 如果没有从本地存储加载到数据，再检查路由参数
     if (!loadedFromStorage && route.query.tags) {
         handleTagsFromRoute(route.query.tags)
-    } else if (loadedFromStorage && form.value.tagIds.length > 0) {
+    } else if (loadedFromStorage && !route.query.tags  && form.value.tagIds.length > 0) {
         // 如果从本地存储加载了数据且有标签ID，获取标签详情
         try {
             const params = { ids: form.value.tagIds };
@@ -309,6 +333,8 @@ onMounted(async () => {
         } catch (error) {
             console.error('加载已选标签详情失败:', error)
         }
+    } else if (route.query.tags) {
+        handleTagsFromRoute(route.query.tags)
     }
 })
 
