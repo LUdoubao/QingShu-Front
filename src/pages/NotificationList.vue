@@ -499,7 +499,8 @@ const goToNotificationType = (type) => {
 }
 
 const goToContactList = () => {
-    router.push('/contacts')
+    showToast("请先关注TA哦")
+    // router.push('/contacts')
 }
 </script>
 
