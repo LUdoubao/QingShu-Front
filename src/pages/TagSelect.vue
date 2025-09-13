@@ -99,6 +99,41 @@
                     <p class="text-gray-500">
                         {{ searchQuery ? '没有找到相关标签' : '暂无标签数据' }}
                     </p>
+                     <button 
+                        class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
+                        @click="clickCreateTagModal"
+                    >
+                        <i class="iconfont icon-add"></i>
+                        <span>新增标签</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 新增标签弹窗 -->
+        <div v-if="showCreateTagModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl w-full max-w-md p-6 shadow-xl animate-fadeIn">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">新增标签</h3>
+                <input
+                    v-model="newTagName"
+                    type="text"
+                    placeholder="请输入标签名称"
+                    class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm mb-4"
+                    @keyup.enter="saveNewTag"
+                >
+                <div class="flex justify-end gap-3">
+                    <button
+                        class="px-4 py-2 border border-gray-200 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+                        @click="showCreateTagModal = false"
+                    >
+                        取消
+                    </button>
+                    <button
+                        class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                        @click="saveNewTag"
+                        :disabled="!newTagName.trim()"
+                    >
+                        保存
+                    </button>
                 </div>
             </div>
         </div>
@@ -111,6 +146,7 @@ import { ref, onMounted, watch, nextTick, shallowRef, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import axios from '@/api'
 import { showToast } from '@/utils/toast'
+import { pa } from 'element-plus/es/locales.mjs'
 
 const router = useRouter()
 const route = useRoute()
@@ -123,7 +159,9 @@ const selectedTags = ref([])
 const originalTags = ref([])
 const isLoading = ref(true) // 新增：加载状态
 
-
+// 新增标签相关
+const showCreateTagModal = ref(false)
+const newTagName = ref('')
 // 防抖函数 - 优化版本，确保上下文正确并支持清理
 const debounce = (func, delay = 300) => {
     let timer = null
@@ -217,7 +255,53 @@ const fetchTags = async (searchText = '') => {
 
 // 创建防抖版本的fetchTags用于搜索
 const debouncedFetchTags = debounce(fetchTags, 300)
+const clickCreateTagModal = async () => { 
+    showCreateTagModal.value = true
+    newTagName.value = searchQuery.value ? searchQuery.value : ''
+}
 
+
+// 保存新标签
+const saveNewTag = async () => {
+    const tagName = newTagName.value.trim()
+    if (!tagName) {
+        showToast('请输入标签名称')
+        return
+    }
+
+    try {
+        isLoading.value = true
+        // 调用保存标签接口
+        const response = await axios.post('/tag/create', {
+            name: tagName
+        })
+
+        if (response.data.code === 200) {
+            showToast('标签创建成功')
+            const newTag = response.data.data
+            
+            // 关闭弹窗
+            showCreateTagModal.value = false
+            newTagName.value = ''
+            
+            // 更新标签列表并选中新标签
+            tags.value = [newTag, ...tags.value]
+            filteredTags.value = [newTag, ...filteredTags.value]
+            
+            // 选中新标签
+            if (selectedTags.value.length < 3) {
+                selectedTags.value = [...selectedTags.value, newTag]
+            }
+        } else {
+            showToast(response.data.message || '创建标签失败')
+        }
+    } catch (error) {
+        console.error('创建标签失败:', error)
+        showToast(error.response?.data?.message || '创建标签失败，请重试')
+    } finally {
+        isLoading.value = false
+    }
+}
 // 处理从路由参数返回的标签
 const handleTagsFromRoute = async (tagIdsStr) => {
     console.log('处理从路由参数返回的标签', tagIdsStr)
