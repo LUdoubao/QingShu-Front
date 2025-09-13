@@ -226,6 +226,9 @@ const fetchHotContents = async (reset = false) => {
             } else {
                 hotContents.value = [...hotContents.value, ...enhancedData]
             }
+            hotContents.value = hotContents.value.reverse()
+            console.log(hotContents.value);
+            
         } else {
             throw new Error(response.data.message || '获取数据失败')
         }
