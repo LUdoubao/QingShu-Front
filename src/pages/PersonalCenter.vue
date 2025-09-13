@@ -650,7 +650,7 @@ const fetchWorkList = async () => {
 const fetchLikedList = async () => {
     likedLoading.value = true
     try {
-        const userId = store.state.user?.id
+        const userId = route.params.userId
         const response = await axios.get(`/like/list`, {
             params: { userId, page: 1, size: 20 }
         })
@@ -668,7 +668,8 @@ const fetchLikedList = async () => {
 const fetchFavoriteFolders = async () => {
     favoriteLoading.value = true
     try {
-        const userId = store.state.user?.id
+        const userId = route.params.userId
+
         if (!userId) return
 
         // 1. 获取收藏夹列表

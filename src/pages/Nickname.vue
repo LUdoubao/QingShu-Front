@@ -148,7 +148,7 @@ const toggleEditNickname = async () => {
                 throw new Error(response.data.message || '更新失败')
             }
         } catch (error) {
-            showToast(error.message || '更新昵称失败，请稍后再试')
+            showToast(error.response.data.message || '更新昵称失败，请稍后再试')
             console.error('更新昵称失败:', error)
         } finally {
             loading.value = false

@@ -28,7 +28,8 @@
                 <i class="iconfont icon-gengduo text-[20px]"></i>
                 <!-- 操作菜单 -->
                 <div v-if="showActionMenu" class="absolute top-full right-0 mt-1 w-36 bg-white rounded-lg shadow-lg z-10 overflow-hidden">
-                    <button class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2" @click="showActionMenu = false; viewUserProfile()">
+                    <button class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2"
+                            @click="showActionMenu = false; navigateToUserProfile(targetUserId)">
                         <i class="iconfont icon-shoujihao text-gray-500"></i>
                         <span>查看资料</span>
                     </button>
@@ -805,33 +806,58 @@ const formatMsgTime = (timeStr) => {
     return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()} ${date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
 }
 
-/**
- * 查看用户资料
- */
-const viewUserProfile = () => {
-    if (targetUserId.value) {
-        router.push({
-            path: '/user/profile',
-            query: { userId: targetUserId.value }
-        })
+// 导航到用户个人主页
+const navigateToUserProfile = async (userId) => {
+    try {
+        if (!store.state.user) {
+            showToast('请先登录查看个人主页')
+            return router.push('/login')
+        }
+        if (!userId) {
+            showToast('用户信息不存在')
+            return
+        }
+        const hasPermission = await checkUserProfilePermission(userId)
+        if (hasPermission) {
+            await router.push(`/user/profile/${userId}`)
+        } else {
+            showToast('无权限')
+        }
+    } catch (error) {
+        console.error('导航到个人主页失败:', error)
+        showToast('无法访问该用户主页')
     }
 }
 
+// 检查个人主页权限
+const checkUserProfilePermission = async (targetUserId) => {
+    try {
+        if (String(store.state.user.id) === String(targetUserId)) return true
+        const response = await axios.get('/user/privacy/profile', {
+            params: { targetUserId }
+        })
+        return response.data.code === 200 && response.data.data
+    } catch (error) {
+        console.error('检查个人主页权限失败:', error)
+        return false
+    }
+}
 /**
  * 查看完整聊天记录
  */
 const goToChatHistory = () => {
-    if (sessionId.value) {
-        router.push({
-            path: '/chat/history',
-            query: {
-                sessionId: sessionId.value,
-                targetUserId: targetUserId.value,
-                targetUserName: targetUserName.value,
-                targetUserAvatar: targetUserAvatar.value
-            }
-        })
-    }
+    showToast('功能开发中...')
+    // if (sessionId.value) {
+    //     router.push({
+    //         path: '/chat/history',
+    //         query: {
+    //             sessionId: sessionId.value,
+    //             targetUserId: targetUserId.value,
+    //             targetUserName: targetUserName.value,
+    //             targetUserAvatar: targetUserAvatar.value
+    //         }
+    //     })
+    // }
 }
 
 /**
@@ -845,7 +871,8 @@ const handleWindowBeforeUnload = () => {
  * 清空聊天确认
  */
 const handleClearChat = () => {
-    showClearConfirm.value = true
+    showToast('功能开发中...')
+    // showClearConfirm.value = true
 }
 </script>
 
