@@ -26,46 +26,46 @@
                 <div class="h-full w-full flex" >
                     <!-- 左侧主要内容区 - 占满剩余空间 -->
                     <div class="flex-1 overflow-hidden relative w-full h-full flex flex-col">
-                        <!-- 中间引文详情区域 - 核心内容区 -->
-                        <div class="flex-1 flex items-center justify-center z-10">
-                            <div class="">
+                        <!-- 中间引文详情区域 - 核心内容区 (重新设计) -->
+                        <div class="flex-1 flex items-center justify-center z-10 px-6 py-12 md:px-12 relative">
+                            <!-- 背景装饰元素 -->
+                            <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                                <div class="absolute -top-24 -left-24 w-48 h-48 bg-purple-600/10 rounded-full blur-3xl"></div>
+                                <div class="absolute -bottom-32 -right-32 w-64 h-64 bg-pink-600/10 rounded-full blur-3xl"></div>
+                            </div>
+
+                            <div class="w-full max-w-2xl mx-auto relative z-10">
                                 <!-- 加载状态 -->
-                                <div v-if="loadingQuoteDetail" class="flex justify-center items-center h-40">
-                                    <div class="w-8 h-8 border-4 border-purple-400 border-t-transparent rounded-full animate-spin"></div>
+                                <div v-if="loadingQuoteDetail" class="flex justify-center items-center h-64">
+                                    <div class="w-10 h-10 border-4 border-purple-400 border-t-transparent rounded-full animate-spin"></div>
                                 </div>
 
-                                <!-- 引文详情内容 -->
-                                <div v-else-if="currentQuote" class="space-y-6 text-white">
-                                    <!-- 内容 -->
-                                    <div class="prose prose-invert max-w-none text-lg leading-relaxed">
-                                        <p>{{ currentQuote.content }}</p>
+                                <!-- 引文详情内容 (重新设计) -->
+                                <div v-else-if="currentQuote" class="space-y-8 text-white transition-all duration-500 animate-fadeIn">
+                                    <div class="py-4 sm:py-6 lg:py-10 border-b ">
+                                        <div class="text-lg sm:text-xl md:text-2xl font-serif  italic text-center whitespace-pre-wrap leading-relaxed">
+                                            {{ currentQuote?.content }}
+                                        </div>
+                                        <div class="mt-4 sm:mt-6 text-center">
+                                            —— 出自
+                                            <span v-if="currentQuote?.author">{{ currentQuote?.author }}</span>
+                                            <span v-if="currentQuote?.source && currentQuote?.source">·</span>
+                                            <span v-if="currentQuote?.source">《{{ currentQuote?.source }}》</span>
+                                        </div>
                                     </div>
 
-                                    <!-- 作者信息 -->
-                                    <div class="flex items-center text-sm text-gray-300 italic">
-                                        <i class="iconfont icon-quote-left mr-2"></i>
-                                        <span>{{ currentQuote.author || '未知作者' }}</span>
-                                    </div>
-
-                                    <!-- 标签 -->
-                                    <div class="flex flex-wrap gap-2 pt-2">
-                                        <span
-                                            v-for="tag in currentQuote.tags"
-                                            :key="tag.id"
-                                            class="px-3 py-1 bg-purple-600/30 text-purple-200 text-xs rounded-full"
-                                        >
-                                            {{ tag.name }}
-                                        </span>
-                                    </div>
                                 </div>
 
-                                <!-- 加载失败 -->
-                                <div v-else class="text-center text-white py-10">
-                                    <i class="iconfont icon-error text-2xl text-red-400 mb-2"></i>
-                                    <p>无法加载引文详情</p>
+                                <!-- 加载失败 (重新设计) -->
+                                <div v-else class="text-center text-white py-16 max-w-md mx-auto">
+                                    <div class="w-16 h-16 bg-red-600/20 rounded-full flex items-center justify-center mb-6 mx-auto">
+                                        <i class="iconfont icon-error text-2xl text-red-400"></i>
+                                    </div>
+                                    <h3 class="text-lg font-medium mb-2">无法加载引文详情</h3>
+                                    <p class="text-gray-400 text-sm mb-4">请检查网络连接后重试</p>
                                     <button
                                         @click="fetchQuoteDetail(dynamic.targetId)"
-                                        class="mt-3 text-sm text-purple-300 hover:underline"
+                                        class="px-4 py-2 bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 rounded-full text-sm transition-all duration-300"
                                     >
                                         重试
                                     </button>
@@ -74,7 +74,7 @@
                         </div>
 
                         <!-- 底部内容区 -->
-                        <div class="absolute bottom-0 left-0 right-0 px-4 py-4 pb-16 text-white">
+                        <div class="absolute bottom-0 left-0 right-0 px-4 py-4 pb-20 text-white">
                             <!-- 用户名和操作 -->
                             <div class="flex items-center mb-2">
                                 <div
@@ -89,7 +89,19 @@
                                 </div>
                                 <span class="font-medium">{{ dynamic.actorName }}</span>
                             </div>
-
+                            <p class="text-xs text-gray-300">
+                                {{ dynamic.contentSummary }}
+                            </p>
+                            <!-- 标签 (重新设计) -->
+                            <div class="flex flex-wrap">
+                                        <span
+                                            v-for="tag in currentQuote.tags"
+                                            :key="tag.id"
+                                            class="px-1 py-1.5  text-purple-200 text-xs md:text-sm "
+                                        >
+                                            #{{ tag.name }}
+                                        </span>
+                            </div>
                             <!-- 时间信息 -->
                             <p class="text-xs text-gray-300">
                                 {{ formatDateTime(dynamic.eventTime) }}
@@ -116,7 +128,7 @@
                             <div class="w-10 h-10 flex items-center justify-center text-2xl">
                                 <i class="iconfont icon-icon"></i>
                             </div>
-                            <span class="text-xs mt-1">128</span>
+                            <span class="text-xs mt-1">{{dynamic.likeCount || 0}}</span>
                         </button>
 
                         <!-- 评论按钮 -->
@@ -519,10 +531,21 @@ html, body {
     to { transform: rotate(360deg); }
 }
 
+/* 新增淡入动画 */
+.animate-fadeIn {
+    animation: fadeIn 0.6s ease-out forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
 /* 引文卡片样式增强 */
 .prose-invert p {
     color: rgba(255, 255, 255, 0.9) !important;
-    line-height: 1.8 !important;
+    line-height: 1.9 !important;
+    font-weight: 300 !important;
 }
 
 /* 图标字体样式 */
@@ -552,13 +575,16 @@ button:hover .iconfont {
     transition: transform 0.2s ease;
 }
 
-/* 标签动画效果 */
-.px-3.py-1.bg-purple-600\/30 {
-    transition: all 0.3s ease;
+
+/* 引文内容区样式优化 */
+.max-w-2xl {
+    max-width: 42rem;
 }
 
-.px-3.py-1.bg-purple-600\/30:hover {
-    background-color: rgba(128, 0, 128, 0.5);
-    transform: translateY(-2px);
+/* 响应式字体调整 */
+@media (max-width: 640px) {
+    .text-lg {
+        font-size: 1.125rem;
+    }
 }
 </style>
