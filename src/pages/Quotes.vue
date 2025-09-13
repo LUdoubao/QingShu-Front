@@ -164,15 +164,18 @@
                                 </div>
 
                                 <!-- 分类和时间 -->
-                                <div class="flex justify-between items-center mb-2">
+                                <div class="flex flex-wrap gap-2 mb-2">
+                                    <!-- 分类展示优化：#分类名 样式 -->
                                     <div
                                         v-if="quote.category"
-                                        class="bg-amber-100/50 text-amber-800 px-2.5 py-0.75 rounded-full text-[10px] font-medium"
+                                        class="inline-flex items-center text-gray-800 text-xs font-medium px-2 py-0.5 rounded-full transition-colors cursor-pointer"
                                         @click.stop
                                     >
+                                        <span class="text-amber-500 mr-0.5">#</span>
                                         {{ quote.category }}
                                     </div>
-                                    <div class="text-gray-500 text-xs">
+
+                                    <div class="text-gray-500 text-xs ml-auto">
                                         {{ formatDateTime(quote.createdTime) }}
                                     </div>
                                 </div>
@@ -190,14 +193,15 @@
                                     <span v-if="quote.source" class="text-pink-600 italic ml-1.5">《{{ quote.source }}》</span>
                                 </div>
 
-                                <!-- 标签 -->
+                                <!-- 标签展示优化：#标签名 样式 -->
                                 <div class="flex flex-wrap gap-1.5 mb-3">
                                     <span
                                         v-for="tag in quote.tags"
                                         :key="tag.id"
-                                        class="bg-amber-100/50 text-amber-800 px-2.5 py-0.75 rounded-full text-[10px]"
+                                        class="inline-flex items-center text-gray-700 text-xs  px-2 py-0.5 rounded-full transition-colors cursor-pointer"
                                         @click.stop
                                     >
+                                        <span class="text-amber-500 mr-0.5">#</span>
                                         {{ tag.name }}
                                     </span>
                                 </div>

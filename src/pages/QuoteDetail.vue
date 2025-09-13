@@ -140,19 +140,32 @@
                 <!-- 简介区 -->
                 <div v-show="activeTab === 'intro'">
                     <div class="mb-6 sm:mb-8">
-                        <h4 class="text-xs sm:text-sm font-medium text-gray-500 mb-2 sm:mb-3">相关标签</h4>
+                        <h4 class="text-xs sm:text-sm font-medium text-gray-500 mb-2 sm:mb-3">分类</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <div
+                                v-if="quote?.categoryName"
+                                class="inline-flex items-center text-gray-800 text-xs font-medium px-2 py-0.5 rounded-full transition-colors cursor-pointer"
+                                @click.stop
+                            >
+                                <span class="text-amber-500 mr-0.5">#</span>
+                                {{ quote.categoryName }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-6 sm:mb-8">
+                        <h4 class="text-xs sm:text-sm font-medium text-gray-500 mb-2 sm:mb-3">标签</h4>
                         <div class="flex flex-wrap gap-2">
                             <span
                                 v-for="tag in quote?.tags || []"
                                 :key="tag.id"
-                                class="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-gray-50 text-gray-700 rounded-full text-xs cursor-pointer hover:bg-gray-100 transition-colors"
+                                class="inline-flex items-center text-gray-700 text-xs  px-2 py-0.5 rounded-full transition-colors cursor-pointer"
                                 @click="showRelatedByTag(tag.id)"
                             >
+                                <span class="text-amber-500 mr-0.5">#</span>
                                 {{ tag.name }}
                             </span>
                         </div>
                     </div>
-
                     <div>
                         <h4 class="flex items-center text-xs sm:text-sm font-medium text-gray-500 mb-2 sm:mb-3">
                             AI解读
@@ -488,8 +501,6 @@ const emojiList = ref([
     '😎', '🤔', '🤩', '🥰', '😘', '😉', '🙏', '💪', '加油', '666'
 ])
 
-const replyLikeStatus = ref({})
-
 // 滚动相关新增状态（核心）
 const userInfoRef = ref(null) // 引用用户信息区DOM
 const isUserInfoScrolled = ref(false) // 是否滚动超出用户信息区
@@ -731,7 +742,7 @@ const fetchQuoteDetail = async () => {
                 ...response.data.data,
                 tags: Array.isArray(response.data.data.tags) ? response.data.data.tags : []
             }
-            console.log("11",quote.value.userInfo)
+            console.log("11",quote.value)
             if (store.state.user) {
                 await Promise.all([
                     fetchFavoriteStatus(),
