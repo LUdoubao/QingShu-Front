@@ -1,20 +1,24 @@
 <template>
   <!-- 移动端底部导航 - 仅在非首页且屏幕较小时显示 -->
-  <div v-if="shouldShow" class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 z-50">
+  <div v-if="shouldShow" class="md:hidden fixed bottom-0 left-0 right-0  border-t border-gray-100 z-50"
+       :class="[blackBg ? 'bg-gray-950' : 'bg-white']">
     <div class="flex justify-around items-center h-16">
       
-      <router-link to="/quotes" class="nav-item flex flex-col items-center justify-center text-gray-500 hover:text-amber-500 transition-colors">
+      <router-link to="/quotes" class="nav-item flex flex-col items-center justify-center hover:text-amber-500 transition-colors"
+                   :class="[blackBg ? 'text-gray-100 ' : 'text-gray-500']">
         <i class="iconfont icon-faxian1 text-xl"></i>
         <span class="text-xs mt-1">发现</span>
       </router-link>
-      <router-link to="/followFeed" class="nav-item flex flex-col items-center justify-center text-gray-500 hover:text-amber-500 transition-colors">
+      <router-link to="/followFeed" class="nav-item flex flex-col items-center justify-center hover:text-amber-500 transition-colors"
+                   :class="[blackBg ? 'text-gray-100 ' : 'text-gray-500']">
         <i class="iconfont icon-faxian text-xl"></i>
         <span class="text-xs mt-1">动态</span>
       </router-link>
       <router-link to="/quotes/create" class="flex items-center justify-center w-12 h-12 bg-amber-500 rounded-full -mt-6 text-white shadow-lg">
         <i class="iconfont icon-xinzeng text-xl"></i>
       </router-link>
-      <router-link to="/notifications" class="nav-item flex flex-col items-center justify-center text-gray-500 hover:text-amber-500 transition-colors">
+      <router-link to="/notifications" class="nav-item flex flex-col items-center justify-center hover:text-amber-500 transition-colors"
+                   :class="[blackBg ? 'text-gray-100 ' : 'text-gray-500']">
           <!-- 用相对定位容器包裹图标和计数 -->
           <div class="relative">
               <i class="iconfont icon-tongzhi text-xl"></i>
@@ -25,7 +29,9 @@
           </div>
           <span class="text-xs mt-1">消息</span>
       </router-link>
-      <router-link :to="`/user/profile/${store.state.user?.id}`" class="nav-item flex flex-col items-center justify-center  text-gray-500 hover:text-amber-500 transition-colors">
+      <router-link :to="`/user/profile/${store.state.user?.id}`" class="nav-item flex flex-col items-center justify-center  hover:text-amber-500 transition-colors"
+                   :class="[blackBg ? 'text-gray-100 ' : 'text-gray-500']"
+      >
         <i class="iconfont icon-iconuser text-xl"></i>
         <span class="text-xs mt-1">我的</span>
       </router-link>
@@ -47,6 +53,7 @@ const shouldShow = computed(() => {
   // 首页路径不显示
   return route.path !== '/'
 })
+const  blackBg = computed(() => route.path === '/followFeed')
 // 获取未读消息数量
 const fetchUnreadCount = async () => {
     try {

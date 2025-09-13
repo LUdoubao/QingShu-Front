@@ -23,13 +23,54 @@
                 }"
             >
                 <!-- 动态内容区 - 确保占满屏幕 -->
-                <div class="h-full w-full flex">
+                <div class="h-full w-full flex" >
                     <!-- 左侧主要内容区 - 占满剩余空间 -->
-                    <div class="flex-1 overflow-hidden relative w-full h-full bg-gray-400">
-                        <!-- 内容背景 - 确保完全覆盖 -->
-                        <div class="absolute inset-0 w-full h-full">
-                            <!-- 半透明渐变遮罩 -->
-                            <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent"></div>
+                    <div class="flex-1 overflow-hidden relative w-full h-full flex flex-col">
+                        <!-- 中间引文详情区域 - 核心内容区 -->
+                        <div class="flex-1 flex items-center justify-center z-10">
+                            <div class="">
+                                <!-- 加载状态 -->
+                                <div v-if="loadingQuoteDetail" class="flex justify-center items-center h-40">
+                                    <div class="w-8 h-8 border-4 border-purple-400 border-t-transparent rounded-full animate-spin"></div>
+                                </div>
+
+                                <!-- 引文详情内容 -->
+                                <div v-else-if="currentQuote" class="space-y-6 text-white">
+                                    <!-- 内容 -->
+                                    <div class="prose prose-invert max-w-none text-lg leading-relaxed">
+                                        <p>{{ currentQuote.content }}</p>
+                                    </div>
+
+                                    <!-- 作者信息 -->
+                                    <div class="flex items-center text-sm text-gray-300 italic">
+                                        <i class="iconfont icon-quote-left mr-2"></i>
+                                        <span>{{ currentQuote.author || '未知作者' }}</span>
+                                    </div>
+
+                                    <!-- 标签 -->
+                                    <div class="flex flex-wrap gap-2 pt-2">
+                                        <span
+                                            v-for="tag in currentQuote.tags"
+                                            :key="tag.id"
+                                            class="px-3 py-1 bg-purple-600/30 text-purple-200 text-xs rounded-full"
+                                        >
+                                            {{ tag.name }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- 加载失败 -->
+                                <div v-else class="text-center text-white py-10">
+                                    <i class="iconfont icon-error text-2xl text-red-400 mb-2"></i>
+                                    <p>无法加载引文详情</p>
+                                    <button
+                                        @click="fetchQuoteDetail(dynamic.targetId)"
+                                        class="mt-3 text-sm text-purple-300 hover:underline"
+                                    >
+                                        重试
+                                    </button>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- 底部内容区 -->
@@ -46,12 +87,8 @@
                                         class="w-full h-full object-cover"
                                     >
                                 </div>
+                                <span class="font-medium">{{ dynamic.actorName }}</span>
                             </div>
-
-                            <!-- 内容摘要 -->
-                            <p class="text-sm mb-3 line-clamp-3" @click="viewQuoteDetail(dynamic.targetId)">
-                                <span class="font-medium">{{ dynamic.actorName }}</span> {{ dynamic.contentSummary }}
-                            </p>
 
                             <!-- 时间信息 -->
                             <p class="text-xs text-gray-300">
@@ -60,7 +97,7 @@
                         </div>
                     </div>
 
-                    <!-- 右侧互动区 - 修复透明背景 -->
+                    <!-- 右侧互动区 -->
                     <div class="absolute right-0 bottom-0 w-14 flex flex-col items-center justify-end pb-16 space-y-6 z-20">
                         <!-- 头像 -->
                         <div
@@ -153,13 +190,17 @@ import MobileBottomNav from "@/components/MobileBottomNav.vue";
 const store = useStore()
 const router = useRouter()
 
-// 动态列表数据 - 保留原有逻辑
+// 动态列表数据
 const dynamicList = ref([]);
 const loading = ref(false);
 const page = ref(1);
 const size = ref(5);
 const sortType = ref(0); // 0: 时间倒序, 1: 智能排序
-const hasMore = ref(true); // 控制是否还有更多数据
+const hasMore = ref(true);
+
+// 引文详情相关
+const currentQuote = ref(null);
+const loadingQuoteDetail = ref(false);
 
 // 抖音风格滚动相关变量
 const feedContainer = ref(null);
@@ -170,7 +211,7 @@ const isDragging = ref(false);
 const pullDownProgress = ref(0);
 const isAnimating = ref(false);
 
-// 格式化时间 - 保留原有逻辑
+// 格式化时间
 const formatDateTime = (dateString) => {
     const options = {
         month: '2-digit',
@@ -181,29 +222,49 @@ const formatDateTime = (dateString) => {
     return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
 }
 
-// 导航到用户个人主页方法 - 保留原有逻辑
+// 获取引文详情
+const fetchQuoteDetail = async (quoteId) => {
+    if (!quoteId) return;
+
+    loadingQuoteDetail.value = true;
+    try {
+        const response = await axios.get(`/quote/detail/${quoteId}`)
+        if (response.data.code === 200) {
+            currentQuote.value = {
+                ...response.data.data,
+                tags: Array.isArray(response.data.data.tags) ? response.data.data.tags : []
+            }
+        } else {
+            showToast('加载引文详情失败')
+            currentQuote.value = null;
+        }
+    } catch (error) {
+        console.error('加载引文详情失败:', error)
+        showToast('加载详情失败，请重试')
+        currentQuote.value = null;
+    } finally {
+        loadingQuoteDetail.value = false;
+    }
+}
+
+// 导航到用户个人主页方法
 const navigateToUserProfile = async (userId) => {
     try {
-        // 检查用户是否登录
         if (!store.state.user) {
             showToast('请先登录查看个人主页')
             return router.push('/login')
         }
 
-        // 检查目标用户是否存在
         if (!userId) {
             showToast('用户信息不存在')
             return
         }
 
-        // 检查权限
         const hasPermission = await checkUserProfilePermission(userId)
 
         if (hasPermission) {
-            // 有权限，导航到个人主页
             router.push(`/user/profile/${userId}`)
         } else {
-            // 无权限，提示关注
             showToast('无权限')
         }
     } catch (error) {
@@ -212,15 +273,13 @@ const navigateToUserProfile = async (userId) => {
     }
 }
 
-// 检查访问个人主页的权限 - 保留原有逻辑
+// 检查访问个人主页的权限
 const checkUserProfilePermission = async (targetUserId) => {
     try {
-        // 如果是访问自己的主页，直接通过
         if (store.state.user.id == targetUserId) {
             return true
         }
 
-        // 调用API检查权限或关注状态
         const response = await axios.get('/user/privacy/profile', {
             params: {
                 targetUserId: targetUserId
@@ -234,14 +293,13 @@ const checkUserProfilePermission = async (targetUserId) => {
     }
 }
 
-// 加载动态列表 - 保留原有逻辑
+// 加载动态列表
 const loadDynamicList = async (reset = false) => {
-    // 如果正在加载或没有更多数据，直接返回
     if (loading.value || (!reset && !hasMore.value)) return;
 
     if (reset) {
         page.value = 1;
-        hasMore.value = true; // 重置时恢复有更多数据的状态
+        hasMore.value = true;
     }
 
     loading.value = true;
@@ -259,7 +317,6 @@ const loadDynamicList = async (reset = false) => {
         const totalItems = response.data.data?.total || 0;
 
         if (reset) {
-            // 重置列表
             dynamicList.value = data.map(item => ({
                 ...item,
                 showCommentInput: false,
@@ -267,8 +324,12 @@ const loadDynamicList = async (reset = false) => {
                 showComments: false,
                 comments: []
             }));
+
+            // 加载第一个动态的引文详情
+            if (data.length > 0) {
+                await fetchQuoteDetail(data[0].targetId);
+            }
         } else {
-            // 追加数据
             if (data && data.length) {
                 data.forEach(item => {
                     dynamicList.value.push({
@@ -282,11 +343,8 @@ const loadDynamicList = async (reset = false) => {
             }
         }
 
-        // 判断是否还有更多数据
         const currentTotal = page.value * size.value;
         hasMore.value = currentTotal < totalItems;
-
-        // 页码自增
         page.value++;
     } catch (error) {
         console.error('加载动态失败:', error);
@@ -295,22 +353,22 @@ const loadDynamicList = async (reset = false) => {
     }
 };
 
-// 查看引文详情 - 保留原有逻辑
+// 查看引文详情
 const viewQuoteDetail = (quoteId) => {
     router.push(`/quotes/${quoteId}`)
 }
 
-// 刷新动态 - 保留原有逻辑
+// 刷新动态
 const refreshFeed = () => {
     loadDynamicList(true);
 };
 
-// 加载更多 - 保留原有逻辑
+// 加载更多
 const loadMore = () => {
     loadDynamicList();
 };
 
-// 滚动到顶部 - 保留原有逻辑
+// 滚动到顶部
 const scrollToTop = (force = false) => {
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
@@ -349,7 +407,6 @@ const handleTouchMove = (e) => {
     currentY.value = e.touches[0].clientY;
     const diff = currentY.value - startY.value;
 
-    // 下拉刷新进度计算
     if (currentIndex.value === 0 && diff > 0) {
         pullDownProgress.value = Math.min(diff / 3, 100);
     }
@@ -375,7 +432,9 @@ const handleTouchEnd = (e) => {
         isAnimating.value = true;
         currentIndex.value++;
 
-        // 当滚动到倒数第二个时加载更多
+        // 加载当前动态的引文详情
+        fetchQuoteDetail(dynamicList.value[currentIndex.value].targetId);
+
         if (currentIndex.value >= dynamicList.value.length - 1 && hasMore.value) {
             loadMore();
         }
@@ -389,6 +448,10 @@ const handleTouchEnd = (e) => {
     if (diff > 50 && currentIndex.value > 0) {
         isAnimating.value = true;
         currentIndex.value--;
+
+        // 加载当前动态的引文详情
+        fetchQuoteDetail(dynamicList.value[currentIndex.value].targetId);
+
         setTimeout(() => {
             isAnimating.value = false;
         }, 300);
@@ -397,24 +460,19 @@ const handleTouchEnd = (e) => {
 
 // 监听当前索引变化
 watch(currentIndex, (newVal) => {
-    // 确保在列表更新时有合适的索引位置
     if (newVal >= dynamicList.value.length && dynamicList.value.length > 0) {
         currentIndex.value = dynamicList.value.length - 1;
     }
 });
 
-// 页面加载时初始化 - 保留原有逻辑
+// 页面加载时初始化
 onMounted(() => {
-    // 页面加载时自动滚动到顶部
     window.addEventListener('load', () => {
         scrollToTop(true);
     }, { once: true });
 
-    // DOM渲染完成后再次滚动
     nextTick(() => {
         scrollToTop(true);
-
-        // 延迟一段时间再次确保
         setTimeout(() => {
             scrollToTop(true);
         }, 300);
@@ -423,23 +481,32 @@ onMounted(() => {
     loadDynamicList(true);
 });
 
-// 页面卸载时清理事件监听 - 保留原有逻辑
+// 页面卸载时清理
 onUnmounted(() => {
-    // 移除可能添加的事件监听器
+    // 移除事件监听器
 });
 </script>
 
 <style scoped>
-/* 确保没有默认边距影响全屏显示 */
+/* 基础样式 */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-/* 隐藏滚动条 */
 ::-webkit-scrollbar {
     display: none;
+}
+
+html, body {
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    background-color: #0f0f1a;
+    background-image:
+        radial-gradient(circle at 25% 25%, rgba(128, 0, 128, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 75% 75%, rgba(75, 0, 130, 0.1) 0%, transparent 50%);
 }
 
 /* 动画效果 */
@@ -448,23 +515,27 @@ onUnmounted(() => {
 }
 
 @keyframes spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 
-/* 确保页面占满全屏 */
-html, body {
-    overflow: hidden;
-    height: 100vh;
-    width: 100vw;
-    background-color: black;
+/* 引文卡片样式增强 */
+.prose-invert p {
+    color: rgba(255, 255, 255, 0.9) !important;
+    line-height: 1.8 !important;
 }
 
-/* 强制全屏覆盖样式 */
+/* 图标字体样式 */
+.iconfont {
+    font-family: "iconfont",serif !important;
+    font-size: inherit;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-stroke-width: 0;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* 动态卡片过渡效果增强 */
 .absolute.inset-0 {
     position: absolute;
     top: 0;
@@ -475,21 +546,19 @@ html, body {
     width: 100vw !important;
 }
 
-/* 图标字体样式调整 */
-.iconfont {
-    font-family: "iconfont",serif !important;
-    font-size: inherit;
-    font-style: normal;
-    -webkit-font-smoothing: antialiased;
-    -webkit-text-stroke-width: 0;
-    -moz-osx-font-smoothing: grayscale;
+/* 交互反馈 */
+button:hover .iconfont {
+    transform: scale(1.1);
+    transition: transform 0.2s ease;
 }
 
-/* 确保图片容器正确显示 */
-.bg-cover {
-    background-size: cover !important;
-    background-position: center !important;
-    height: 100% !important;
-    width: 100% !important;
+/* 标签动画效果 */
+.px-3.py-1.bg-purple-600\/30 {
+    transition: all 0.3s ease;
+}
+
+.px-3.py-1.bg-purple-600\/30:hover {
+    background-color: rgba(128, 0, 128, 0.5);
+    transform: translateY(-2px);
 }
 </style>

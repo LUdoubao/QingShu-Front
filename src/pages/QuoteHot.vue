@@ -1,7 +1,18 @@
 <template>
-    <div class="hot-ranking-page bg-white min-h-screen flex flex-col">
-        <!-- 顶部导航栏 - 固定定位 -->
-        <NavBar class="fixed top-0 left-0 right-0 z-30" />
+    <div class="hot-ranking-page min-h-screen flex flex-col">
+        <!-- 1. 顶部导航栏（与编辑主页风格统一，保留返回按钮） -->
+        <div class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-3 bg-white border-b border-gray-200">
+            <!-- 返回按钮（功能与编辑主页一致） -->
+            <button
+                class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-800 hover:bg-gray-200 transition-colors"
+                @click="handleGoBack"
+            >
+                <i class="iconfont icon-fanhui text-lg"></i>
+            </button>
+
+            <!-- 右侧占位（与返回按钮对称，保持布局平衡） -->
+            <div class="w-10 h-10"></div>
+        </div>
 
         <!-- 主内容区域 - 可滚动 -->
         <div class="flex-1 w-full max-w-4xl mx-auto bg-white shadow-sm  pt-14 pb-16"> <!-- 顶部预留导航栏高度，底部预留底部导航高度 -->
@@ -91,8 +102,9 @@
 <script setup>
 import { ref, onMounted as onMountedVue } from 'vue'
 import axios from '@/api'
-import NavBar from '@/components/NavBar.vue'
 import MobileBottomNav from '@/components/MobileBottomNav.vue'
+import {useRouter} from "vue-router";
+const router = useRouter()
 
 // 格式化数字（如1.2w）
 const formatNumber = (num) => {
@@ -108,7 +120,10 @@ const hotContents = ref([])
 const loading = ref(false)
 const error = ref(null)
 const hasMore = ref(true)
-
+// 2. 返回上一页（与编辑主页逻辑一致）
+const handleGoBack = () => {
+    router.back()
+}
 const fetchHotContents = async (loadMore = false) => {
     try {
         if (!loadMore) {

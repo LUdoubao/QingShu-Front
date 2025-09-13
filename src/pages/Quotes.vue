@@ -2,13 +2,10 @@
     <NavBar />
     <!-- 主容器：采用页面自然滚动布局 -->
     <div class="min-h-screen flex flex-col">
-        <!-- 顶部间距：避免内容被导航栏遮挡 -->
-        <div class="pt-12"></div>
-
         <!-- 内容容器：居中布局，不设置固定高度 -->
-        <div class="container bg-amber-50 mx-auto px-4 py-6 flex-1">
+        <div class="container bg-gray-700 mx-auto px-1.5 py-6 flex-1">
             <!-- 主内容区：保持网格布局 -->
-            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 pt-12">
                 <!-- 筛选侧边栏：固定在左侧（大屏幕） -->
                 <div class="lg:col-span-1" v-if="!isMobile">
                     <div class="sticky top-20 space-y-4">
@@ -122,12 +119,13 @@
                     </div>
 
                     <!-- 引文列表：自然流布局，随页面滚动 -->
-                    <div v-else class="space-y-4">
+                    <div v-else class="space-y-1">
                         <!-- 引文卡片 -->
                         <div
                             v-for="quote in quotes"
                             :key="quote.id"
-                            class="bg-white/90 backdrop-blur-sm rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 transform hover:-translate-y-0.5"
+                            class="bg-white/90 backdrop-blur-sm rounded-lg overflow-hidden shadow-sm hover:shadow-md
+                            transition-all duration-300 transform hover:-translate-y-0.5"
                         >
                             <div class="p-4">
                                 <!-- 创建者信息 -->

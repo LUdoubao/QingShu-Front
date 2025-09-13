@@ -1,5 +1,6 @@
 <template>
-    <nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" :class="isMobile ? 'bg-white shadow-sm' : 'bg-ink-dark/90 backdrop-blur-md shadow-lg'">
+    <nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+         :class="isMobile ? (quotesBg ? 'bg-gray-700' : 'bg-transparent shadow-sm')  : 'bg-ink-dark/90 backdrop-blur-md shadow-lg'">
         <div class="container mx-auto px-4 md:px-6">
             <!-- 调整移动端导航栏高度为h-11 (44px)，保持桌面端h-16 (64px) -->
             <div class="flex items-center justify-between" :class="isMobile ? 'h-12' : 'h-12'">
@@ -10,7 +11,7 @@
                     @click="toggleMobileMenu"
                     v-if="isMobile"
                 >
-                    <i class="iconfont icon-liebiao mobile-menu-icon"></i>
+                    <i class="iconfont icon-liebiao mobile-menu-icon text-gray-100"></i>
                 </button>
 
                 <!-- Logo - 移动端隐藏，保持Web端不变 -->
@@ -198,21 +199,21 @@
                             :class="['mobile-tab-text', activeTab === 'follow' ? 'border-red-500 text-red-500' : 'border-transparent']"
                             @click="switchTab('follow')"
                         >
-                            关注
+                            <span class="text-gray-100">关注</span>
                         </button>
                         <button
                             class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
                             :class="['mobile-tab-text', activeTab === 'recommend' ? 'border-red-500 text-red-500' : 'border-transparent']"
                             @click="switchTab('recommend')"
                         >
-                            推荐
+                            <span class="text-gray-100">推荐</span>
                         </button>
                         <button
                             class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
                             :class="['mobile-tab-text', activeTab === 'hot' ? 'border-red-500 text-red-500' : 'border-transparent']"
                             @click="switchTab('hot')"
                         >
-                            热门
+                            <span class="text-gray-100">热门</span>
                         </button>
                     </div>
                 </div>
@@ -222,7 +223,7 @@
                     :class="isMobile ? 'p-1.5 h-8 w-8' : 'p-2'"
                     @click="goToSearch"
                 >
-                    <i class="iconfont search-icon icon-sousuo"></i>
+                    <i class="iconfont search-icon icon-sousuo text-gray-100"></i>
                 </button>
             </div>
             <!-- 移动端侧边菜单 (保持不变) -->
@@ -289,10 +290,15 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useStore } from 'vuex'
 import axios from '@/api'
-import { useRouter } from 'vue-router'
+import {useRoute, useRouter} from 'vue-router'
 import { useNotificationStore } from '@/store/notification'
 import { useAssistantStore } from '../store/assistantStore';
+import {showToast} from "@/utils/toast.js";
+const route = useRoute()
 
+const quotesBg = computed( () => {
+    return route.path.includes('/quotes')
+})
 const assistantStore = useAssistantStore();
 const notificationStore = useNotificationStore()
 const store = useStore()
@@ -607,7 +613,8 @@ const formatTimeAgo = (dateString) => {
 
 // 移动端搜索跳转
 const goToSearch = () => {
-    router.push('/search')
+    showToast('搜索功能暂未开放')
+    // router.push('/search')
 }
 
 // 移动端切换标签

@@ -170,6 +170,7 @@
         </div>
     </div>
 
+    <MobileBottomNav/>
     <!-- 全部已读确认弹窗 -->
     <CustomConfirmDialog
         title="一键已读"
@@ -191,6 +192,7 @@ import axios from '@/api'
 import CustomConfirmDialog from '@/components/CustomConfirmDialog.vue'
 import { useNotificationStore } from '@/store/notification'
 import { showToast } from "@/utils/toast.js";
+import MobileBottomNav from "@/components/MobileBottomNav.vue";
 
 // 状态管理与路由
 const notificationStore = useNotificationStore()
