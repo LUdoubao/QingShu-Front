@@ -271,11 +271,12 @@ const fetchCategories = async () => {
 // 获取标签列表（带搜索功能）
 const fetchTags = async (searchText = '') => {
   try {
-    const response = await axios.get('/tag/list', {
-      params: {
-        tagName: searchText || undefined
-      }
-    })
+      // 构造请求参数，与后端TagQuery类对应
+      const params = {
+          tagName: searchText || undefined
+      };
+
+      const response = await axios.post('/tag/list', params);
     if (response.data.code === 200) {
       tags.value = response.data.data
       // 同步标签数据，确保已选标签信息完整

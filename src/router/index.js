@@ -32,6 +32,7 @@ import CommentNotification from '@/pages/CommentNotification.vue'
 import VerifyQuoteDetail from '@/pages/VerifyQuoteDetail.vue'
 import AuditQuoteDetail from '@/pages/AuditQuoteDetail.vue'
 import DialogDetail from '@/pages/DialogDetail.vue'
+import TagList from '@/pages/TagSelect.vue'
 import QuoteCard from '@/components/card/QuoteCard.vue'
 import ShareCard from '@/components/card/ShareCard.vue'
 import Card1 from '@/components/card/1.vue'
@@ -59,14 +60,52 @@ const routes = [
     component: QuoteCreate,
     meta: { requiresAuth: true }
   },
+ {
+    path: '/quotes',
+    children: [
+        // 创建引文路由
+        {
+            path: 'create',
+            component: QuoteCreate,
+            meta: { requiresAuth: true },
+            name: 'QuoteCreate' // 添加命名路由，便于编程式导航
+        },
+        {
+            path: '/edit/:id',
+            component: QuoteUpdate,
+            meta: { requiresAuth: true },
+            name: 'QuoteUpdate'
+        }
+    ]
+ },
+    // 新增标签相关路由
+    {
+        path: '/tags',
+        meta: { requiresAuth: true }, // 标签管理也需要认证
+        children: [
+            // 标签列表路由
+            {
+                path: '',
+                component: TagList,
+                name: 'TagList'
+            },
+            // // 创建标签路由
+            // {
+            //     path: 'create',
+            //     component: TagCreate,
+            //     name: 'TagCreate'
+            // },
+            // // 编辑标签路由
+            // {
+            //     path: ':id/edit',
+            //     component: TagEdit,
+            //     name: 'TagEdit'
+            // }
+        ]
+    },
   {
     path: '/quotes/manager', // 动态路由参数
     component: QuoteManager,
-    meta: { requiresAuth: true }
-  },
-  {
-    path: '/quotes/edit/:id',
-    component: QuoteUpdate,
     meta: { requiresAuth: true }
   },
   {
