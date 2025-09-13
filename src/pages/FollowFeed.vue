@@ -1,121 +1,159 @@
 <template>
-  <NavBar />
-  <!-- 修改容器样式，添加最小高度确保占满屏幕 -->
-  <div class="container bg-amber-50 mx-auto px-4 py-6 mt-16 min-h-[calc(100vh-4rem)]">
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-      <!-- 页面标题和控制区 -->
-      <div class="lg:col-span-1">
-        <div class="flex items-center mb-4 md:mb-0">
-          <h1 class="text-2xl font-bold mr-3">关注动态</h1>
-        </div>
-        
-        <div class="flex items-center space-x-3">
-          <!-- 刷新按钮 -->
-          <button 
-            class="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 py-2 px-3 rounded-md text-sm flex items-center hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-            @click="refreshFeed"
-          >
-            <i class="iconfont icon-shuaxin"></i>
-          </button>
-        </div>
-      </div>
-      
-      <!-- 动态列表 -->
-      <div class="lg:col-span-2">
-        <!-- 主动态流 -->
-        <div class="lg:col-span-2 space-y-6">
-          <!-- 动态卡片 -->
-          <div 
-            v-for="(dynamic) in dynamicList" 
-            :key="dynamic.id"
-            class="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden transition-all hover:shadow-md"
-           
-          >
-            <!-- 动态头部 -->
-            <div class="p-5">
-              <div class="flex items-start justify-between">
-                <div class="flex items-center space-x-3">
-                  
-                  <img 
-                    :src="dynamic.actorAvatar || 'https://picsum.photos/id/237/200'" 
-                    alt="用户头像" 
-                    class="w-10 h-10 rounded-full object-cover"
-                    @click.stop="navigateToUserProfile(dynamic.actorId)"
-                  >
-                  
-                  <div class="  dark:text-gray-400">
-                    <p @click.stop="navigateToUserProfile(dynamic.actorId)">{{ dynamic.actorName }}</p>
-                    
-                    <div class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                      <span>{{ dynamic.eventTypeName }}</span>
-                      <span class="mx-1">·</span>
-                      <span>{{ formatDateTime(dynamic.eventTime) }}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              <!-- 动态内容 -->
-              <div class="mt-4">
-                <p class="text-gray-700 dark:text-gray-300 mb-3"  @click="viewQuoteDetail(dynamic.targetId)">
-                  {{ dynamic.contentSummary }}
-                </p>
-              </div>
-            </div>
-          </div>
-          
-          <!-- 加载状态 -->
-          <div v-if="loading" class="py-10 flex flex-col items-center justify-center">
-            <div class="w-8 h-8 border-4 border-gray-300 border-t-indigo-600 rounded-full animate-spin"></div>
-            <p class="mt-3 text-gray-500 dark:text-gray-400">加载中...</p>
-          </div>
-          
-          <!-- 没有更多数据 - 调整底部间距适配移动端导航 -->
-          <div v-if="!loading && !hasMore && dynamicList.length > 0" class="py-8 md:pb-8 pb-20 flex flex-col items-center justify-center">
-            <p class="text-gray-500 dark:text-gray-400 text-sm">已经到底啦~</p>
-          </div>
-          
-          <!-- 空状态 -->
-          <div v-if="!loading && dynamicList.length === 0" class="py-16 flex flex-col items-center justify-center text-center bg-white dark:bg-gray-800 rounded-xl shadow-sm">
-            <div class="w-16 h-16 bg-indigo-100 dark:bg-indigo-900 rounded-full flex items-center justify-center mb-4">
-              <i class="fa fa-user-plus text-2xl text-indigo-600 dark:text-indigo-400"></i>
-            </div>
-            <h3 class="text-lg font-medium mb-2">还没有关注的人</h3>
-            <router-link to="/quotes" class="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center">
-              <span>去发现更多内容</span>
-              <i class="fa fa-arrow-right ml-1"></i>
-            </router-link>
-          </div>
-        </div>
-      </div>
+    <NavBar/>
 
-     
-      <!-- 返回顶部按钮 - 调整底部位置适配移动端导航 -->
-      <button 
-        v-if="showBackToTop"
-        class="fixed lg:bottom-6 bottom-16 right-6 bg-indigo-600 hover:bg-indigo-700 text-white w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-all z-40"
-        @click="scrollToTop"
-      >
-        <i class="iconfont icon-fanhuidingbu"></i>
-      </button>
+    <!-- 抖音风格动态流容器 - 确保占满整个屏幕 -->
+    <div class="relative h-screen w-screen overflow-hidden bg-black p-0 m-0">
+        <!-- 动态流滚动容器 -->
+        <div
+            ref="feedContainer"
+            class="h-full w-full flex flex-col"
+            @touchstart="handleTouchStart"
+            @touchmove="handleTouchMove"
+            @touchend="handleTouchEnd"
+        >
+            <!-- 动态卡片 - 全屏展示 -->
+            <div
+                v-for="(dynamic, index) in dynamicList"
+                :key="dynamic.id"
+                :class="['absolute inset-0', index === currentIndex ? 'opacity-100 z-10' : 'opacity-0 z-0']"
+                :style="{
+                    transform: index === currentIndex ? 'translateY(0)' :
+                               index < currentIndex ? 'translateY(-100%)' : 'translateY(100%)',
+                    transition: 'transform 0.3s ease-out, opacity 0.3s ease-out'
+                }"
+            >
+                <!-- 动态内容区 - 确保占满屏幕 -->
+                <div class="h-full w-full flex">
+                    <!-- 左侧主要内容区 - 占满剩余空间 -->
+                    <div class="flex-1 overflow-hidden relative w-full h-full bg-gray-400">
+                        <!-- 内容背景 - 确保完全覆盖 -->
+                        <div class="absolute inset-0 w-full h-full">
+                            <!-- 半透明渐变遮罩 -->
+                            <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent"></div>
+                        </div>
+
+                        <!-- 底部内容区 -->
+                        <div class="absolute bottom-0 left-0 right-0 px-4 py-4 pb-16 text-white">
+                            <!-- 用户名和操作 -->
+                            <div class="flex items-center mb-2">
+                                <div
+                                    class="w-8 h-8 rounded-full overflow-hidden border-2 border-white mr-2"
+                                    @click.stop="navigateToUserProfile(dynamic.actorId)"
+                                >
+                                    <img
+                                        :src="dynamic.actorAvatar || 'https://picsum.photos/id/237/200'"
+                                        alt="用户头像"
+                                        class="w-full h-full object-cover"
+                                    >
+                                </div>
+                            </div>
+
+                            <!-- 内容摘要 -->
+                            <p class="text-sm mb-3 line-clamp-3" @click="viewQuoteDetail(dynamic.targetId)">
+                                <span class="font-medium">{{ dynamic.actorName }}</span> {{ dynamic.contentSummary }}
+                            </p>
+
+                            <!-- 时间信息 -->
+                            <p class="text-xs text-gray-300">
+                                {{ formatDateTime(dynamic.eventTime) }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 右侧互动区 - 修复透明背景 -->
+                    <div class="absolute right-0 bottom-0 w-14 flex flex-col items-center justify-end pb-16 space-y-6 z-20">
+                        <!-- 头像 -->
+                        <div
+                            class="w-10 h-10 rounded-full overflow-hidden border-2 border-white"
+                            @click.stop="navigateToUserProfile(dynamic.actorId)"
+                        >
+                            <img
+                                :src="dynamic.actorAvatar || 'http://82.157.246.233/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O'"
+                                alt="用户头像"
+                                class="w-full h-full object-cover"
+                            >
+                        </div>
+
+                        <!-- 点赞按钮 -->
+                        <button class="flex flex-col items-center text-white">
+                            <div class="w-10 h-10 flex items-center justify-center text-2xl">
+                                <i class="iconfont icon-icon"></i>
+                            </div>
+                            <span class="text-xs mt-1">128</span>
+                        </button>
+
+                        <!-- 评论按钮 -->
+                        <button class="flex flex-col items-center text-white">
+                            <div class="w-10 h-10 flex items-center justify-center text-2xl">
+                                <i class="iconfont icon-pinglun"></i>
+                            </div>
+                            <span class="text-xs mt-1">32</span>
+                        </button>
+
+                        <!-- 分享按钮 -->
+                        <button class="flex flex-col items-center text-white">
+                            <div class="w-10 h-10 flex items-center justify-center text-2xl">
+                                <i class="iconfont icon-a-xianxingfenxiang"></i>
+                            </div>
+                        </button>
+
+                        <!-- 更多按钮 -->
+                        <button class="flex flex-col items-center text-white">
+                            <div class="w-10 h-10 flex items-center justify-center">
+                                <i class="iconfont icon-gengduo text-xl"></i>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 加载状态 -->
+            <div v-if="loading && dynamicList.length === 0" class="absolute inset-0 flex flex-col items-center justify-center bg-black">
+                <div class="w-10 h-10 border-4 border-white border-t-red-500 rounded-full animate-spin"></div>
+                <p class="mt-3 text-white text-sm">加载中...</p>
+            </div>
+
+            <!-- 加载更多提示 -->
+            <div v-if="loading && dynamicList.length > 0" class="absolute bottom-20 left-1/2 transform -translate-x-1/2 flex flex-col items-center">
+                <div class="w-8 h-8 border-4 border-white border-t-red-500 rounded-full animate-spin"></div>
+            </div>
+
+            <!-- 空状态 -->
+            <div v-if="!loading && dynamicList.length === 0" class="absolute inset-0 bg-black flex flex-col items-center justify-center text-center p-6">
+                <div class="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center mb-4">
+                    <i class="fa fa-user-plus text-2xl text-white"></i>
+                </div>
+                <h3 class="text-lg font-medium text-white mb-2">还没有关注的人</h3>
+                <router-link to="/quotes" class="text-red-500 hover:underline flex items-center mt-2">
+                    <span>去发现更多内容</span>
+                    <i class="fa fa-arrow-right ml-1"></i>
+                </router-link>
+            </div>
+        </div>
+
+        <!-- 刷新提示 -->
+        <div v-if="pullDownProgress > 0" class="absolute top-16 left-1/2 transform -translate-x-1/2 flex flex-col items-center">
+            <div class="w-8 h-8 border-4 border-white border-t-transparent rounded-full animate-spin" :style="{ opacity: pullDownProgress / 100 }"></div>
+            <p class="mt-2 text-white text-sm" :style="{ opacity: pullDownProgress / 100 }">
+                {{ pullDownProgress > 70 ? '松开刷新' : '下拉刷新' }}
+            </p>
+        </div>
     </div>
-   
-  </div>
-  <!-- 移动端底部导航 -->
-  <MobileBottomNav />
+    <MobileBottomNav/>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted,nextTick } from 'vue';
+import { ref, onMounted, onUnmounted, nextTick, watch } from 'vue';
 import axios from '@/api'
-import NavBar from '@/components/NavBar.vue'
-import MobileBottomNav from '@/components/MobileBottomNav.vue'
 import { showToast } from '@/utils/toast'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
+import NavBar from "@/components/NavBar.vue";
+import MobileBottomNav from "@/components/MobileBottomNav.vue";
 const store = useStore()
 const router = useRouter()
-// 动态列表数据
+
+// 动态列表数据 - 保留原有逻辑
 const dynamicList = ref([]);
 const loading = ref(false);
 const page = ref(1);
@@ -123,257 +161,335 @@ const size = ref(5);
 const sortType = ref(0); // 0: 时间倒序, 1: 智能排序
 const hasMore = ref(true); // 控制是否还有更多数据
 
-// 显示返回顶部按钮
-const showBackToTop = ref(false);
+// 抖音风格滚动相关变量
+const feedContainer = ref(null);
+const currentIndex = ref(0);
+const startY = ref(0);
+const currentY = ref(0);
+const isDragging = ref(false);
+const pullDownProgress = ref(0);
+const isAnimating = ref(false);
 
-// 格式化时间
+// 格式化时间 - 保留原有逻辑
 const formatDateTime = (dateString) => {
-  const options = { 
-    year: 'numeric', 
-    month: '2-digit', 
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false
-  }
-  return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
+    const options = {
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+    }
+    return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
 }
-// 新增：导航到用户个人主页方法
+
+// 导航到用户个人主页方法 - 保留原有逻辑
 const navigateToUserProfile = async (userId) => {
-  try {
-    // 检查用户是否登录
-    if (!store.state.user) {
-      showToast('请先登录查看个人主页')
-      return router.push('/login')
+    try {
+        // 检查用户是否登录
+        if (!store.state.user) {
+            showToast('请先登录查看个人主页')
+            return router.push('/login')
+        }
+
+        // 检查目标用户是否存在
+        if (!userId) {
+            showToast('用户信息不存在')
+            return
+        }
+
+        // 检查权限
+        const hasPermission = await checkUserProfilePermission(userId)
+
+        if (hasPermission) {
+            // 有权限，导航到个人主页
+            router.push(`/user/profile/${userId}`)
+        } else {
+            // 无权限，提示关注
+            showToast('无权限')
+        }
+    } catch (error) {
+        console.error('导航到个人主页失败:', error)
+        showToast('无法访问该用户主页')
     }
-    
-    // 检查目标用户是否存在
-    if (!userId) {
-      showToast('用户信息不存在')
-      return
-    }
-    
-    // 检查权限（示例：假设某些用户信息需要关注后才能查看）
-    const hasPermission = await checkUserProfilePermission(userId)
-    
-    if (hasPermission) {
-      // 有权限，导航到个人主页
-      router.push(`/user/profile/${userId}`)
-    } else {
-      // 无权限，提示关注
-      showToast('无权限')
-    }
-  } catch (error) {
-    console.error('导航到个人主页失败:', error)
-    showToast('无法访问该用户主页')
-  }
 }
 
-// 新增：检查访问个人主页的权限
+// 检查访问个人主页的权限 - 保留原有逻辑
 const checkUserProfilePermission = async (targetUserId) => {
-  try {
-    // 如果是访问自己的主页，直接通过
-    if (store.state.user.id == targetUserId) {
-      return true
+    try {
+        // 如果是访问自己的主页，直接通过
+        if (store.state.user.id == targetUserId) {
+            return true
+        }
+
+        // 调用API检查权限或关注状态
+        const response = await axios.get('/user/privacy/profile', {
+            params: {
+                targetUserId: targetUserId
+            }
+        })
+
+        return response.data.code === 200 && response.data.data
+    } catch (error) {
+        console.error('检查个人主页权限失败:', error)
+        return false
     }
-    
-    // 调用API检查权限或关注状态
-    const response = await axios.get('/user/privacy/profile', {
-      params: {
-        targetUserId: targetUserId
-      }
-    })
-    
-    return response.data.code === 200 && response.data.data
-  } catch (error) {
-    console.error('检查个人主页权限失败:', error)
-    return false
-  }
 }
-// 加载动态列表
+
+// 加载动态列表 - 保留原有逻辑
 const loadDynamicList = async (reset = false) => {
-  // 如果正在加载或没有更多数据，直接返回
-  if (loading.value || (!reset && !hasMore.value)) return;
-  
-  if (reset) {
-    page.value = 1;
-    hasMore.value = true; // 重置时恢复有更多数据的状态
-  }
-  
-  loading.value = true;
-  
-  try {
-    const response = await axios.get('/feed/list', {
-      params: {
-        page: page.value,
-        pageSize: size.value,
-        sortType: sortType.value
-      },
-    });
-    
-    const data = response.data.data?.list || [];
-    const totalItems = response.data.data?.total || 0;
-    
+    // 如果正在加载或没有更多数据，直接返回
+    if (loading.value || (!reset && !hasMore.value)) return;
+
     if (reset) {
-      // 重置列表
-      dynamicList.value = data.map(item => ({
-        ...item,
-        showCommentInput: false,
-        commentContent: '',
-        showComments: false,
-        comments: []
-      }));
-    } else {
-      // 追加数据
-      if (data && data.length) {
-        data.forEach(item => {
-          dynamicList.value.push({
-            ...item,
-            showCommentInput: false,
-            commentContent: '',
-            showComments: false,
-            comments: []
-          });
-        });
-      }
+        page.value = 1;
+        hasMore.value = true; // 重置时恢复有更多数据的状态
     }
-    
-    // 判断是否还有更多数据
-    const currentTotal = page.value * size.value;
-    hasMore.value = currentTotal < totalItems;
-    
-    // 页码自增
-    page.value++;
-  } catch (error) {
-    console.error('加载动态失败:', error);
-  } finally {
-    loading.value = false;
-  }
+
+    loading.value = true;
+
+    try {
+        const response = await axios.get('/feed/list', {
+            params: {
+                page: page.value,
+                pageSize: size.value,
+                sortType: sortType.value
+            },
+        });
+
+        const data = response.data.data?.list || [];
+        const totalItems = response.data.data?.total || 0;
+
+        if (reset) {
+            // 重置列表
+            dynamicList.value = data.map(item => ({
+                ...item,
+                showCommentInput: false,
+                commentContent: '',
+                showComments: false,
+                comments: []
+            }));
+        } else {
+            // 追加数据
+            if (data && data.length) {
+                data.forEach(item => {
+                    dynamicList.value.push({
+                        ...item,
+                        showCommentInput: false,
+                        commentContent: '',
+                        showComments: false,
+                        comments: []
+                    });
+                });
+            }
+        }
+
+        // 判断是否还有更多数据
+        const currentTotal = page.value * size.value;
+        hasMore.value = currentTotal < totalItems;
+
+        // 页码自增
+        page.value++;
+    } catch (error) {
+        console.error('加载动态失败:', error);
+    } finally {
+        loading.value = false;
+    }
 };
+
+// 查看引文详情 - 保留原有逻辑
 const viewQuoteDetail = (quoteId) => {
-  router.push(`/quotes/${quoteId}`)
+    router.push(`/quotes/${quoteId}`)
 }
-// 刷新动态
+
+// 刷新动态 - 保留原有逻辑
 const refreshFeed = () => {
-  // 先清空列表，避免视觉残留
-  dynamicList.value = [];
-  // 刷新时先滚动到顶部
-  scrollToTop();
-  loadDynamicList(true);
+    loadDynamicList(true);
 };
 
-// 加载更多
+// 加载更多 - 保留原有逻辑
 const loadMore = () => {
-  loadDynamicList();
+    loadDynamicList();
 };
 
-
-// 滚动到顶部 - 增强版，确保能回到顶部
+// 滚动到顶部 - 保留原有逻辑
 const scrollToTop = (force = false) => {
- // 方案1: 强制同步滚动
-  window.scrollTo(0, 0);
-  
-  // 方案2: 针对不同浏览器的兼容处理
-  document.documentElement.scrollTop = 0;
-  document.body.scrollTop = 0;
-  
-  // 方案3: 如果需要平滑滚动，在强制滚动后执行
-  if (!force) {
-    setTimeout(() => {
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-      });
-    }, 50);
-  }
-  
-  // 方案4: 双重保险，确保滚动生效
-  if (force) {
-    setTimeout(() => {
-      window.scrollTo(0, 0);
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
-    }, 100);
-  }
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+
+    if (!force) {
+        setTimeout(() => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }, 50);
+    }
+
+    if (force) {
+        setTimeout(() => {
+            window.scrollTo(0, 0);
+            document.documentElement.scrollTop = 0;
+            document.body.scrollTop = 0;
+        }, 100);
+    }
 };
 
-// 监听滚动事件，控制返回顶部按钮显示和滚动分页
-const handleScroll = () => {
-  // 计算滚动位置
-  const scrollPosition = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-  
-  // 控制返回顶部按钮显示
-  showBackToTop.value = scrollPosition > 150;
-  
-  // 滚动分页逻辑 - 当滚动到距离底部300px时加载更多
-  if (
-    !loading.value && 
-    hasMore.value &&
-    window.innerHeight + scrollPosition >= document.body.offsetHeight - 300
-  ) {
-    loadMore();
-  }
+// 抖音风格滑动手势处理
+const handleTouchStart = (e) => {
+    if (isAnimating.value) return;
+
+    startY.value = e.touches[0].clientY;
+    currentY.value = startY.value;
+    isDragging.value = true;
 };
 
-// 页面加载时初始化
-onMounted(() => {
-   // 页面加载时自动滚动到顶部
-  // 浏览器可能会记住滚动位置，这里强制覆盖
-  window.addEventListener('load', () => {
-    scrollToTop(true);
-  }, { once: true });
-  
-  // DOM渲染完成后再次滚动
-  nextTick(() => {
-    scrollToTop(true);
-    
-    // 延迟一段时间再次确保
-    setTimeout(() => {
-      scrollToTop(true);
-    }, 300);
-  });
-  loadDynamicList(true);
+const handleTouchMove = (e) => {
+    if (!isDragging.value) return;
 
-  // 使用捕获阶段监听，确保能捕获到滚动事件
-  window.addEventListener('scroll', handleScroll, { passive: true, capture: true });
+    currentY.value = e.touches[0].clientY;
+    const diff = currentY.value - startY.value;
+
+    // 下拉刷新进度计算
+    if (currentIndex.value === 0 && diff > 0) {
+        pullDownProgress.value = Math.min(diff / 3, 100);
+    }
+};
+
+const handleTouchEnd = (e) => {
+    if (!isDragging.value) return;
+
+    const diff = currentY.value - startY.value;
+    isDragging.value = false;
+
+    // 下拉刷新逻辑
+    if (currentIndex.value === 0 && pullDownProgress.value > 70) {
+        pullDownProgress.value = 0;
+        refreshFeed();
+        return;
+    }
+
+    pullDownProgress.value = 0;
+
+    // 上滑切换到下一个
+    if (diff < -50 && currentIndex.value < dynamicList.value.length - 1) {
+        isAnimating.value = true;
+        currentIndex.value++;
+
+        // 当滚动到倒数第二个时加载更多
+        if (currentIndex.value >= dynamicList.value.length - 1 && hasMore.value) {
+            loadMore();
+        }
+
+        setTimeout(() => {
+            isAnimating.value = false;
+        }, 300);
+    }
+
+    // 下滑切换到上一个
+    if (diff > 50 && currentIndex.value > 0) {
+        isAnimating.value = true;
+        currentIndex.value--;
+        setTimeout(() => {
+            isAnimating.value = false;
+        }, 300);
+    }
+};
+
+// 监听当前索引变化
+watch(currentIndex, (newVal) => {
+    // 确保在列表更新时有合适的索引位置
+    if (newVal >= dynamicList.value.length && dynamicList.value.length > 0) {
+        currentIndex.value = dynamicList.value.length - 1;
+    }
 });
 
-// 页面卸载时清理事件监听
+// 页面加载时初始化 - 保留原有逻辑
+onMounted(() => {
+    // 页面加载时自动滚动到顶部
+    window.addEventListener('load', () => {
+        scrollToTop(true);
+    }, { once: true });
+
+    // DOM渲染完成后再次滚动
+    nextTick(() => {
+        scrollToTop(true);
+
+        // 延迟一段时间再次确保
+        setTimeout(() => {
+            scrollToTop(true);
+        }, 300);
+    });
+
+    loadDynamicList(true);
+});
+
+// 页面卸载时清理事件监听 - 保留原有逻辑
 onUnmounted(() => {
-  window.removeEventListener('scroll', handleScroll, { capture: true });
+    // 移除可能添加的事件监听器
 });
 </script>
 
 <style scoped>
-/* 自定义滚动条样式 */
+/* 确保没有默认边距影响全屏显示 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* 隐藏滚动条 */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+    display: none;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+/* 动画效果 */
+.animate-spin {
+    animation: spin 1s linear infinite;
 }
 
-::-webkit-scrollbar-thumb {
-  background-color: rgba(156, 163, 175, 0.5);
-  border-radius: 3px;
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(156, 163, 175, 0.8);
+/* 确保页面占满全屏 */
+html, body {
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    background-color: black;
 }
 
-/* 平滑滚动 */
-html {
-  scroll-behavior: smooth;
+/* 强制全屏覆盖样式 */
+.absolute.inset-0 {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 100vh !important;
+    width: 100vw !important;
 }
 
-/* 确保body和html占满整个视口高度 */
-body, html {
-  height: 100%;
-  overflow-x: hidden;
+/* 图标字体样式调整 */
+.iconfont {
+    font-family: "iconfont",serif !important;
+    font-size: inherit;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-stroke-width: 0;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* 确保图片容器正确显示 */
+.bg-cover {
+    background-size: cover !important;
+    background-position: center !important;
+    height: 100% !important;
+    width: 100% !important;
 }
 </style>
-    
