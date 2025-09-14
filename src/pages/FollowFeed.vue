@@ -26,13 +26,15 @@
                 <div class="h-full w-full flex" >
                     <!-- 左侧主要内容区 - 占满剩余空间 -->
                     <div class="flex-1 overflow-hidden relative w-full h-full flex flex-col">
-                        <!-- 中间引文详情区域 - 核心内容区 -->
-                        <div class="flex-1 flex items-center justify-center z-10 px-6 py-12 md:px-12 relative">
-                            <!-- 背景装饰元素 -->
-                            <div class="absolute inset-0 overflow-hidden pointer-eventss-none">
-                                <div class="absolute -top-24 -left-24 w-48 h-48 bg-purple-600/10 rounded-full blur-3xl"></div>
-                                <div class="absolute -bottom-32 -right-32 w-64 h-64 bg-pink-600/10 rounded-full blur-3xl"></div>
-                            </div>
+                        <!-- 中间引文详情区域 - 核心内容区 
+                             添加动态位移: 当评论区显示且导航栏可见时上移，距离等于评论区高度(60vh)
+                        -->
+                        <div class="flex-1 flex items-center justify-center z-10 px-6 py-12 md:px-12 relative"
+                             :style="showComments ? { 
+                                 transform: 'translateY(-30vh)',
+                                 transition: 'transform 0.3s ease-out'
+                             } : ''">
+                     
 
                             <div class="w-full max-w-2xl mx-auto relative z-10">
                                 <!-- 加载状态 -->
@@ -41,7 +43,8 @@
                                 </div>
 
                                 <!-- 引文详情内容 -->
-                                <div v-else-if="currentQuote" class="space-y-8 text-white transition-all duration-500 animate-fadeIn">
+                                <div v-else-if="currentQuote" class="space-y-8 text-white transition-all duration-500 animate-fadeIn"
+                                @click="handleQuoteClick(currentQuote.id)">
                                     <div class="py-4 sm:py-6 lg:py-10 border-b">
                                         <div class="text-lg sm:text-xl md:text-2xl font-serif italic text-center whitespace-pre-wrap leading-relaxed">
                                             {{ currentQuote?.content }}
@@ -74,12 +77,11 @@
                         </div>
 
                         <!-- 底部内容区 -->
-                        <div class="absolute bottom-0 left-0 right-0 px-4 py-4 pb-20 text-white">
+                        <div class="absolute bottom-0 left-0 right-0 px-4 py-4 pb-20 text-white" v-if="!hiddenNav">
                             <!-- 用户名和操作 -->
                             <div class="flex items-center mb-2">
                                 <div
                                     class="w-8 h-8 rounded-full overflow-hidden border-2 border-white mr-2"
-                                    @click.stop="navigateToUserProfile(dynamic.actorId)"
                                 >
                                     <img
                                         :src="dynamic.actorAvatar || 'https://picsum.photos/id/237/200'"
@@ -110,7 +112,7 @@
                     </div>
 
                     <!-- 右侧互动区 -->
-                    <div class="absolute right-0 bottom-0 w-14 flex flex-col items-center justify-end pb-16 space-y-6 z-20">
+                    <div class="absolute right-0 bottom-0 w-14 flex flex-col items-center justify-end pb-16 space-y-6 z-20" v-if="!hiddenNav">
                         <!-- 头像 -->
                         <div
                             class="w-10 h-10 rounded-full overflow-hidden border-2 border-white"
@@ -163,7 +165,7 @@
                         </button>
 
                         <!-- 更多按钮 -->
-                        <button class="flex flex-col items-center text-white">
+                        <button class="flex flex-col items-center text-white" @click="handleMoreClick">
                             <div class="w-10 h-10 flex items-center justify-center">
                                 <i class="iconfont icon-gengduo text-xl"></i>
                             </div>
@@ -409,7 +411,6 @@
             @refresh="fetchFavoriteFolders"
         />
 </template>
-
 <script setup>
 import { ref, onMounted, onUnmounted, nextTick, watch } from 'vue';
 import axios from '@/api'
@@ -487,6 +488,12 @@ const closeComments = () => {
     replyToReplyId.value = null;
     replyToUser.value = {};
     newComment.value = '';
+};
+const handleMoreClick = () => { 
+    showToast('功能开发中...');
+};
+const handleQuoteClick = (quoteId) => { 
+    router.push(`/quotes/${quoteId}`)
 };
 // 格式化时间
 const formatDateTime = (dateString) => {
@@ -977,112 +984,138 @@ const switchDynamic = async (index) => {
 // 切换点赞状态
 const toggleLike = async () => {
     if (!store.state.user) {
-        showToast('请先登录');
-        return router.push('/login');
+        showToast('请先登录')
+        return router.push('/login')
     }
+    if (!currentQuote.value) return
 
-    if (!currentQuote.value) return;
+    const wasLiked = currentQuote.value.isLiked
+    currentQuote.value.isLiked = !wasLiked
+    currentQuote.value.likeCount = wasLiked
+        ? Math.max(0, (currentQuote.value.likeCount || 0) - 1)
+        : (currentQuote.value.likeCount || 0) + 1
 
     try {
-        const isLiked = currentQuote.value.isLiked;
-        const response = await axios.post(`/quote/${isLiked ? 'cancelLike' : 'like'}`, {
-            quoteId: currentQuote.value.id
-        });
+        const response = await axios.post('/like/toggle', {
+            userId: currentQuote.value.createdId,
+            operatorUserId: store.state.user.id,
+            entityType: 0,
+            entityId: String(currentQuote.value.id),
+            content: currentQuote.value.content
+        })
 
-        if (response.data.code === 200) {
-            currentQuote.value.isLiked = !isLiked;
-            currentQuote.value.likeCount = isLiked 
-                ? currentQuote.value.likeCount - 1 
-                : currentQuote.value.likeCount + 1;
-            showToast(isLiked ? '取消点赞成功' : '点赞成功');
-        } else {
-            showToast(response.data.message || '操作失败');
+        if (response.data.code !== 200) {
+            currentQuote.value.isLiked = wasLiked
+            currentQuote.value.likeCount = wasLiked
+                ? (currentQuote.value.likeCount || 0) + 1
+                : Math.max(0, (currentQuote.value.likeCount || 0) - 1)
+            showToast('操作失败')
         }
     } catch (error) {
-        console.error('切换点赞状态失败:', error);
-        showToast('操作失败，请重试');
+        currentQuote.value.isLiked = wasLiked
+        currentQuote.value.likeCount = wasLiked
+            ? (currentQuote.value.likeCount || 0) + 1
+            : Math.max(0, (currentQuote.value.likeCount || 0) - 1)
+        showToast(error.response.data.message || '操作失败')
     }
-};
-
+}
 // 处理收藏点击
-const handleFavoriteClick = () => {
+const handleFavoriteClick = async () => {
     if (!store.state.user) {
         showToast('请先登录');
         return router.push('/login');
     }
 
     if (!currentQuote.value) return;
-    
+    if (currentQuote.value.isFavorited) {
+        await removeFavorite()
+        showToast('已取消收藏')
+        return
+    }
     selectedQuote.value = currentQuote.value;
     showFavoritePanel.value = true;
     fetchFavoriteFolders();
 };
-
+const removeFavorite = async () => {
+    try {
+        const response = await axios.post('/favorite/remove', null, {
+            params: { quoteId: currentQuote.value.id, userId: store.state.user.id }
+        })
+        if (response.data.code === 200) {
+            currentQuote.value.isFavorited = false
+            await fetchFavoriteCountsForQuote()
+        }
+    } catch (error) {
+        console.error('取消收藏失败:', error)
+        showToast('取消收藏失败')
+    }
+}
 // 获取收藏夹列表
 const fetchFavoriteFolders = async () => {
     folderLoading.value = true;
     try {
-        const response = await axios.get('/folder/list');
+        const response = await axios.get('/favorite/folder/list', {
+            params: { userId: store.state.user?.id }
+        })
         if (response.data.code === 200) {
             favoriteFolders.value = response.data.data || [];
         } else {
             showToast('加载收藏夹失败');
         }
     } catch (error) {
-        console.error('加载收藏夹失败:', error);
-        showToast('加载收藏夹失败，请重试');
+        console.error('获取收藏夹失败:', error)
     } finally {
         folderLoading.value = false;
     }
-};
-
+}
 // 处理收藏确认
-const handleFavoriteConfirm = async (folderId) => {
-    if (!currentQuote.value) return;
-
+const handleFavoriteConfirm = async ({ quoteId, folderId }) => {
     try {
-        const response = await axios.post('/quote/favorite', {
-            quoteId: currentQuote.value.id,
-            folderId
-        });
-
+        const response = await axios.post('/favorite/add', null, {
+            params: { userId: store.state.user.id, quoteId, folderId }
+        })
         if (response.data.code === 200) {
-            showToast('收藏成功');
+            currentQuote.value.isFavorited = true
+            await fetchFavoriteCountsForQuote()
+            showToast('收藏成功')
             showFavoritePanel.value = false;
-            // 更新当前引文的收藏状态
-            currentQuote.value.isFavorited = true;
-            await fetchFavoriteCountsForQuote();
         } else {
-            showToast(response.data.message || '收藏失败');
+            showToast('收藏失败，请重试')
         }
     } catch (error) {
-        console.error('收藏失败:', error);
-        showToast('收藏失败，请重试');
+        console.error('收藏失败:', error)
+        showToast('收藏失败，请重试')
     }
-};
-
+}
 // 创建收藏夹
 const handleCreateFolder = async (folderName) => {
-    try {
-        const response = await axios.post('/folder/create', {
-            name: folderName
-        });
+    if (!folderName?.trim()) {
+        showToast('收藏夹名称不能为空')
+        return
+    }
+    if (folderName.length > 20) {
+        showToast('收藏夹名称不能超过20个字符')
+        return
+    }
 
+    folderLoading.value = true
+    try {
+        const response = await axios.post('/favorite/folder/create', null, {
+            params: { userId: store.state.user.id, folderName: folderName.trim() }
+        })
         if (response.data.code === 200) {
-            showToast('收藏夹创建成功');
-            await fetchFavoriteFolders();
-            return response.data.data.id; // 返回新创建的文件夹ID
+            showToast('收藏夹创建成功')
+            await fetchFavoriteFolders()
         } else {
-            showToast(response.data.message || '创建失败');
-            return null;
+            showToast(response.data.message)
         }
     } catch (error) {
-        console.error('创建收藏夹失败:', error);
-        showToast('创建失败，请重试');
-        return null;
+        console.error('创建收藏夹失败:', error)
+        showToast('创建收藏夹失败')
+    } finally {
+        folderLoading.value = false
     }
-};
-
+}
 // 获取收藏状态
 const fetchFavoriteStatus = async () => {
     if (!currentQuote.value || !store.state.user) return;
@@ -1138,10 +1171,43 @@ const fetchFavoriteCountsForQuote = async () => {
     }
 }
 
-// 导航到用户主页
-const navigateToUserProfile = (userId) => {
-    router.push(`/user/${userId}`);
-};
+// 导航到用户个人主页
+const navigateToUserProfile = async (userId) => {
+    console.log('navigateToUserProfile', userId)
+    try {
+        if (!store.state.user) {
+            showToast('请先登录查看个人主页')
+            return router.push('/login')
+        }
+        if (!userId) {
+            showToast('用户信息不存在')
+            return
+        }
+        const hasPermission = await checkUserProfilePermission(userId)
+        if (hasPermission) {
+            router.push(`/user/profile/${userId}`)
+        } else {
+            showToast('无权限')
+        }
+    } catch (error) {
+        console.error('导航到个人主页失败:', error)
+        showToast('无法访问该用户主页')
+    }
+}
+
+// 检查个人主页权限
+const checkUserProfilePermission = async (targetUserId) => {
+    try {
+        if (String(store.state.user.id) === String(targetUserId)) return true
+        const response = await axios.get('/user/privacy/profile', {
+            params: { targetUserId }
+        })
+        return response.data.code === 200 && response.data.data
+    } catch (error) {
+        console.error('检查个人主页权限失败:', error)
+        return false
+    }
+}
 
 // 监听当前索引变化，加载对应的引文详情
 watch(currentIndex, (newIndex) => {
