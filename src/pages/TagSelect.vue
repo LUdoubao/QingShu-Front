@@ -30,7 +30,6 @@
                     placeholder="搜索标签"
                     class="w-full pl-10 pr-14 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm"
                     @input="handleSearch"
-                    :disabled="isLoading"
                 >
                 <i class="iconfont icon-sousuo absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
 
