@@ -129,8 +129,8 @@
                         <button class="flex flex-col items-center text-white"
                         @click.stop="toggleLike">
                             <div class="w-10 h-10 flex items-center justify-center text-2xl">
-                                 <i v-if="!currentQuote?.isLiked" class="iconfont icon-icon"></i>
-                                <i v-else class="iconfont icon-icon text-red-500 fill-red"></i>
+                                 <i v-if="!currentQuote?.isLiked" class="iconfont icon-dianzan"></i>
+                                <i v-else class="iconfont icon-dianzan1 text-red-600"></i>
                             </div>
                             <span class="text-xs mt-1">{{ currentQuote?.likeCount || 0 }}</span>
                         </button>

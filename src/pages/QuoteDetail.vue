@@ -351,8 +351,8 @@
                         @click.stop="toggleLike"
                         title="点赞"
                     >
-                        <i v-if="!quote?.isLiked" class="iconfont icon-icon text-[22px]"></i>
-                        <i v-else class="iconfont icon-icon text-[22px] fill-red"></i>
+                        <i v-if="!quote?.isLiked" class="iconfont icon-dianzan text-[22px]"></i>
+                        <i v-else class="iconfont icon-dianzan1 text-[22px] fill-red"></i>
                         <span class="text-[12px]" v-if="quote?.likeCount && quote?.likeCount > 0">{{ quote?.likeCount }}</span>
                         <span class="text-[12px]" v-else>点赞</span>
                     </button>

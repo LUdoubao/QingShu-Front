@@ -209,12 +209,11 @@
                                     <div class="flex gap-3">
                                         <!-- 点赞按钮 -->
                                         <button
-                                            class="flex items-center gap-1.5 text-gray-500 hover:text-red-500 transition-colors text-sm"
-                                            :class="{ 'text-red-500': quote.isLiked }"
+                                            class="flex items-center gap-1.5 text-gray-500 hover:text-red-600 transition-colors text-sm"
                                             @click.stop="toggleLike(quote)"
                                         >
-                                            <i v-if="!quote.isLiked" class="iconfont icon-icon text-xs"></i>
-                                            <i v-else class="iconfont icon-icon text-xs"></i>
+                                            <i v-if="!quote.isLiked" class="iconfont icon-dianzan text-xs"></i>
+                                            <i v-else class="iconfont icon-dianzan1 text-xs text-red-600"></i>
                                             <span>{{ quote.likeCount || 0 }}</span>
                                         </button>
 

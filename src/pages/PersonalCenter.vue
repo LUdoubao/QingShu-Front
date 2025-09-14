@@ -191,8 +191,8 @@
                         </div>
                         <!-- 作品统计（底部悬浮） -->
                         <div class="absolute bottom-2 right-2 flex flex-col items-end gap-1">
-                                <span class="text-xs text-white bg-black/50 px-1 py-0.5 rounded flex items-center gap-0.5">
-                                    <i class="iconfont icon-icon"></i>{{ work.likeCount || 0 }}
+                                <span class="text-xs text-white  px-1 py-0.5 rounded flex items-center gap-0.5">
+                                    <i class="iconfont icon-dianzan1 text-red-600">{{ work.likeCount || 0 }}</i>
                                 </span>
 
                         </div>
@@ -366,8 +366,8 @@
                         <p class="text-xs text-gray-700 text-center break-words line-clamp-3"  @click = "handleWorkClick(item.quote.id)">{{ item.quote.content || '无内容' }}</p>
                     </div>
                     <div class="absolute bottom-2 right-2 flex flex-col items-end gap-1">
-                                <span class="text-xs text-white bg-black/50 px-1 py-0.5 rounded flex items-center gap-0.5">
-                                    <i class="iconfont icon-icon"></i>{{ item.likeCount || 0 }}
+                                <span class="text-xs text-white  px-1 py-0.5 rounded flex items-center gap-0.5">
+                                    <i class="iconfont icon-dianzan1 text-red-600">{{ item.likeCount || 0 }}</i>
                                 </span>
                     </div>
                 </div>
