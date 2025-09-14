@@ -258,7 +258,12 @@ const props = defineProps({
         type: String,
         required: false,
         default: '/images/default-avatar.jpg'
-    }
+    },
+    defaultContent: {
+        type: String,
+        required: false,
+        default: ''
+    },
 })
 const messages = computed(() => store.state.messages)
 // 2. WebSocket状态：从Vuex获取（避免页面重复维护）
@@ -274,6 +279,7 @@ const goBackFlag = ref(false);
 const targetUserId = ref('')         // 对方用户ID
 const targetUserName = ref('')       // 对方用户名
 const targetUserAvatar = ref('')     // 对方头像
+const defaultContent = ref('')
 const targetUserIsOnline = computed(() => {
     const session = store.getters.getSession(props.sessionId)
     return session?.online || false
@@ -319,7 +325,8 @@ const initPageParams = (newProps = props) => {
     targetUserName.value = newProps.targetUserName
     targetUserAvatar.value = newProps.targetUserAvatar
     sessionId.value = newProps.sessionId
-
+    defaultContent.value = newProps.defaultContent? newProps.defaultContent : ''
+    inputContent.value = defaultContent.value
     // 2. 同步当前会话ID到Vuex（关键：让Vuex过滤当前会话消息）
     store.commit('setCurrentSessionId', sessionId.value)
     store.commit('setChatting', true)
