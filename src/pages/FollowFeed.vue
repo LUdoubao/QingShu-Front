@@ -26,10 +26,10 @@
                 <div class="h-full w-full flex" >
                     <!-- 左侧主要内容区 - 占满剩余空间 -->
                     <div class="flex-1 overflow-hidden relative w-full h-full flex flex-col">
-                        <!-- 中间引文详情区域 - 核心内容区 (重新设计) -->
+                        <!-- 中间引文详情区域 - 核心内容区 -->
                         <div class="flex-1 flex items-center justify-center z-10 px-6 py-12 md:px-12 relative">
                             <!-- 背景装饰元素 -->
-                            <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                            <div class="absolute inset-0 overflow-hidden pointer-eventss-none">
                                 <div class="absolute -top-24 -left-24 w-48 h-48 bg-purple-600/10 rounded-full blur-3xl"></div>
                                 <div class="absolute -bottom-32 -right-32 w-64 h-64 bg-pink-600/10 rounded-full blur-3xl"></div>
                             </div>
@@ -40,10 +40,10 @@
                                     <div class="w-10 h-10 border-4 border-purple-400 border-t-transparent rounded-full animate-spin"></div>
                                 </div>
 
-                                <!-- 引文详情内容 (重新设计) -->
+                                <!-- 引文详情内容 -->
                                 <div v-else-if="currentQuote" class="space-y-8 text-white transition-all duration-500 animate-fadeIn">
-                                    <div class="py-4 sm:py-6 lg:py-10 border-b ">
-                                        <div class="text-lg sm:text-xl md:text-2xl font-serif  italic text-center whitespace-pre-wrap leading-relaxed">
+                                    <div class="py-4 sm:py-6 lg:py-10 border-b">
+                                        <div class="text-lg sm:text-xl md:text-2xl font-serif italic text-center whitespace-pre-wrap leading-relaxed">
                                             {{ currentQuote?.content }}
                                         </div>
                                         <div class="mt-4 sm:mt-6 text-center">
@@ -56,7 +56,7 @@
 
                                 </div>
 
-                                <!-- 加载失败 (重新设计) -->
+                                <!-- 加载失败 -->
                                 <div v-else class="text-center text-white py-16 max-w-md mx-auto">
                                     <div class="w-16 h-16 bg-red-600/20 rounded-full flex items-center justify-center mb-6 mx-auto">
                                         <i class="iconfont icon-error text-2xl text-red-400"></i>
@@ -92,12 +92,12 @@
                             <p class="text-xs text-gray-300">
                                 {{ dynamic.contentSummary }}
                             </p>
-                            <!-- 标签 (重新设计) -->
+                            <!-- 标签 -->
                             <div class="flex flex-wrap">
                                         <span
                                             v-for="tag in currentQuote?.tags"
                                             :key="tag.id"
-                                            class="px-1 py-1.5  text-purple-200 text-xs md:text-sm "
+                                            class="px-1 py-1.5 text-purple-200 text-xs md:text-sm "
                                         >
                                             #{{ tag.name }}
                                         </span>
@@ -143,12 +143,14 @@
                             <span class="text-xs mt-1">{{ currentQuote?.favoriteCount || 0 }}</span>
                             
                         </button>
-                         <!-- 评论按钮 -->
-                        <button class="flex flex-col items-center text-white">
+                        
+                        <!-- 评论按钮 -->
+                        <button class="flex flex-col items-center text-white"
+                        @click.stop="openComments">
                             <div class="w-10 h-10 flex items-center justify-center text-2xl">
                                 <i class="iconfont icon-pinglun"></i>
                             </div>
-                            <span class="text-xs mt-1">32</span>
+                            <span class="text-xs mt-1">{{ totalCommentCount || 0 }}</span>
                         </button>
 
                         <!-- 分享按钮 -->
@@ -184,7 +186,7 @@
             <!-- 空状态 -->
             <div v-if="!loading && dynamicList.length === 0" class="absolute inset-0 bg-black flex flex-col items-center justify-center text-center p-6">
                 <div class="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center mb-4">
-                    <i class="fa fa-user-plus text-2xl text-white"></i>
+                    <i class="iconfont icon-kongshuju text-white text-2xl"></i>
                 </div>
                 <h3 class="text-lg font-medium text-white mb-2">还没有关注的人</h3>
                 <router-link to="/quotes" class="text-red-500 hover:underline flex items-center mt-2">
@@ -201,8 +203,195 @@
                 {{ pullDownProgress > 70 ? '松开刷新' : '下拉刷新' }}
             </p>
         </div>
-    </div>
-    <MobileBottomNav/>
+
+        <!-- 评论区 - 抖音风格侧边滑出（下半屏） -->
+        <div 
+            v-if="showComments" 
+            class="fixed inset-0 bg-black bg-opacity-70 z-50 transition-opacity duration-300"
+             @click="closeComments"
+        >
+            <!-- 评论区容器 - 仅占屏幕下半部分 -->
+            <div 
+                class="absolute right-0 bottom-0 w-full max-w-md bg-gray-900 text-white transform transition-transform 
+                duration-300 ease-out h-[60vh] rounded-t-2xl shadow-[0_-2px_10px_rgba(0,0,0,0.3)]"
+                :class="{ 'translate-y-0': showComments, 'translate-y-full': !showComments }"
+                @click.stop
+            >
+                <!-- 评论区头部 -->
+                <div class="border-b border-gray-800 px-4 py-3 flex items-center justify-between">
+                    <h3 class="font-medium">评论 ({{ totalCommentCount || 0 }})</h3>
+                    <button @click="closeComments" class="text-gray-400 hover:text-white">
+                        <i class="iconfont icon-guanbi text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- 评论列表区域 - 调整高度以适应下半屏 -->
+                <div class="h-[calc(100%-110px)] overflow-y-auto px-4 py-2">
+                    <div v-if="comments.length > 0" class="space-y-4">
+                        <div 
+                            v-for="comment in comments" 
+                            :key="comment.commentId"
+                            class="py-3 border-b border-gray-800 last:border-0"
+                        >
+                            <div class="flex gap-3">
+                                <img 
+                                    :src="comment.user.avatarUrl || 'https://picsum.photos/id/237/200'" 
+                                    alt="用户头像"
+                                    class="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                                >
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-baseline gap-2">
+                                        <span class="font-medium text-sm">{{ comment.user.nickname || '匿名用户' }}</span>
+                                        <span class="text-gray-400 text-xs">{{ formatDateTime(comment.createdTime) }}</span>
+                                    </div>
+                                    <p class="text-sm mt-1 text-gray-200 whitespace-pre-wrap">{{ comment.content }}</p>
+                                    
+                                    <!-- 评论操作 -->
+                                    <div class="flex items-center gap-4 mt-2">
+                                        <button 
+                                            class="flex items-center gap-1 text-gray-400 hover:text-red-500 text-xs transition-colors"
+                                            :class="{ 'text-red-500': comment.like }"
+                                            @click.stop="toggleCommentLike(comment.commentId)"
+                                        >
+                                            <i v-if="!comment.like" class="iconfont icon-icon"></i>
+                                            <i v-else class="iconfont icon-icon fill-red"></i>
+                                            <span>{{ comment.likeCount || 0 }}</span>
+                                        </button>
+                                        <button 
+                                            class="flex items-center gap-1 text-gray-400 hover:text-blue-400 text-xs transition-colors"
+                                            @click.stop="enterReplyMode(comment)"
+                                        >
+                                            <i class="iconfont icon-huifu"></i>
+                                            <span>回复</span>
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- 回复列表 -->
+                                    <div class="mt-3 ml-2 space-y-3 pl-3 border-l-2 border-gray-700">
+                                        <div 
+                                            v-for="reply in comment.replyList" 
+                                            :key="reply.replyId"
+                                            class="bg-gray-800/50 rounded-lg p-2"
+                                        >
+                                            <div class="flex gap-2">
+                                                <img 
+                                                    :src="reply.user.avatarUrl || 'https://picsum.photos/id/237/200'" 
+                                                    alt="用户头像"
+                                                    class="w-6 h-6 rounded-full object-cover flex-shrink-0"
+                                                >
+                                                <div class="flex-1 min-w-0">
+                                                    <div class="flex flex-wrap gap-1.5 items-center">
+                                                        <span class="font-medium text-xs">{{ reply.user.nickname || '匿名用户' }}</span>
+                                                        <span v-if="reply.repliedNickname" class="text-xs text-gray-400">
+                                                            回复 <span class="text-blue-400">@{{ reply.repliedNickname }}</span>
+                                                        </span>
+                                                    </div>
+                                                    <p class="text-xs mt-1 text-gray-300 whitespace-pre-wrap">{{ reply.content }}</p>
+                                                    
+                                                    <!-- 回复操作 -->
+                                                    <div class="flex items-center gap-4 mt-1.5">
+                                                        <button 
+                                                            class="flex items-center gap-1 text-gray-400 hover:text-red-500 text-xs transition-colors"
+                                                            :class="{ 'text-red-500': reply.liked }"
+                                                            @click.stop="toggleReplyLike(reply.replyId)"
+                                                        >
+                                                            <i v-if="!reply.liked" class="iconfont icon-icon"></i>
+                                                            <i v-else class="iconfont icon-icon fill-red"></i>
+                                                            <span>{{ reply.likeCount || 0 }}</span>
+                                                        </button>
+                                                        <button 
+                                                            class="flex items-center gap-1 text-gray-400 hover:text-blue-400 text-xs transition-colors"
+                                                            @click.stop="enterReplyMode(comment, reply)"
+                                                        >
+                                                            <i class="iconfont icon-huifu"></i>
+                                                            <span>回复</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- 加载更多回复 -->
+                                        <button 
+                                            v-if="comment.replyCount > (comment.replyList?.length || 0)"
+                                            class="text-blue-400 text-xs hover:underline w-full text-center py-1"
+                                            @click.stop="loadMoreReplies(comment.commentId)"
+                                            :disabled="loadingMoreReplies[comment.commentId]"
+                                        >
+                                            {{ loadingMoreReplies[comment.commentId] ? '加载中...' : `查看更多回复 (${comment.replyCount - (comment.replyList?.length || 0)})` }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 加载更多评论 -->
+                        <div v-if="hasMoreComments" class="py-4 text-center">
+                            <button 
+                                class="px-4 py-2 border border-gray-700 rounded-full text-sm text-gray-300 hover:bg-gray-800 transition-colors"
+                                @click.stop="loadMoreComments"
+                                :disabled="loadingMoreComments"
+                            >
+                                {{ loadingMoreComments ? '加载中...' : '加载更多评论' }}
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 无评论状态 -->
+                    <div v-else class="py-12 text-center">
+                        <i class="iconfont icon-kongshuju text-4xl text-gray-700 mb-3"></i>
+                        <p class="text-gray-400 text-sm">还没有评论，快来抢沙发吧</p>
+                    </div>
+                </div>
+                
+                <!-- 评论输入区 -->
+                <div class="absolute bottom-0 left-0 right-0 px-4 py-3 border-t border-gray-800 bg-gray-900">
+                    <div v-if="!isReplyMode" class="relative">
+                        <textarea
+                            v-model="newComment"
+                            placeholder="添加评论..."
+                            rows="1"
+                            class="w-full bg-gray-800 border border-gray-700 rounded-full px-4 py-2 pr-12 text-sm focus:outline-none focus:border-purple-500 resize-none text-white"
+                            @input="autoResize"
+                            ref="commentInput"
+                        ></textarea>
+                        <button 
+                            class="absolute right-2 top-1/2 transform -translate-y-1/2 text-purple-400 hover:text-purple-300 disabled:opacity-50"
+                            :disabled="!newComment.trim() || submittingComment"
+                            @click.stop="submitComment"
+                        >
+                            <span class="text-sm font-medium">{{ submittingComment ? '发送中...' : '发送' }}</span>
+                        </button>
+                    </div>
+                    
+                    <!-- 回复模式 -->
+                    <div v-else class="relative">
+                        <div class="flex items-center gap-2 mb-2 text-xs text-gray-400">
+                            <span>回复 @{{ replyToUser.nickname || '用户' }}</span>
+                            <button @click.stop="cancelReply" class="text-gray-500 hover:text-gray-300">取消</button>
+                        </div>
+                        <textarea
+                            v-model="newComment"
+                            placeholder="写下你的回复..."
+                            rows="1"
+                            class="w-full bg-gray-800 border border-gray-700 rounded-full px-4 py-2 pr-12 text-sm focus:outline-none focus:border-purple-500 resize-none text-white"
+                            @input="autoResize"
+                            ref="commentInput"
+                        ></textarea>
+                        <button 
+                            class="absolute right-2 top-1/2 transform -translate-y-1/2 text-purple-400 hover:text-purple-300 disabled:opacity-50"
+                            :disabled="!newComment.trim() || submittingComment"
+                            @click.stop="submitReply"
+                        >
+                            <span class="text-sm font-medium">{{ submittingComment ? '发送中...' : '回复' }}</span>
+                        </button>
+                    </div>
+                </div>
+                </div>
+            </div>
+        </div>
+    
+    <MobileBottomNav v-if="!hiddenNav"/>
     <ShareLink
             v-if="showShareModal"
             :visible="showShareModal"
@@ -214,7 +403,7 @@
             :favoriteFolders="favoriteFolders"
             :currentQuote="selectedQuote"
             :show="showFavoritePanel"
-            @close="closeFavoritePanel"
+            @close="showFavoritePanel = false"
             @confirm="handleFavoriteConfirm"
             @create="handleCreateFolder"
             @refresh="fetchFavoriteFolders"
@@ -232,6 +421,7 @@ import MobileBottomNav from "@/components/MobileBottomNav.vue";
 import FavoritePanel from '@/components/FavoritePanel.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import ShareLink from '@/components/ShareLink.vue'
+import { comment } from 'postcss';
 const store = useStore()
 const router = useRouter()
 
@@ -243,6 +433,7 @@ const size = ref(5);
 const sortType = ref(0); // 0: 时间倒序, 1: 智能排序
 const hasMore = ref(true);
 const showShareModal = ref(false)
+
 // 引文详情相关
 const currentQuote = ref(null);
 const loadingQuoteDetail = ref(false);
@@ -255,11 +446,48 @@ const currentY = ref(0);
 const isDragging = ref(false);
 const pullDownProgress = ref(0);
 const isAnimating = ref(false);
+
 // 收藏相关
 const showFavoritePanel = ref(false)
 const favoriteFolders = ref([])
 const selectedQuote = ref(null)
 const folderLoading = ref(false)
+
+// 评论相关变量
+const showComments = ref(false);
+const comments = ref([]);
+const newComment = ref('');
+const totalCommentCount = ref(0);
+const commentPage = ref(1);
+const commentPageSize = ref(5);
+const hasMoreComments = ref(true);
+const loadingMoreComments = ref(false);
+const submittingComment = ref(false);
+const commentInput = ref(null);
+
+const hiddenNav = ref(false)
+// 回复相关变量
+const isReplyMode = ref(false);
+const replyToCommentId = ref(null);
+const replyToReplyId = ref(null);
+const replyToUser = ref({});
+const loadingMoreReplies = ref({});
+// 打开评论区
+const openComments = async () => {
+    showComments.value = true;
+    await fetchComments(true);
+    hiddenNav.value = true;  // 隐藏底部导航栏
+};
+// 关闭评论区
+const closeComments = () => {
+    showComments.value = false;
+    hiddenNav.value = false;  // 显示底部导航栏
+    isReplyMode.value = false; // 同时退出回复模式
+    replyToCommentId.value = null;
+    replyToReplyId.value = null;
+    replyToUser.value = {};
+    newComment.value = '';
+};
 // 格式化时间
 const formatDateTime = (dateString) => {
     const options = {
@@ -269,6 +497,17 @@ const formatDateTime = (dateString) => {
         minute: '2-digit'
     }
     return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
+}
+
+// 自动调整文本框高度
+const autoResize = () => {
+    if (commentInput.value) {
+        commentInput.value.style.height = 'auto';
+        // 限制最大高度为3行
+        const maxHeight = 3 * 24; // 假设一行高度约为24px
+        const scrollHeight = commentInput.value.scrollHeight;
+        commentInput.value.style.height = `${Math.min(scrollHeight, maxHeight)}px`;
+    }
 }
 
 // 获取引文详情
@@ -288,9 +527,10 @@ const fetchQuoteDetail = async (quoteId) => {
                     fetchFavoriteStatus(),
                     fetchLikeStatus(),
                     fetchFavoriteCountsForQuote(),
-                    // fetchComments(true),
+                    fetchComments(true),
                 ])
             }
+            console.log('newQuotes', currentQuote)
         } else {
             showToast('加载引文详情失败')
             currentQuote.value = null;
@@ -303,7 +543,569 @@ const fetchQuoteDetail = async (quoteId) => {
         loadingQuoteDetail.value = false;
     }
 }
+
+// 获取评论列表
+const fetchComments = async (reset = false) => {
+    if (!currentQuote.value || submittingComment.value) return;
+    if (reset) {
+        commentPage.value = 1;
+        comments.value = [];
+        hasMoreComments.value = true;
+    }
+    
+    if (!hasMoreComments.value) return;
+
+    loadingMoreComments.value = true;
+    try {
+        const response = await axios.get('/comment/list', {
+            params: {
+                postId: currentQuote.value.id,
+                page: commentPage.value,
+                size: commentPageSize.value,
+                sortType: 'time'
+            }
+        });
+
+        if (response.data.code === 200) {
+            console.log('获取评论列表成功:', response.data)
+            const data = response.data.data || {};
+            const records = data.records || [];
+            totalCommentCount.value = data.total || 0;
+
+            // 初始化回复相关状态
+            records.forEach(comment => {
+                if (!loadingMoreReplies.value[comment.commentId]) {
+                    loadingMoreReplies.value[comment.commentId] = false;
+                }
+                if (!comment.replyList) {
+                    comment.replyList = [];
+                }
+            });
+
+            comments.value.push(...records);
+            hasMoreComments.value = comments.value.length < totalCommentCount.value;
+            commentPage.value++;
+        } else {
+            showToast('加载评论失败');
+        }
+    } catch (error) {
+        console.error('加载评论失败:', error);
+        showToast('加载评论失败，请重试');
+    } finally {
+        loadingMoreComments.value = false;
+    }
+};
+
+// 提交评论
+const submitComment = async () => {
+    if (!store.state.user) {
+        showToast('请先登录');
+        return router.push('/login');
+    }
+
+    const content = newComment.value.trim();
+    if (!content) {
+        showToast('评论内容不能为空');
+        return;
+    }
+
+    submittingComment.value = true;
+    try {
+        const response = await axios.post('/comment/create', {
+            content,
+            postId: currentQuote.value.id
+        });
+
+        if (response.data.code === 200) {
+            showToast('评论成功');
+            newComment.value = '';
+            // 重置输入框高度
+            if (commentInput.value) {
+                commentInput.value.style.height = 'auto';
+            }
+            submittingComment.value = false;
+            // 构造新的评论对象
+            const newCommentObj = {
+                commentId: response.data.data,
+                content,
+                user: {
+                    id: store.state.user.id,
+                    nickname: store.state.user.nickname,
+                    avatarUrl: store.state.user.avatarUrl
+                },
+                rootId: response.data.data,
+                createdTime: new Date().toISOString(),
+            };
+            comments.value.unshift(newCommentObj);
+            console.log('comments', comments);
+        } else {
+            showToast(response.data.message || '评论失败');
+        }
+    } catch (error) {
+        console.error('提交评论失败:', error);
+        showToast(error.response?.data?.message || '评论失败，请重试');
+    } finally {
+        submittingComment.value = false;
+    }
+};
+
+// 进入回复模式
+const enterReplyMode = (comment, reply = null) => {
+    if (!store.state.user) {
+        showToast('请先登录');
+        return router.push('/login');
+    }
+
+    isReplyMode.value = true;
+    replyToCommentId.value = comment.commentId;
+    
+    if (reply) {
+        replyToReplyId.value = reply.replyId;
+        replyToUser.value = {
+            nickname: reply.user.nickname,
+            userId: reply.userId
+        };
+    } else {
+        replyToReplyId.value = null;
+        replyToUser.value = {
+            nickname: comment.user.nickname,
+            userId: comment.userId
+        };
+    }
+
+    // 聚焦到输入框
+    nextTick(() => {
+        if (commentInput.value) {
+            commentInput.value.focus();
+        }
+    });
+};
+
+// 取消回复
+const cancelReply = () => {
+    isReplyMode.value = false;
+    replyToCommentId.value = null;
+    replyToReplyId.value = null;
+    replyToUser.value = {};
+    newComment.value = '';
+    // 重置输入框高度
+    if (commentInput.value) {
+        commentInput.value.style.height = 'auto';
+    }
+};
+
+// 提交回复
+const submitReply = async () => {
+    if (!store.state.user) {
+        showToast('请先登录');
+        return router.push('/login');
+    }
+
+    const content = newComment.value.trim();
+    if (!content) {
+        showToast('回复内容不能为空');
+        return;
+    }
+
+    submittingComment.value = true;
+    try {
+        const response = await axios.post('/comment/create', {
+            parentId: replyToCommentId.value,
+            repliedId: replyToReplyId.value,
+            content,
+            postId: currentQuote.value.id,
+            repliedUserId: replyToUser.value.userId
+        });
+
+        if (response.data.code === 200) {
+            showToast('回复成功');
+            submittingComment.value = false;
+            // 获取被回复的评论
+            const replyToComment = comments.value.find(comment => comment.commentId === replyToCommentId.value);
+            // 添加到当前评论的回复列表中
+            // 构造回复对象
+            const reply = {
+                replyId: response.data.data,
+                content: content,
+                createdTime: Date.now(),
+                user: store.state.user,
+            };
+            const replyList = replyToComment.replyList || [];
+            if (replyList.length === 0) {
+                loadMoreReplies(replyToComment.commentId)
+            } else { 
+              replyList.push(reply);
+            }
+            cancelReply();
+        } else {
+            showToast(response.data.message || '回复失败');
+        }
+    } catch (error) {
+        console.error('提交回复失败:', error);
+        showToast(error.response?.data?.message || '回复失败，请重试');
+    } finally {
+        submittingComment.value = false;
+    }
+};
+
+// 切换评论点赞状态
+const toggleCommentLike = async (commentId) => {
+    if (!store.state.user) {
+        showToast('请先登录')
+        return router.push('/login')
+    }
+
+    const comment = comments.value.find(c => c.commentId === commentId)
+    if (!comment) return
+
+    const wasLiked = comment.like
+    comment.like = !wasLiked
+    comment.likeCount = wasLiked
+        ? Math.max(0, (comment.likeCount || 0) - 1)
+        : (comment.likeCount || 0) + 1
+
+    try {
+        const response = await axios.post(`/comment/${commentId}/like`)
+        if (response.data.code !== 200) throw new Error()
+    } catch (error) {
+        comment.like = wasLiked
+        comment.likeCount = wasLiked
+            ? (comment.likeCount || 0) + 1
+            : Math.max(0, (comment.likeCount || 0) - 1)
+        showToast('点赞操作失败')
+    }
+};
+
+// 切换回复点赞状态
+const toggleReplyLike = async (replyId) => {
+    if (!store.state.user) {
+        showToast('请先登录')
+        return router.push('/login')
+    }
+
+    let targetReply = null
+    for (const comment of comments.value) {
+        targetReply = comment.replyList?.find(r => r.replyId === replyId)
+        if (targetReply) break
+    }
+    if (!targetReply) return
+
+    const wasLiked = targetReply.liked
+    targetReply.liked = !wasLiked
+    targetReply.likeCount = wasLiked
+        ? Math.max(0, (targetReply.likeCount || 0) - 1)
+        : (targetReply.likeCount || 0) + 1
+
+    try {
+        const response = await axios.post(`/comment/${replyId}/like`)
+        if (response.data.code !== 200) {
+            targetReply.liked = wasLiked
+            targetReply.likeCount = wasLiked
+                ? (targetReply.likeCount || 0) + 1
+                : Math.max(0, (targetReply.likeCount || 0) - 1)
+        }
+    } catch (error) {
+        targetReply.liked = wasLiked
+        targetReply.likeCount = wasLiked
+            ? (targetReply.likeCount || 0) + 1
+            : Math.max(0, (targetReply.likeCount || 0) - 1)
+        showToast('点赞操作失败')
+    }
+}
+
+// 加载更多回复
+const loadMoreReplies = async (commentId) => {
+    if (loadingMoreReplies.value[commentId]) return;
+
+    const commentIndex = comments.value.findIndex(item => item.commentId === commentId);
+    if (commentIndex === -1) return;
+
+    const comment = comments.value[commentIndex];
+
+    const currentReplyCount = comment.replyList?.length || 0;
+ 
+    loadingMoreReplies.value[commentId] = true;
+    try {
+        const response = await axios.get('/comment/replies', {
+            params: {
+                commentId,
+                page: Math.floor(currentReplyCount / 5) + 1,
+                size: commentPageSize.value
+            }
+        });
+
+        if (response.data.code === 200) {
+            const newReplies = response.data.data?.records || [];
+            if (!comment.replyList || comment.replyList.length < 5) comment.replyList = []
+            comment.replyList.push(...newReplies)
+        } else {
+            showToast('加载回复失败');
+        }
+    } catch (error) {
+        console.error('加载更多回复失败:', error);
+        showToast('加载回复失败，请重试');
+    } finally {
+        loadingMoreReplies.value[commentId] = false;
+    }
+};
+
+// 加载更多评论
+const loadMoreComments = async () => {
+    if (loadingMoreComments.value) return;
+    await fetchComments();
+};
+
+// 获取动态列表数据
+const fetchDynamicList = async (reset = false) => {
+    if (loading.value) return;
+
+    if (reset) {
+        page.value = 1;
+        dynamicList.value = [];
+        hasMore.value = true;
+    }
+
+    if (!hasMore.value) return;
+
+    loading.value = true;
+    try {
+        const response = await axios.get('/feed/list', {
+            params: {
+                page: page.value,
+                size: size.value,
+                sortType: sortType.value
+            }
+        });
+
+        if (response.data.code === 200) {
+            const data = response.data.data || {};
+            const records = response.data.data.list || [];
+            if (reset) {
+                dynamicList.value = records;
+            } else {
+                dynamicList.value.push(...records);
+            }
+
+            hasMore.value = dynamicList.value.length < data.total;
+            page.value++;
+
+            // 如果是首次加载，获取第一个引文详情
+            if (dynamicList.value.length > 0 && !currentQuote.value) {
+                await fetchQuoteDetail(dynamicList.value[0].targetId);
+            }
+            console.log('dynamicList:', dynamicList.value);
+        } else {
+            showToast('加载动态失败');
+        }
+    } catch (error) {
+        console.error('加载动态列表失败:', error);
+        showToast('加载失败，请重试');
+    } finally {
+        loading.value = false;
+    }
+};
+
+// 下拉刷新
+const refreshFeed = async () => {
+    pullDownProgress.value = 0;
+    await fetchDynamicList(true);
+    showToast('刷新成功');
+};
+
+// 处理触摸开始
+const handleTouchStart = (e) => {
+    if (isAnimating.value) return;
+    isDragging.value = true;
+    startY.value = e.touches[0].clientY;
+    currentY.value = startY.value;
+};
+
+// 处理触摸移动
+const handleTouchMove = (e) => {
+    if (!isDragging.value) return;
+    currentY.value = e.touches[0].clientY;
+    
+    // 计算下拉刷新进度
+    if (currentIndex.value === 0 && currentY.value > startY.value) {
+        const diff = currentY.value - startY.value;
+        pullDownProgress.value = Math.min(diff * 0.8, 100);
+    }
+};
+
+// 处理触摸结束
+const handleTouchEnd = async () => {
+    if (!isDragging.value) return;
+    isDragging.value = false;
+
+    // 下拉刷新
+    if (currentIndex.value === 0 && pullDownProgress.value > 70) {
+        await refreshFeed();
+        return;
+    }
+
+    pullDownProgress.value = 0;
+
+    const diff = currentY.value - startY.value;
+    
+    // 上滑切换到下一个
+    if (diff < -50 && currentIndex.value < dynamicList.value.length - 1) {
+        await switchDynamic(currentIndex.value + 1);
+    } 
+    // 下滑切换到上一个
+    else if (diff > 50 && currentIndex.value > 0) {
+        await switchDynamic(currentIndex.value - 1);
+    }
+};
+
+// 切换动态
+const switchDynamic = async (index) => {
+    if (isAnimating.value || index < 0 || index >= dynamicList.value.length) return;
+
+    isAnimating.value = true;
+    currentIndex.value = index;
+    
+    // 预加载下一个动态的引文详情
+    if (index === dynamicList.value.length - 2 && hasMore.value) {
+        fetchDynamicList();
+    }
+
+    // 加载当前动态的引文详情
+    await fetchQuoteDetail(dynamicList.value[index].targetId);
+    isAnimating.value = false;
+};
+
+// 切换点赞状态
+const toggleLike = async () => {
+    if (!store.state.user) {
+        showToast('请先登录');
+        return router.push('/login');
+    }
+
+    if (!currentQuote.value) return;
+
+    try {
+        const isLiked = currentQuote.value.isLiked;
+        const response = await axios.post(`/quote/${isLiked ? 'cancelLike' : 'like'}`, {
+            quoteId: currentQuote.value.id
+        });
+
+        if (response.data.code === 200) {
+            currentQuote.value.isLiked = !isLiked;
+            currentQuote.value.likeCount = isLiked 
+                ? currentQuote.value.likeCount - 1 
+                : currentQuote.value.likeCount + 1;
+            showToast(isLiked ? '取消点赞成功' : '点赞成功');
+        } else {
+            showToast(response.data.message || '操作失败');
+        }
+    } catch (error) {
+        console.error('切换点赞状态失败:', error);
+        showToast('操作失败，请重试');
+    }
+};
+
+// 处理收藏点击
+const handleFavoriteClick = () => {
+    if (!store.state.user) {
+        showToast('请先登录');
+        return router.push('/login');
+    }
+
+    if (!currentQuote.value) return;
+    
+    selectedQuote.value = currentQuote.value;
+    showFavoritePanel.value = true;
+    fetchFavoriteFolders();
+};
+
+// 获取收藏夹列表
+const fetchFavoriteFolders = async () => {
+    folderLoading.value = true;
+    try {
+        const response = await axios.get('/folder/list');
+        if (response.data.code === 200) {
+            favoriteFolders.value = response.data.data || [];
+        } else {
+            showToast('加载收藏夹失败');
+        }
+    } catch (error) {
+        console.error('加载收藏夹失败:', error);
+        showToast('加载收藏夹失败，请重试');
+    } finally {
+        folderLoading.value = false;
+    }
+};
+
+// 处理收藏确认
+const handleFavoriteConfirm = async (folderId) => {
+    if (!currentQuote.value) return;
+
+    try {
+        const response = await axios.post('/quote/favorite', {
+            quoteId: currentQuote.value.id,
+            folderId
+        });
+
+        if (response.data.code === 200) {
+            showToast('收藏成功');
+            showFavoritePanel.value = false;
+            // 更新当前引文的收藏状态
+            currentQuote.value.isFavorited = true;
+            await fetchFavoriteCountsForQuote();
+        } else {
+            showToast(response.data.message || '收藏失败');
+        }
+    } catch (error) {
+        console.error('收藏失败:', error);
+        showToast('收藏失败，请重试');
+    }
+};
+
+// 创建收藏夹
+const handleCreateFolder = async (folderName) => {
+    try {
+        const response = await axios.post('/folder/create', {
+            name: folderName
+        });
+
+        if (response.data.code === 200) {
+            showToast('收藏夹创建成功');
+            await fetchFavoriteFolders();
+            return response.data.data.id; // 返回新创建的文件夹ID
+        } else {
+            showToast(response.data.message || '创建失败');
+            return null;
+        }
+    } catch (error) {
+        console.error('创建收藏夹失败:', error);
+        showToast('创建失败，请重试');
+        return null;
+    }
+};
+
+// 获取收藏状态
+const fetchFavoriteStatus = async () => {
+    if (!currentQuote.value || !store.state.user) return;
+
+    try {
+        const response = await axios.post('/favorite/status', [currentQuote.value.id], {
+            params: { userId: store.state.user.id }
+        })
+        if (response.data.code === 200) {
+            const statusMap = new Map(
+                Object.entries(response.data.data).map(([qId, favorited]) => [Number(qId), Boolean(favorited)])
+            )
+            currentQuote.value.isFavorited = statusMap.get(currentQuote.value.id) || false
+        }
+    } catch (error) {
+        console.error('获取收藏状态失败:', error);
+    }
+};
+
+// 获取点赞状态
 const fetchLikeStatus = async () => {
+    if (!currentQuote.value || !store.state.user) return;
+
     try {
         const response = await axios.post('/like/status', {
             userId: store.state.user.id,
@@ -317,11 +1119,14 @@ const fetchLikeStatus = async () => {
                 currentQuote.value.isLiked = status.liked
                 currentQuote.value.likeCount = status.count
             }
+            console.log('获取点赞状态成功:', currentQuote);
         }
     } catch (error) {
-        console.error('获取点赞状态失败:', error)
+        console.error('获取点赞状态失败:', error);
     }
-}
+};
+
+// 获取收藏数量
 const fetchFavoriteCountsForQuote = async () => {
     try {
         const response = await axios.post('/favorite/quote/count', [currentQuote.value.id])
@@ -332,472 +1137,62 @@ const fetchFavoriteCountsForQuote = async () => {
         console.error('获取收藏数量失败:', error)
     }
 }
-const fetchFavoriteStatus = async () => {
-    try {
-        const response = await axios.post('/favorite/status', [currentQuote.value.id], {
-            params: { userId: store.state.user.id }
-        })
-        if (response.data.code === 200) {
-            const statusMap = new Map(
-                Object.entries(response.data.data).map(([qId, favorited]) => [Number(qId), Boolean(favorited)])
-            )
-            currentQuote.value.isFavorited = statusMap.get(currentQuote.value.id) || false
-        }
-    } catch (error) {
-        console.error('获取收藏状态失败:', error)
-    }
-}
-const handleFavoriteClick = async () => {
-    if (!store.state.user) {
-        showToast('请先登录')
-        return router.push('/login')
-    }
-    if (currentQuote.value.isFavorited) {
-        await removeFavorite()
-        showToast('已取消收藏')
-    } else {
-        selectedQuote.value = currentQuote.value
-        showFavoritePanel.value = true
-        await fetchFavoriteFolders()
-    }
-}
-const removeFavorite = async () => {
-    try {
-        const response = await axios.post('/favorite/remove', null, {
-            params: { quoteId: currentQuote.value.id, userId: store.state.user.id }
-        })
-        if (response.data.code === 200) {
-            currentQuote.value.isFavorited = false
-            await fetchFavoriteCountsForQuote()
-        }
-    } catch (error) {
-        console.error('取消收藏失败:', error)
-        showToast('取消收藏失败')
-    }
-}
-const toggleLike = async () => {
-    if (!store.state.user) {
-        showToast('请先登录')
-        return router.push('/login')
-    }
-    if (!currentQuote.value) return
 
-    const wasLiked = currentQuote.value.isLiked
-    currentQuote.value.isLiked = !wasLiked
-    currentQuote.value.likeCount = wasLiked
-        ? Math.max(0, (currentQuote.value.likeCount || 0) - 1)
-        : (currentQuote.value.likeCount || 0) + 1
-
-    try {
-        const response = await axios.post('/like/toggle', {
-            userId: currentQuote.value.createdId,
-            operatorUserId: store.state.user.id,
-            entityType: 0,
-            entityId: String(currentQuote.value.id),
-            content: currentQuote.value.content
-        })
-
-        if (response.data.code !== 200) {
-            currentQuote.value.isLiked = wasLiked
-            currentQuote.value.likeCount = wasLiked
-                ? (currentQuote.value.likeCount || 0) + 1
-                : Math.max(0, (currentQuote.value.likeCount || 0) - 1)
-            showToast('操作失败')
-        }
-    } catch (error) {
-        currentQuote.value.isLiked = wasLiked
-        currentQuote.value.likeCount = wasLiked
-            ? (currentQuote.value.likeCount || 0) + 1
-            : Math.max(0, (currentQuote.value.likeCount || 0) - 1)
-        showToast(error.response.data.message || '操作失败')
-    }
-}
-const fetchFavoriteFolders = async () => {
-    try {
-        const response = await axios.get('/favorite/folder/list', {
-            params: { userId: store.state.user?.id }
-        })
-        if (response.data.code === 200) {
-            favoriteFolders.value = response.data.data
-        }
-    } catch (error) {
-        console.error('获取收藏夹失败:', error)
-    }
-}
-const handleFavoriteConfirm = async ({ quoteId, folderId }) => {
-    try {
-        const response = await axios.post('/favorite/add', null, {
-            params: { userId: store.state.user.id, quoteId, folderId }
-        })
-        if (response.data.code === 200) {
-            currentQuote.value.isFavorited = true
-            await fetchFavoriteCountsForQuote()
-            showToast('收藏成功')
-            closeFavoritePanel()
-        }
-    } catch (error) {
-        console.error('收藏失败:', error)
-        showToast('收藏失败，请重试')
-    }
-}
-
-const handleCreateFolder = async (folderName) => {
-    if (!folderName?.trim()) {
-        showToast('收藏夹名称不能为空')
-        return
-    }
-    if (folderName.length > 20) {
-        showToast('收藏夹名称不能超过20个字符')
-        return
-    }
-
-    folderLoading.value = true
-    try {
-        const response = await axios.post('/favorite/folder/create', null, {
-            params: { userId: store.state.user.id, folderName: folderName.trim() }
-        })
-        if (response.data.code === 200) {
-            showToast('收藏夹创建成功')
-            await fetchFavoriteFolders()
-        }
-    } catch (error) {
-        console.error('创建收藏夹失败:', error)
-        showToast('创建收藏夹失败')
-    } finally {
-        folderLoading.value = false
-    }
-}
-
-const closeFavoritePanel = () => {
-    showFavoritePanel.value = false
-    selectedQuote.value = null
-}
-// 导航到用户个人主页方法
-const navigateToUserProfile = async (userId) => {
-    try {
-        if (!store.state.user) {
-            showToast('请先登录查看个人主页')
-            return router.push('/login')
-        }
-
-        if (!userId) {
-            showToast('用户信息不存在')
-            return
-        }
-
-        const hasPermission = await checkUserProfilePermission(userId)
-
-        if (hasPermission) {
-            router.push(`/user/profile/${userId}`)
-        } else {
-            showToast('无权限')
-        }
-    } catch (error) {
-        console.error('导航到个人主页失败:', error)
-        showToast('无法访问该用户主页')
-    }
-}
-
-// 检查访问个人主页的权限
-const checkUserProfilePermission = async (targetUserId) => {
-    try {
-        if (store.state.user.id == targetUserId) {
-            return true
-        }
-
-        const response = await axios.get('/user/privacy/profile', {
-            params: {
-                targetUserId: targetUserId
-            }
-        })
-
-        return response.data.code === 200 && response.data.data
-    } catch (error) {
-        console.error('检查个人主页权限失败:', error)
-        return false
-    }
-}
-
-// 加载动态列表
-const loadDynamicList = async (reset = false) => {
-    if (loading.value || (!reset && !hasMore.value)) return;
-
-    if (reset) {
-        page.value = 1;
-        hasMore.value = true;
-    }
-
-    loading.value = true;
-
-    try {
-        const response = await axios.get('/feed/list', {
-            params: {
-                page: page.value,
-                pageSize: size.value,
-                sortType: sortType.value
-            },
-        });
-
-        const data = response.data.data?.list || [];
-        const totalItems = response.data.data?.total || 0;
-
-        if (reset) {
-            dynamicList.value = data.map(item => ({
-                ...item,
-                showCommentInput: false,
-                commentContent: '',
-                showComments: false,
-                comments: []
-            }));
-
-            // 加载第一个动态的引文详情
-            if (data.length > 0) {
-                await fetchQuoteDetail(data[0].targetId);
-            }
-        } else {
-            if (data && data.length) {
-                data.forEach(item => {
-                    dynamicList.value.push({
-                        ...item,
-                        showCommentInput: false,
-                        commentContent: '',
-                        showComments: false,
-                        comments: []
-                    });
-                });
-            }
-        }
-
-        const currentTotal = page.value * size.value;
-        hasMore.value = currentTotal < totalItems;
-        page.value++;
-    } catch (error) {
-        console.error('加载动态失败:', error);
-    } finally {
-        loading.value = false;
-    }
+// 导航到用户主页
+const navigateToUserProfile = (userId) => {
+    router.push(`/user/${userId}`);
 };
 
-// 查看引文详情
-const viewQuoteDetail = (quoteId) => {
-    router.push(`/quotes/${quoteId}`)
-}
-
-// 刷新动态
-const refreshFeed = () => {
-    loadDynamicList(true);
-};
-
-// 加载更多
-const loadMore = () => {
-    loadDynamicList();
-};
-
-// 滚动到顶部
-const scrollToTop = (force = false) => {
-    window.scrollTo(0, 0);
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-
-    if (!force) {
-        setTimeout(() => {
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
-        }, 50);
-    }
-
-    if (force) {
-        setTimeout(() => {
-            window.scrollTo(0, 0);
-            document.documentElement.scrollTop = 0;
-            document.body.scrollTop = 0;
-        }, 100);
-    }
-};
-
-// 抖音风格滑动手势处理
-const handleTouchStart = (e) => {
-    if (isAnimating.value) return;
-
-    startY.value = e.touches[0].clientY;
-    currentY.value = startY.value;
-    isDragging.value = true;
-};
-
-const handleTouchMove = (e) => {
-    if (!isDragging.value) return;
-
-    currentY.value = e.touches[0].clientY;
-    const diff = currentY.value - startY.value;
-
-    if (currentIndex.value === 0 && diff > 0) {
-        pullDownProgress.value = Math.min(diff / 3, 100);
-    }
-};
-
-const handleTouchEnd = (e) => {
-    if (!isDragging.value) return;
-
-    const diff = currentY.value - startY.value;
-    isDragging.value = false;
-
-    // 下拉刷新逻辑
-    if (currentIndex.value === 0 && pullDownProgress.value > 70) {
-        pullDownProgress.value = 0;
-        refreshFeed();
-        return;
-    }
-
-    pullDownProgress.value = 0;
-
-    // 上滑切换到下一个
-    if (diff < -50 && currentIndex.value < dynamicList.value.length - 1) {
-        isAnimating.value = true;
-        currentIndex.value++;
-
-        // 加载当前动态的引文详情
-        fetchQuoteDetail(dynamicList.value[currentIndex.value].targetId);
-
-        if (currentIndex.value >= dynamicList.value.length - 1 && hasMore.value) {
-            loadMore();
-        }
-
-        setTimeout(() => {
-            isAnimating.value = false;
-        }, 300);
-    }
-
-    // 下滑切换到上一个
-    if (diff > 50 && currentIndex.value > 0) {
-        isAnimating.value = true;
-        currentIndex.value--;
-
-        // 加载当前动态的引文详情
-        fetchQuoteDetail(dynamicList.value[currentIndex.value].targetId);
-
-        setTimeout(() => {
-            isAnimating.value = false;
-        }, 300);
-    }
-};
-
-// 监听当前索引变化
-watch(currentIndex, (newVal) => {
-    if (newVal >= dynamicList.value.length && dynamicList.value.length > 0) {
-        currentIndex.value = dynamicList.value.length - 1;
+// 监听当前索引变化，加载对应的引文详情
+watch(currentIndex, (newIndex) => {
+    if (dynamicList.value[newIndex]) {
+        fetchQuoteDetail(dynamicList.value[newIndex].targetId);
     }
 });
 
-// 页面加载时初始化
+// 组件挂载时加载数据
 onMounted(() => {
-    window.addEventListener('load', () => {
-        scrollToTop(true);
-    }, { once: true });
+    fetchDynamicList();
+    
+    // 监听滚动事件，用于可能的无限滚动实现
+    const handleScroll = () => {
+        if (feedContainer.value) {
+            const { scrollTop, scrollHeight, clientHeight } = feedContainer.value;
+            if (scrollHeight - scrollTop <= clientHeight * 1.5 && hasMore.value && !loading.value) {
+                fetchDynamicList();
+            }
+        }
+    };
 
-    nextTick(() => {
-        scrollToTop(true);
-        setTimeout(() => {
-            scrollToTop(true);
-        }, 300);
+    if (feedContainer.value) {
+        feedContainer.value.addEventListener('scroll', handleScroll);
+    }
+
+    onUnmounted(() => {
+        if (feedContainer.value) {
+            feedContainer.value.removeEventListener('scroll', handleScroll);
+        }
     });
-
-    loadDynamicList(true);
-});
-
-// 页面卸载时清理
-onUnmounted(() => {
-    // 移除事件监听器
 });
 </script>
 
 <style scoped>
-/* 基础样式 */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-::-webkit-scrollbar {
-    display: none;
-}
-
-html, body {
-    overflow: hidden;
-    height: 100vh;
-    width: 100vw;
-    background-color: #0f0f1a;
-    background-image:
-        radial-gradient(circle at 25% 25%, rgba(128, 0, 128, 0.1) 0%, transparent 50%),
-        radial-gradient(circle at 75% 75%, rgba(75, 0, 130, 0.1) 0%, transparent 50%);
-}
-
 /* 动画效果 */
-.animate-spin {
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-
-/* 新增淡入动画 */
-.animate-fadeIn {
-    animation: fadeIn 0.6s ease-out forwards;
-}
-
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* 引文卡片样式增强 */
-.prose-invert p {
-    color: rgba(255, 255, 255, 0.9) !important;
-    line-height: 1.9 !important;
-    font-weight: 300 !important;
+.animate-fadeIn {
+    animation: fadeIn 0.5s ease-out forwards;
 }
 
-/* 图标字体样式 */
-.iconfont {
-    font-family: "iconfont",serif !important;
-    font-size: inherit;
-    font-style: normal;
-    -webkit-font-smoothing: antialiased;
-    -webkit-text-stroke-width: 0;
-    -moz-osx-font-smoothing: grayscale;
+/* 修复一些样式问题 */
+.pointer-eventss-none {
+    pointer-events: none;
 }
 
-/* 动态卡片过渡效果增强 */
-.absolute.inset-0 {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 100vh !important;
-    width: 100vw !important;
-}
-
-/* 交互反馈 */
-button:hover .iconfont {
-    transform: scale(1.1);
-    transition: transform 0.2s ease;
-}
-
-
-/* 引文内容区样式优化 */
-.max-w-2xl {
-    max-width: 42rem;
-}
-
-/* 响应式字体调整 */
-@media (max-width: 640px) {
-    .text-lg {
-        font-size: 1.125rem;
-    }
+.fill-red {
+    fill: currentColor;
 }
 </style>
