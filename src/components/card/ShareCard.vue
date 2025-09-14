@@ -279,12 +279,10 @@ const fetchShareDetail = async () => {
     const result = response.data;
     if (result.code === 200 && result.data) {
       const detail = result.data;
+      console.log('detail', detail);
       shareMode.value = detail.accessControl;
       
-      // 保存分享人信息
-      shareUserName.value = detail.userInfo?.nickname || 'Gin';
-      shareUserAvatar.value = detail.userInfo?.avatarUrl || 'http://82.157.246.233/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O';
-      shareTime.value = detail.createdTime || new Date().toISOString();
+      
       // 1-公开模式，2-密码模式，3-指定用户模式
       if (detail.accessControl === 1) {
         // 公开模式，直接获取内容
@@ -364,6 +362,11 @@ const getPoemDetail = async (quoteId) => {
     
     if (response.data.code === 200 && response.data.data) {
       const data = response.data.data;
+      // 保存分享人信息
+      console.log('data', data)
+      shareUserName.value = data.userInfo?.nickname || 'Gin';
+      shareUserAvatar.value = data.userInfo?.avatarUrl || 'http://82.157.246.233/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O';
+      shareTime.value = data.createdTime || new Date().toISOString();
       bgImage.value = data.backgroundImage || bgImage.value;
       poet.value = data.author || '佚名';
       poemTitle.value = data.source || '无题';
