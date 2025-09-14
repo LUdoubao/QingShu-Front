@@ -304,7 +304,6 @@ const saveNewTag = async () => {
 }
 // 处理从路由参数返回的标签
 const handleTagsFromRoute = async (tagIdsStr) => {
-    console.log('处理从路由参数返回的标签', tagIdsStr)
     if (typeof tagIdsStr === 'string' && tagIdsStr.trim()) {
         debouncedProcessTags(tagIdsStr)
     } else {
@@ -381,16 +380,26 @@ const goBack = () => {
 
 // 确认选择，将选中的标签ID返回给引文页面
 const confirmSelection = () => {
-    console.log('确认选择，返回引文页面', selectedTags.value)
     const selectedTagIds = selectedTags.value.map(tag => tag.id)
 
-    // 返回引文页面，并带上选中的标签ID
-    router.push({
-        path: '/quotes/create',
-        query: {
-            tags: JSON.stringify(selectedTagIds)
-        }
-    })
+    if (route.query.quoteId) {
+        // 返回引文页面，并带上选中的标签ID
+        router.push({
+            path: `/quotes/edit/${route.query.quoteId}`,
+            query: {
+                tags: JSON.stringify(selectedTagIds)
+            }
+        })
+    } else {
+        // 返回引文页面，并带上选中的标签ID
+        router.push({
+            path: '/quotes/create',
+            query: {
+                tags: JSON.stringify(selectedTagIds)
+            }
+        })
+    }
+    
 }
 
 // 初始化加载标签

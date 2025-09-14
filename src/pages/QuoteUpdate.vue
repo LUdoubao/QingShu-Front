@@ -1,214 +1,284 @@
 <template>
-  <!-- 模板部分保持不变 -->
-  <NavBar />
-  <div class="min-h-screen bg-amber-50 py-8 px-4 md:px-6 lg:px-8 mt-16">
-    <div class="max-w-4xl mx-auto">
-      <!-- 页面标题 -->
-      <div class="mb-6 flex justify-between items-center">
-        <div class="flex items-center">
-          <div class="h-px bg-amber-200 w-12 mr-4"></div>
-          <h2 class="text-amber-800 font-serif text-2xl">编辑引文</h2>
+    <div class="min-h-screen bg-gray-50 pt-14">
+        <!-- 顶部标题栏 - 固定定位确保始终显示 -->
+        <div class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-100 px-4 py-3 shadow-sm">
+            <div class="flex justify-between items-center max-w-3xl mx-auto">
+                <button
+                    class="text-gray-500 hover:text-gray-900 transition-colors flex items-center gap-1"
+                    @click="goBack"
+                >
+                    <span>取消</span>
+                </button>
+                <h1 class="text-lg font-medium text-gray-900">编辑引文</h1>
+                <button
+                    type="submit"
+                    form="quoteForm"
+                    class="px-4 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-md transition-colors flex items-center gap-1 disabled:opacity-70 disabled:cursor-not-allowed"
+                    :disabled="!form.content || submitting || !form.categoryId || form.tagIds.length === 0"
+                >
+                    <span v-if="submitting" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                    <span>{{ submitting ? '保存中...' : '保存' }}</span>
+                </button>
+            </div>
         </div>
-        <button 
-          class="flex items-center gap-2 px-4 py-2 bg-white border border-amber-200 rounded-md text-amber-700 hover:bg-amber-50 transition-colors text-sm"
-          @click="goBack"
-        >
-          <i class="iconfont icon-fanhui1"></i>
-          返回列表
-        </button>
-      </div>
-      
-      <!-- 编辑卡片 -->
-      <div class="bg-white/90 backdrop-blur-sm rounded-lg shadow-sm border border-amber-100 overflow-hidden">
+
         <!-- 加载状态 -->
-        <div v-if="loading" class="flex flex-col items-center justify-center py-20">
-          <div class="w-12 h-12 border-4 border-amber-200 border-t-amber-600 rounded-full animate-spin mb-4"></div>
-          <p class="text-gray-500">加载中，请稍候...</p>
+        <div v-if="loading" class="max-w-3xl mx-auto bg-white p-4 py-20 flex flex-col items-center justify-center">
+            <div class="w-12 h-12 border-4 border-gray-200 border-t-blue-500 rounded-full animate-spin mb-4"></div>
+            <p class="text-gray-500">加载中，请稍候...</p>
+        </div>
+
+        <!-- 表单主体 -->
+        <form id="quoteForm" @submit.prevent="submitForm" class="max-w-3xl mx-auto bg-white p-4" v-else>
+            <!-- 内容输入区 -->
+            <div class="mb-4 border border-gray-200 rounded-lg p-4">
+                <!-- 内容输入区 -->
+                <textarea
+                    v-model="form.content"
+                    placeholder="分享新鲜事..."
+                    rows="6"
+                    required
+                    class="w-full px-3 py-3 bg-white placeholder-gray-400 focus:outline-none resize-none text-base rounded-lg border-0 focus:ring-0 transition-all"
+                ></textarea>
+
+                <!-- 添加标签按钮 -->
+                <button
+                    type="button"
+                    class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 transition-colors mt-2 hover:bg-gray-200"
+                    @click="goToTagSelect"
+                    v-if="selectedTags.length === 0"
+                >
+                    <i class="iconfont icon-biaoqian_o text-[14px] text-gray-500"></i>
+                    <span class="text-[13px] text-gray-700">
+                        添加标签
+                        <span class="text-red-500">*</span>
+                    </span>
+                </button>
+
+                <!-- 显示已选择的标签 -->
+                <div class="flex flex-wrap gap-2 mt-2" v-if="selectedTags.length > 0">
+                    <span
+                        class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 transition-colors hover:bg-gray-200"
+                        v-for="tag in selectedTags"
+                        :key="tag.id"
+                    >
+                        <i class="iconfont icon-biaoqian_o text-[14px] text-blue-600"></i>
+                        <span class="text-[13px] text-gray-700">{{ tag.name }}</span>
+                        <span 
+                            class="ml-1 cursor-pointer hover:text-red-500 transition-colors text-xs" 
+                            @click.stop="removeTag(tag.id)"
+                        >×</span>
+                    </span>
+                    <button
+                        type="button"
+                        class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 transition-colors hover:bg-gray-200 text-xs"
+                        @click="goToTagSelect"
+                    >
+                        <i class="iconfont icon-jiahao text-[12px] text-gray-500"></i>
+                        <span class="text-[13px] text-gray-700">添加更多</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 整合的功能区域 -->
+            <div class="mb-4 border border-gray-200 rounded-lg p-4">
+                <!-- 作者 -->
+                <div class="flex items-center py-3">
+                    <div class="flex items-center w-2/12">
+                        <i class="iconfont icon-zuozhe text-gray-900 mr-2 text-[16px]"></i>
+                        <label class="text-sm font-medium text-gray-700">作者</label>
+                    </div>
+                    <div class="w-9/12">
+                        <input
+                            v-model="form.author"
+                            type="text"
+                            placeholder="例如：鲁迅"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm"
+                        >
+                    </div>
+                </div>
+
+                <!-- 分隔线 -->
+                <div class="border-t border-gray-100"></div>
+
+                <!-- 来源 -->
+                <div class="flex items-center py-3">
+                    <div class="flex items-center w-1/6">
+                        <i class="iconfont icon-book text-gray-900 mr-2 text-[16px]"></i>
+                        <label class="text-sm font-medium text-gray-700">来源</label>
+                    </div>
+                    <div class="w-5/6">
+                        <input
+                            v-model="form.source"
+                            type="text"
+                            placeholder="例如：朝花夕拾"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm"
+                        >
+                    </div>
+                </div>
+
+                <!-- 分隔线 -->
+                <div class="border-t border-gray-100"></div>
+
+                <!-- 分类选择 -->
+                <div class="flex items-center py-3">
+                    <div class="flex items-center w-2/12">
+                        <i class="iconfont icon-fenlei text-gray-900 mr-2 text-[16px]"></i>
+                        <label class="text-sm font-medium text-gray-700">
+                            分类
+                        </label>
+                    </div>
+                    <div class="w-9/12">
+                        <!-- 自定义下拉框触发器 -->
+                        <div
+                            class="relative"
+                            @click="isCategoryOpen = !isCategoryOpen"
+                        >
+                            <div class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm bg-white cursor-pointer hover:border-gray-300 transition-all flex justify-between items-center">
+                                <span v-if="form.categoryId">
+                                    {{ categories.find(c => c.id === form.categoryId)?.name || '选择分类' }}
+                                </span>
+                                <span v-else class="text-gray-400">选择分类</span>
+                                <i class="iconfont" :class="isCategoryOpen ? 'icon-xiala-copy' : 'icon-xiala'" style="font-size: 16px; color: #9CA3AF;"></i>
+                            </div>
+
+                            <!-- 下拉选项列表 -->
+                            <div
+                                v-if="isCategoryOpen"
+                                class="absolute top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-lg border border-gray-100 z-10 max-h-60 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200"
+                            >
+                                <div
+                                    v-for="category in categories"
+                                    :key="category.id"
+                                    class="px-3 py-2.5 text-sm hover:bg-gray-50 cursor-pointer transition-colors flex items-center"
+                                    @click.stop="selectCategory(category.id)"
+                                >
+                                    <i
+                                        class="iconfont icon-duigou text-blue-500 mr-2"
+                                        v-if="form.categoryId === category.id"
+                                        style="font-size: 14px;"
+                                    ></i>
+                                    <span v-else class="w-4"></span> <!-- 占位元素，保持对齐 -->
+                                    {{ category.name }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 分隔线 -->
+                <div class="border-t border-gray-100"></div>
+
+                <!-- 是否原创选择 -->
+                <div class="flex items-center py-3">
+                    <div class="flex items-center w-2/12">
+                        <i class="iconfont icon-yuanchuang text-gray-900 mr-2 text-[16px]"></i>
+                        <label class="text-sm font-medium text-gray-700">
+                            原创
+                        </label>
+                    </div>
+                    <div class="w-9/12">
+                        <div class="flex rounded-lg overflow-hidden border border-gray-200 h-12">
+                            <!-- 原创选项 -->
+                            <div
+                                @click="form.original = '1'"
+                                class="flex-1 transition-all duration-200 cursor-pointer flex flex-col justify-center px-2"
+                                :class="form.original === '1'
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-white text-gray-700 hover:bg-gray-50'"
+                            >
+                                <div class="text-center">
+                                    <span class="font-medium text-sm">原创</span>
+                                </div>
+                                <div class="text-center mt-0.5">
+                        <span class="text-[11px]" :class="form.original === '1' ? 'text-blue-100' : 'text-gray-500'">
+                            可设置分享权限
+                        </span>
+                                </div>
+                            </div>
+
+                            <!-- 分隔线 -->
+                            <div class="w-px bg-gray-200" :class="form.original === '1' ? 'bg-blue-400' : ''"></div>
+
+                            <!-- 非原创选项 -->
+                            <div
+                                @click="form.original = '0'"
+                                class="flex-1 transition-all duration-200 cursor-pointer flex flex-col justify-center px-2"
+                                :class="form.original === '0'
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-white text-gray-700 hover:bg-gray-50'"
+                            >
+                                <div class="text-center">
+                                    <span class="font-medium text-sm">非原创</span>
+                                </div>
+                                <div class="text-center mt-0.5">
+                        <span class="text-[11px]" :class="form.original === '0' ? 'text-blue-100' : 'text-gray-500'">
+                            默认公开分享
+                        </span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 隐藏的原生单选按钮用于表单验证 -->
+                        <input type="radio" name="original" value="1" v-model="form.original" class="hidden" required>
+                        <input type="radio" name="original" value="0" v-model="form.original" class="hidden" required>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- 底部提示 -->
+        <div class="max-w-3xl mx-auto mt-4 px-4 text-xs text-amber-600 text-center pb-5">
+            <p>修改即表示你同意遵守社区规范和内容版权相关规定</p>
         </div>
         
-        <!-- 编辑表单 -->
-        <div v-else class="p-6 md:p-8">
-          <form @submit.prevent="submitForm" class="space-y-6">
-            <!-- 引文内容 -->
-            <div>
-              <label for="quote-content" class="block text-gray-700 mb-2 text-sm font-medium">
-                引文内容 <span class="text-red-500">*</span>
-              </label>
-              <textarea
-                id="quote-content"
-                v-model="form.content"
-                placeholder="请输入引文内容"
-                rows="4"
-                required
-                class="w-full px-4 py-3 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all resize-y min-h-[120px]"
-              ></textarea>
-            </div>
-            
-            <!-- 作者和来源 -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label for="quote-author" class="block text-gray-700 mb-2 text-sm font-medium">
-                  作者
-                </label>
-                <input
-                  id="quote-author"
-                  v-model="form.author"
-                  type="text"
-                  placeholder="请输入作者"
-                  class="w-full px-4 py-3 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all"
-                >
-              </div>
-              
-              <div>
-                <label for="quote-source" class="block text-gray-700 mb-2 text-sm font-medium">
-                  来源
-                </label>
-                <input
-                  id="quote-source"
-                  v-model="form.source"
-                  type="text"
-                  placeholder="请输入来源（书籍、文章等）"
-                  class="w-full px-4 py-3 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all"
-                >
-              </div>
-            </div>
-            
-            <!-- 分类选择 -->
-            <div>
-              <label class="block text-gray-700 mb-2 text-sm font-medium">
-                分类
-              </label>
-              <div class="relative">
-                <select 
-                  v-model="form.categoryId"
-                  class="w-full px-4 py-3 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all appearance-none pr-10"
-                >
-                  <option value="">-- 选择分类 --</option>
-                  <option 
-                    v-for="category in categories" 
-                    :key="category.id" 
-                    :value="category.id"
-                  >
-                    {{ category.name }}
-                  </option>
-                </select>
-                <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
-                  <i class="iconfont icon-xialajiantou text-amber-500"></i>
-                </div>
-              </div>
-            </div>
-            
-            <!-- 标签选择 -->
-            <div>
-              <label class="block text-gray-700 mb-2 text-sm font-medium">
-                标签
-              </label>
-              <div class="space-y-4">
-                <!-- 标签搜索 -->
-                <div>
-                  <input 
-                    v-model="tagSearch"
-                    type="text" 
-                    placeholder="搜索标签..."
-                    @input="handleTagSearch"
-                    class="w-full px-4 py-3 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all"
-                  >
-                </div>
-                
-                <!-- 标签列表 -->
-                <div class="flex flex-wrap gap-2 max-h-40 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-amber-200">
-                  <div 
-                    v-for="tag in filteredTags" 
-                    :key="tag.id"
-                    class="px-3 py-2 rounded-full text-sm cursor-pointer transition-all hover:bg-amber-100/50 hover:text-amber-700 border border-amber-100"
-                    :class="{ 'bg-amber-100 text-amber-800': form.tagIds.includes(tag.id) }"
-                    @click="toggleTag(tag)"
-                  >
-                    {{ tag.name }}
-                    <span v-if="form.tagIds.includes(tag.id)" class="ml-1">✓</span>
-                  </div>
-                </div>
-                
-                <!-- 已选标签 -->
-                <div v-if="form.tagIds.length > 0" class="pt-2 border-t border-amber-100">
-                  <div class="text-gray-500 text-sm mb-2">已选标签:</div>
-                  <div class="flex flex-wrap gap-2">
-                    <div 
-                      v-for="tagId in form.tagIds" 
-                      :key="tagId" 
-                      class="inline-flex items-center bg-amber-100/30 text-amber-700 px-3 py-1 rounded-full text-sm"
-                    >
-                      {{ getTagName(tagId) || '未知标签' }}
-                      <span 
-                        class="ml-2 cursor-pointer hover:text-red-500 transition-colors" 
-                        @click.stop="removeTag(tagId)"
-                      >×</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <!-- 表单操作按钮 -->
-            <div class="flex justify-end gap-4 pt-4 border-t border-amber-100">
-              <button 
-                type="button"
-                class="px-6 py-3 border border-amber-200 text-amber-700 rounded-md hover:bg-amber-50 transition-colors"
-                @click="goBack"
-              >
-                取消
-              </button>
-              <button 
-                type="submit"
-                class="px-6 py-3 bg-amber-100 text-amber-800 rounded-md hover:bg-amber-200 transition-colors font-medium"
-                :disabled="submitting"
-              >
-                <span v-if="submitting" class="w-4 h-4 border-2 border-amber-800 border-t-transparent rounded-full animate-spin mr-2"></span>
-                {{ submitting ? '保存中...' : '保存更改' }}
-              </button>
-            </div>
-          </form>
+        <!-- 提示框 -->
+        <div 
+            v-if="toast.visible" 
+            class="fixed top-50% left-1/2 transform -translate-x-1/2 -translate-y-1/2 px-6 py-3 rounded-lg text-white z-50 shadow-lg transition-opacity duration-300"
+            :class="toast.type === 'success' ? 'bg-green-600' : 'bg-red-600'"
+        >
+            {{ toast.message }}
         </div>
-      </div>
     </div>
-  </div>
-  
-  <!-- 提示框 -->
-  <div 
-    v-if="toast.visible" 
-    class="fixed top-50% left-1/2 transform -translate-x-1/2 -translate-y-1/2 px-6 py-3 rounded-lg text-white z-50 shadow-lg transition-opacity duration-300"
-    :class="toast.type === 'success' ? 'bg-green-600' : 'bg-red-600'"
-  >
-    {{ toast.message }}
-  </div>
 </template>
 
 <script setup>
-import { reactive } from 'vue'
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch, shallowRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '@/api'
-import NavBar from '@/components/NavBar.vue'
-import { ElMessage } from 'element-plus'
 import { showToast } from '@/utils/toast'
+import { lo } from 'element-plus/es/locales.mjs'
+
+// 防抖函数
+const debounce = (func, delay = 300) => {
+    let timer = null
+    return (...args) => {
+        if (timer) clearTimeout(timer)
+        timer = setTimeout(() => {
+            func.apply(this, args)
+            timer = null
+        }, delay)
+    }
+}
 
 const route = useRoute()
 const router = useRouter()
 
-const toast = reactive({
-  visible: false,
-  message: '',
-  type: 'success' // or 'error'
+const toast = ref({
+    visible: false,
+    message: '',
+    type: 'success' // or 'error'
 })
 
 // 表单数据
 const form = ref({
-  id: '',
-  content: '',
-  author: '',
-  source: '',
-  categoryId: '',
-  tagIds: [],
+    id: '',
+    content: '',
+    author: '',
+    source: '',
+    categoryId: '',
+    tagIds: [],
+    original: '0',  // 默认非原创
     createdId: ''
 })
 
@@ -220,246 +290,389 @@ const submitting = ref(false)
 const categories = ref([])
 const tags = ref([])
 const tagSearch = ref('')
-const allSelectedTags = ref([])  // 保存所有已选标签详情
+const selectedTags = ref([])
+const isCategoryOpen = ref(false) // 控制分类下拉框显示/隐藏
 let tagDebounceTimer = null
+const lastTagIds = ref('') // 用于记录上一次的标签ID，避免重复请求
+const isLoadingTags = ref(false) // 标签加载状态
+
+// 暂存数据的键名
+const STORAGE_KEY = `quote_edit_${route.params.id || 'temp'}`;
 
 // 获取引文详情
 const fetchQuoteDetail = async (id) => {
-  try {
-    const response = await axios.get(`/quote/detail/${id}`)
-    if (response.data.code === 200) {
-      const quote = response.data.data
-      originalQuote.value = { ...quote } // 保存原始数据
-      form.value = {
-        id: quote.id,
-        content: quote.content,
-        author: quote.author || '',
-        source: quote.source || '',
-        categoryId: quote.categoryId || '',
-        tagIds: quote.tags ? quote.tags.map(tag => tag.id) : [],
-          createdId: quote.createdId
-      }
-      allSelectedTags.value = quote.tags || []
-      
-      // 确保标签数据完整性
-      syncSelectedTags()
-    } else {
-      ElMessage.error(response.data.message || '获取引文详情失败')
-      router.push('/quotes')
+    try {
+        const response = await axios.get(`/quote/detail/${id}`)
+        if (response.data.code === 200) {
+            const quote = response.data.data
+            originalQuote.value = { ...quote } // 保存原始数据
+            form.value = {
+                id: quote.id,
+                content: quote.content,
+                author: quote.author || '',
+                source: quote.source || '',
+                categoryId: quote.categoryId || '',
+                tagIds: quote.tags ? quote.tags.map(tag => tag.id) : [],
+                original: quote.original ? '1' : '0',
+                createdId: quote.createdId
+            }
+            selectedTags.value = quote.tags || []
+            
+            // 保存到本地存储，防止数据丢失
+            saveToLocalStorage();
+        } else {
+            showToast(response.data.message || '获取引文详情失败')
+            router.push('/quotes')
+        }
+    } catch (error) {
+        console.error('获取引文详情失败:', error)
+        showToast('获取引文详情失败')
+        router.push('/quotes')
+    } finally {
+        loading.value = false
     }
-  } catch (error) {
-    console.error('获取引文详情失败:', error)
-    ElMessage.error('获取引文详情失败')
-    router.push('/quotes')
-  } finally {
-    loading.value = false
-  }
 }
 
 // 获取分类列表
 const fetchCategories = async () => {
-  try {
-    const response = await axios.get('/category/list')
-    if (response.data.code === 200) {
-      categories.value = response.data.data
+    try {
+        const response = await axios.get('/category/list')
+        if (response.data.code === 200) {
+            categories.value = response.data.data
+        }
+    } catch (error) {
+        console.error('加载分类失败:', error)
     }
-  } catch (error) {
-    console.error('加载分类失败:', error)
-  }
 }
 
 // 获取标签列表（带搜索功能）
 const fetchTags = async (searchText = '') => {
-  try {
-      // 构造请求参数，与后端TagQuery类对应
-      const params = {
-          tagName: searchText || undefined
-      };
+    try {
+        // 构造请求参数
+        const params = {
+            tagName: searchText || undefined
+        };
 
-      const response = await axios.post('/tag/list', params);
-    if (response.data.code === 200) {
-      tags.value = response.data.data
-      // 同步标签数据，确保已选标签信息完整
-      syncSelectedTags()
+        const response = await axios.post('/tag/list', params);
+        if (response.data.code === 200) {
+            tags.value = response.data.data
+        }
+    } catch (error) {
+        console.error('加载标签失败:', error)
     }
-  } catch (error) {
-    console.error('加载标签失败:', error)
-  }
 }
 
-// 同步已选标签数据，确保所有已选标签都在allSelectedTags中
-const syncSelectedTags = () => {
-  if (!tags.value.length || !form.value.tagIds.length) return
-  
-  form.value.tagIds.forEach(tagId => {
-    // 检查是否已有该标签信息
-    const exists = allSelectedTags.value.some(tag => tag.id === tagId)
-    if (!exists) {
-      // 从标签列表中查找并添加
-      const tag = tags.value.find(t => t.id === tagId)
-      if (tag) {
-        allSelectedTags.value.push(tag)
-      }
+// 处理从路由参数返回的标签
+const processTags = async (tagIdsStr) => {
+    if (isLoadingTags.value) return
+    if (tagIdsStr === lastTagIds.value) return
+    
+    lastTagIds.value = tagIdsStr
+
+    try {
+        isLoadingTags.value = true
+        const tagIds = JSON.parse(tagIdsStr)
+
+        if (Array.isArray(tagIds) && tagIds.length === 0) {
+            selectedTags.value = []
+            form.value.tagIds = []
+            return
+        }
+
+        if (Array.isArray(tagIds) && tagIds.length > 0) {
+            // 从接口中获取标签信息
+            const params = { ids: tagIds };
+            const response = await axios.post('/tag/list', params);
+            selectedTags.value = response.data.data
+            form.value.tagIds = tagIds
+        } else {
+            selectedTags.value = []
+            form.value.tagIds = []
+        }
+        
+        // 保存到本地存储
+        saveToLocalStorage();
+    } catch (error) {
+        console.error('解析标签ID失败:', error)
+    } finally {
+        isLoadingTags.value = false
     }
-  })
+}
+
+// 创建防抖版本的处理函数
+const debouncedProcessTags = shallowRef(debounce(processTags, 500))
+
+// 处理从路由参数返回的标签
+const handleTagsFromRoute = (tagIdsStr) => {
+    if (typeof tagIdsStr !== 'string' || !tagIdsStr.trim()) {
+        selectedTags.value = []
+        form.value.tagIds = []
+        lastTagIds.value = ''
+        return
+    }
+
+    debouncedProcessTags.value(tagIdsStr)
 }
 
 // 标签搜索防抖处理
 const handleTagSearch = () => {
-  clearTimeout(tagDebounceTimer)
-  tagDebounceTimer = setTimeout(() => {
-    fetchTags(tagSearch.value)
-  }, 500)
+    clearTimeout(tagDebounceTimer)
+    tagDebounceTimer = setTimeout(() => {
+        fetchTags(tagSearch.value)
+    }, 500)
 }
 
 // 过滤标签
 const filteredTags = computed(() => {
-  return tags.value.filter(tag => 
-    tag.name.toLowerCase().includes(tagSearch.value.toLowerCase())
-  )
+    return tags.value.filter(tag => 
+        tag.name.toLowerCase().includes(tagSearch.value.toLowerCase())
+    )
 })
 
-// 标签操作 - 修改为接收整个标签对象而非仅ID
-const toggleTag = (tag) => {
-  if (!tag || !tag.id) {
-    console.warn('无效的标签数据:', tag)
-    return
-  }
-  
-  const index = form.value.tagIds.indexOf(tag.id)
-  if (index === -1) {
-    // 添加标签
-    form.value.tagIds.push(tag.id)
-    if (!allSelectedTags.value.some(t => t.id === tag.id)) {
-      allSelectedTags.value.push(tag)
+// 移除标签
+const removeTag = (tagId) => {
+    if (typeof tagId === 'undefined') return
+    
+    form.value.tagIds = form.value.tagIds.filter(id => id !== tagId)
+    selectedTags.value = selectedTags.value.filter(tag => tag.id !== tagId)
+    
+    // 保存到本地存储
+    saveToLocalStorage();
+}
+
+// 选择分类
+const selectCategory = (categoryId) => {
+    form.value.categoryId = categoryId
+    isCategoryOpen.value = false
+    
+    // 保存到本地存储
+    saveToLocalStorage();
+}
+
+// 保存数据到本地存储
+const saveToLocalStorage = () => {
+    try {
+        const dataToSave = {
+            form: form.value,
+            selectedTags: selectedTags.value,
+            timestamp: new Date().getTime()
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+    } catch (error) {
+        console.error('保存数据到本地存储失败:', error);
     }
-  } else {
-    // 移除标签
-    form.value.tagIds.splice(index, 1)
-    allSelectedTags.value = allSelectedTags.value.filter(t => t.id !== tag.id)
-  }
+}
+
+// 从本地存储恢复数据
+const restoreFromLocalStorage = () => {
+    try {
+        const savedData = localStorage.getItem(STORAGE_KEY);
+        if (savedData) {
+            const parsedData = JSON.parse(savedData);
+            // 检查数据是否有效（1小时内）
+            const oneHourAgo = new Date().getTime() - 3600000;
+            if (parsedData.timestamp && parsedData.timestamp > oneHourAgo) {
+                form.value = parsedData.form;
+                selectedTags.value = parsedData.selectedTags;
+                return true;
+            } else {
+                // 数据过期，清除
+                localStorage.removeItem(STORAGE_KEY);
+            }
+        }
+    } catch (error) {
+        console.error('从本地存储恢复数据失败:', error);
+        localStorage.removeItem(STORAGE_KEY);
+    }
+    return false;
+}
+
+// 清除本地存储的数据
+const clearLocalStorage = () => {
+    localStorage.removeItem(STORAGE_KEY);
+}
+
+// 跳转到标签选择页面
+const goToTagSelect = () => {
+    // 保存当前表单数据
+    saveToLocalStorage();
+    
+    const currentTagIds = selectedTags.value.map(tag => tag.id)
+    router.push({
+        path: '/tags',
+        query: {
+            selectedTags: JSON.stringify(currentTagIds),
+            from: 'update',
+            quoteId: form.value.id
+        }
+    })
 }
 
 // 构建更新前的引文对象
 const buildBeforeQuoteVo = () => {
-  if (!originalQuote.value) return null
+    if (!originalQuote.value) return null
 
-  const category = categories.value.find(c => c.id === originalQuote.value.categoryId)
+    const category = categories.value.find(c => c.id === originalQuote.value.categoryId)
 
-  return {
-    id: originalQuote.value.id,
-    content: originalQuote.value.content,
-    author: originalQuote.value.author || '',
-    source: originalQuote.value.source || '',
-    original: originalQuote.value.original || 0,
-    categoryId: originalQuote.value.categoryId || '',
-    categoryName: category ? category.name : '',
-    tags: originalQuote.value.tags || []
-  }
+    return {
+        id: originalQuote.value.id,
+        content: originalQuote.value.content,
+        author: originalQuote.value.author || '',
+        source: originalQuote.value.source || '',
+        original: originalQuote.value.original || 0,
+        categoryId: originalQuote.value.categoryId || '',
+        categoryName: category ? category.name : '',
+        tags: originalQuote.value.tags || []
+    }
 }
 
 // 构建更新后的引文对象
 const buildAfterQuoteVo = () => {
-  const selectedCategory = categories.value.find(c => c.id === form.value.categoryId)
+    const selectedCategory = categories.value.find(c => c.id === form.value.categoryId)
 
-  return {
-    id: form.value.id,
-    content: form.value.content,
-    author: form.value.author || '',
-    source: form.value.source || '',
-    categoryName: selectedCategory ? selectedCategory.name : '',
-    original: originalQuote.value.original || 0,
-    categoryId: form.value.categoryId || '',
-    tags: allSelectedTags.value.filter(tag => form.value.tagIds.includes(tag.id)),
-      createdId: form.value.createdId
-  }
-}
-
-// 移除标签
-const removeTag = (tagId) => {
-  if (typeof tagId === 'undefined') return
-  
-  form.value.tagIds = form.value.tagIds.filter(id => id !== tagId)
-  allSelectedTags.value = allSelectedTags.value.filter(tag => tag.id !== tagId)
-}
-
-// 获取标签名称 - 增加错误处理
-const getTagName = (tagId) => {
-  if (typeof tagId === 'undefined') {
-    console.warn('tagId is undefined')
-    return ''
-  }
-  
-  // 先从已选标签中查找
-  const tag = allSelectedTags.value.find(t => t.id === tagId)
-  if (tag) return tag.name
-  
-  // 如果已选标签中没有，从所有标签中查找
-  const allTag = tags.value.find(t => t.id === tagId)
-  if (allTag) return allTag.name
-  
-  // 如果都找不到，返回空并记录警告
-  console.warn(`Tag with id ${tagId} not found`)
-  return ''
+    return {
+        id: form.value.id,
+        content: form.value.content,
+        author: form.value.author || '',
+        source: form.value.source || '',
+        categoryName: selectedCategory ? selectedCategory.name : '',
+        original: form.value.original === '1' ? 1 : 0,
+        categoryId: form.value.categoryId || '',
+        tags: selectedTags.value.filter(tag => form.value.tagIds.includes(tag.id)),
+        createdId: form.value.createdId
+    }
 }
 
 // 表单提交
 const submitForm = async () => {
-  if (!form.value.content.trim()) {
-    showToast('内容不能为空')
-    return
-  }
-
-  // 检查是否有选中的标签
-  if (form.value.tagIds.length === 0) {
-    showToast('请至少选择一个标签')
-    return
-  }
-
-  submitting.value = true
-  try {
-    const updateDto = {
-      quoteId: form.value.id,
-      beforeQuoteVo: buildBeforeQuoteVo(),
-      afterQuoteVo: buildAfterQuoteVo()
+    if (!form.value.content.trim()) {
+        showToast('内容不能为空')
+        return
     }
 
-    const response = await axios.post('/quote/update', updateDto)
-    if (response.data.code === 200) {
-      showToast('提交更新成功，请耐心等待审核')
-      setTimeout(() => {
-        router.push('/quotes/manager')
-      }, 1000)
-    } else {
-      showToast(response.data.message || '更新失败')
+    if (!form.value.categoryId) {
+        showToast('请选择分类')
+        return
     }
-  } catch (error) {
-    showToast('请求失败，请稍后重试')
-  } finally {
-    submitting.value = false
-  }
+
+    // 检查是否有选中的标签
+    if (form.value.tagIds.length === 0) {
+        showToast('请至少选择一个标签')
+        return
+    }
+
+    submitting.value = true
+    try {
+        const updateDto = {
+            quoteId: form.value.id,
+            beforeQuoteVo: buildBeforeQuoteVo(),
+            afterQuoteVo: buildAfterQuoteVo()
+        }
+
+        const response = await axios.post('/quote/update', updateDto)
+        if (response.data.code === 200) {
+            showToast('提交更新成功，请耐心等待审核')
+            // 提交成功后清除本地存储
+            clearLocalStorage();
+            setTimeout(() => {
+                router.push('/quotes/manager')
+            }, 1000)
+        } else {
+            showToast(response.data.message || '更新失败')
+        }
+    } catch (error) {
+        showToast('请求失败，请稍后重试')
+    } finally {
+        submitting.value = false
+    }
 }
 
 // 返回列表
 const goBack = () => {
-  router.push('/quotes/manager')
+    // 返回时清除本地存储
+    clearLocalStorage();
+    router.push('/quotes/manager')
 }
 
+// 监听表单数据变化，自动保存
+watch([
+    () => form.value.content,
+    () => form.value.author,
+    () => form.value.source,
+    () => form.value.categoryId,
+    () => form.value.original,
+    () => form.value.tagIds
+], debounce(() => {
+    saveToLocalStorage();
+}, 500))
+
 // 初始化数据
-onMounted(() => {
-  if (route.params.id) {
-    fetchQuoteDetail(route.params.id)
-    fetchCategories()
-    fetchTags()
-  } else {
-    ElMessage.warning('无效的引文ID')
-    router.push('/quotes')
-  }
+onMounted(async () => {
+  console.log('初始化数据')
+    await fetchCategories()
+    // 先尝试从本地存储恢复数据
+    const restored = restoreFromLocalStorage();
+
+    // 如果没有从本地存储加载到数据，再检查路由参数
+    if (!restored) {
+       await fetchQuoteDetail(route.params.id)
+    } else if (restored && !route.query.tags  && form.value.tagIds.length > 0) {
+        // 如果从本地存储加载了数据且有标签ID，获取标签详情
+        try {
+            const params = { ids: form.value.tagIds };
+            const response = await axios.post('/tag/list', params);
+            selectedTags.value = response.data.data
+        } catch (error) {
+            console.error('加载已选标签详情失败:', error)
+        }
+        
+    } else if (route.query.tags) {
+        handleTagsFromRoute(route.query.tags)
+    }
+    loading.value = false;
 })
 
 // 监听标签ID变化，确保数据同步
 watch(() => form.value.tagIds, () => {
-  syncSelectedTags()
+    // 同步已选标签
+})
+
+// 点击外部关闭下拉框
+document.addEventListener('click', (e) => {
+    const categoryDropdown = document.querySelector('.relative')
+    if (categoryDropdown && !categoryDropdown.contains(e.target)) {
+        isCategoryOpen.value = false
+    }
 })
 </script>
-    
+
+<style>
+/* 滚动条样式优化 */
+.scrollbar-thin::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+
+.scrollbar-thumb-gray-200::-webkit-scrollbar-thumb {
+    background-color: rgba(156, 163, 175, 0.5);
+    border-radius: 2px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* 动画效果 */
+.animate-spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+</style>

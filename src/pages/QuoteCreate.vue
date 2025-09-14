@@ -318,9 +318,7 @@ onMounted(async () => {
 
     // 先尝试从本地存储加载数据
     const loadedFromStorage = loadFormData()
-    console.log('loadedFromStorage:', loadedFromStorage)
 
-    console.log('form.value.tagIds:', form.value.tagIds)
     // 如果没有从本地存储加载到数据，再检查路由参数
     if (!loadedFromStorage && route.query.tags) {
         handleTagsFromRoute(route.query.tags)
@@ -423,7 +421,8 @@ const goToTagSelect = () => {
     router.push({
         path: '/tags',
         query: {
-            selectedTags: JSON.stringify(currentTagIds)
+            selectedTags: JSON.stringify(currentTagIds),
+            quoteId: ''
         }
     })
 }
