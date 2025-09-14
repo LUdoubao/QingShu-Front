@@ -129,10 +129,15 @@
                         <button class="flex flex-col items-center text-white"
                         @click.stop="toggleLike">
                             <div class="w-10 h-10 flex items-center justify-center text-2xl">
-                                 <i v-if="!currentQuote?.isLiked" class="iconfont icon-dianzan"></i>
-                                <i v-else class="iconfont icon-dianzan1 text-red-600"></i>
+                                 <i v-if="!currentQuote?.isLiked" class="iconfont icon-dianzan transition-all duration-300"></i>
+                                <i v-else class="iconfont icon-dianzan1 text-red-600 transition-all duration-300"
+                                    :class="{ 'like-animation': currentQuote.justLiked }"
+                                                @animationend="currentQuote.justLiked = false"
+                                ></i>
                             </div>
-                            <span class="text-xs mt-1">{{ currentQuote?.likeCount || 0 }}</span>
+                            <span class="text-xs mt-1 transition-all duration-300"
+                                                :class="{ 'text-red-600': currentQuote.isLiked }"
+                            >{{ currentQuote?.likeCount || 0 }}</span>
                         </button>
 
                         <!-- 收藏按钮 -->
@@ -990,6 +995,11 @@ const toggleLike = async () => {
     if (!currentQuote.value) return
 
     const wasLiked = currentQuote.value.isLiked
+
+    if (!wasLiked) { 
+        // 点赞时添加动画标记
+        currentQuote.value.justLiked = true;
+    }
     currentQuote.value.isLiked = !wasLiked
     currentQuote.value.likeCount = wasLiked
         ? Math.max(0, (currentQuote.value.likeCount || 0) - 1)
@@ -1260,5 +1270,21 @@ onMounted(() => {
 
 .fill-red {
     fill: currentColor;
+}
+/* 点赞动画效果 */
+.like-animation {
+    animation: likeEffect 0.6s cubic-bezier(0.17, 0.89, 0.32, 1.49);
+}
+
+@keyframes likeEffect {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.5); /* 中间放大到1.5倍 */
+    }
+    100% {
+        transform: scale(1);
+    }
 }
 </style>

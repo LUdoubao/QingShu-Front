@@ -212,9 +212,16 @@
                                             class="flex items-center gap-1.5 text-gray-500 hover:text-red-600 transition-colors text-sm"
                                             @click.stop="toggleLike(quote)"
                                         >
-                                            <i v-if="!quote.isLiked" class="iconfont icon-dianzan text-xs"></i>
-                                            <i v-else class="iconfont icon-dianzan1 text-xs text-red-600"></i>
-                                            <span>{{ quote.likeCount || 0 }}</span>
+                                            <i v-if="!quote.isLiked" 
+                                                class="iconfont icon-dianzan text-xs transition-all duration-300"></i>
+                                            <i v-else 
+                                                class="iconfont icon-dianzan1 text-xs text-red-600 transition-all duration-300"
+                                                :class="{ 'like-animation': quote.justLiked }"
+                                                @animationend="quote.justLiked = false">
+                                            </i>
+                                            <span class="transition-all duration-300"
+                                                :class="{ 'text-red-600': quote.isLiked }"
+                                                >{{ quote.likeCount || 0 }}</span>
                                         </button>
 
                                         <!-- 收藏按钮 -->
@@ -607,7 +614,11 @@ const fetchFavoriteCounts = async () => {
 // 点赞操作
 const toggleLike = async (quote) => {
     const wasLiked = quote.isLiked
-
+    if (!wasLiked) { 
+        // 点赞时添加动画标记
+        quote.justLiked = true;
+    }
+    
     try {
         quote.isLiked = !wasLiked
         quote.likeCount = wasLiked ? Math.max(0, (quote.likeCount || 0) - 1) : quote.likeCount + 1
@@ -633,7 +644,7 @@ const toggleLike = async (quote) => {
             : Math.max(0, (quote.likeCount || 0) - 1)
         console.error('点赞操作失败:', error)
         showToast(error.response?.data?.message || '操作失败，请重试')
-    }
+    } 
 }
 
 // 获取点赞状态
@@ -704,7 +715,8 @@ const fetchQuotes = async (isLoadMore = false) => {
                 isFavorited: false,
                 favoriteCount: 0,
                 category: quote.categoryName || '',
-                tags: Array.isArray(quote.tags) ? quote.tags : Object.values(quote.tags || {})
+                tags: Array.isArray(quote.tags) ? quote.tags : Object.values(quote.tags || {}),
+                justLiked: false
             }))
 
             // 处理数据拼接（去重）
@@ -996,5 +1008,21 @@ const formatDateTime = (dateString) => {
     display: flex;
     align-items: center;
     justify-content: center;
+}
+/* 点赞动画效果 */
+.like-animation {
+    animation: likeEffect 0.6s cubic-bezier(0.17, 0.89, 0.32, 1.49);
+}
+
+@keyframes likeEffect {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.5); /* 中间放大到1.5倍 */
+    }
+    100% {
+        transform: scale(1);
+    }
 }
 </style>

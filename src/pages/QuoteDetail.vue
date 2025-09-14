@@ -351,9 +351,14 @@
                         @click.stop="toggleLike"
                         title="点赞"
                     >
-                        <i v-if="!quote?.isLiked" class="iconfont icon-dianzan text-[22px]"></i>
-                        <i v-else class="iconfont icon-dianzan1 text-[22px] fill-red"></i>
-                        <span class="text-[12px]" v-if="quote?.likeCount && quote?.likeCount > 0">{{ quote?.likeCount }}</span>
+                        <i v-if="!quote?.isLiked" class="iconfont icon-dianzan text-[22px] transition-all duration-300"></i>
+                        <i v-else class="iconfont icon-dianzan1 text-[22px] fill-red transition-all duration-300"
+                            :class="{ 'like-animation': quote.justLiked }"
+                                                @animationend="quote.justLiked = false"
+                        ></i>
+                        <span class="text-[12px] transition-all duration-300"
+                             :class="{ 'text-red-600': quote.isLiked }"
+                         v-if="quote?.likeCount && quote?.likeCount > 0" >{{ quote?.likeCount }}</span>
                         <span class="text-[12px]" v-else>点赞</span>
                     </button>
 
@@ -1020,6 +1025,11 @@ const toggleLike = async () => {
     if (!quote.value) return
 
     const wasLiked = quote.value.isLiked
+    if (!wasLiked) { 
+        // 点赞时添加动画标记
+        quote.value.justLiked = true;
+    }
+
     quote.value.isLiked = !wasLiked
     quote.value.likeCount = wasLiked
         ? Math.max(0, (quote.value.likeCount || 0) - 1)
@@ -1392,5 +1402,21 @@ button:has(.iconfont) {
 /* 顶部迷你用户信息过渡效果 */
 .flex.items-center.gap-2.flex-1.max-w-md {
     @apply transition-all duration-300;
+}
+/* 点赞动画效果 */
+.like-animation {
+    animation: likeEffect 0.6s cubic-bezier(0.17, 0.89, 0.32, 1.49);
+}
+
+@keyframes likeEffect {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.5); /* 中间放大到1.5倍 */
+    }
+    100% {
+        transform: scale(1);
+    }
 }
 </style>
