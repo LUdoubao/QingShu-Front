@@ -128,8 +128,6 @@
 <script setup>
 import { ref, watch, nextTick } from 'vue'
 import { showToast } from '@/utils/toast'
-import {useStore} from "vuex";
-const store = useStore()
 // 组件属性
 const props = defineProps({
     triggerFavorite: {
@@ -174,6 +172,7 @@ watch(() => props.triggerFavorite,  (newVal) => {
         // 显示初始收藏成功提示
         showSuccessToast.value = true
 
+        console.log('newVal', newVal)
         setTimeout(() => {
             closeAll()
         }, 3000)
@@ -240,6 +239,7 @@ const confirmCreateFolder = () => {
         showFinalToast.value = false
         selectedFolderName.value = ''
     }, 3000)
+    emit('updateTriggerFavorite', false)
 }
 
 // 关闭选择收藏夹弹窗
