@@ -155,7 +155,8 @@ const emit = defineEmits([
     'close',          // 关闭所有弹窗
     'addToFolder',    // 添加到收藏夹
     'createFolder',   // 创建新收藏夹
-    'goToFavorites'   // 前往收藏夹页面
+    'goToFavorites',   // 前往收藏夹页面
+    'updateTriggerFavorite'
 ])
 
 // 状态管理
@@ -199,7 +200,7 @@ const selectFolder = (folder) => {
 
 // 添加到选中的收藏夹
 const addToSelectedFolder = (folder, isDefault = false) => {
-    emit('addToFolder', folder.id)
+    emit('addToFolder', props.currentItem, folder.id)
     if (isDefault) {
         showSuccessToast.value = true
         showFinalToast.value = false
@@ -209,13 +210,12 @@ const addToSelectedFolder = (folder, isDefault = false) => {
     }
     showFolderSelector.value = false
     selectedFolderName.value = folder.name
-    selectedFolderId.value = null
-    console.log('添加到收藏夹：', folder.name)
     // 3秒后关闭最终提示
     setTimeout(() => {
         showFinalToast.value = false
         emit('close')
     }, 3000)
+    selectedFolderId.value = null
 }
 
 // 确认创建新收藏夹
@@ -230,17 +230,16 @@ const confirmCreateFolder = () => {
         return
     }
 
-    emit('createFolder', newFolderName.value)
+    emit('createFolder', props.currentItem, newFolderName.value)
     showCreateFolder.value = false
-    newFolderName.value = ''
 
     showFinalToast.value = true
     selectedFolderName.value = newFolderName.value
+    newFolderName.value = ''
     setTimeout(() => {
         showFinalToast.value = false
         selectedFolderName.value = ''
     }, 3000)
-
 }
 
 // 关闭选择收藏夹弹窗
@@ -259,10 +258,7 @@ const closeCreateFolder = () => {
 // 关闭所有弹窗和提示
 const closeAll = () => {
     showSuccessToast.value = false
-    // showFinalToast.value = false
-    // showFolderSelector.value = false
-    // showCreateFolder.value = false
-    // newFolderName.value = ''
+    emit('updateTriggerFavorite', false)
 }
 
 // 前往收藏夹页面
