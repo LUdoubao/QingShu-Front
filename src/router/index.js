@@ -71,38 +71,38 @@ const routes = [
             name: 'QuoteCreate' // 添加命名路由，便于编程式导航
         },
         {
-            path: '/edit/:id',
+            path: 'edit/:id',
             component: QuoteUpdate,
             meta: { requiresAuth: true },
             name: 'QuoteUpdate'
         }
     ]
  },
-    // 新增标签相关路由
-    {
-        path: '/tags',
-        meta: { requiresAuth: true }, // 标签管理也需要认证
-        children: [
-            // 标签列表路由
-            {
-                path: '',
-                component: TagList,
-                name: 'TagList'
-            },
-            // // 创建标签路由
-            // {
-            //     path: 'create',
-            //     component: TagCreate,
-            //     name: 'TagCreate'
-            // },
-            // // 编辑标签路由
-            // {
-            //     path: ':id/edit',
-            //     component: TagEdit,
-            //     name: 'TagEdit'
-            // }
-        ]
-    },
+  // 新增标签相关路由
+  {
+      path: '/tags',
+      meta: { requiresAuth: true }, // 标签管理也需要认证
+      children: [
+          // 标签列表路由
+          {
+              path: '',
+              component: TagList,
+              name: 'TagList'
+          },
+          // // 创建标签路由
+          // {
+          //     path: 'create',
+          //     component: TagCreate,
+          //     name: 'TagCreate'
+          // },
+          // // 编辑标签路由
+          // {
+          //     path: ':id/edit',
+          //     component: TagEdit,
+          //     name: 'TagEdit'
+          // }
+      ]
+  },
   {
     path: '/quotes/manager', // 动态路由参数
     component: QuoteManager,
@@ -322,7 +322,8 @@ const routes = [
             sessionId: route.query.sessionId,
             targetUserId: route.query.targetUserId,
             targetUserName: route.query.targetUserName,
-            targetUserAvatar: route.query.targetUserAvatar
+            targetUserAvatar: route.query.targetUserAvatar,
+            defaultContent: route.query.defaultContent
         }),
         meta: {
             title: '聊天详情', // 基础标题（组件内可动态更新为“用户名 - 聊天”）
