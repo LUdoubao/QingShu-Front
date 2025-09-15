@@ -1,173 +1,497 @@
 <template>
-  <div class="favorite-panel-overlay fixed inset-0 bg-black/50 flex items-center justify-center z-50" v-if="show" @click.self="close">
-    <div class="favorite-panel bg-white rounded-xl shadow-lg w-full max-w-md max-h-[80vh] flex flex-col">
-      <!-- 弹窗头部 -->
-      <div class="panel-header px-6 py-5 border-b border-amber-50 flex justify-between items-center">
-        <h3 class="text-lg font-semibold text-gray-800">添加到收藏夹</h3>
-        <button class="close-btn text-gray-500 hover:text-gray-800 transition-colors" @click="close">
-          <i class="iconfont icon-guanbi text-xl"></i>
-        </button>
-      </div>
-      
-      <!-- 弹窗内容区 -->
-      <div class="panel-body px-6 py-4 flex-1 overflow-y-auto">
-        <div class="folder-list space-y-2">
-          <!-- 现有收藏夹列表 -->
-          <div 
-            v-for="folder in favoriteFolders" 
-            :key="folder.id" 
-            class="folder-item flex items-center gap-3 px-4 py-3 rounded-lg border cursor-pointer transition-all hover:bg-amber-50"
-            :class="selectedFolderId === folder.id ? 'border-amber-500 bg-amber-50' : 'border-gray-100'"
-            @click="selectedFolderId = folder.id"
-          >
-            <i class="iconfont icon-wenjianjia text-amber-500 text-lg"></i>
-            <span class="text-gray-700 flex-1">{{ folder.name }}</span>
-            <i 
-              class="iconfont icon-icon-check selected-icon text-amber-500"
-              v-if="selectedFolderId === folder.id"
-            ></i>
-          </div>
-          
-          <!-- 创建新收藏夹 -->
-          <div class="folder-item new-folder flex items-center gap-3 px-4 py-3 rounded-lg border border-dashed border-gray-100 bg-amber-50 text-amber-600 cursor-pointer transition-all hover:bg-amber-100" @click="showCreateInput = true">
-            <i class="iconfont icon-xinzeng text-lg"></i>
-            <span>新建收藏夹</span>
-          </div>
-          
-          <!-- 新建收藏夹输入框 -->
-          <div v-if="showCreateInput" class="new-folder-input flex items-center gap-3 mt-2">
-            <input 
-              type="text" 
-              v-model="newFolderName" 
-              placeholder="输入收藏夹名称"
-              maxlength="20" 
-              @keyup.enter="createFolder"
-              ref="folderInput"
-              class="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-amber-500 text-sm"
+    <div>
+        <!-- 1. 收藏触发即时提示 -->
+        <transition name="toast-anim">
+            <div
+                class="toast-box"
+                v-if="showSuccessToast && !showFinalToast"
             >
-            <span class="char-count text-xs text-gray-500">{{ newFolderName.length }}/20</span>
-            <button 
-              class="save-btn px-4 py-2.5 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors text-sm font-medium" 
-              @click="createFolder" 
-              :disabled="!newFolderName"
-              :class="!newFolderName ? 'opacity-60 cursor-not-allowed' : ''"
+                <div class="toast-content">
+                    <div class="success-icon">✓</div>
+                    <span class="toast-text">收藏成功</span>
+                    <div class="action-btn" @click="showFolderSelector = true; showSuccessToast = false;">
+                        加入收藏夹 >
+                    </div>
+                </div>
+            </div>
+        </transition>
+
+        <!-- 2. 最终成功提示 -->
+        <transition name="toast-anim">
+            <div
+                class="toast-box"
+                v-if="showFinalToast"
             >
-              创建
-            </button>
-          </div>
-        </div>
-      </div>
-      
-      <!-- 弹窗底部按钮 -->
-      <div class="panel-footer px-6 py-4 border-t border-amber-50 flex justify-end gap-3">
-        <button class="cancel-btn px-5 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium" @click="close">
-          取消
-        </button>
-        <button 
-          class="confirm-btn px-5 py-2.5 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors text-sm font-medium" 
-          @click="confirmSelection"
-          :disabled="!selectedFolderId"
-          :class="!selectedFolderId ? 'opacity-60 cursor-not-allowed' : ''"
-        >
-          确定
-        </button>
-      </div>
+                <div class="toast-content">
+                    <div class="success-icon">✓</div>
+                    <span class="toast-text">已添加到
+                        <span class="text-red-500">{{ selectedFolderName }}</span>
+                    </span>
+                    <div class="action-btn" @click="goToFavorites">
+                        去看看 >
+                    </div>
+                </div>
+            </div>
+        </transition>
+
+        <!-- 3. 选择收藏夹弹窗 -->
+        <transition name="slide-up">
+            <div
+                class="folder-overlay"
+                v-if="showFolderSelector"
+                @click="closeFolderSelector"
+            >
+                <div
+                    class="folder-panel"
+                    @click.stop
+                >
+                    <div class="panel-header">
+                        <h3>选择收藏夹</h3>
+                        <button @click="closeFolderSelector">取消</button>
+                    </div>
+                    <div v-if="favoriteFolders && favoriteFolders.length === 0">
+                        <div class="empty-folder">
+                            <div class="empty-text">还没有收藏夹,快去创建吧</div>
+                        </div>
+                    </div>
+
+                    <div class="folder-list">
+                        <div
+                            v-for="folder in favoriteFolders"
+                            :key="folder.id"
+                            class="folder-item"
+                            :class="selectedFolderId === folder.id ? 'folder-item-active' : ''"
+                            @click="selectFolder(folder)"
+                        >
+                            <div class="folder-icon">📁</div>
+                            <span>{{ folder.name }}</span>
+                            <div class="check-icon" v-if="selectedFolderId === folder.id">✓</div>
+                        </div>
+
+                        <div
+                            class="new-folder"
+                            @click="showCreateFolder = true; showFolderSelector = false"
+                        >
+                            <div class="folder-icon">➕</div>
+                            <span>新建收藏夹</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </transition>
+
+        <!-- 4. 新建收藏夹弹窗 -->
+        <transition name="slide-up">
+            <div
+                class="folder-overlay"
+                v-if="showCreateFolder"
+                @click="closeCreateFolder"
+            >
+                <div
+                    class="create-panel"
+                    @click.stop
+                >
+                    <div class="panel-header">
+                        <button @click="closeCreateFolder">取消</button>
+                        <h3>新建收藏夹</h3>
+                        <button
+                            class="confirm-btn"
+                            :class="newFolderName ? 'confirm-btn-active' : ''"
+                            @click="confirmCreateFolder"
+                            :disabled="!newFolderName"
+                        >
+                            确认
+                        </button>
+                    </div>
+
+                    <div class="input-wrap">
+                        <div class="input-icon">📁</div>
+                        <input
+                            type="text"
+                            v-model="newFolderName"
+                            placeholder="输入收藏夹名称"
+                            maxlength="20"
+                            @keyup.enter="confirmCreateFolder"
+                            ref="folderInput"
+                        >
+                    </div>
+
+                    <div class="char-count">
+                        {{ newFolderName.length }}/20
+                    </div>
+                </div>
+            </div>
+        </transition>
     </div>
-  </div>
 </template>
 
 <script setup>
 import { ref, watch, nextTick } from 'vue'
 import { showToast } from '@/utils/toast'
-
+import {useStore} from "vuex";
+const store = useStore()
+// 组件属性
 const props = defineProps({
-  show: Boolean,
-  favoriteFolders: Array,
-  currentQuote: Object
+    triggerFavorite: {
+        type: Boolean,
+        default: false
+    },
+    favoriteFolders: {
+        type: Array,
+        default: () => []
+    },
+    successAddToFolder: {
+        type: Boolean,
+        default: false
+    },
+    currentItem: {
+        type: Object,
+        default: () => ({})
+    }
 })
 
-const emit = defineEmits(['close', 'confirm', 'create', 'refresh'])
+// 事件发射
+const emit = defineEmits([
+    'close',          // 关闭所有弹窗
+    'addToFolder',    // 添加到收藏夹
+    'createFolder',   // 创建新收藏夹
+    'goToFavorites'   // 前往收藏夹页面
+])
 
-const selectedFolderId = ref(null)
-const showCreateInput = ref(false)
-const newFolderName = ref('')
-const folderInput = ref(null)
+// 状态管理
+const showSuccessToast = ref(false)      // 显示初始收藏成功提示
+const showFinalToast = ref(false)        // 显示最终成功提示
+const showFolderSelector = ref(false)    // 显示选择收藏夹弹窗
+const showCreateFolder = ref(false)      // 显示新建收藏夹弹窗
+const selectedFolderId = ref(null)       // 选中的收藏夹ID
+const selectedFolderName = ref('')       // 选中的收藏夹名称
+const newFolderName = ref('')            // 新收藏夹名称
+const folderInput = ref(null)            // 新收藏夹输入框引用
+// 监听收藏触发
+watch(() => props.triggerFavorite,  (newVal) => {
+    if (newVal) {
+        // 显示初始收藏成功提示
+        showSuccessToast.value = true
 
-// 处理创建收藏夹
-const createFolder = async () => {
-  if (!newFolderName.value) {
-    showToast('收藏夹名称不能为空')
-    return
-  }
-  
-  if (newFolderName.value.length > 20) {
-    showToast('收藏夹名称不能超过20个字符')
-    return
-  }
-  
-  emit('create', newFolderName.value)
-  
-  // 重置状态
-  showCreateInput.value = false
-  newFolderName.value = ''
-}
-
-// 确认收藏
-const confirmSelection = () => {
-  if (!selectedFolderId.value) return
-  
-  emit('confirm', {
-    quoteId: props.currentQuote.id,
-    folderId: selectedFolderId.value
-  })
-}
-
-// 关闭面板
-const close = () => {
-  emit('close')
-  selectedFolderId.value = null
-}
-
-// 当显示时聚焦输入框
-watch(() => props.show, (newVal) => {
-  if (newVal && showCreateInput.value) {
-    nextTick(() => {
-      folderInput.value.focus()
-    })
-  }
+        setTimeout(() => {
+            closeAll()
+        }, 3000)
+    }
 })
 
-// 当收到新的收藏夹列表
-watch(() => props.favoriteFolders, (newFolders) => {
-  // 自动选择最新创建的文件夹
-  if (newFolders.length > 0) {
-    selectedFolderId.value = newFolders[newFolders.length - 1].id
-  }
+// 显示新建收藏夹弹窗时聚焦输入框
+watch(showCreateFolder, (newVal) => {
+    if (newVal) {
+        nextTick(() => {
+            folderInput.value.focus()
+        })
+    } else {
+        newFolderName.value = ''
+    }
 })
+
+// 选择收藏夹
+const selectFolder = (folder) => {
+    selectedFolderId.value = folder.id
+    selectedFolderName.value = folder.name
+    addToSelectedFolder(folder)
+}
+
+// 添加到选中的收藏夹
+const addToSelectedFolder = (folder, isDefault = false) => {
+    emit('addToFolder', folder.id)
+    if (isDefault) {
+        showSuccessToast.value = true
+        showFinalToast.value = false
+    } else {
+        showSuccessToast.value = false
+        showFinalToast.value = true
+    }
+    showFolderSelector.value = false
+    selectedFolderName.value = folder.name
+    selectedFolderId.value = null
+    console.log('添加到收藏夹：', folder.name)
+    // 3秒后关闭最终提示
+    setTimeout(() => {
+        showFinalToast.value = false
+        emit('close')
+    }, 3000)
+}
+
+// 确认创建新收藏夹
+const confirmCreateFolder = () => {
+    if (!newFolderName.value.trim()) {
+        showToast('请输入收藏夹名称')
+        return
+    }
+
+    if (newFolderName.value.length > 20) {
+        showToast('收藏夹名称不能超过20个字符')
+        return
+    }
+
+    emit('createFolder', newFolderName.value)
+    showCreateFolder.value = false
+    newFolderName.value = ''
+
+    showFinalToast.value = true
+    selectedFolderName.value = newFolderName.value
+    setTimeout(() => {
+        showFinalToast.value = false
+        selectedFolderName.value = ''
+    }, 3000)
+
+}
+
+// 关闭选择收藏夹弹窗
+const closeFolderSelector = () => {
+    showFolderSelector.value = false
+    showSuccessToast.value = false
+    emit('close')
+}
+
+// 关闭新建收藏夹弹窗
+const closeCreateFolder = () => {
+    showCreateFolder.value = false
+    newFolderName.value = ''
+}
+
+// 关闭所有弹窗和提示
+const closeAll = () => {
+    showSuccessToast.value = false
+    // showFinalToast.value = false
+    // showFolderSelector.value = false
+    // showCreateFolder.value = false
+    // newFolderName.value = ''
+}
+
+// 前往收藏夹页面
+const goToFavorites = () => {
+    showFinalToast.value = false
+    emit('goToFavorites')
+}
 </script>
 
 <style scoped>
-/* 仅保留必要的自定义样式 */
-.favorite-panel-overlay {
-  backdrop-filter: blur(2px);
+/* 收藏提示框样式 - 完全重构 */
+.toast-box {
+    position: fixed;
+    bottom: 70px;
+    left: 0;
+    right: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    padding: 0 20px;
 }
 
-.panel-body::-webkit-scrollbar {
-  width: 6px;
+.toast-content {
+    display: flex;
+    align-items: center;
+    background: white;
+    border-radius: 20px;
+    padding: 10px 24px; /* 增加内边距，加宽提示框 */
+    min-width: 320px; /* 设置最小宽度 */
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
 }
 
-.panel-body::-webkit-scrollbar-track {
-  background: #f5f5f5;
-  border-radius: 3px;
+.success-icon {
+    color: #4cd964; /* 成功绿色 */
+    font-size: 18px;
+    margin-right: 8px; /* 增加图标与文字间距 */
 }
 
-.panel-body::-webkit-scrollbar-thumb {
-  background: #d1d5db;
-  border-radius: 3px;
+.toast-text {
+    font-size: 15px;
+    color: #333;
+    margin-right: 16px; /* 增加文字与按钮间距 */
+    flex: 1; /* 让文字部分占据剩余空间 */
 }
 
-.panel-body::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
+.action-btn {
+    color: #007aff; /* 按钮蓝色 */
+    font-size: 14px;
+    cursor: pointer;
+    white-space: nowrap; /* 防止按钮文字换行 */
+}
+
+/* 提示框动画 */
+.toast-anim-enter-from,
+.toast-anim-leave-to {
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.toast-anim-enter-active,
+.toast-anim-leave-active {
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* 收藏夹选择弹窗 */
+.folder-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9998;
+}
+
+.folder-panel {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    padding: 16px;
+}
+
+.create-panel {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    padding: 16px;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.panel-header h3 {
+    font-size: 17px;
+    color: #333;
+    margin: 0;
+}
+
+.panel-header button {
+    background: none;
+    border: none;
+    font-size: 15px;
+    color: #333;
+    padding: 5px 10px;
+    cursor: pointer;
+}
+
+.confirm-btn {
+    color: #999;
+}
+
+.confirm-btn-active {
+    color: #FF3B30;
+}
+
+/* 收藏夹列表 */
+.folder-list {
+    max-height: 40vh;
+    overflow-y: auto;
+}
+
+.folder-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 8px;
+    border-radius: 8px;
+    margin-bottom: 4px;
+    cursor: pointer;
+}
+
+.folder-item-active {
+    background-color: #f5f5f5;
+}
+
+.folder-item .folder-icon {
+    margin-right: 12px;
+    font-size: 20px;
+}
+
+.folder-item span {
+    flex: 1;
+    font-size: 16px;
+}
+
+.check-icon {
+    color: #FF3B30;
+    font-weight: bold;
+}
+
+.new-folder {
+    display: flex;
+    align-items: center;
+    padding: 12px 8px;
+    border-radius: 8px;
+    margin-top: 8px;
+    cursor: pointer;
+}
+
+.new-folder .folder-icon {
+    margin-right: 12px;
+    font-size: 20px;
+}
+
+.new-folder span {
+    flex: 1;
+    font-size: 16px;
+    color: #333;
+}
+
+/* 新建收藏夹输入框 */
+.input-wrap {
+    display: flex;
+    align-items: center;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+
+.input-icon {
+    margin-right: 12px;
+    font-size: 20px;
+    color: #999;
+}
+
+.input-wrap input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    padding: 5px 0;
+}
+
+.char-count {
+    text-align: right;
+    font-size: 12px;
+    color: #999;
+    margin-top: 8px;
+}
+
+/* 滑动动画 */
+.slide-up-enter-from,
+.slide-up-leave-to {
+    transform: translateY(100%);
+}
+
+.slide-up-enter-active,
+.slide-up-leave-active {
+    transition: transform 0.3s ease;
+}
+
+/* 点击反馈 */
+.action-btn:active,
+.folder-item:active,
+.new-folder:active,
+.panel-header button:active {
+    opacity: 0.7;
 }
 </style>
-    
