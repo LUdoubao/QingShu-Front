@@ -440,19 +440,43 @@ const fetchExistingShareLink = async () => {
   }
 }
 
-// 复制到剪贴板
 const copyToClipboard = () => {
   if (!shareLink.value) {
     showToast('请先生成分享链接')
     return
   }
   
+  // 检查 Clipboard API 是否可用
+  if (!navigator.clipboard) {
+    // 降级方案：使用老式的 document.execCommand
+    const textarea = document.createElement('textarea')
+    textarea.value = shareLink.value
+    document.body.appendChild(textarea)
+    textarea.select()
+    
+    try {
+      document.execCommand('copy')
+      copied.value = true
+      showToast('链接已复制到剪贴板')
+      
+      setTimeout(() => {
+        copied.value = false
+      }, 2000)
+    } catch (err) {
+      console.error('复制失败:', err)
+      showToast('复制失败，请手动复制')
+    } finally {
+      document.body.removeChild(textarea)
+    }
+    return
+  }
+  
+  // 使用现代 Clipboard API
   navigator.clipboard.writeText(shareLink.value)
     .then(() => {
       copied.value = true
       showToast('链接已复制到剪贴板')
       
-      // 2秒后恢复状态
       setTimeout(() => {
         copied.value = false
       }, 2000)
