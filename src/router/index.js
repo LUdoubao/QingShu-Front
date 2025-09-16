@@ -385,7 +385,7 @@ router.beforeEach(async (to, from, next) => {
   if (isProtectedRoute && !token) {
     // 未登录用户访问受保护路由，重定向到登录页
     return next({
-      path: '/login',
+      path: '/',
       query: { redirect: to.fullPath } // 保存原始路径以便登录后跳转
     })
   }
@@ -401,7 +401,7 @@ router.beforeEach(async (to, from, next) => {
       }
     } catch (error) {
       console.error('验证管理员失败:', error)
-      return next('/login')
+      return next('/')
     }
   }
 
