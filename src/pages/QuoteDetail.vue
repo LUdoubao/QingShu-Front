@@ -937,7 +937,7 @@ const fetchQuoteDetail = async () => {
         }
     } catch (error) {
         console.error('加载引文详情失败:', error)
-        showToast('加载详情失败，请重试')
+        throw error
     }
 }
 

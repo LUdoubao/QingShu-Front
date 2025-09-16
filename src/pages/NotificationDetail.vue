@@ -272,7 +272,7 @@ const markAsRead = async () => {
 const deleteNotification = async () => {
   try {
     await axios.get(`/notifications/${notification.value.id}`)
-    router.push('/notifications')
+    await router.push('/notifications')
   } catch (error) {
     console.error('删除消息失败:', error)
   }

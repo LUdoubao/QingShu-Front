@@ -644,13 +644,11 @@ const toggleLike = async (quote) => {
         }
         quote.likeCount = response.data.data.currentCount
     } catch (error) {
-        console.log('点赞操作失败:', wasLiked)
         quote.isLiked = wasLiked
         quote.likeCount = wasLiked
             ? (quote.likeCount || 0) + 1
             : Math.max(0, (quote.likeCount || 0) - 1)
-        console.error('点赞操作失败:', error)
-        showToast(error.response?.data?.message || '操作失败，请重试')
+        throw error
     } 
 }
 
