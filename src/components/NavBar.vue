@@ -613,8 +613,8 @@ const formatTimeAgo = (dateString) => {
 
 // 移动端搜索跳转
 const goToSearch = () => {
-    showToast('搜索功能暂未开放')
-    // router.push('/search')
+    // showToast('搜索功能暂未开放')
+    router.push('/search')
 }
 
 // 移动端切换标签
