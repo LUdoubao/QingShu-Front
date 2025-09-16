@@ -33,6 +33,7 @@ import VerifyQuoteDetail from '@/pages/VerifyQuoteDetail.vue'
 import AuditQuoteDetail from '@/pages/AuditQuoteDetail.vue'
 import DialogDetail from '@/pages/DialogDetail.vue'
 import TagList from '@/pages/TagSelect.vue'
+import SearchPage from '@/pages/SearchPage.vue'
 import QuoteCard from '@/components/card/QuoteCard.vue'
 import ShareCard from '@/components/card/ShareCard.vue'
 import Card1 from '@/components/card/1.vue'
@@ -293,6 +294,15 @@ const routes = [
         meta: {
             requireAuth: true, // 需要登录才能访问
             title: '评论通知' // 页面标题
+        }
+    },
+    {
+        path: '/search',
+        name: 'SearchPage',
+        component: SearchPage,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '搜索' // 页面标题
         }
     },
     {
