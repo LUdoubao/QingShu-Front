@@ -622,14 +622,16 @@ const fetchSearchResults = async (keyword, page) => {
         }
 
         // 更新搜索结果
-        searchResults.value = result.data
+
 
         // 首次搜索时重置记录
         if (page === 1) {
-            searchResults.value.records = result.data.records
+            searchResults.value = result.data
+            console.log(searchResults.value.records)
         } else {
             // 加载更多时合并记录
             searchResults.value.records = [...searchResults.value.records, ...result.data.records]
+            console.log(searchResults.value.records)
         }
     } catch (error) {
         console.error('Error fetching search results:', error)
