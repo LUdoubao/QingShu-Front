@@ -221,7 +221,7 @@
                         <span class="text-gray-800">不显示</span>
                     </div>
                 </li>
-                <li class="p-3 hover:bg-gray-50 transition-colors" @click="setBlock">
+                <li class="p-3 hover:bg-gray-50 transition-colors" @click="showBlockConfirm">
                     <div class="flex items-center">
                         <i class="iconfont icon-stop mr-3 text-gray-500"></i>
                         <span class="text-gray-800">拉黑</span>
@@ -292,8 +292,35 @@
             </button>
         </div>
     </div>
-</template>
 
+    <!-- 拉黑二次确认框 -->
+    <div
+        v-if="showBlockConfirmDialog"
+        class="fixed inset-0 bg-black/50 z-50 flex items-end justify-center"
+        @click="cancelBlock"
+    >
+        <div
+            class="bg-white w-full rounded-t-xl p-6"
+            @click.stop
+        >
+            <p class="text-sm text-gray-500 mb-6 text-center">
+                拉黑后，你将不再收到对方的消息，且对方无法再给你发消息
+            </p>
+            <button
+                class="w-full py-3 text-red-500 text-lg font-medium mb-3 border border-red-200 rounded-lg bg-red-50"
+                @click="confirmBlock"
+            >
+                确认拉黑
+            </button>
+            <button
+                class="w-full py-3 text-gray-800 text-lg font-medium border border-gray-200 rounded-lg"
+                @click="cancelBlock"
+            >
+                取消
+            </button>
+        </div>
+    </div>
+</template>
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -320,6 +347,7 @@ const showMenu = ref(false)
 const currentSession = ref(null)
 const showDeleteConfirmDialog = ref(false) // 删除二次确认对话框状态
 const showHiddenConfirmDialog = ref(false) // 不显示会话二次确认对话框状态
+const showBlockConfirmDialog = ref(false)  // 拉黑二次确认对话框状态
 
 const filteredChats = ref([])     // 筛选后会话列表
 const pollInterval = ref(null)
@@ -489,11 +517,46 @@ const showHiddenConfirm = () => {
     showHiddenConfirmDialog.value = true
 }
 
-// 拉黑
-const setBlock = () => {
-    showToast("功能开发中...");
-    closeMenu();
-};
+// 显示拉黑确认对话框
+const showBlockConfirm = () => {
+    showMenu.value = false
+    showBlockConfirmDialog.value = true
+}
+
+// 取消拉黑
+const cancelBlock = () => {
+    showBlockConfirmDialog.value = false
+    currentSession.value = null
+    // 恢复滚动
+    document.body.style.overflow = ''
+}
+
+// 确认拉黑并执行拉黑操作
+const confirmBlock = async () => {
+    if (!currentSession.value?.id || !currentSession.value?.targetId) return
+
+    try {
+        isLoading.value = true
+        // 调用后端拉黑接口
+        const response = await axios.post(`/user/block/block`, {
+            targetUserId: currentSession.value.targetId
+        })
+
+        if (response.data.code === 200) {
+            showToast('已成功拉黑该用户')
+        } else {
+            showToast('拉黑失败，请重试')
+        }
+    } catch (error) {
+        console.error('拉黑会话失败:', error)
+        showToast('拉黑失败，请检查网络')
+    } finally {
+        isLoading.value = false
+        showBlockConfirmDialog.value = false
+        // 恢复滚动
+        document.body.style.overflow = ''
+    }
+}
 
 // 显示删除确认对话框
 const showDeleteConfirm = () => {
@@ -615,6 +678,8 @@ const handleBackClick = () => {
         cancelDelete();
     } else if (showHiddenConfirmDialog.value) {
         cancelHidden();
+    } else if (showBlockConfirmDialog.value) {
+        cancelBlock();
     } else {
         router.back();
     }
@@ -634,6 +699,7 @@ onUnmounted(() => {
     showMenu.value = false
     showDeleteConfirmDialog.value = false
     showHiddenConfirmDialog.value = false
+    showBlockConfirmDialog.value = false
     document.body.style.overflow = ''
 })
 
@@ -711,99 +777,119 @@ const filterChatConversations = () => {
 const viewChatDetail = async (chat) => {
     // 如果有打开的菜单，先关闭
     if (showMenu.value) {
-        closeMenu();
-        return;
+        closeMenu()
     }
 
-    await router.push({
-        path: '/chat/detail',
-        query: {
-            sessionId: chat.id,
-            targetUserId: chat.targetId,
-            targetUserName: chat.targetNickname,
-            targetUserAvatar: chat.targetAvatarUrl
+    try {
+        // 如果有未读消息，标记为已读
+        if (chat.unreadCount > 0) {
+            await axios.post(`/dialog/session/read`, {
+                sessionId: chat.id
+            })
+
+            // 更新本地会话的未读计数
+            const updatedSessions = chatConversations.value.map(session => {
+                if (session.id === chat.id) {
+                    return { ...session, unreadCount: 0 }
+                }
+                return session
+            })
+
+            store.commit('updateSessions', updatedSessions)
+            filteredChats.value = [...updatedSessions]
+
+            // 重新计算总未读数量
+            fetchUnreadCountByType()
         }
-    })
+
+        // 导航到聊天详情页
+        router.push({
+            path: `/chat-detail/${chat.id}`,
+            query: {
+                targetId: chat.targetId,
+                targetNickname: chat.targetNickname,
+                targetAvatarUrl: chat.targetAvatarUrl
+            }
+        })
+    } catch (error) {
+        console.error('标记会话为已读失败:', error)
+        // 即使标记失败，仍然导航到聊天详情页
+        router.push(`/chat-detail/${chat.id}`)
+    }
 }
 
 /**
- * 判断是否为当前正在聊天的会话
+ * 判断是否为当前选中的聊天会话
  */
 const isCurrentChat = (chat) => {
-    const currentConvId = router.currentRoute.value.query.sessionId
-    return currentConvId && currentConvId === chat.id.toString()
+    const currentPath = router.currentRoute.value.path
+    return currentPath.includes(`/chat-detail/${chat.id}`)
 }
 
 /**
- * 格式化聊天时间
+ * 格式化聊天时间显示
  */
-const formatChatTime = (timeStr) => {
-    if (!timeStr) return ''
+const formatChatTime = (time) => {
+    if (!time) return ''
 
-    const date = new Date(timeStr)
     const now = new Date()
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-    const msgDate = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-    const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000)
+    const msgTime = new Date(time)
+    const diffMs = now - msgTime
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24))
 
-    // 1小时内显示几分钟前
-    if (now - date < 60 * 60 * 1000) {
-        const minutes = Math.floor((now - date) / 60000)
-        return minutes === 0 ? '刚刚' :`${minutes}分钟前`
+    // 今天的消息显示时分
+    if (diffDays === 0) {
+        return `${msgTime.getHours().toString().padStart(2, '0')}:${msgTime.getMinutes().toString().padStart(2, '0')}`
     }
-    // 今天显示时分
-    if (msgDate.getTime() === today.getTime()) {
-        return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+    // 昨天的消息显示"昨天"
+    else if (diffDays === 1) {
+        return '昨天'
     }
-    // 昨天显示"昨天 时分"
-    if (msgDate.getTime() === yesterday.getTime()) {
-        return `昨天 ${date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
+    // 一周内的消息显示星期
+    else if (diffDays < 7) {
+        const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+        return weekdays[msgTime.getDay()]
     }
-    // 今年显示月日
-    if (date.getFullYear() === now.getFullYear()) {
-        return `${date.getMonth() + 1}-${date.getDate()}`
+    // 超过一周的消息显示月日
+    else {
+        return `${msgTime.getMonth() + 1}月${msgTime.getDate()}日`
     }
-    // 往年显示年月日
-    return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
 }
 
 /**
- * 获取聊天消息预览
+ * 获取聊天预览内容
  */
-const getChatPreview = (content, type, isLastMsgOwner) => {
-    if (!content) return '无消息内容'
+const getChatPreview = (content, type, isOwner) => {
+    if (!content) return '无消息'
 
     switch (type) {
-        case 'IMAGE':
-            content =  '[图片]'
-            break
-        case 'FILE':
-            content =  '[文件]'
-            break
-        case 'VOICE':
-            content =  '[语音]'
-            break
-        case 'EMOJI':
-            content =  '[表情]'
-            break
-        case 'SYSTEM':
-            content =  `【系统通知】${content}`
-            break
+        case 'image':
+            return '[图片]'
+        case 'video':
+            return '[视频]'
+        case 'audio':
+            return '[语音]'
+        case 'file':
+            return '[文件]'
+        case 'system':
+            return `[系统消息] ${content}`
+        default:
+            return content
     }
-    if (isLastMsgOwner === 1) {
-        content = '我：' +  content
-    }
-    return content
 }
 
-// 导航方法
+/**
+ * 跳转到通知类型页面
+ */
 const goToNotificationType = (type) => {
-    router.push(`/notifications/type/${type}`)
+    router.push(`/notifications?type=${type}`)
 }
 
+/**
+ * 跳转到联系人列表
+ */
 const goToContactList = () => {
-    showToast("请先关注TA哦")
-    // router.push('/contacts')
+    router.push('/contacts')
 }
 </script>
 
