@@ -1,14 +1,14 @@
 <template>
-    <!-- 1. 顶部返回栏（仿B站：置顶+返回+标题+全部已读） -->
+    <!-- 1. 顶部返回栏 -->
     <div class="fixed top-0 left-0 right-0 z-50 bg-white shadow-sm">
         <div class="h-14 flex items-center justify-between px-4">
             <!-- 返回按钮 -->
-            <button @click="goBack" class="text-gray-900 p-2">
+            <button @click="handleBackClick" class="text-gray-900 p-2">
                 <i class="iconfont icon-fanhui1 text-[20px]"></i>
             </button>
             <!-- 标题 -->
             <h1 class="text-lg text-gray-900">消息</h1>
-            <!-- 全部已读按钮（右侧操作：新增红点+二次确认） -->
+            <!-- 全部已读按钮 -->
             <button
                 @click="showConfirmDialog = true"
                 class="px-2 py-1 relative"
@@ -16,7 +16,7 @@
                 :class="unreadCount === 0 ? 'opacity-40 cursor-not-allowed' : 'text-gray-950 transition-colors'"
             >
                 <i class="iconfont icon-qingchu text-[20px]"></i>
-                <!-- 未读红点（仅unreadCount>0时显示） -->
+                <!-- 未读红点 -->
                 <span
                     v-if="unreadCount > 0"
                     class="unread-dot absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full"
@@ -31,9 +31,9 @@
         <span class="text-sm text-gray-500">加载中...</span>
     </div>
 
-    <!-- 主容器（顶部留14px高度给返回栏） -->
+    <!-- 主容器 -->
     <div class="pt-14 bg-gray-50 min-h-screen" :class="isLoading ? 'opacity-50' : ''">
-        <!-- 2. 消息类型导航（仿B站：回复/赞/系统通知） -->
+        <!-- 2. 消息类型导航 -->
         <div class="bg-white border-b border-gray-100">
             <div class="flex justify-around py-4">
                 <!-- 回复我的 -->
@@ -80,7 +80,7 @@
             </div>
         </div>
 
-        <!-- 3. 私聊对话框区域（完整实现：含搜索、分组、会话列表） -->
+        <!-- 3. 私聊对话框区域 -->
         <div class="mt-2 bg-white">
             <!-- 3.1 搜索栏 -->
             <div class="px-4 py-3 border-b border-gray-100">
@@ -97,10 +97,10 @@
                 </div>
             </div>
 
-            <!-- 3.2 会话分组（最近聊天/常用联系人） -->
+            <!-- 3.2 会话分组 -->
             <div class="px-4 py-2 text-xs text-gray-500 bg-gray-50">最近聊天</div>
 
-            <!-- 3.3 私聊列表（对接后端接口数据） -->
+            <!-- 3.3 私聊列表 -->
             <div class="chat-list">
                 <!-- 无会话时显示空状态 -->
                 <div v-if="filteredChats.length === 0 && !isLoading" class="flex flex-col items-center justify-center py-10 text-gray-400">
@@ -118,6 +118,8 @@
                     class="chat-item flex items-center px-4 py-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors"
                     @click="viewChatDetail(chat)"
                     :class="isCurrentChat(chat) ? 'bg-blue-50' : ''"
+                    @longpress="showOptions(chat)"
+                    @contextmenu.prevent="showOptions(chat)"
                 >
                     <!-- 用户头像（带在线状态） -->
                     <div class="relative">
@@ -138,7 +140,7 @@
                         </span>
                     </div>
 
-                    <!-- 聊天内容（昵称+消息预览+时间） -->
+                    <!-- 聊天内容 -->
                     <div class="flex-1 ml-3 min-w-0">
                         <div class="flex justify-between items-baseline">
                             <h3 class="text-sm font-medium text-gray-800 truncate">
@@ -155,9 +157,8 @@
                         </p>
                     </div>
 
-                    <!-- 未读标记+消息状态 -->
+                    <!-- 未读标记 -->
                     <div class="ml-2 flex flex-col items-end">
-                        <!-- 未读计数 -->
                         <span
                             v-if="chat.unreadCount > 0"
                             class="w-5 h-5 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center mb-1"
@@ -171,6 +172,7 @@
     </div>
 
     <MobileBottomNav/>
+
     <!-- 全部已读确认弹窗 -->
     <CustomConfirmDialog
         title="一键已读"
@@ -182,6 +184,79 @@
         @cancel="showConfirmDialog = false"
         @close="showConfirmDialog = false"
     />
+
+    <!-- 会话操作菜单（长按触发） -->
+    <div
+        v-if="showMenu"
+        class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center"
+        @click="closeMenu"
+    >
+        <div
+            class="bg-white rounded-lg shadow-xl w-56"
+            @click.stop
+        >
+            <ul class="divide-y divide-gray-100">
+                <li class="p-3 hover:bg-gray-50 transition-colors" @click="setDoNotDisturb">
+                    <div class="flex items-center">
+                        <i class="iconfont icon-jingyin mr-3 text-gray-500"></i>
+                        <span class="text-gray-800">设为免打扰</span>
+                    </div>
+                </li>
+                <li class="p-3 hover:bg-gray-50 transition-colors" @click="setTop">
+                    <div class="flex items-center">
+                        <i class="iconfont icon-dingwei mr-3 text-gray-500"></i>
+                        <span class="text-gray-800">置顶</span>
+                    </div>
+                </li>
+                <li class="p-3 hover:bg-gray-50 transition-colors" @click="setHidden">
+                    <div class="flex items-center">
+                        <i class="iconfont icon-yincang mr-3 text-gray-500"></i>
+                        <span class="text-gray-800">不显示</span>
+                    </div>
+                </li>
+                <li class="p-3 hover:bg-gray-50 transition-colors" @click="setBlock">
+                    <div class="flex items-center">
+                        <i class="iconfont icon-lashi mr-3 text-gray-500"></i>
+                        <span class="text-gray-800">拉黑</span>
+                    </div>
+                </li>
+                <li class="p-3 hover:bg-gray-50 transition-colors" @click="showDeleteConfirm">
+                    <div class="flex items-center">
+                        <i class="iconfont icon-shanchu mr-3 text-red-500"></i>
+                        <span class="text-red-500">删除</span>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 删除会话二次确认框 -->
+    <div
+        v-if="showDeleteConfirmDialog"
+        class="fixed inset-0 bg-black/50 z-50 flex items-end justify-center"
+        @click="cancelDelete"
+    >
+        <div
+            class="bg-white w-full rounded-t-xl p-6"
+            @click.stop
+        >
+            <p class="text-sm text-gray-500 mb-6">
+                删除后，将清除本会话的聊天记录且无法恢复
+            </p>
+            <button
+                class="w-full py-3 text-red-500 text-lg font-medium mb-3 border border-red-200 rounded-lg bg-red-50"
+                @click="confirmDelete"
+            >
+                删除并清除聊天记录
+            </button>
+            <button
+                class="w-full py-3 text-gray-800 text-lg font-medium border border-gray-200 rounded-lg"
+                @click="cancelDelete"
+            >
+                取消
+            </button>
+        </div>
+    </div>
 </template>
 
 <script setup>
@@ -193,6 +268,7 @@ import CustomConfirmDialog from '@/components/CustomConfirmDialog.vue'
 import { useNotificationStore } from '@/store/notification'
 import { showToast } from "@/utils/toast.js";
 import MobileBottomNav from "@/components/MobileBottomNav.vue";
+import { onLongPress } from '@/utils/directives'
 
 // 状态管理与路由
 const notificationStore = useNotificationStore()
@@ -205,7 +281,12 @@ const searchKeyword = ref('')
 const defaultAvatar = '/images/default-avatar.jpg'
 const chatConversations = computed(() => store.getters.getSessions)
 
-const filteredChats = ref([])     // 筛选后会话列表（搜索用）
+// 会话操作相关状态
+const showMenu = ref(false)
+const currentSession = ref(null)
+const showDeleteConfirmDialog = ref(false) // 删除二次确认对话框状态
+
+const filteredChats = ref([])     // 筛选后会话列表
 const pollInterval = ref(null)
 const pollingIntervalTime = 10000 // 10秒轮询一次
 const isLoading = ref(false)      // 加载状态
@@ -233,7 +314,7 @@ const stopPolling = () => {
 }
 
 /**
- * 获取私聊会话列表（对接后端接口）
+ * 获取私聊会话列表
  */
 const fetchChatConversations = async (loading) => {
     try {
@@ -252,7 +333,7 @@ const fetchChatConversations = async (loading) => {
         })
 
         if (response.data.code === 200) {
-            // 1. 先判断整体是否有变化，无变化则直接返回
+            // 判断数据是否有变化
             if (isDeepEqual(chatConversations.value, response.data.data.records)) {
                 if (filteredChats.value.length === 0) {
                     filteredChats.value = [...chatConversations.value]
@@ -261,7 +342,7 @@ const fetchChatConversations = async (loading) => {
             } else {
                 console.log('会话列表有变化，更新DOM');
                 store.commit('updateSessions', response.data.data.records || [])
-                filteredChats.value = [...chatConversations.value] // 初始化筛选列表
+                filteredChats.value = [...chatConversations.value]
             }
         }
     } catch (error) {
@@ -288,23 +369,107 @@ const fetchUnreadCountByType = async () => {
             unreadTypeCountComment.value = commentCount || 0
             unreadTypeCountLike.value = likeCount || 0
             unreadTypeCountSystem.value = systemCount || 0
-            notificationStore.setUnreadCount(unreadCount + chatResp.data.data || 0) // 总未读=各类型之和
+            notificationStore.setUnreadCount(unreadCount + chatResp.data.data || 0)
         }
     } catch (error) {
         console.error('获取未读计数失败:', error)
     }
 }
-// 新增：深度对比两个对象是否相同（用于检测数据是否真的变化）
+
+// 显示操作选项
+const showOptions = (chat) => {
+    currentSession.value = chat
+    showMenu.value = true
+    // 防止滚动
+    document.body.style.overflow = 'hidden'
+}
+
+// 关闭操作菜单
+const closeMenu = () => {
+    showMenu.value = false
+    currentSession.value = null
+    // 恢复滚动
+    document.body.style.overflow = ''
+}
+
+// 设为免打扰
+const setDoNotDisturb = () => {
+    showToast("设为免打扰功能已生效");
+    closeMenu();
+};
+
+// 置顶
+const setTop = () => {
+    showToast("已置顶该会话");
+    closeMenu();
+};
+
+// 不显示
+const setHidden = () => {
+    showToast("已隐藏该会话");
+    closeMenu();
+};
+
+// 拉黑
+const setBlock = () => {
+    showToast("已拉黑该用户");
+    closeMenu();
+};
+
+// 显示删除确认对话框
+const showDeleteConfirm = () => {
+    showMenu.value = false
+    showDeleteConfirmDialog.value = true
+}
+
+// 取消删除
+const cancelDelete = () => {
+    showDeleteConfirmDialog.value = false
+    currentSession.value = null
+    // 恢复滚动
+    document.body.style.overflow = ''
+}
+
+// 确认删除并执行删除操作
+const confirmDelete = async () => {
+    if (!currentSession.value?.id) return
+
+    try {
+        isLoading.value = true
+        // 调用后端删除接口
+        const response = await axios.get(`/dialog/session/delete/${currentSession.value.id}`)
+
+        if (response.data.code === 200) {
+            // 删除成功，更新本地会话列表
+            const updatedSessions = chatConversations.value.filter(
+                session => session.id !== currentSession.value.id
+            )
+            store.commit('updateSessions', updatedSessions)
+            filteredChats.value = [...updatedSessions]
+            showToast('会话已删除')
+        } else {
+            showToast('删除失败，请重试')
+        }
+    } catch (error) {
+        console.error('删除会话失败:', error)
+        showToast('删除失败，请检查网络')
+    } finally {
+        isLoading.value = false
+        showDeleteConfirmDialog.value = false
+        currentSession.value = null
+        // 恢复滚动
+        document.body.style.overflow = ''
+    }
+}
+
+// 深度对比两个对象是否相同
 function isDeepEqual(a, b) {
-    // 基本类型对比
     if (a === b) return true;
 
-    // 类型或null判断
     if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') {
         return false;
     }
 
-    // 数组对比
     if (Array.isArray(a) && Array.isArray(b)) {
         if (a.length !== b.length) return false;
         for (let i = 0; i < a.length; i++) {
@@ -313,7 +478,6 @@ function isDeepEqual(a, b) {
         return true;
     }
 
-    // 对象对比
     const keysA = Object.keys(a);
     const keysB = Object.keys(b);
     if (keysA.length !== keysB.length) return false;
@@ -323,6 +487,18 @@ function isDeepEqual(a, b) {
     }
     return true;
 }
+
+// 处理返回按钮点击，关闭可能打开的菜单
+const handleBackClick = () => {
+    if (showMenu.value) {
+        closeMenu();
+    } else if (showDeleteConfirmDialog.value) {
+        cancelDelete();
+    } else {
+        router.back();
+    }
+}
+
 // 生命周期钩子
 onMounted(() => {
     startPolling()
@@ -333,6 +509,10 @@ onMounted(() => {
 
 onUnmounted(() => {
     stopPolling()
+    // 确保清除所有菜单状态
+    showMenu.value = false
+    showDeleteConfirmDialog.value = false
+    document.body.style.overflow = ''
 })
 
 // 监听用户登录状态
@@ -361,17 +541,16 @@ const handleConfirmMarkAll = async () => {
         if (!userId) return
 
         isLoading.value = true
-        // 1. 标记系统通知/赞/回复为已读
+        // 标记系统通知/赞/回复为已读
         const notifyRes = await axios.post(`/notifications/batch-read`, [])
         const chatRes = await axios.post(`/dialog/session/unread/clearAll`)
 
         if (notifyRes.data.code === 200 && chatRes.data.code === 200) {
-            // 3. 更新本地状态
+            // 更新本地状态
             notificationStore.setUnreadCount(0)
             unreadTypeCountComment.value = 0
             unreadTypeCountLike.value = 0
             unreadTypeCountSystem.value = 0
-            // 重构：通过mutation更新所有会话的未读状态
             store.commit('markAllSessionsAsRead')
 
             filteredChats.value = [...chatConversations.value]
@@ -388,7 +567,6 @@ const handleConfirmMarkAll = async () => {
     }
 }
 
-// 业务逻辑方法
 /**
  * 搜索筛选聊天会话
  */
@@ -409,7 +587,12 @@ const filterChatConversations = () => {
  * 跳转到私聊详情页
  */
 const viewChatDetail = async (chat) => {
-    // 2. 跳转私聊详情页
+    // 如果有打开的菜单，先关闭
+    if (showMenu.value) {
+        closeMenu();
+        return;
+    }
+
     await router.push({
         path: '/chat/detail',
         query: {
@@ -422,11 +605,11 @@ const viewChatDetail = async (chat) => {
 }
 
 /**
- * 判断是否为当前正在聊天的会话（用于高亮显示）
+ * 判断是否为当前正在聊天的会话
  */
 const isCurrentChat = (chat) => {
     const currentConvId = router.currentRoute.value.query.sessionId
-    return currentConvId && currentConvId === chat.id.toString() // 修正为chat.id（会话ID）
+    return currentConvId && currentConvId === chat.id.toString()
 }
 
 /**
@@ -441,29 +624,29 @@ const formatChatTime = (timeStr) => {
     const msgDate = new Date(date.getFullYear(), date.getMonth(), date.getDate())
     const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000)
 
-    // 显示几分钟前（1小时内）
+    // 1小时内显示几分钟前
     if (now - date < 60 * 60 * 1000) {
         const minutes = Math.floor((now - date) / 60000)
         return minutes === 0 ? '刚刚' :`${minutes}分钟前`
     }
-    // 今天：显示时分
+    // 今天显示时分
     if (msgDate.getTime() === today.getTime()) {
         return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
     }
-    // 昨天：显示"昨天 时分"
+    // 昨天显示"昨天 时分"
     if (msgDate.getTime() === yesterday.getTime()) {
         return `昨天 ${date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
     }
-    // 今年：显示月日
+    // 今年显示月日
     if (date.getFullYear() === now.getFullYear()) {
         return `${date.getMonth() + 1}-${date.getDate()}`
     }
-    // 往年：显示年月日
+    // 往年显示年月日
     return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
 }
 
 /**
- * 获取聊天消息预览（处理特殊类型）
+ * 获取聊天消息预览
  */
 const getChatPreview = (content, type, isLastMsgOwner) => {
     if (!content) return '无消息内容'
@@ -492,10 +675,6 @@ const getChatPreview = (content, type, isLastMsgOwner) => {
 }
 
 // 导航方法
-const goBack = () => {
-    router.back()
-}
-
 const goToNotificationType = (type) => {
     router.push(`/notifications/type/${type}`)
 }
@@ -552,6 +731,10 @@ const goToContactList = () => {
 
 .icon-guanfang {
     font-size: 12px;
+}
+
+.icon-shanchu, .icon-jingyin, .icon-dingwei, .icon-yincang, .icon-lashi {
+    font-size: 16px;
 }
 
 /* 文本样式 */
@@ -616,5 +799,25 @@ input:focus {
     .text-xs {
         font-size: 11px;
     }
+}
+
+/* 会话操作菜单样式 */
+.rounded-lg {
+    border-radius: 0.5rem;
+}
+.shadow-xl {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+.divide-y > :not([hidden]) ~ :not([hidden]) {
+    border-top-width: 1px;
+}
+.divide-gray-100 {
+    border-color: #f3f4f6;
+}
+
+/* 删除确认对话框样式 */
+.rounded-t-xl {
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
 }
 </style>

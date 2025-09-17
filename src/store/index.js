@@ -95,7 +95,8 @@ export default createStore({
                         }
                         newSessionMap.delete(oldChat.id);
                     } else {
-                        updatedSessions.push(oldChat); // 保留不在新列表中的旧会话
+                        // 删除会话
+                        console.log("删除会话", oldChat)
                     }
                 });
 
