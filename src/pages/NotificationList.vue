@@ -198,25 +198,25 @@
             <ul class="divide-y divide-gray-100">
                 <li class="p-3 hover:bg-gray-50 transition-colors" @click="setDoNotDisturb">
                     <div class="flex items-center">
-                        <i class="iconfont icon-jingyin mr-3 text-gray-500"></i>
+                        <i class="iconfont icon-kaiqimiandarao mr-3 text-gray-500"></i>
                         <span class="text-gray-800">设为免打扰</span>
                     </div>
                 </li>
                 <li class="p-3 hover:bg-gray-50 transition-colors" @click="setTop">
                     <div class="flex items-center">
-                        <i class="iconfont icon-dingwei mr-3 text-gray-500"></i>
+                        <i class="iconfont icon-pushpin mr-3 text-gray-500"></i>
                         <span class="text-gray-800">置顶</span>
                     </div>
                 </li>
                 <li class="p-3 hover:bg-gray-50 transition-colors" @click="showHiddenConfirm">
                     <div class="flex items-center">
-                        <i class="iconfont icon-yincang mr-3 text-gray-500"></i>
+                        <i class="iconfont icon-eye-close mr-3 text-gray-500"></i>
                         <span class="text-gray-800">不显示</span>
                     </div>
                 </li>
                 <li class="p-3 hover:bg-gray-50 transition-colors" @click="setBlock">
                     <div class="flex items-center">
-                        <i class="iconfont icon-lashi mr-3 text-gray-500"></i>
+                        <i class="iconfont icon-stop mr-3 text-gray-500"></i>
                         <span class="text-gray-800">拉黑</span>
                     </div>
                 </li>
@@ -422,13 +422,13 @@ const closeMenu = () => {
 
 // 设为免打扰
 const setDoNotDisturb = () => {
-    showToast("设为免打扰功能已生效");
+    showToast("功能开发中...");
     closeMenu();
 };
 
 // 置顶
 const setTop = () => {
-    showToast("已置顶该会话");
+    showToast("功能开发中...");
     closeMenu();
 };
 
@@ -440,7 +440,7 @@ const showHiddenConfirm = () => {
 
 // 拉黑
 const setBlock = () => {
-    showToast("已拉黑该用户");
+    showToast("功能开发中...");
     closeMenu();
 };
 
