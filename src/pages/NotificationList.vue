@@ -117,7 +117,10 @@
                     :key="chat.id"
                     class="chat-item flex items-center px-4 py-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors"
                     @click="viewChatDetail(chat)"
-                    :class="isCurrentChat(chat) ? 'bg-blue-50' : ''"
+                    :class="[
+                        isCurrentChat(chat) ? 'bg-blue-50' : '',
+                        chat.isTop === 1 ? 'bg-blue-50/50' : ''
+                    ]"
                     @longpress="showOptions(chat)"
                     @contextmenu.prevent="showOptions(chat)"
                 >
@@ -137,6 +140,10 @@
                         <!-- 正在输入状态 -->
                         <span v-if="chat?.isTyping" class="absolute bottom-0 left-1/2 -translate-x-1/2 bg-white text-[10px] px-1.5 py-0.5 rounded-full text-gray-600">
                             正在输入...
+                        </span>
+                        <!-- 置顶标识 -->
+                        <span v-if="chat.isTop === 1" class="absolute top-0 left-0 bg-blue-500 text-white text-[10px] px-1 rounded">
+                            置顶
                         </span>
                     </div>
 
@@ -202,10 +209,10 @@
                         <span class="text-gray-800">设为免打扰</span>
                     </div>
                 </li>
-                <li class="p-3 hover:bg-gray-50 transition-colors" @click="setTop">
+                <li class="p-3 hover:bg-gray-50 transition-colors" @click="toggleTopStatus">
                     <div class="flex items-center">
-                        <i class="iconfont icon-pushpin mr-3 text-gray-500"></i>
-                        <span class="text-gray-800">置顶</span>
+                        <i :class="['iconfont mr-3 text-gray-500', currentSession?.isTop === 1 ? 'icon-quxiaozhiding' : 'icon-pushpin']"></i>
+                        <span class="text-gray-800">{{ currentSession?.isTop === 1 ? '取消置顶' : '置顶' }}</span>
                     </div>
                 </li>
                 <li class="p-3 hover:bg-gray-50 transition-colors" @click="showHiddenConfirm">
@@ -426,10 +433,54 @@ const setDoNotDisturb = () => {
     closeMenu();
 };
 
-// 置顶
-const setTop = () => {
-    showToast("功能开发中...");
-    closeMenu();
+// 切换置顶状态
+const toggleTopStatus = async () => {
+    if (!currentSession.value?.id) return;
+
+    try {
+        isLoading.value = true;
+        // 确定新的置顶状态：1=置顶，0=取消置顶
+        const newTopStatus = currentSession.value.isTop === 1 ? 0 : 1;
+
+        // 调用后端接口
+        const response = await axios.post(`/dialog/session/top`, {
+            sessionId: currentSession.value.id,
+            isTop: newTopStatus
+        });
+
+        if (response.data.code === 200) {
+            // 更新本地会话状态
+            const updatedSessions = chatConversations.value.map(session => {
+                if (session.id === currentSession.value.id) {
+                    return { ...session, isTop: newTopStatus };
+                }
+                return session;
+            });
+
+            // 重新排序会话列表：置顶会话在前，按置顶状态和最后消息时间排序
+            updatedSessions.sort((a, b) => {
+                // 置顶会话排在前面
+                if (a.isTop !== b.isTop) {
+                    return b.isTop - a.isTop;
+                }
+                // 相同置顶状态下，按最后消息时间倒序
+                return new Date(b.lastMsgTime) - new Date(a.lastMsgTime);
+            });
+
+            store.commit('updateSessions', updatedSessions);
+            filteredChats.value = [...updatedSessions];
+
+            showToast(newTopStatus === 1 ? '会话已置顶' : '已取消置顶');
+        } else {
+            showToast('操作失败，请重试');
+        }
+    } catch (error) {
+        console.error('更新置顶状态失败:', error);
+        showToast('操作失败，请检查网络');
+    } finally {
+        isLoading.value = false;
+        closeMenu();
+    }
 };
 
 // 显示不显示确认对话框
@@ -778,6 +829,11 @@ const goToContactList = () => {
     background-color: rgba(0, 0, 0, 0.02);
 }
 
+/* 置顶会话样式 */
+.bg-blue-50\/50 {
+    background-color: rgba(59, 130, 246, 0.05);
+}
+
 /* 未读标记样式 */
 .bg-red-500 {
     background-color: #ef4444;
@@ -804,7 +860,7 @@ const goToContactList = () => {
     font-size: 12px;
 }
 
-.icon-shanchu, .icon-jingyin, .icon-dingwei, .icon-yincang, .icon-lashi {
+.icon-shanchu, .icon-jingyin, .icon-dingwei, .icon-yincang, .icon-lashi, .icon-pushpin, .icon-quxiaodingding {
     font-size: 16px;
 }
 
@@ -890,5 +946,13 @@ input:focus {
 .rounded-t-xl {
     border-top-left-radius: 1rem;
     border-top-right-radius: 1rem;
+}
+/* 新增：禁用会话项的文本选择 */
+.chat-item {
+    user-select: none;
+    -webkit-user-select: none; /* 兼容Safari */
+    -moz-user-select: none; /* 兼容Firefox */
+    -ms-user-select: none; /* 兼容IE/Edge */
+    -webkit-touch-callout: none; /* 禁用iOS上的长按菜单 */
 }
 </style>

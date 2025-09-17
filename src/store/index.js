@@ -111,6 +111,15 @@ export default createStore({
             } else {
                 state.sessions = newSessions;
             }
+
+            state.sessions = state.sessions.sort((a, b) => {
+                // 置顶会话排在前面
+                if (a.isTop !== b.isTop) {
+                    return b.isTop - a.isTop;
+                }
+                // 相同置顶状态下，按最后消息时间倒序
+                return new Date(b.lastMsgTime) - new Date(a.lastMsgTime);
+            });
         },
         // 清除"新会话"标识（用于动画结束后）
         clearNewFlag(state) {
