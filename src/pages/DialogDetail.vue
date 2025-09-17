@@ -113,7 +113,7 @@
                         >
                             <!-- 发送失败提示 -->
                             <div v-if="msg.status === 'FAILED'" class="flex items-center gap-1 mb-1 text-xs">
-                                <i class="iconfont icon-fail"></i>
+                                <i class="iconfont icon-cuowutishi text-red-700"></i>
                                 <span>发送失败，点击重试</span>
                             </div>
                             <!-- 文本消息：支持自动换行（含长单词/连续字符） -->
@@ -528,12 +528,13 @@ watch(inputContent, () => {
  * 发送文本消息
  */
 const sendTextMessage = async (content = inputContent.value.trim()) => {
+    const tempId = `temp-${Date.now()}`
     try {
         if (!content || !targetUserId.value || !sessionId.value || !store.state.user?.id) return
 
         // 1. 本地添加临时消息（格式对齐Vuex）
         const tempMsg = {
-            id: `temp-${Date.now()}`,
+            id: tempId,
             content,
             contentType: 'TEXT',
             sessionId: sessionId.value,
@@ -565,17 +566,22 @@ const sendTextMessage = async (content = inputContent.value.trim()) => {
             }
             store.commit('updateMessage', { msgType: 'UPDATE_MSG', data: newMsg })
         } else {
+            // 更新临时消息状态为失败
+            const tempMsg = {
+                id: tempId,
+                status: 'FAILED'
+            }
+            store.commit('updateMessage', { msgType: 'UPDATE_MSG', data: tempMsg})
             throw new Error(response.data.message || '发送失败')
         }
     } catch (error) {
-        console.error('发送文本消息失败:', error)
         showToast(`消息发送失败: ${error.response?.data?.message || '请重试'}`)
         // 更新临时消息状态为失败
-        const tempMsgId = `temp-${Date.now().toString().slice(0, -3)}`
-        const msgIndex = store.state.messages.findIndex(m => m.id === tempMsgId)
-        if (msgIndex !== -1) {
-            store.state.messages[msgIndex].status = 'FAILED'
+        const tempMsg = {
+            id: tempId,
+            status: 'FAILED'
         }
+        store.commit('updateMessage', { msgType: 'UPDATE_MSG', data: tempMsg})
     }
 }
 
@@ -583,45 +589,46 @@ const sendTextMessage = async (content = inputContent.value.trim()) => {
  * 重试发送失败的消息
  */
 const retrySendMsg = async (msg) => {
-    try {
-        // 更新消息状态为发送中
-        const msgIndex = store.state.messages.findIndex(m => m.id === msg.id)
-        if (msgIndex === -1) return
-        store.state.messages[msgIndex].status = 'SENDING'
-
-        // 重新发送消息
-        let response
-        if (msg.contentType === 'TEXT') {
-            response = await axios.post('/dialog/message/send', {
-                sessionId: sessionId.value,
-                contentType: 'TEXT',
-                content: msg.content
-            })
-        } else {
-            response = await axios.post('/chat/send', {
-                sessionId: sessionId.value,
-                senderId: store.state.user.id,
-                receiverId: targetUserId.value,
-                contentType: msg.contentType,
-                content: msg.content,
-                extra: msg.extra
-            })
-        }
-
-        if (response.data.code === 200) {
-            showToast('消息重新发送成功')
-        } else {
-            throw new Error(response.data.msg || '重试失败')
-        }
-    } catch (error) {
-        console.error('重试发送消息失败:', error)
-        showToast(`重试失败: ${error.message || '请稍后再试'}`)
-        // 恢复失败状态
-        const msgIndex = store.state.messages.findIndex(m => m.id === msg.id)
-        if (msgIndex !== -1) {
-            store.state.messages[msgIndex].status = 'FAILED'
-        }
-    }
+    showToast('暂不支持重发消息')
+    // try {
+    //     // 更新消息状态为发送中
+    //     const msgIndex = store.state.messages.findIndex(m => m.id === msg.id)
+    //     if (msgIndex === -1) return
+    //     store.state.messages[msgIndex].status = 'SENDING'
+    //
+    //     // 重新发送消息
+    //     let response
+    //     if (msg.contentType === 'TEXT') {
+    //         response = await axios.post('/dialog/message/send', {
+    //             sessionId: sessionId.value,
+    //             contentType: 'TEXT',
+    //             content: msg.content
+    //         })
+    //     } else {
+    //         response = await axios.post('/chat/send', {
+    //             sessionId: sessionId.value,
+    //             senderId: store.state.user.id,
+    //             receiverId: targetUserId.value,
+    //             contentType: msg.contentType,
+    //             content: msg.content,
+    //             extra: msg.extra
+    //         })
+    //     }
+    //
+    //     if (response.data.code === 200) {
+    //         showToast('消息重新发送成功')
+    //     } else {
+    //         throw new Error(response.data.msg || '重试失败')
+    //     }
+    // } catch (error) {
+    //     console.error('重试发送消息失败:', error)
+    //     showToast(`重试失败: ${error.message || '请稍后再试'}`)
+    //     // 恢复失败状态
+    //     const msgIndex = store.state.messages.findIndex(m => m.id === msg.id)
+    //     if (msgIndex !== -1) {
+    //         store.state.messages[msgIndex].status = 'FAILED'
+    //     }
+    // }
 }
 
 // ---------------------- 核心修改3：优化滚动分页逻辑 ----------------------

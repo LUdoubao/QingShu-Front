@@ -35,7 +35,7 @@
                             class="w-4 h-4 text-red-500 focus:ring-red-500"
                         >
                         <div class="ml-3">
-                            <div class="font-medium text-gray-900 text-sm">仅互关可见</div>
+                            <div class="font-medium text-gray-900 text-sm">仅互关</div>
                             <div class="text-xs text-gray-500 mt-0.5">只有与你相互关注的人可以查看</div>
                         </div>
                     </label>
@@ -78,7 +78,7 @@
                             class="w-4 h-4 text-red-500 focus:ring-red-500"
                         >
                         <div class="ml-3">
-                            <div class="font-medium text-gray-900 text-sm">仅互关可见</div>
+                            <div class="font-medium text-gray-900 text-sm">仅互关</div>
                             <div class="text-xs text-gray-500 mt-0.5">只有与你相互关注的人可以查看</div>
                         </div>
                     </label>
@@ -121,7 +121,7 @@
                             class="w-4 h-4 text-red-500 focus:ring-red-500"
                         >
                         <div class="ml-3">
-                            <div class="font-medium text-gray-900 text-sm">仅互关可见</div>
+                            <div class="font-medium text-gray-900 text-sm">仅互关</div>
                             <div class="text-xs text-gray-500 mt-0.5">只有与你相互关注的人可以查看</div>
                         </div>
                     </label>
@@ -164,7 +164,7 @@
                             class="w-4 h-4 text-red-500 focus:ring-red-500"
                         >
                         <div class="ml-3">
-                            <div class="font-medium text-gray-900 text-sm">仅互关可见</div>
+                            <div class="font-medium text-gray-900 text-sm">仅互关</div>
                             <div class="text-xs text-gray-500 mt-0.5">只有与你相互关注的人可以查看</div>
                         </div>
                     </label>
@@ -182,7 +182,60 @@
                     </label>
                 </div>
             </div>
-
+            <!-- 私信接收范围 -->
+            <div class="privacy-section">
+                <h3 class="text-base font-medium text-gray-900 mb-4">私信接收范围</h3>
+                <div class="space-y-2">
+                    <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+                        <input
+                            type="radio"
+                            v-model.number="chatVisibility"
+                            value="1"
+                            class="w-4 h-4 text-red-500 focus:ring-red-500"
+                        >
+                        <div class="ml-3">
+                            <div class="font-medium text-gray-900 text-sm">公开</div>
+                            <div class="text-xs text-gray-500 mt-0.5">所有人可以发送</div>
+                        </div>
+                    </label>
+                    <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+                        <input
+                            type="radio"
+                            v-model.number="chatVisibility"
+                            value="2"
+                            class="w-4 h-4 text-red-500 focus:ring-red-500"
+                        >
+                        <div class="ml-3">
+                            <div class="font-medium text-gray-900 text-sm">仅互关</div>
+                            <div class="text-xs text-gray-500 mt-0.5">只有与你相互关注的人可以发送</div>
+                        </div>
+                    </label>
+                    <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+                        <input
+                            type="radio"
+                            v-model.number="chatVisibility"
+                            value="4"
+                            class="w-4 h-4 text-red-500 focus:ring-red-500"
+                        >
+                        <div class="ml-3">
+                            <div class="font-medium text-gray-900 text-sm">仅关注</div>
+                            <div class="text-xs text-gray-500 mt-0.5">只有关注你的人可以发送</div>
+                        </div>
+                    </label>
+                    <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+                        <input
+                            type="radio"
+                            v-model.number="chatVisibility"
+                            value="3"
+                            class="w-4 h-4 text-red-500 focus:ring-red-500"
+                        >
+                        <div class="ml-3">
+                            <div class="font-medium text-gray-900 text-sm">私密</div>
+                            <div class="text-xs text-gray-500 mt-0.5">不允许任何人发送</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
             <!-- 保存按钮 -->
             <button
                 class="w-full bg-red-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-red-600 transition-colors mt-4"
@@ -211,6 +264,7 @@ const followingVisibility = ref(1)
 const followerVisibility = ref(1)
 const profileVisibility = ref(1)
 const workVisibility = ref(1)
+const chatVisibility = ref(1)
 const privacyLoading = ref(false)
 
 // 加载现有隐私设置
@@ -223,6 +277,7 @@ const fetchPrivacySettings = async () => {
             followerVisibility.value = data.followerVisibility || 1
             profileVisibility.value = data.profileVisibility || 1
             workVisibility.value = data.workVisibility || 1
+            chatVisibility.value = data.chatVisibility || 1
         }
     } catch (error) {
         console.error('获取隐私设置失败:', error)
@@ -241,7 +296,8 @@ const savePrivacySettings = async () => {
             followingVisibility: Number(followingVisibility.value),
             followerVisibility: Number(followerVisibility.value),
             profileVisibility: Number(profileVisibility.value),
-            workVisibility: Number(workVisibility.value)
+            workVisibility: Number(workVisibility.value),
+            chatVisibility: Number(chatVisibility.value)
         })
 
         if (response.data.code === 200) {

@@ -91,7 +91,7 @@
                     </div>
                 </div>
 
-                <!-- 右侧：编辑资料/关注按钮 -->
+                <!-- 右侧：编辑资料/关注按钮/发消息按钮 -->
                 <div class="flex gap-3 mt-4 md:mt-0">
                     <!-- 自己主页：编辑资料 -->
                     <button
@@ -101,21 +101,35 @@
                     >
                         编辑资料
                     </button>
-                    <!-- 他人主页：关注按钮 -->
-                    <button
-                        v-else-if="!isCurrentUser && store.state.user"
-                        class="px-4 py-1.5 rounded-full text-sm font-medium transition-all"
-                        :class="isFollowing
-                            ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                            : 'bg-red-500 text-white hover:bg-red-600'"
-                        :disabled="followLoading"
-                        @click="toggleFollow"
-                    >
-                        <span v-if="followLoading">
-                            <i class="iconfont icon-jiazai animate-spin mr-1"></i>处理中
-                        </span>
-                        <span v-else>{{ isFollowing ? '已关注' : '关注' }}</span>
-                    </button>
+                    <!-- 他人主页：关注按钮和发消息按钮 -->
+                    <template v-else-if="!isCurrentUser && store.state.user">
+                        <!-- 发消息按钮（仅已关注时显示） -->
+                        <button
+                            v-if="isFollowing"
+                            class="px-4 py-1.5 bg-blue-500 text-white rounded-full text-sm font-medium hover:bg-blue-600 transition-colors"
+                            :disabled="messageLoading"
+                            @click="handleSendMessage"
+                        >
+                            <span v-if="messageLoading">
+                                <i class="iconfont icon-jiazai animate-spin mr-1"></i>处理中
+                            </span>
+                            <span v-else>发消息</span>
+                        </button>
+                        <!-- 关注按钮 -->
+                        <button
+                            class="px-4 py-1.5 rounded-full text-sm font-medium transition-all"
+                            :class="isFollowing
+                                ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                                : 'bg-red-500 text-white hover:bg-red-600'"
+                            :disabled="followLoading"
+                            @click="toggleFollow"
+                        >
+                            <span v-if="followLoading">
+                                <i class="iconfont icon-jiazai animate-spin mr-1"></i>处理中
+                            </span>
+                            <span v-else>{{ isFollowing ? '已关注' : '关注' }}</span>
+                        </button>
+                    </template>
                 </div>
             </div>
 
@@ -498,6 +512,10 @@ const textHasMore = ref(true) // 文本内容是否有更多
 const textItemCount = ref(0) // 文本内容总数
 const loadMoreTrigger = ref(null) // 加载更多触发器元素
 const observer = ref(null) // 滚动观察者实例
+
+// 新增：消息相关状态
+const messageLoading = ref(false) // 发送消息加载状态
+
 // 基础状态（保持不变）
 const showAvatarModal = ref(false)
 const user = ref({
@@ -536,17 +554,66 @@ const followingVisibility = ref(1)
 const followerVisibility = ref(1)
 const profileVisibility = ref(1)
 const workVisibility = ref(1)
+
 const handleGoToFolderManage = (folderId) => {
     // 跳转到管理页面，携带收藏夹ID参数（与管理页面路由配置匹配）
     router.push({
         path: `/folder/manage/${folderId}`,
     })
 }
+
 // 返回上一页（保持不变）
 const goBack = () => {
     router.back()
 }
 
+// 新增：处理发消息功能
+const handleSendMessage = async () => {
+    // 如果没有目标用户ID或当前用户未登录，直接返回
+    if (!user.value.id || !store.state.user?.id) {
+        return
+    }
+
+    messageLoading.value = true
+    try {
+        // 调用创建会话接口
+        const response = await axios.post('/dialog/session/create', {
+            userId: store.state.user.id,
+            targetId: user.value.id,
+            sessionType: 'USER'
+        })
+
+        if (response.data.code === 200 && response.data.data) {
+            // 创建会话成功，跳转到私信会话页面
+            // 封装chat对象
+            const chat = {
+                id: response.data.data,
+                targetId: user.value.id,
+                targetNickname: user.value.nickname,
+                targetAvatarUrl: user.value.avatarUrl
+            }
+            await viewChatDetail(chat)
+        } else {
+            showToast('创建会话失败，请稍后再试')
+        }
+    } catch (error) {
+        console.error('创建会话失败:', error)
+    } finally {
+        messageLoading.value = false
+    }
+}
+const viewChatDetail = async (chat) => {
+    // 2. 跳转私聊详情页
+    await router.push({
+        path: '/chat/detail',
+        query: {
+            sessionId: chat.id,
+            targetUserId: chat.targetId,
+            targetUserName: chat.targetNickname,
+            targetUserAvatar: chat.targetAvatarUrl
+        }
+    })
+}
 
 const formatDateTime = (dateString) => {
     const options = {
@@ -560,6 +627,7 @@ const formatDateTime = (dateString) => {
     }
     return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
 }
+
 // 滚动事件处理（保持不变）
 const handleScroll = () => {
     const scrollTop = window.scrollY
@@ -667,7 +735,6 @@ const fetchUserProfile = async () => {
         else if (activeTab.value === 'works') await fetchWorkList()
     } catch (error) {
         console.error('获取用户信息失败:', error)
-        showToast('获取用户信息失败，请稍后再试')
     } finally {
         loading.value = false
     }
@@ -783,7 +850,6 @@ const fetchFavoriteFolders = async () => {
         }
     } catch (error) {
         console.error('获取收藏夹列表失败:', error)
-        showToast('获取收藏夹列表失败，请稍后再试')
     } finally {
         favoriteLoading.value = false
     }
@@ -843,7 +909,6 @@ const fetchTextItems = async (force = false) => {
         }
     } catch (error) {
         console.error('获取收藏内容失败:', error)
-        showToast('加载收藏内容失败')
     } finally {
         textLoading.value = false
     }
@@ -876,6 +941,7 @@ const initIntersectionObserver = () => {
         observer.value.observe(loadMoreTrigger.value)
     }
 }
+
 // 打开创建收藏夹模态框
 const handleCreateFolder = () => {
     newFolderName.value = ''
@@ -912,7 +978,6 @@ const submitCreateFolder = async () => {
         }
     } catch (error) {
         console.error('创建收藏夹失败:', error)
-        showToast('网络错误，创建失败')
     }
 }
 
@@ -1005,7 +1070,6 @@ const handleFollow = async (targetUserId) => {
         }
         showToast('关注成功')
     } catch (error) {
-        showToast('关注失败，请稍后再试')
         console.error('关注失败:', error)
     }
 }
@@ -1026,7 +1090,6 @@ const handleUnfollow = async (targetUserId) => {
         }
         showToast('取消关注成功')
     } catch (error) {
-        showToast('取消关注失败', error.response?.data?.message || '操作失败，请重试')
         console.error('取消关注失败:', error)
     }
 }

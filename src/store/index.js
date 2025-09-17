@@ -248,6 +248,14 @@ export default createStore({
                 }
             }
         },
+        // 删除消息
+        removeMessage(state, msgId) {
+            if (!msgId) {
+                console.log('无效消息，跳过删除')
+                return
+            }
+            state.messages = state.messages.filter(m => String(m.id) !== String(msgId))
+        },
 
         handleMsgReadMessage(state, newMsg) {
             const data = newMsg?.data
