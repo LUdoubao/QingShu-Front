@@ -208,7 +208,7 @@
                         <span class="text-gray-800">置顶</span>
                     </div>
                 </li>
-                <li class="p-3 hover:bg-gray-50 transition-colors" @click="setHidden">
+                <li class="p-3 hover:bg-gray-50 transition-colors" @click="showHiddenConfirm">
                     <div class="flex items-center">
                         <i class="iconfont icon-yincang mr-3 text-gray-500"></i>
                         <span class="text-gray-800">不显示</span>
@@ -257,6 +257,34 @@
             </button>
         </div>
     </div>
+
+    <!-- 不显示会话二次确认框 -->
+    <div
+        v-if="showHiddenConfirmDialog"
+        class="fixed inset-0 bg-black/50 z-50 flex items-end justify-center"
+        @click="cancelHidden"
+    >
+        <div
+            class="bg-white w-full rounded-t-xl p-6"
+            @click.stop
+        >
+            <p class="text-sm text-gray-500 mb-6 text-center">
+                不显示的会话，可以通过对方主页发消息来显示
+            </p>
+            <button
+                class="w-full py-3 text-gray-800 text-lg font-medium border border-gray-200 rounded-lg"
+                @click="confirmHidden"
+            >
+                不显示该聊天
+            </button>
+            <button
+                class="w-full py-3 text-gray-800 text-lg font-medium border border-gray-200 rounded-lg mt-3"
+                @click="cancelHidden"
+            >
+                取消
+            </button>
+        </div>
+    </div>
 </template>
 
 <script setup>
@@ -268,7 +296,6 @@ import CustomConfirmDialog from '@/components/CustomConfirmDialog.vue'
 import { useNotificationStore } from '@/store/notification'
 import { showToast } from "@/utils/toast.js";
 import MobileBottomNav from "@/components/MobileBottomNav.vue";
-import { onLongPress } from '@/utils/directives'
 
 // 状态管理与路由
 const notificationStore = useNotificationStore()
@@ -285,6 +312,7 @@ const chatConversations = computed(() => store.getters.getSessions)
 const showMenu = ref(false)
 const currentSession = ref(null)
 const showDeleteConfirmDialog = ref(false) // 删除二次确认对话框状态
+const showHiddenConfirmDialog = ref(false) // 不显示会话二次确认对话框状态
 
 const filteredChats = ref([])     // 筛选后会话列表
 const pollInterval = ref(null)
@@ -404,11 +432,11 @@ const setTop = () => {
     closeMenu();
 };
 
-// 不显示
-const setHidden = () => {
-    showToast("已隐藏该会话");
-    closeMenu();
-};
+// 显示不显示确认对话框
+const showHiddenConfirm = () => {
+    showMenu.value = false
+    showHiddenConfirmDialog.value = true
+}
 
 // 拉黑
 const setBlock = () => {
@@ -462,6 +490,46 @@ const confirmDelete = async () => {
     }
 }
 
+// 取消不显示
+const cancelHidden = () => {
+    showHiddenConfirmDialog.value = false
+    currentSession.value = null
+    // 恢复滚动
+    document.body.style.overflow = ''
+}
+
+// 确认不显示并执行隐藏操作
+const confirmHidden = async () => {
+    if (!currentSession.value?.id) return
+
+    try {
+        isLoading.value = true
+        // 调用后端隐藏接口
+        const response = await axios.get(`/dialog/session/hidden/${currentSession.value.id}`)
+
+        if (response.data.code === 200) {
+            // 隐藏成功，更新本地会话列表
+            const updatedSessions = chatConversations.value.filter(
+                session => session.id !== currentSession.value.id
+            )
+            store.commit('updateSessions', updatedSessions)
+            filteredChats.value = [...updatedSessions]
+            showToast('会话已隐藏')
+        } else {
+            showToast('隐藏失败，请重试')
+        }
+    } catch (error) {
+        console.error('隐藏会话失败:', error)
+        showToast('隐藏失败，请检查网络')
+    } finally {
+        isLoading.value = false
+        showHiddenConfirmDialog.value = false
+        currentSession.value = null
+        // 恢复滚动
+        document.body.style.overflow = ''
+    }
+}
+
 // 深度对比两个对象是否相同
 function isDeepEqual(a, b) {
     if (a === b) return true;
@@ -494,6 +562,8 @@ const handleBackClick = () => {
         closeMenu();
     } else if (showDeleteConfirmDialog.value) {
         cancelDelete();
+    } else if (showHiddenConfirmDialog.value) {
+        cancelHidden();
     } else {
         router.back();
     }
@@ -512,6 +582,7 @@ onUnmounted(() => {
     // 确保清除所有菜单状态
     showMenu.value = false
     showDeleteConfirmDialog.value = false
+    showHiddenConfirmDialog.value = false
     document.body.style.overflow = ''
 })
 
@@ -815,7 +886,7 @@ input:focus {
     border-color: #f3f4f6;
 }
 
-/* 删除确认对话框样式 */
+/* 确认对话框样式 */
 .rounded-t-xl {
     border-top-left-radius: 1rem;
     border-top-right-radius: 1rem;
