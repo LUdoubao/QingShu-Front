@@ -832,65 +832,30 @@ const filterChatConversations = () => {
     )
 }
 
-/**
- * 跳转到私聊详情页
- */
 const viewChatDetail = async (chat) => {
     // 如果有打开的菜单，先关闭
     if (showMenu.value) {
-        closeMenu()
+        closeMenu();
+        return;
     }
 
-    // 如果用户已被拉黑，不允许进入聊天详情
-    if (chat.blocked) {
-        showToast('该用户已被拉黑，无法查看聊天')
-        return
-    }
-
-    try {
-        // 如果有未读消息，标记为已读
-        if (chat.unreadCount > 0) {
-            await axios.post(`/dialog/session/read`, {
-                sessionId: chat.id
-            })
-
-            // 更新本地会话的未读计数
-            const updatedSessions = chatConversations.value.map(session => {
-                if (session.id === chat.id) {
-                    return { ...session, unreadCount: 0 }
-                }
-                return session
-            })
-
-            store.commit('updateSessions', updatedSessions)
-            filteredChats.value = [...updatedSessions]
-
-            // 重新计算总未读数量
-            fetchUnreadCountByType()
+    await router.push({
+        path: '/chat/detail',
+        query: {
+            sessionId: chat.id,
+            targetUserId: chat.targetId,
+            targetUserName: chat.targetNickname,
+            targetUserAvatar: chat.targetAvatarUrl
         }
-
-        // 导航到聊天详情页
-        router.push({
-            path: `/chat-detail/${chat.id}`,
-            query: {
-                targetId: chat.targetId,
-                targetNickname: chat.targetNickname,
-                targetAvatarUrl: chat.targetAvatarUrl
-            }
-        })
-    } catch (error) {
-        console.error('标记会话为已读失败:', error)
-        // 即使标记失败，仍然导航到聊天详情页
-        router.push(`/chat-detail/${chat.id}`)
-    }
+    })
 }
 
 /**
- * 判断是否为当前选中的聊天会话
+ * 判断是否为当前正在聊天的会话
  */
 const isCurrentChat = (chat) => {
-    const currentPath = router.currentRoute.value.path
-    return currentPath.includes(`/chat-detail/${chat.id}`)
+    const currentConvId = router.currentRoute.value.query.sessionId
+    return currentConvId && currentConvId === chat.id.toString()
 }
 
 /**
