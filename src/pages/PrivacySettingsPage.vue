@@ -90,6 +90,22 @@
                     </div>
                 </button>
             </div>
+
+            <!-- 黑名单管理设置组 -->
+            <div class="bg-white mb-4">
+                <h3 class="text-sm font-medium text-gray-500 px-4 py-3">黑名单管理</h3>
+                <button
+                    class="w-full flex items-center justify-between p-4 border-t border-gray-100 text-left"
+                    @click="navigateToBlacklist()"
+                    :disabled="blacklistLoading"
+                >
+                    <span class="text-gray-900">黑名单</span>
+                    <div class="flex items-center">
+                        <span class="text-gray-500 mr-2">{{ blacklistCount }} 人</span>
+                        <i class="iconfont icon-youjiantou text-gray-400 text-xs"></i>
+                    </div>
+                </button>
+            </div>
         </div>
 
         <!-- 底部选项弹窗 -->
@@ -177,6 +193,10 @@ const workVisibility = ref(1)
 const chatVisibility = ref(1)
 const privacyLoading = ref(false)
 
+// 黑名单相关状态
+const blacklistCount = ref(0)
+const blacklistLoading = ref(false)
+
 // 弹窗控制
 const showOptionsModal = ref(false)
 const currentOptionsType = ref('')
@@ -218,6 +238,11 @@ const showOptions = (type, event) => {
 const hideOptions = () => {
     showOptionsModal.value = false
     currentOptionsType.value = ''
+}
+
+// 跳转到黑名单管理页面
+const navigateToBlacklist = () => {
+    router.push('/privacy/blacklist')
 }
 
 // 获取当前值
@@ -309,6 +334,22 @@ const getChatOptionLabel = () => {
     return option ? option.label : chatOptions[0].label
 }
 
+// 获取黑名单数量
+const fetchBlacklistCount = async () => {
+    blacklistLoading.value = true
+    try {
+        const response = await axios.get(`/user/block/count`)
+        if (response.data.code === 200) {
+            blacklistCount.value = response.data.data || 0
+        }
+    } catch (error) {
+        console.error('获取黑名单数量失败:', error)
+        showToast('获取黑名单数量失败')
+    } finally {
+        blacklistLoading.value = false
+    }
+}
+
 // 加载现有隐私设置
 const fetchPrivacySettings = async () => {
     try {
@@ -363,6 +404,7 @@ const savePrivacySettings = async () => {
 // 初始化加载
 onMounted(() => {
     fetchPrivacySettings()
+    fetchBlacklistCount()
 })
 </script>
 
