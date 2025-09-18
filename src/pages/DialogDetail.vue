@@ -33,14 +33,6 @@
                         <i class="iconfont icon-shoujihao text-gray-500"></i>
                         <span>查看资料</span>
                     </button>
-                    <button class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2" @click="showActionMenu = false; goToChatHistory()">
-                        <i class="iconfont icon-chatRecord text-gray-500"></i>
-                        <span>聊天记录</span>
-                    </button>
-                    <button class="w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-red-50 flex items-center gap-2" @click="handleClearChat">
-                        <i class="iconfont icon-qingchu"></i>
-                        <span>清空聊天</span>
-                    </button>
                 </div>
             </button>
         </div>

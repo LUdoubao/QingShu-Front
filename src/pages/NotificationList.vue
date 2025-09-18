@@ -213,12 +213,6 @@
             @click.stop
         >
             <ul class="divide-y divide-gray-100">
-                <li class="p-3 hover:bg-gray-50 transition-colors" @click="setDoNotDisturb">
-                    <div class="flex items-center">
-                        <i class="iconfont icon-kaiqimiandarao mr-3 text-gray-500"></i>
-                        <span class="text-gray-800">设为免打扰</span>
-                    </div>
-                </li>
                 <li class="p-3 hover:bg-gray-50 transition-colors" @click="toggleTopStatus">
                     <div class="flex items-center">
                         <i :class="['iconfont mr-3 text-gray-500', currentSession?.isTop === 1 ? 'icon-quxiaozhiding' : 'icon-pushpin']"></i>
