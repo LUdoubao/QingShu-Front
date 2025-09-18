@@ -119,7 +119,8 @@
                     @click="viewChatDetail(chat)"
                     :class="[
                         isCurrentChat(chat) ? 'bg-blue-50' : '',
-                        chat.isTop === 1 ? 'bg-blue-50/50' : ''
+                        chat.isTop === 1 ? 'bg-blue-50/50' : '',
+                        chat.blocked ? 'opacity-70' : ''
                     ]"
                     @longpress="showOptions(chat)"
                     @contextmenu.prevent="showOptions(chat)"
@@ -130,15 +131,21 @@
                             :src="chat.targetAvatarUrl || defaultAvatar"
                             alt="用户头像"
                             class="w-12 h-12 rounded-full object-cover border-2"
-                            :class="chat?.online ? 'border-green-400' : 'border-transparent'"
+                            :class="chat?.online && !chat.blocked ? 'border-green-400' : 'border-transparent'"
                         >
                         <!-- 在线状态 -->
                         <span
-                            v-if="chat.online"
+                            v-if="chat.online && !chat.blocked"
                             class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"
                         ></span>
+                        <!-- 已拉黑标识 -->
+                        <span
+                            v-if="chat.blocked"
+                            class="absolute bottom-0 right-0 w-3 h-3 bg-gray-500 rounded-full border-2 border-white"
+                            title="已拉黑"
+                        ></span>
                         <!-- 正在输入状态 -->
-                        <span v-if="chat?.isTyping" class="absolute bottom-0 left-1/2 -translate-x-1/2 bg-white text-[10px] px-1.5 py-0.5 rounded-full text-gray-600">
+                        <span v-if="chat?.isTyping && !chat.blocked" class="absolute bottom-0 left-1/2 -translate-x-1/2 bg-white text-[10px] px-1.5 py-0.5 rounded-full text-gray-600">
                             正在输入...
                         </span>
                         <!-- 置顶标识 -->
@@ -155,6 +162,9 @@
                                 <span v-if="chat?.targetUser?.isOfficial" class="ml-1 text-blue-500">
                                     <i class="iconfont icon-guanfang text-[12px]"></i>
                                 </span>
+                                <span v-if="chat.blocked" class="ml-1 text-gray-500 text-[10px] bg-gray-100 px-1 rounded">
+                                    已拉黑
+                                </span>
                             </h3>
                             <span class="text-xs text-gray-400 ml-2">{{ formatChatTime(chat.lastMsgTime) }}</span>
                         </div>
@@ -167,7 +177,7 @@
                     <!-- 未读标记 -->
                     <div class="ml-2 flex flex-col items-end">
                         <span
-                            v-if="chat.unreadCount > 0"
+                            v-if="chat.unreadCount > 0 && !chat.blocked"
                             class="w-5 h-5 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center mb-1"
                         >
                             {{ chat.unreadCount > 99 ? '99+' : chat.unreadCount }}
@@ -223,8 +233,8 @@
                 </li>
                 <li class="p-3 hover:bg-gray-50 transition-colors" @click="showBlockConfirm">
                     <div class="flex items-center">
-                        <i class="iconfont icon-stop mr-3 text-gray-500"></i>
-                        <span class="text-gray-800">拉黑</span>
+                        <i :class="['iconfont mr-3', currentSession?.blocked ? 'text-green-500 icon-stop' : 'text-gray-500 icon-stop']"></i>
+                        <span class="text-gray-800">{{ currentSession?.blocked ? '解除拉黑' : '拉黑' }}</span>
                     </div>
                 </li>
                 <li class="p-3 hover:bg-gray-50 transition-colors" @click="showDeleteConfirm">
@@ -293,7 +303,7 @@
         </div>
     </div>
 
-    <!-- 拉黑二次确认框 -->
+    <!-- 拉黑/解除拉黑二次确认框 -->
     <div
         v-if="showBlockConfirmDialog"
         class="fixed inset-0 bg-black/50 z-50 flex items-end justify-center"
@@ -304,13 +314,15 @@
             @click.stop
         >
             <p class="text-sm text-gray-500 mb-6 text-center">
-                拉黑后，你将不再收到对方的消息，且对方无法再给你发消息
+                {{ currentSession?.blocked
+                ? '解除拉黑后，你将重新收到对方的消息'
+                : '拉黑后，你将不再收到对方的消息，且对方无法再给你发消息' }}
             </p>
             <button
                 class="w-full py-3 text-red-500 text-lg font-medium mb-3 border border-red-200 rounded-lg bg-red-50"
-                @click="confirmBlock"
+                @click="currentSession?.blocked ? confirmUnblock() : confirmBlock()"
             >
-                确认拉黑
+                {{ currentSession?.blocked ? '确认解除拉黑' : '确认拉黑' }}
             </button>
             <button
                 class="w-full py-3 text-gray-800 text-lg font-medium border border-gray-200 rounded-lg"
@@ -517,13 +529,13 @@ const showHiddenConfirm = () => {
     showHiddenConfirmDialog.value = true
 }
 
-// 显示拉黑确认对话框
+// 显示拉黑/解除拉黑确认对话框
 const showBlockConfirm = () => {
     showMenu.value = false
     showBlockConfirmDialog.value = true
 }
 
-// 取消拉黑
+// 取消拉黑/解除拉黑操作
 const cancelBlock = () => {
     showBlockConfirmDialog.value = false
     currentSession.value = null
@@ -543,6 +555,16 @@ const confirmBlock = async () => {
         })
 
         if (response.data.code === 200) {
+            // 更新本地会话状态
+            const updatedSessions = chatConversations.value.map(session => {
+                if (session.id === currentSession.value.id) {
+                    return { ...session, blocked: true };
+                }
+                return session;
+            });
+
+            store.commit('updateSessions', updatedSessions);
+            filteredChats.value = [...updatedSessions];
             showToast('已成功拉黑该用户')
         } else {
             showToast('拉黑失败，请重试')
@@ -553,6 +575,45 @@ const confirmBlock = async () => {
     } finally {
         isLoading.value = false
         showBlockConfirmDialog.value = false
+        currentSession.value = null
+        // 恢复滚动
+        document.body.style.overflow = ''
+    }
+}
+
+// 确认解除拉黑并执行操作
+const confirmUnblock = async () => {
+    if (!currentSession.value?.id || !currentSession.value?.targetId) return
+
+    try {
+        isLoading.value = true
+        // 调用后端解除拉黑接口
+        const response = await axios.post(`/user/block/unblock`, {
+            targetUserId: currentSession.value.targetId
+        })
+
+        if (response.data.code === 200) {
+            // 更新本地会话状态
+            const updatedSessions = chatConversations.value.map(session => {
+                if (session.id === currentSession.value.id) {
+                    return { ...session, blocked: false };
+                }
+                return session;
+            });
+
+            store.commit('updateSessions', updatedSessions);
+            filteredChats.value = [...updatedSessions];
+            showToast('已成功解除拉黑该用户')
+        } else {
+            showToast('解除拉黑失败，请重试')
+        }
+    } catch (error) {
+        console.error('解除拉黑会话失败:', error)
+        showToast('解除拉黑失败，请检查网络')
+    } finally {
+        isLoading.value = false
+        showBlockConfirmDialog.value = false
+        currentSession.value = null
         // 恢复滚动
         document.body.style.overflow = ''
     }
@@ -780,6 +841,12 @@ const viewChatDetail = async (chat) => {
         closeMenu()
     }
 
+    // 如果用户已被拉黑，不允许进入聊天详情
+    if (chat.blocked) {
+        showToast('该用户已被拉黑，无法查看聊天')
+        return
+    }
+
     try {
         // 如果有未读消息，标记为已读
         if (chat.unreadCount > 0) {
@@ -850,9 +917,13 @@ const formatChatTime = (time) => {
         const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
         return weekdays[msgTime.getDay()]
     }
-    // 超过一周的消息显示月日
-    else {
+    // 今年的消息显示月日
+    else if (now.getFullYear() === msgTime.getFullYear()) {
         return `${msgTime.getMonth() + 1}月${msgTime.getDate()}日`
+    }
+    // 往年的消息显示完整日期
+    else {
+        return `${msgTime.getFullYear()}-${(msgTime.getMonth() + 1).toString().padStart(2, '0')}-${msgTime.getDate().toString().padStart(2, '0')}`
     }
 }
 
@@ -860,9 +931,9 @@ const formatChatTime = (time) => {
  * 获取聊天预览内容
  */
 const getChatPreview = (content, type, isOwner) => {
-    if (!content) return '无消息'
+    if (!content) return '无内容'
 
-    switch (type) {
+    switch(type) {
         case 'image':
             return '[图片]'
         case 'video':
@@ -879,7 +950,7 @@ const getChatPreview = (content, type, isOwner) => {
 }
 
 /**
- * 跳转到通知类型页面
+ * 跳转到指定类型的通知页面
  */
 const goToNotificationType = (type) => {
     router.push(`/notifications?type=${type}`)
