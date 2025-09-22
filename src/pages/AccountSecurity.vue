@@ -74,7 +74,6 @@ import axios from '@/api'
 
 // 路由与状态管理
 const router = useRouter()
-const route = useRoute()
 const store = useStore()
 
 // 获取当前用户信息（从Vuex中获取，需确保用户状态已初始化）
@@ -91,16 +90,6 @@ const userName = computed(() => {
 // 新增：跳转修改密码页面（指向独立页面路由）
 const navigateToChangePassword = () => {
     router.push({ name: 'ChangePassword' }) // 匹配路由配置的name
-}
-// 2. 脱敏处理函数
-/**
- * 手机号脱敏：保留前3位 + 后4位，中间用*代替（示例：138****5678）
- * @param {string} phone - 原始手机号
- * @returns {string} 脱敏后手机号
- */
-const formatPhone = (phone) => {
-    if (!phone || phone.length !== 11) return '未绑定'
-    return phone.replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2')
 }
 
 /**
@@ -120,12 +109,12 @@ const formattedUserAccount = computed(() => {
 })
 
 const getEmail = async() => {
-    if (userInfo.value.email) {
+    if (userInfo.value.email && userInfo.value.email !== '') {
         formattedEmail.value = userInfo.value.email
     } else {
         const response = await axios.get(`/user/editGetEmail`)
         if (response.data.code === 200) {
-            formattedEmail.value = formatEmail(response.data.data.email)
+            formattedEmail.value = response.data.data
             store.commit('updateUser', {email: response.data.data})
         } else {
             formattedEmail.value = '未绑定'

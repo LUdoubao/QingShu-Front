@@ -703,6 +703,7 @@ const fetchUserProfile = async () => {
         const userResponse = await axios.get(`/user/get/${targetUserId}`)
         if (userResponse.data.code === 200) {
             user.value = userResponse.data.data
+            store.commit('updateUser', {nickname: user.value.nickname})
         } else return
 
         if (!isCurrentUser.value) {

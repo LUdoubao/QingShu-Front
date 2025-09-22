@@ -196,9 +196,7 @@ const login = async () => {
           username: result.data.username,
           isAdmin: result.data.id === 1,
           nickname: result.data.nickname,
-          email: result.data.email,
           avatarUrl: result.data.avatarUrl,
-          bgUrl: result.data.bgUrl,
           token: result.data.token
       })
       // assistantStore.setUserInfo(result.data);
