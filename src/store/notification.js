@@ -13,6 +13,9 @@ export const useNotificationStore = defineStore('notification', {
       if (this.unreadCount > 0) {
         this.unreadCount--
       }
+    },
+    incrementUnreadCount() {
+      this.unreadCount++
     }
   },
   // 添加持久化配置（可选）

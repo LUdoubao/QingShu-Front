@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { showToast } from "@/utils/toast.js";
+
 import HomePage from '@/pages/HomePage.vue'
 import Login from '@/pages/Login.vue'
 import Register from '@/pages/Register.vue'
@@ -11,9 +13,28 @@ import NotificationList from '@/pages/NotificationList.vue'
 import NotificationDetail from '@/pages/NotificationDetail.vue'
 import HotContentPage from '@/pages/QuoteHot.vue'
 import PersonalCenter from '@/pages/PersonalCenter.vue'
-import FavoriteList from '@/pages/FavoriteList.vue'
 import FollowFeed from '@/pages/FollowFeed.vue'
 import QuoteDetail from '@/pages/QuoteDetail.vue'
+import SettingsPage from '@/pages/SettingsPage.vue'
+import PrivacySettingsPage from '@/pages/PrivacySettingsPage.vue'
+import UserFollowing from '@/pages/UserFollowing.vue'
+import UserFollowers from '@/pages/UserFollowers.vue'
+import EditProfile from '@/pages/EditProfile.vue'
+import Nickname from '@/pages/Nickname.vue'
+import Signature from '@/pages/Signature.vue'
+import FolderManagement from '@/pages/FolderManagement.vue'
+import AccountSecurity from '@/pages/AccountSecurity.vue'
+import UpdateEmail from '@/components/EmailForm.vue'
+import ChangePassword from '@/pages/ChangePassword.vue'
+import SystemNotification from '@/pages/SystemNotification.vue'
+import LikeNotification from '@/pages/LikeNotification.vue'
+import CommentNotification from '@/pages/CommentNotification.vue'
+import VerifyQuoteDetail from '@/pages/VerifyQuoteDetail.vue'
+import AuditQuoteDetail from '@/pages/AuditQuoteDetail.vue'
+import DialogDetail from '@/pages/DialogDetail.vue'
+import TagList from '@/pages/TagSelect.vue'
+import SearchPage from '@/pages/SearchPage.vue'
+import BlacklistManagement from '@/pages/BlacklistManagement.vue'
 import QuoteCard from '@/components/card/QuoteCard.vue'
 import ShareCard from '@/components/card/ShareCard.vue'
 import Card1 from '@/components/card/1.vue'
@@ -41,14 +62,40 @@ const routes = [
     component: QuoteCreate,
     meta: { requiresAuth: true }
   },
+ {
+    path: '/quotes',
+    children: [
+        // 创建引文路由
+        {
+            path: 'create',
+            component: QuoteCreate,
+            meta: { requiresAuth: true },
+            name: 'QuoteCreate' // 添加命名路由，便于编程式导航
+        },
+        {
+            path: 'edit/:id',
+            component: QuoteUpdate,
+            meta: { requiresAuth: true },
+            name: 'QuoteUpdate'
+        }
+    ]
+ },
+  // 新增标签相关路由
+  {
+      path: '/tags',
+      meta: { requiresAuth: true }, // 标签管理也需要认证
+      children: [
+          // 标签列表路由
+          {
+              path: '',
+              component: TagList,
+              name: 'TagList'
+          }
+      ]
+  },
   {
     path: '/quotes/manager', // 动态路由参数
     component: QuoteManager,
-    meta: { requiresAuth: true }
-  },
-  {
-    path: '/quotes/edit/:id',
-    component: QuoteUpdate,
     meta: { requiresAuth: true }
   },
   {
@@ -88,14 +135,6 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
-    path: '/favorites',
-    name: 'FavoriteList',
-    component: FavoriteList,
-    meta: {
-      requiresAuth: true
-    }
-  },
-  {
     path: '/quotes/:id',
     name: 'QuoteDetail',
     component: QuoteDetail,
@@ -121,12 +160,206 @@ const routes = [
     meta: {
       requiresAuth: true
     }
-  }
+  },
+    {
+        path: '/settings',
+        name: 'SettingsPage',
+        component: SettingsPage,
+        meta: {
+            requiresAuth: true
+        }
+    },
+    {
+        path: '/settings/privacy',
+        name: 'PrivacySettingsPage',
+        component: PrivacySettingsPage,
+        meta: {
+            requiresAuth: true
+        }
+    },
+    {
+        path: '/user/following/:userId', // 关注列表路由（带目标用户ID参数）
+        name: 'UserFollowing',
+        component: UserFollowing,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '关注列表' // 页面标题
+        }
+    },
+    {
+        path: '/user/followers/:userId',
+        name: 'UserFollowers',
+        component: UserFollowers,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '粉丝列表' // 页面标题
+        }
+    },
+    {
+        path: '/user/edit/:userId',
+        name: 'EditProfile',
+        component: EditProfile,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '编辑主页' // 页面标题
+        }
+    },
+    {
+        path: '/settings/account-security/:userId',
+        name: 'AccountSecurity',
+        component: AccountSecurity,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '账号安全' // 页面标题
+        }
+    },
+    {
+        path: '/user/edit/nickname/:userId',
+        name: 'Nickname',
+        component: Nickname,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '编辑昵称' // 页面标题
+        }
+    },
+    {
+        path: '/user/edit/signature/:userId',
+        name: 'Signature',
+        component: Signature,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '编辑签名' // 页面标题
+        }
+    },
+    {
+        path: '/folder/manage/:folderId',
+        name: 'FolderManagement',
+        component: FolderManagement,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '收藏夹管理' // 页面标题
+        }
+    },
+    {
+        path: '/user/updateEmail',
+        name: 'UpdateEmail',
+        component: UpdateEmail,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '更新邮箱' // 页面标题
+        }
+    },
+    {
+        path: '/user/changePwd',
+        name: 'ChangePassword',
+        component: ChangePassword,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '更新密码' // 页面标题
+        }
+    },
+    {
+        path: '/notifications/type/system',
+        name: 'SystemNotification',
+        component: SystemNotification,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '系统通知' // 页面标题
+        }
+    },
+    {
+        path: '/notifications/type/like',
+        name: 'LikeNotification',
+        component: LikeNotification,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '点赞通知' // 页面标题
+        }
+    },
+    {
+        path: '/notifications/type/comment',
+        name: 'CommentNotification',
+        component: CommentNotification,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '评论通知' // 页面标题
+        }
+    },
+    {
+        path: '/search',
+        name: 'SearchPage',
+        component: SearchPage,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '搜索' // 页面标题
+        }
+    },
+    {
+        path: '/privacy/blacklist',
+        name: 'BlacklistManagement',
+        component: BlacklistManagement,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '黑名单管理' // 页面标题
+        }
+    },
+    {
+        path: '/notifications/verifyQuote/detail/:id',
+        name: 'VerifyQuoteDetail',
+        component: VerifyQuoteDetail,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '引文待审核详情'
+        }
+    },
+    {
+        path: '/notifications/auditQuote/detail/:id',
+        name: 'AuditQuoteDetail',
+        component: AuditQuoteDetail,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '引文审核结果详情'
+        }
+    },
+    {
+        path: '/chat/detail', // 完整路径：/chat/detail（与router.push的path匹配）
+        name: 'DialogDetail', // 路由名称（推荐用name跳转，路径变更时无需修改）
+        component: DialogDetail, // 懒加载聊天详情组件
+        props: (route) => ({
+            // 将query参数映射为组件props（组件内可直接通过props接收，无需依赖$route.query）
+            sessionId: route.query.sessionId,
+            targetUserId: route.query.targetUserId,
+            targetUserName: route.query.targetUserName,
+            targetUserAvatar: route.query.targetUserAvatar,
+            defaultContent: route.query.defaultContent
+        }),
+        meta: {
+            title: '聊天详情', // 基础标题（组件内可动态更新为“用户名 - 聊天”）
+            requiresAuth: true, // 聊天页面需登录权限
+            keepAlive: false, // 不缓存（避免切换会话时显示旧数据）
+            noSidebar: true // 自定义meta：聊天详情页隐藏侧边栏（可选，根据布局需求）
+        },
+        // 路由导航守卫：进入前校验必填参数（避免参数缺失导致页面报错）
+        beforeEnter: (to, from, next) => {
+            const {sessionId, targetUserId} = to.query
+            // 校验核心必填参数（参考ChatDetail组件initPageParams的参数校验逻辑）
+            if (!sessionId || !targetUserId) {
+                showToast('聊天参数缺失，无法进入聊天页')
+                next({name: 'NotificationList'}) // 参数缺失时跳回聊天列表
+                return
+            }
+            // 校验通过，允许进入页面
+            next()
+        }
+    }
 ]
 
 const router = createRouter({
   history: createWebHistory(),
-  routes
+  routes,
+    scrollBehavior() {
+        return { top: 0 }
+    }
 })
 
 // 添加导航守卫
@@ -150,7 +383,7 @@ router.beforeEach(async (to, from, next) => {
   if (isProtectedRoute && !token) {
     // 未登录用户访问受保护路由，重定向到登录页
     return next({
-      path: '/login',
+      path: '/',
       query: { redirect: to.fullPath } // 保存原始路径以便登录后跳转
     })
   }
@@ -166,7 +399,7 @@ router.beforeEach(async (to, from, next) => {
       }
     } catch (error) {
       console.error('验证管理员失败:', error)
-      return next('/login')
+      return next('/')
     }
   }
 

@@ -3,7 +3,6 @@ import App from './App.vue'
 import router from './router'
 import { createPinia } from 'pinia'
 // 引入Vuex相关
-import { createStore } from 'vuex';
 import ElementPlus from 'element-plus'
 import store from './store'
 import './style.css'
@@ -17,8 +16,8 @@ import './styles/assistant.css'
 
 const app = createApp(App)
 // 全局注册组件
-app.component('AssistantIcon', AssistantIcon)
-app.component('ChatWindow', ChatWindow)
+// app.component('AssistantIcon', AssistantIcon)
+// app.component('ChatWindow', ChatWindow)
 // 先安装Vuex（必须在使用useStore之前）
 app.use(store);
 app.use(createPinia())

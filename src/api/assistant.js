@@ -8,7 +8,7 @@ import request from './index'
  * @returns {Promise} - 包含对话列表的Promise
  */
 export const getDialogs = (userId, pageNum = 1, pageSize = 20) => {
-  return request.get(`/dialog/history`, {
+  return request.get(`/dialog/ai/history`, {
     params: {
       userId,
       pageNum,
@@ -23,7 +23,7 @@ export const getDialogs = (userId, pageNum = 1, pageSize = 20) => {
  * @returns {Promise} - 包含消息列表的Promise
  */
 export const getMessages = (dialogId) => {
-  return request.get(`/dialog/${dialogId}`)
+  return request.get(`/dialog/ai/${dialogId}`)
     .then(response => response.data);
 };
 
@@ -34,7 +34,7 @@ export const getMessages = (dialogId) => {
  */
 export function sendMessage(message) {
   return request({
-    url: '/dialog/message',
+    url: '/dialog/ai/message',
     method: 'post',
     data: message
   });
@@ -46,7 +46,7 @@ export function sendMessage(message) {
  * @returns {Promise} - 包含回复结果的Promise
  */
 export const sendAdminReply = (reply) => {
-  return request.post(`/admin/dialog/reply`, reply)
+  return request.post(`/admin/ai/dialog/reply`, reply)
     .then(response => response.data);
 };
 
@@ -57,7 +57,7 @@ export const sendAdminReply = (reply) => {
  * @returns {Promise} - 包含更新结果的Promise
  */
 export const updateDialogStatus = (dialogId, status) => {
-  return request.put(`/admin/dialog/${dialogId}/status`, null, {
+  return request.put(`/admin/ai/dialog/${dialogId}/status`, null, {
     params: {
       status
     }
@@ -72,7 +72,7 @@ export const updateDialogStatus = (dialogId, status) => {
  * @returns {Promise} - 包含对话列表的Promise
  */
 export const getAdminDialogs = (query = {}, pageNum = 1, pageSize = 20) => {
-  return request.get(`/admin/dialog/list`, {
+  return request.get(`/admin/ai/dialog/list`, {
     params: {
       ...query,
       pageNum,

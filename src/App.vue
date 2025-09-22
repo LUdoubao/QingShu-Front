@@ -1,8 +1,8 @@
 <template>
   <router-view />
   <!-- 智能助手组件 -->
-  <AssistantIcon />
-  <ChatWindow />
+<!--  <AssistantIcon />-->
+<!--  <ChatWindow />-->
 </template>
 <script setup>
 import { onMounted } from 'vue';

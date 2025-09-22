@@ -13,9 +13,6 @@
     <nav id="main-nav" class="fixed top-0 left-0 w-full py-4 px-6 md:px-12 z-50 transition-all duration-300" :class="{ 'bg-ink-dark/90 backdrop-blur-md shadow-lg': isNavSolid }">
       <div class="container mx-auto flex justify-between items-center">
         <div class="flex items-center">
-          <div class="w-10 h-10 mr-3">
-           
-          </div>
           <h1 class="text-xl md:text-2xl font-serif font-bold text-gold-light">青书</h1>
         </div>
         
@@ -55,47 +52,11 @@
               <div class="absolute right-0 mt-2 w-48 bg-ink-dark/95 backdrop-blur-md rounded-lg shadow-xl py-2 z-50 transform opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 origin-top-right">
                 <div class="border-t border-gray-700 my-1"></div>
                 <button @click="logout" class="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gold-light/20 hover:text-gold-light transition-colors">
-                  <i class="fa fa-sign-out mr-2"></i>退出登录
+                  <i class="iconfont icon-logout  mr-2"></i>退出登录
                 </button>
               </div>
             </div>
           </template>
-          
-          <!-- 移动端菜单按钮 -->
-          <button class="md:hidden text-2xl text-gray-300" @click="toggleMobileMenu">
-            <i class="fa fa-bars"></i>
-          </button>
-        </div>
-      </div>
-      
-      <!-- 移动端导航菜单 -->
-      <div id="mobile-menu" class="md:hidden mt-4" :class="{ 'hidden': !isMobileMenuOpen }">
-        <div class="bg-ink-dark/90 backdrop-blur-md rounded-lg p-4">
-          <div class="flex flex-col space-y-4">
-            <a href="#" class="hover:text-gold-light transition-colors duration-300 text-gray-300">首页</a>
-            <a href="#discover" class="text-gray-300 hover:text-gold-light transition-colors duration-300">发现</a>
-            <a href="#categories" class="text-gray-300 hover:text-gold-light transition-colors duration-300">分类</a>
-            <a href="#about" class="text-gray-300 hover:text-gold-light transition-colors duration-300">关于</a>
-            
-            <!-- 移动端未登录状态显示 -->
-            <template v-if="!user">
-              <button @click="openLoginModal" class="px-5 py-2 rounded-full border border-gold-light text-gold-light hover:bg-gold-light hover:text-deep-cyan transition-all duration-300">
-                登录
-              </button>
-              <!-- 移动端注册按钮点击事件改为打开注册弹窗 -->
-              <button @click="openRegisterModal" class="px-5 py-2 rounded-full bg-gold-light text-deep-cyan font-medium hover:bg-gold-dark transition-all duration-300">
-                注册
-              </button>
-            </template>
-            
-            <!-- 移动端已登录状态菜单 -->
-            <template v-else>
-              
-              <button @click="logout" class="text-gray-300 text-left hover:text-gold-light transition-colors pl-2">
-                <i class="fa fa-sign-out mr-2"></i>退出登录
-              </button>
-            </template>
-          </div>
         </div>
       </div>
     </nav>
@@ -126,9 +87,9 @@
           <div class="flex justify-center items-center gap-2 text-gray-300">
             <div class="flex -space-x-2">
               <img src="/images/default-avatar.jpg" alt="用户头像" class="w-8 h-8 rounded-full border-2 border-cyan-light">
-              <img src="/images/default-avatar.jpg" alt="用户头像" class="w-8 h-8 rounded-full border-2 border-cyan-light">
-              <img src="/images/default-avatar.jpg" alt="用户头像" class="w-8 h-8 rounded-full border-2 border-cyan-light">
-              <img src="/images/default-avatar.jpg" alt="用户头像" class="w-8 h-8 rounded-full border-2 border-cyan-light">
+              <img src="http://82.157.246.233/api/public/oss/files?fileKey=k2025-2MyP1sqPNbiCD9YN7FGlEmKFB91SPYq8f9iKg" alt="用户头像" class="w-8 h-8 rounded-full border-2 border-cyan-light">
+              <img src="http://82.157.246.233/api/public/oss/files?fileKey=k2025-15xEXqVDuU9Yf2J7H8iumIXaViJbapFNOotUC" alt="用户头像" class="w-8 h-8 rounded-full border-2 border-cyan-light">
+              <img src="http://82.157.246.233/api/public/oss/files?fileKey=k2025-2E7zhCwRt7sxuEZMVI291akqixnyn2pDsGH04i" alt="用户头像" class="w-8 h-8 rounded-full border-2 border-cyan-light">
               <div class="w-8 h-8 rounded-full bg-cyan-light/50 border-2 border-cyan-light flex items-center justify-center text-xs">+2k</div>
             </div>
             <span>加入我们的创作者社区</span>
@@ -182,7 +143,7 @@
           <div class="bg-ink-dark/60 backdrop-blur-sm rounded-xl p-6 hover:bg-ink-dark/80 transition-all duration-300 transform hover:-translate-y-1" style="transition-delay: 0.2s">
             <div class="flex justify-between items-start mb-4">
               <div class="flex items-center">
-                <img src="/images/default-avatar.jpg" alt="用户头像" class="w-10 h-10 rounded-full mr-3">
+                <img src="http://82.157.246.233/api/public/oss/files?fileKey=k2025-15xEXqVDuU9Yf2J7H8iumIXaViJbapFNOotUC" alt="用户头像" class="w-10 h-10 rounded-full mr-3">
                 <div>
                   <h3 class="text-gray-300 font-medium">南风知我意</h3>
                   <p class="text-xs text-gray-400">昨天</p>
@@ -214,7 +175,7 @@
           <div class="bg-ink-dark/60 backdrop-blur-sm rounded-xl p-6 hover:bg-ink-dark/80 transition-all duration-300 transform hover:-translate-y-1" style="transition-delay: 0.4s">
             <div class="flex justify-between items-start mb-4">
               <div class="flex items-center">
-                <img src="/images/default-avatar.jpg" alt="用户头像" class="w-10 h-10 rounded-full mr-3">
+                <img src="http://82.157.246.233/api/public/oss/files?fileKey=k2025-2MyP1sqPNbiCD9YN7FGlEmKFB91SPYq8f9iKg" alt="用户头像" class="w-10 h-10 rounded-full mr-3">
                 <div>
                   <h3 class="text-gray-300 font-medium">北岛余音</h3>
                   <p class="text-xs text-gray-400">3天前</p>
@@ -263,7 +224,7 @@
           <!-- 分类项 1 -->
           <div class="bg-ink-dark/60 backdrop-blur-sm rounded-xl p-6 text-center hover:bg-ink-dark/80 transition-all duration-300 transform hover:-translate-y-1">
             <div class="w-14 h-14 bg-cyan-light/30 rounded-full flex items-center justify-center mx-auto mb-4">
-              <i class="fa fa-heart text-2xl text-gold-light"></i>
+              <i class="iconfont icon-qinggan text-2xl text-gold-light"></i>
             </div>
             <h3 class="text-gray-300 font-medium">情感</h3>
             <p class="text-xs text-gray-400 mt-1">1,243 条文案</p>
@@ -272,7 +233,7 @@
           <!-- 分类项 2 -->
           <div class="bg-ink-dark/60 backdrop-blur-sm rounded-xl p-6 text-center hover:bg-ink-dark/80 transition-all duration-300 transform hover:-translate-y-1" style="transition-delay: 0.1s">
             <div class="w-14 h-14 bg-cyan-light/30 rounded-full flex items-center justify-center mx-auto mb-4">
-              <i class="fa fa-leaf text-2xl text-gold-light"></i>
+              <i class="iconfont icon-shenghuo text-2xl text-gold-light"></i>
             </div>
             <h3 class="text-gray-300 font-medium">生活</h3>
             <p class="text-xs text-gray-400 mt-1">987 条文案</p>
@@ -281,7 +242,7 @@
           <!-- 分类项 3 -->
           <div class="bg-ink-dark/60 backdrop-blur-sm rounded-xl p-6 text-center hover:bg-ink-dark/80 transition-all duration-300 transform hover:-translate-y-1" style="transition-delay: 0.2s">
             <div class="w-14 h-14 bg-cyan-light/30 rounded-full flex items-center justify-center mx-auto mb-4">
-              <i class="fa fa-lightbulb-o text-2xl text-gold-light"></i>
+              <i class="iconfont icon-jurassic_hat text-2xl text-gold-light"></i>
             </div>
             <h3 class="text-gray-300 font-medium">哲理</h3>
             <p class="text-xs text-gray-400 mt-1">756 条文案</p>
@@ -290,7 +251,7 @@
           <!-- 分类项 4 -->
           <div class="bg-ink-dark/60 backdrop-blur-sm rounded-xl p-6 text-center hover:bg-ink-dark/80 transition-all duration-300 transform hover:-translate-y-1" style="transition-delay: 0.3s">
             <div class="w-14 h-14 bg-cyan-light/30 rounded-full flex items-center justify-center mx-auto mb-4">
-              <i class="fa fa-tree text-2xl text-gold-light"></i>
+              <i class="iconfont icon-Nature text-2xl text-gold-light"></i>
             </div>
             <h3 class="text-gray-300 font-medium">自然</h3>
             <p class="text-xs text-gray-400 mt-1">542 条文案</p>
@@ -299,7 +260,7 @@
           <!-- 分类项 5 -->
           <div class="bg-ink-dark/60 backdrop-blur-sm rounded-xl p-6 text-center hover:bg-ink-dark/80 transition-all duration-300 transform hover:-translate-y-1" style="transition-delay: 0.4s">
             <div class="w-14 h-14 bg-cyan-light/30 rounded-full flex items-center justify-center mx-auto mb-4">
-              <i class="fa fa-quote-left text-2xl text-gold-light"></i>
+              <i class="iconfont icon-shicidaquan text-2xl text-gold-light"></i>
             </div>
             <h3 class="text-gray-300 font-medium">诗词</h3>
             <p class="text-xs text-gray-400 mt-1">893 条文案</p>
@@ -308,7 +269,7 @@
           <!-- 分类项 6 -->
           <div class="bg-ink-dark/60 backdrop-blur-sm rounded-xl p-6 text-center hover:bg-ink-dark/80 transition-all duration-300 transform hover:-translate-y-1" style="transition-delay: 0.5s">
             <div class="w-14 h-14 bg-cyan-light/30 rounded-full flex items-center justify-center mx-auto mb-4">
-              <i class="fa fa-film text-2xl text-gold-light"></i>
+              <i class="iconfont icon-yingshi text-2xl text-gold-light"></i>
             </div>
             <h3 class="text-gray-300 font-medium">影视</h3>
             <p class="text-xs text-gray-400 mt-1">632 条文案</p>
@@ -326,12 +287,12 @@
       <div class="container mx-auto relative z-10">
         <div class="max-w-4xl mx-auto bg-ink-dark/70 backdrop-blur-md rounded-2xl p-8 md:p-12 shadow-xl">
           <div class="text-center mb-10">
-            <h2 class="text-gray-300 text-[clamp(1.5rem,3vw,2.5rem)] font-serif font-bold mb-4">关于渊墨飞翎阁</h2>
+            <h2 class="text-gray-300 text-[clamp(1.5rem,3vw,2.5rem)] font-serif font-bold mb-4">关于青书</h2>
             <div class="w-20 h-1 bg-gold-light mx-auto"></div>
           </div>
           
           <div class="prose prose-invert max-w-none">
-            <p class="text-gray-300 mb-6">渊墨飞翎阁是一个专注于文案分享的社区平台，我们相信文字的力量能够跨越时空，触动心灵。</p>
+            <p class="text-gray-300 mb-6">青书是一个专注于文案分享的社区平台，我们相信文字的力量能够跨越时空，触动心灵。</p>
             
             <p class="text-gray-300 mb-6">在这里，你可以发现那些直击人心的句子，分享你喜欢的文案，也可以记录下自己的灵感瞬间。无论是生活感悟、情感表达，还是哲理思考，每一段文字都值得被看见。</p>
             
@@ -361,26 +322,7 @@
         </div>
       </div>
     </section>
-    
-    <!-- 订阅区域 -->
-    <section class="py-20 px-6 md:px-12">
-      <div class="container mx-auto">
-        <div class="max-w-3xl mx-auto text-center">
-          <h2 class="text-gray-300 text-[clamp(1.5rem,3vw,2.5rem)] font-serif font-bold mb-4">获取每日精选</h2>
-          <p class="text-gray-300 mb-8">订阅我们的推送，每日为你精选最优质的文案内容</p>
-          
-          <div class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
-            <input type="email" placeholder="输入你的邮箱" class="text-gray-300 flex-1 px-5 py-3 rounded-full bg-ink-dark/60 border border-gray-600 focus:border-gold-light focus:outline-none transition-colors" v-model="email">
-            <button class="px-6 py-3 bg-gold-light text-deep-cyan font-medium rounded-full hover:bg-gold-dark transition-all duration-300 whitespace-nowrap" @click="subscribe">
-              立即订阅
-            </button>
-          </div>
-          
-          <p class="text-xs text-gray-400 mt-4">我们尊重你的隐私，不会向第三方分享你的信息</p>
-        </div>
-      </div>
-    </section>
-    
+
     <!-- 页脚 -->
     <footer class="bg-ink-dark py-12 px-6 md:px-12">
       <div class="container mx-auto">
@@ -392,22 +334,9 @@
                   <path d="M50,10 L90,50 L50,90 L10,50 Z" fill="#FFD700" />
                 </svg>
               </div>
-              <h2 class="text-xl font-serif font-bold text-gold-light">​​青书</h2>
+              <h2 class="text-xl font-serif font-bold text-gold-light">青书</h2>
             </div>
-            
             <p class="text-gray-400 mb-6">用文字触动心灵，让每一个字都充满力量与温度。</p>
-            
-            <div class="flex space-x-4">
-              <a href="#" class="text-gray-300 w-10 h-10 rounded-full bg-cyan-light/20 flex items-center justify-center hover:bg-gold-light hover:text-deep-cyan transition-all duration-300">
-                <i class="fa fa-weibo"></i>
-              </a>
-              <a href="#" class="text-gray-300 w-10 h-10 rounded-full bg-cyan-light/20 flex items-center justify-center hover:bg-gold-light hover:text-deep-cyan transition-all duration-300">
-                <i class="fa fa-wechat"></i>
-              </a>
-              <a href="#" class="text-gray-300 w-10 h-10 rounded-full bg-cyan-light/20 flex items-center justify-center hover:bg-gold-light hover:text-deep-cyan transition-all duration-300">
-                <i class="fa fa-instagram"></i>
-              </a>
-            </div>
           </div>
           
           <div>
@@ -415,41 +344,13 @@
             <ul class="space-y-3">
               <li><a href="#" class="text-gray-400 hover:text-gold-light transition-colors">首页</a></li>
               <li><a href="#discover" class="text-gray-400 hover:text-gold-light transition-colors">发现</a></li>
-              <li><a href="#categories" class="text-gray-400 hover:text-gold-light transition-colors">分类</a></li>
               <li><a href="#about" class="text-gray-400 hover:text-gold-light transition-colors">关于我们</a></li>
-              <li><a href="#" class="text-gray-400 hover:text-gold-light transition-colors">联系我们</a></li>
-            </ul>
-          </div>
-          
-          <div>
-            <h3 class="text-gray-300 text-lg font-medium mb-6">热门分类</h3>
-            <ul class="space-y-3">
-              <li><a href="#" class="text-gray-400 hover:text-gold-light transition-colors">情感文案</a></li>
-              <li><a href="#" class="text-gray-400 hover:text-gold-light transition-colors">生活感悟</a></li>
-              <li><a href="#" class="text-gray-400 hover:text-gold-light transition-colors">哲理名言</a></li>
-              <li><a href="#" class="text-gray-400 hover:text-gold-light transition-colors">诗词名句</a></li>
-              <li><a href="#" class="text-gray-400 hover:text-gold-light transition-colors">影视台词</a></li>
-            </ul>
-          </div>
-          
-          <div>
-            <h3 class="text-gray-300 text-lg font-medium mb-6">联系我们</h3>
-            <ul class="space-y-3">
-              <li class="flex items-start">
-                <i class="fa fa-envelope-o text-gold-light mt-1 mr-3"></i>
-                <span class="text-gray-400"></span>
-              </li>
-              <li class="flex items-start">
-                <i class="fa fa-map-marker text-gold-light mt-1 mr-3"></i>
-                <span class="text-gray-400"></span>
-              </li>
             </ul>
           </div>
         </div>
         
         <div class="border-t border-gray-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <p class="text-gray-500 text-sm">© 2023 渊墨飞翎阁文案. 保留所有权利.</p>
-          
+          <p class="text-gray-500 text-sm">© 2025 青书. 保留所有权利.</p>
           <div class="flex space-x-6 mt-4 md:mt-0">
             <a href="#" class="text-gray-500 hover:text-gold-light text-sm transition-colors">隐私政策</a>
             <a href="#" class="text-gray-500 hover:text-gold-light text-sm transition-colors">使用条款</a>
@@ -460,7 +361,6 @@
     </footer>
   </div>
 </template>
-
 <script setup>
 import { ref, onMounted, onBeforeUnmount,computed } from 'vue';
 import { useRouter } from 'vue-router';

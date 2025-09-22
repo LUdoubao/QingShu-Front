@@ -1,287 +1,280 @@
 <template>
-  <NavBar />
-  <div class="container bg-amber-50 mx-auto px-4 py-6 mt-16">
-    <!-- 主内容区 -->
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-      <!-- 筛选侧边栏 -->
-      <div class="lg:col-span-1">
-          <div class="sticky top-24 space-y-6">
-            <!-- 分类筛选 -->
-            <div class="bg-white/90 backdrop-blur-sm rounded-lg shadow-sm p-5 border border-amber-100">
-              <h3 class="text-amber-800 font-serif text-lg mb-4 flex items-center">
-                <i class="iconfont icon-fenlei mr-2"></i>分类
-              </h3>
-              
-              <div class="space-y-4">
-                <!-- 分类搜索 -->
-                <div>
-                  <input 
-                    v-model="categorySearch"
-                    type="text" 
-                    placeholder="搜索分类..."
-                    @input="filterCategories"
-                    class="w-full px-4 py-2 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all"
-                  >
-                </div>
-                
-                <!-- 分类列表 -->
-                <div class="flex flex-wrap gap-2 max-h-60 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-amber-200">
-                  <div 
-                    v-for="category in filteredCategories" 
-                    :key="category.id"
-                    class="px-3 py-1.5 rounded-full text-sm cursor-pointer transition-all hover:bg-amber-100/50 hover:text-amber-700 border border-amber-100"
-                    :class="{ 'bg-amber-100 text-amber-800': selectedCategoryId === category.id }"
-                    @click="toggleCategory(category.id)"
-                  >
-                    {{ category.name }}
-                    <span v-if="selectedCategoryId === category.id" class="ml-1">✓</span>
-                  </div>
-                </div>
-                
-                <!-- 已选分类 -->
-                <div v-if="selectedCategoryId" class="pt-2 border-t border-amber-100">
-                  <div class="text-gray-500 text-sm">已选分类:</div>
-                  <div class="mt-1 inline-flex items-center bg-amber-100/30 text-amber-700 px-3 py-1 rounded-full text-sm">
-                    {{ getCategoryName(selectedCategoryId) }}
-                    <span 
-                      class="ml-2 cursor-pointer hover:text-red-500 transition-colors" 
-                      @click.stop="removeCategory"
-                    >×</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <!-- 标签筛选 -->
-            <div class="bg-white/90 backdrop-blur-sm rounded-lg shadow-sm p-5 border border-amber-100">
-              <h3 class="text-amber-800 font-serif text-lg mb-4 flex items-center">
-                <i class="iconfont icon-biaoqian mr-2"></i>标签
-              </h3>
-              
-              <div class="space-y-4">
-                <!-- 标签搜索 -->
-                <div>
-                  <input 
-                    v-model="tagSearch"
-                    type="text" 
-                    placeholder="搜索标签..."
-                    @input="filterTags"
-                    class="w-full px-4 py-2 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all"
-                  >
-                </div>
-                
-                <!-- 标签列表 -->
-                <div class="flex flex-wrap gap-2 max-h-60 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-amber-200">
-                  <div 
-                    v-for="tag in filteredTags" 
-                    :key="tag.id"
-                    class="px-3 py-1.5 rounded-full text-sm cursor-pointer transition-all hover:bg-amber-100/50 hover:text-amber-700 border border-amber-100"
-                    :class="{ 'bg-amber-100 text-amber-800': selectedTags.has(tag.id) }"
-                    @click="toggleTag(tag.id)"
-                  >
-                    {{ tag.name }}
-                    <span v-if="selectedTags.has(tag.id)" class="ml-1">✓</span>
-                  </div>
-                </div>
-                
-                <!-- 已选标签 -->
-                <div v-if="selectedTags.size > 0" class="pt-2 border-t border-amber-100">
-                  <div class="text-gray-500 text-sm mb-2">已选标签:</div>
-                  <div class="flex flex-wrap gap-2">
-                    <div 
-                      v-for="tagId in selectedTags" 
-                      :key="tagId" 
-                      class="inline-flex items-center bg-amber-100/30 text-amber-700 px-3 py-1 rounded-full text-sm"
-                    >
-                      {{ getTagName(tagId) }}
-                      <span 
-                        class="ml-2 cursor-pointer hover:text-red-500 transition-colors" 
-                        @click.stop="removeTag(tagId)"
-                      >×</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-      </div>
-      
-      <!-- 引文列表 -->
-      <div class="lg:col-span-2">
-        <!-- 加载状态 -->
-        <div v-if="loading" class="flex flex-col items-center justify-center py-20">
-          <div class="w-12 h-12 border-4 border-amber-200 border-t-amber-600 rounded-full animate-spin mb-4"></div>
-          <p class="text-gray-500">加载中，请稍候...</p>
-        </div>
-        
-        <!-- 空状态 -->
-        <div v-else-if="quotes.length === 0" class="flex flex-col items-center justify-center py-20 text-center">
-          <i class="iconfont icon-kongshuju text-6xl text-amber-200 mb-4"></i>
-          <h3 class="text-gray-700 text-xl mb-2">未找到匹配的引文</h3>
-          <p class="text-gray-500 mb-6">请尝试其他分类或标签筛选条件</p>
-          <button 
-            class="bg-amber-100 hover:bg-amber-200 text-amber-700 px-4 py-2 rounded-lg transition-all"
-            @click="resetFilters"
-          >
-            重置筛选条件
-          </button>
-        </div>
-        
-        <!-- 引文列表 -->
-        <div v-else class="space-y-6">
-          <div 
-            v-for="quote in quotes" 
-            :key="quote.id" 
-            class="bg-white/90  backdrop-blur-sm rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1"
-          >
-            <div class="p-6">
-              <!-- 创建者信息 -->
-              <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-3" @click.stop="navigateToUserProfile(quote.createdId)"
-                >
-                  <img 
-                    :src="quote.userInfo.avatarUrl || '/images/default-avatar.jpg'" 
-                    :alt="quote.userInfo.nickname" 
-                    class="w-10 h-10 rounded-full object-cover border border-amber-100"
-                  >
-                  <div>
-                    <span class="text-gray-800 font-medium">{{ quote.userInfo.nickname || '未知用户' }}</span>
-                    <div v-if="quote.original == 1" class="inline-flex items-center ml-2">
-                      <span class="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full">原创</span>
-                    </div>
-                  </div>
-                </div>
-                
-                <!-- 关注按钮 -->
-                <button 
-                  v-if="store.state.user && store.state.user.id !== quote.createdId"
-                  class="text-sm px-3 py-1.5 rounded-full transition-all text-white font-medium"
-                  :class="quote.follow 
-                    ? 'bg-gray-400 hover:bg-gray-500' 
-                    : 'bg-amber-500 hover:bg-amber-600'"
-                  @click.stop="toggleFollow(quote)"
-                  :disabled="followLoading[quote.createdId]"
-                >
-                  <span v-if="followLoading[quote.createdId]">
-                    <i class="iconfont icon-jiazai animate-spin mr-1"></i>
-                  </span>
-                  <span v-else>{{ quote.follow ? '已关注' : '关注' }}</span>
-                </button>
-              </div>
+    <NavBar />
+    <!-- 主容器：采用页面自然滚动布局 -->
+    <div class="min-h-screen flex flex-col">
+        <!-- 内容容器：居中布局，不设置固定高度 -->
+        <div class="container bg-gray-700 mx-auto px-1.5 py-6 flex-1">
+            <!-- 主内容区：保持网格布局 -->
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 pt-12">
+                <!-- 筛选侧边栏：固定在左侧（大屏幕） -->
+                <div class="lg:col-span-1" v-if="!isMobile">
+                    <div class="sticky top-20 space-y-4">
+                        <!-- 分类筛选：保持原有样式 -->
+                        <div class="bg-white/90 backdrop-blur-sm rounded-lg shadow-sm p-4 border border-amber-100">
+                            <h3 class="text-amber-800 font-serif text-base mb-3 flex items-center">
+                                <i class="iconfont icon-fenlei mr-2"></i>分类
+                            </h3>
+                            <div class="space-y-3">
+                                <div>
+                                    <input
+                                        v-model="categorySearch"
+                                        type="text"
+                                        placeholder="搜索分类..."
+                                        @input="filterCategories"
+                                        class="w-full px-3 py-1.5 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all text-sm"
+                                    >
+                                </div>
+                                <div class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-amber-200">
+                                    <div
+                                        v-for="category in filteredCategories"
+                                        :key="category.id"
+                                        class="px-2.5 py-1 rounded-full text-xs cursor-pointer transition-all hover:bg-amber-100/50 hover:text-amber-700 border border-amber-100"
+                                        :class="{ 'bg-amber-100 text-amber-800': selectedCategoryId === category.id }"
+                                        @click="toggleCategory(category.id)"
+                                    >
+                                        {{ category.name }}
+                                        <span v-if="selectedCategoryId === category.id" class="ml-1">✓</span>
+                                    </div>
+                                </div>
+                                <div v-if="selectedCategoryId" class="pt-2 border-t border-amber-100">
+                                    <div class="text-gray-500 text-xs">已选分类:</div>
+                                    <div class="mt-1 inline-flex items-center bg-amber-100/30 text-amber-700 px-2.5 py-1 rounded-full text-xs">
+                                        {{ getCategoryName(selectedCategoryId) }}
+                                        <span
+                                            class="ml-1.5 cursor-pointer hover:text-red-500 transition-colors"
+                                            @click.stop="removeCategory"
+                                        >×</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-              <!-- 分类和时间 -->
-              <div class="flex justify-between items-center mb-4">
-                <div 
-                  v-if="quote.category" 
-                  class="bg-amber-100/50 text-amber-800 px-3 py-1 rounded-full text-xs font-medium"
-                  @click.stop
-                >
-                  {{ quote.category }}
+                        <!-- 标签筛选：保持原有样式 -->
+                        <div class="bg-white/90 backdrop-blur-sm rounded-lg shadow-sm p-4 border border-amber-100">
+                            <h3 class="text-amber-800 font-serif text-base mb-3 flex items-center">
+                                <i class="iconfont icon-biaoqian mr-2"></i>标签
+                            </h3>
+                            <div class="space-y-3">
+                                <div>
+                                    <input
+                                        v-model="tagSearch"
+                                        type="text"
+                                        placeholder="搜索标签..."
+                                        @input="filterTags"
+                                        class="w-full px-3 py-1.5 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all text-sm"
+                                    >
+                                </div>
+                                <div class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-amber-200">
+                                    <div
+                                        v-for="tag in filteredTags"
+                                        :key="tag.id"
+                                        class="px-2.5 py-1 rounded-full text-xs cursor-pointer transition-all hover:bg-amber-100/50 hover:text-amber-700 border border-amber-100"
+                                        :class="{ 'bg-amber-100 text-amber-800': selectedTags.has(tag.id) }"
+                                        @click="toggleTag(tag.id)"
+                                    >
+                                        {{ tag.name }}
+                                        <span v-if="selectedTags.has(tag.id)" class="ml-1">✓</span>
+                                    </div>
+                                </div>
+                                <div v-if="selectedTags.size > 0" class="pt-2 border-t border-amber-100">
+                                    <div class="text-gray-500 text-xs mb-1.5">已选标签:</div>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <div
+                                            v-for="tagId in selectedTags"
+                                            :key="tagId"
+                                            class="inline-flex items-center bg-amber-100/30 text-amber-700 px-2.5 py-1 rounded-full text-xs"
+                                        >
+                                            {{ getTagName(tagId) }}
+                                            <span
+                                                class="ml-1.5 cursor-pointer hover:text-red-500 transition-colors"
+                                                @click.stop="removeTag(tagId)"
+                                            >×</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="text-gray-500 text-sm">
-                  {{ formatDateTime(quote.createdTime) }}
+
+                <!-- 引文列表区：页面滚动加载核心区域 -->
+                <div class="lg:col-span-2">
+                    <!-- 加载状态 -->
+                    <div v-if="loading" class="flex flex-col items-center justify-center py-20">
+                        <div class="w-10 h-10 border-4 border-amber-200 border-t-amber-600 rounded-full animate-spin mb-3"></div>
+                        <p class="text-gray-500 text-sm">加载中，请稍候...</p>
+                    </div>
+
+                    <!-- 空状态 -->
+                    <div v-else-if="quotes.length === 0" class="flex flex-col items-center justify-center py-20 text-center">
+                        <i class="iconfont icon-kongshuju text-5xl text-amber-200 mb-3"></i>
+                        <h3 class="text-gray-700 text-base mb-1">未找到匹配的引文</h3>
+                        <p class="text-gray-500 text-sm mb-4">请尝试其他分类或标签筛选条件</p>
+                        <button
+                            class="bg-amber-100 hover:bg-amber-200 text-amber-700 px-3 py-1.5 rounded-lg transition-all text-sm"
+                            @click="resetFilters"
+                        >
+                            重置筛选条件
+                        </button>
+                    </div>
+
+                    <!-- 引文列表：自然流布局，随页面滚动 -->
+                    <div v-else class="space-y-1">
+                        <!-- 引文卡片 -->
+                        <div
+                            v-for="quote in quotes"
+                            :key="quote.id"
+                            class="bg-white/90 backdrop-blur-sm rounded-lg overflow-hidden shadow-sm hover:shadow-md
+                            transition-all duration-300 transform hover:-translate-y-0.5"
+                        >
+                            <div class="p-4">
+                                <!-- 创建者信息 -->
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center gap-2" @click.stop="navigateToUserProfile(quote.createdId)">
+                                        <img
+                                            :src="quote.userInfo?.avatarUrl || '/images/default-avatar.jpg'"
+                                            :alt="quote.userInfo?.nickname"
+                                            class="w-8 h-8 rounded-full object-cover border border-amber-100"
+                                        >
+                                        <div>
+                                            <span class="text-gray-800 font-medium text-sm">{{ quote.userInfo?.nickname || '未知用户' }}</span>
+                                            <div v-if="quote.original == 1" class="inline-flex items-center ml-1.5">
+                                                <span class="bg-green-100 text-green-700 text-[10px] px-1.5 py-0.25 rounded-full">原创</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 关注按钮 -->
+                                    <button
+                                        v-if="store.state.user && store.state.user.id !== quote.createdId"
+                                        class="text-xs px-2.5 py-1 rounded-full transition-all text-white font-medium"
+                                        :class="quote.follow
+                                            ? 'bg-gray-400 hover:bg-gray-500'
+                                            : 'bg-amber-500 hover:bg-amber-600'"
+                                        @click.stop="toggleFollow(quote)"
+                                        :disabled="followLoading[quote.createdId]"
+                                    >
+                                        <span v-if="followLoading[quote.createdId]">
+                                            <i class="iconfont icon-jiazai animate-spin mr-0.5 text-xs"></i>
+                                        </span>
+                                        <span v-else>{{ quote.follow ? '已关注' : '关注' }}</span>
+                                    </button>
+                                </div>
+
+                                <!-- 分类和时间 -->
+                                <div class="flex flex-wrap gap-2 mb-2">
+                                    <!-- 分类展示优化：#分类名 样式 -->
+                                    <div
+                                        v-if="quote.category"
+                                        class="inline-flex items-center text-gray-800 text-xs font-medium px-2 py-0.5 rounded-full transition-colors cursor-pointer"
+                                        @click.stop
+                                    >
+                                        <span class="text-amber-500 mr-0.5">#</span>
+                                        {{ quote.category }}
+                                    </div>
+
+                                    <div class="text-gray-500 text-xs ml-auto">
+                                        {{ formatDateTime(quote.createdTime) }}
+                                    </div>
+                                </div>
+
+                                <!-- 引文内容 -->
+                                <div class="text-gray-800 text-base md:text-lg italic mb-2 leading-tight font-serif whitespace-pre-wrap"
+                                     @click="viewQuoteDetail(quote.id)"
+                                >
+                                    {{ quote.content }}
+                                </div>
+
+                                <!-- 作者和来源 -->
+                                <div class="text-blue-700 mb-3 font-medium text-sm">
+                                    - {{ quote.author || '佚名' }}
+                                    <span v-if="quote.source" class="text-pink-600 italic ml-1.5">《{{ quote.source }}》</span>
+                                </div>
+
+                                <!-- 标签展示优化：#标签名 样式 -->
+                                <div class="flex flex-wrap gap-1.5 mb-3">
+                                    <span
+                                        v-for="tag in quote.tags"
+                                        :key="tag.id"
+                                        class="inline-flex items-center text-gray-700 text-xs  px-2 py-0.5 rounded-full transition-colors cursor-pointer"
+                                        @click.stop
+                                    >
+                                        <span class="text-amber-500 mr-0.5">#</span>
+                                        {{ tag.name }}
+                                    </span>
+                                </div>
+
+                                <!-- 操作按钮 -->
+                                <div class="flex justify-between items-center pt-2 border-t ">
+                                    <div class="flex gap-3">
+                                        <!-- 点赞按钮 -->
+                                        <button
+                                            class="flex items-center gap-1.5 text-gray-500 hover:text-red-600 transition-colors text-[15px]"
+                                            @click.stop="toggleLike(quote)"
+                                        >
+                                            <i v-if="!quote.isLiked" 
+                                                class="iconfont icon-dianzan text-[15px] transition-all duration-300"></i>
+                                            <i v-else 
+                                                class="iconfont icon-dianzan1 text-[15px] text-red-600 transition-all duration-300"
+                                                :class="{ 'like-animation': quote.justLiked }"
+                                                @animationend="quote.justLiked = false">
+                                            </i>
+                                            <span class="transition-all duration-300 text-[15px]"
+                                                :class="{ 'text-red-600': quote.isLiked }"
+                                                >{{ quote.likeCount || 0 }}</span>
+                                        </button>
+
+                                        <!-- 收藏按钮 -->
+                                        <button
+                                            class="flex items-center gap-1.5 text-gray-500 transition-colors text-[15px]"
+                                            :class="[quote.isFavorited ? 'text-amber-600' : '', folderLoading ? 'opacity-70' : '']"
+                                            @click.stop.prevent="handleFavoriteClick(quote)"
+                                            title="收藏"
+                                        >
+                                            <i v-if="!quote.isFavorited" class="iconfont icon-shoucang text-[15px]"></i>
+                                            <i v-else class="iconfont icon-shoucang1 text-amber-600 transition-colors text-[15px]"></i>
+                                            <span v-if="!folderLoading">{{ quote.favoriteCount || 0 }}</span>
+                                            <i v-else class="iconfont icon-jiazai animate-spin text-[15px]"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 加载更多提示：固定在列表底部，随页面滚动 -->
+                        <div v-if="isLoadingMore" class="text-center py-4 text-gray-500 text-sm">
+                            <i class="iconfont icon-jiazai animate-spin mr-0.5"></i> 加载更多内容...
+                        </div>
+
+                        <!-- 没有更多数据提示 -->
+                        <div v-if="pageNo >= totalPages && totalQuotes > 0" class="text-center py-6 text-gray-500 text-sm border-t border-amber-100 mt-4">
+                            已经到底啦，没有更多内容了
+                        </div>
+                    </div>
                 </div>
-              </div>
-              
-              <!-- 引文内容 -->
-              <div class="text-gray-800 text-lg md:text-xl italic mb-4 leading-relaxed font-serif whitespace-pre-wrap"
-              @click="viewQuoteDetail(quote.id)"
-              >
-                {{ quote.content }}
-              </div>
-              
-              <!-- 作者和来源 -->
-              <div class="text-blue-700 mb-6 font-medium">
-                - {{ quote.author || '佚名' }}
-                <span v-if="quote.source" class="text-pink-600 italic ml-2">《{{ quote.source }}》</span>
-              </div>
-              
-              <!-- 标签 -->
-              <div class="flex flex-wrap gap-2 mb-6">
-                <span 
-                  v-for="tag in quote.tags" 
-                  :key="tag.id" 
-                  class="bg-amber-100/50 text-amber-800 px-3 py-1 rounded-full text-xs"
-                  @click.stop
-                >
-                  {{ tag.name }}
-                </span>
-              </div>
-              
-              <!-- 操作按钮 -->
-              <div class="flex justify-between items-center pt-4 border-t border-amber-100">
-                <div class="flex gap-4">
-                  <!-- 点赞按钮 -->
-                  <button 
-                    class="flex items-center gap-2 text-gray-500 hover:text-red-500 transition-colors"
-                    :class="{ 'text-red-500': quote.isLiked }"
-                    @click.stop="toggleLike(quote)"
-                  >
-                    <i v-if="!quote.isLiked" class="iconfont icon-icon"></i>
-                    <i v-else class="iconfont icon-icon"></i>
-                    <span>{{ quote.likeCount || 0 }}</span>
-                  </button>
-                  
-                  <!-- 收藏按钮 -->
-                  <button 
-                    class="flex items-center gap-2 text-gray-500 hover:text-amber-600 transition-colors"
-                    :class="[quote.isFavorited ? 'text-amber-600' : '', folderLoading ? 'opacity-70' : '']" 
-                    @click.stop.prevent="handleFavoriteClick(quote)"
-                    title="收藏"
-                  >
-                    <i v-if="!quote.isFavorited" class="iconfont icon-shoucang"></i>
-                    <i v-else class="iconfont icon-shoucang1 text-amber-600 transition-colors"></i>
-                    <span v-if="!folderLoading">{{ quote.favoriteCount || 0 }}</span>
-                    <i v-else class="iconfont icon-jiazai animate-spin"></i>
-                  </button>
-                </div>
-              </div>
             </div>
-          </div>
-          
-          <!-- 分页 -->
-          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4">
-            <div class="text-gray-500 text-sm">
-              共 {{ totalQuotes }} 条记录，第 {{ pageNo }} / {{ totalPages }} 页
-            </div>
-            <div class="flex gap-2">
-              <button 
-                :disabled="pageNo <= 1" 
-                class="flex items-center gap-2 px-4 py-2 rounded-lg border border-amber-200 text-amber-700 hover:bg-amber-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                @click="changePage(pageNo - 1)"
-              >
-                <i class="iconfont icon-shangyiyeqianyiye"></i>
-                上一页
-              </button>
-              <button 
-                :disabled="pageNo >= totalPages" 
-                class="flex items-center gap-2 px-4 py-2 rounded-lg border border-amber-200 text-amber-700 hover:bg-amber-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                @click="changePage(pageNo + 1)"
-              >
-                下一页
-                <i class="iconfont icon-xiayiyehouyiye"></i>
-              </button>
-            </div>
-          </div>
         </div>
-      </div>
+
+        <!-- 底部间距：避免内容被底部导航遮挡 -->
+        <div v-if="isMobile" class="pb-16 lg:pb-8"></div>
     </div>
-  </div>
-  <!-- 移动端底部导航 -->
+
+    <!-- 移动端底部导航：固定定位 -->
     <MobileBottomNav />
-  <!-- 收藏面板 -->
-  <FavoritePanel 
-    v-show="showFavoritePanel" 
-    :favoriteFolders="favoriteFolders"
-    :currentQuote="selectedQuote"
-    :show="showFavoritePanel" 
-    @close="closeFavoritePanel"
-    @confirm="handleFavoriteConfirm"
-    @create="handleCreateFolder"
-    @refresh="fetchFavoriteFolders"
-  />
-  <!--提示窗口-->
-  <Tips />
+    <!-- 收藏组件 - 适配重构后的组件 -->
+    <FavoritePanel
+        :triggerFavorite="showFavoritePanel"
+        :currentItem="selectedQuote"
+        :favoriteFolders = "favoriteFolders"
+        :successAddToFolder = "successAddToFolder"
+        @close="closeFavoritePanel"
+        @addToFolder="handleAddToFolder"
+        @createFolder="handleCreateFolder"
+        @goToFavorites="goToFavorites"
+        @updateTriggerFavorite="resetShowFavoritePanel"
+    />
+    <!-- 提示窗口 -->
+    <Tips />
 </template>
 
 <script setup>
@@ -289,721 +282,752 @@ import NavBar from '@/components/NavBar.vue'
 import MobileBottomNav from '@/components/MobileBottomNav.vue'
 import FavoritePanel from '@/components/FavoritePanel.vue'
 import Tips from '@/components/Tips.vue'
-import { ref, computed, watch, onMounted } from 'vue'
+import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue'
 import axios from '@/api'
-import { useRouter } from 'vue-router'
-import { useStore } from 'vuex'
-import { showToast } from '@/utils/toast'
+import {useRouter} from 'vue-router'
+import {useStore} from 'vuex'
+import {showToast} from '@/utils/toast'
+import { useNotificationStore } from '@/store/notification'
 
 const router = useRouter()
-
 const store = useStore()
-onMounted(() => {
-  console.log('FavoritePanel组件:', FavoritePanel)
-})
-// 状态数据
+const isMobile = ref(false)
+// 滚动分页核心状态（知乎式页面滚动）
+const isLoadingMore = ref(false)
+const scrollDebounceTimer = ref(null) // 滚动防抖计时器
+const isScrollEnabled = ref(true) // 滚动加载开关（避免重复触发）
+
+// 原有业务状态
 const showFavoritePanel = ref(false)
 const selectedQuote = ref(null)
 const favoriteFolders = ref([])
 const folderLoading = ref(false)
-const followLoading = ref({}) // 跟踪关注操作的加载状态
-
-
-// 新增：导航到用户个人主页方法
-const navigateToUserProfile = async (userId) => {
-  try {
-    // 检查用户是否登录
-    if (!store.state.user) {
-      showToast('请先登录查看个人主页')
-      return router.push('/login')
-    }
-    
-    // 检查目标用户是否存在
-    if (!userId) {
-      showToast('用户信息不存在')
-      return
-    }
-    
-    // 检查权限（示例：假设某些用户信息需要关注后才能查看）
-    const hasPermission = await checkUserProfilePermission(userId)
-    
-    if (hasPermission) {
-      // 有权限，导航到个人主页
-      router.push(`/user/profile/${userId}`)
-    } else {
-      // 无权限，提示关注
-      showToast('无权限')
-    }
-  } catch (error) {
-    console.error('导航到个人主页失败:', error)
-    showToast('无法访问该用户主页')
-  }
-}
-// 新增：检查访问个人主页的权限
-const checkUserProfilePermission = async (targetUserId) => {
-  try {
-    // 如果是访问自己的主页，直接通过
-    if (store.state.user.id == targetUserId) {
-      return true
-    }
-    
-    // 调用API检查权限或关注状态
-    const response = await axios.get('/user/privacy/profile', {
-      params: {
-        targetUserId: targetUserId
-      }
-    })
-    
-    return response.data.code === 200 && response.data.data
-  } catch (error) {
-    console.error('检查个人主页权限失败:', error)
-    return false
-  }
-}
-// 添加查看引文详情方法
-const viewQuoteDetail = (quoteId) => {
-  router.push(`/quotes/${quoteId}`)
-}
-// 关闭面板方法
-const closeFavoritePanel = () => {
-  console.log('关闭收藏面板') // 调试日志
-  showFavoritePanel.value = false
-  selectedQuote.value = null
-}
-
-const handleFavoriteClick = async (quote) => {
-  if (!store.state.user) {
-    showToast('请先登录')
-    return router.push('/login')
-  }
-  
-  try {
-    if (quote.isFavorited) {
-      await removeFavorite(quote)
-      showToast('已取消收藏')
-    } else {
-      selectedQuote.value = quote
-      showFavoritePanel.value = true
-    }
-  } catch (error) {
-    console.error('收藏操作异常:', error)
-    showToast(error.response?.data?.message || '操作失败，请重试')
-  } finally {
-    console.groupEnd()
-  }
-
-}
-
-// 处理收藏确认
-const handleFavoriteConfirm = ({ quoteId, folderId }) => {
-  addToFavorite(quoteId, folderId)
-}
-
-// 创建新收藏夹
-const handleCreateFolder = async (folderName) => {
-  if (!folderName?.trim()) {
-    showToast('收藏夹名称不能为空')
-    return
-  }
-   // 添加长度限制检查
-  if (folderName.length > 20) {
-    showToast('收藏夹名称不能超过20个字符')
-    return
-  }
-  folderLoading.value = true
-  try {
-    const response = await axios.post('/favorite/folder/create', null, {
-      params: { // 将参数作为URL查询参数传递
-        userId: store.state.user.id,
-        folderName: folderName.trim()
-      }
-    })
-    if (response.data.code === 200) {
-      showToast('收藏夹创建成功')
-      await fetchFavoriteFolders()
-    }
-  } catch (error) {
-    console.error('创建收藏夹失败:', error)
-    showToast('创建失败，请重试')
-  } finally {
-    folderLoading.value = false
-  }
-}
-
-// 收藏API调用
-const addToFavorite = async (quoteId, folderId) => {
-  try {
-    const response = await axios.post('/favorite/add', null, {
-      params: { // 将参数作为URL查询参数传递
-        userId: store.state.user.id,
-        quoteId: quoteId,
-        folderId: folderId
-      }
-    })
-    
-    if (response.data.code === 200) {
-      const quote = quotes.value.find(q => q.id === quoteId)
-      if (quote) {
-        quote.isFavorited = true
-        // 重新获取该引文的收藏数量
-        await fetchFavoriteCountsForQuote(quoteId)
-      }
-      showToast('收藏成功')
-      closeFavoritePanel() // 关闭面板
-    }
-  } catch (error) {
-    console.error('收藏失败:', error)
-    showToast('收藏失败，请重试')
-  }
-}
-
-// 修改取消收藏方法
-const removeFavorite = async (quote) => {
-  try {
-    const response = await axios.post('/favorite/remove', null, {
-      params: { // 将参数作为URL查询参数传递
-        quoteId: quote.id,
-        userId: store.state.user.id // 添加当前用户ID
-      }
-    })
-    
-    if (response.data.code === 200) {
-      quote.isFavorited = false
-     // 重新获取该引文的收藏数量
-      await fetchFavoriteCountsForQuote(quote.id)
-      showToast('已取消收藏')
-    }
-  } catch (error) {
-    console.error('取消收藏失败:', error)
-    throw error // 抛出错误给上层处理
-  }
-}
-
-// 新增：获取单个引文的收藏数量
-const fetchFavoriteCountsForQuote = async (quoteId) => {
-  try {
-    const response = await axios.post('/favorite/quote/count', [quoteId])
-    
-    if (response.data.code === 200) {
-      const count = response.data.data[quoteId] || 0
-      const quote = quotes.value.find(q => q.id === quoteId)
-      if (quote) {
-        quote.favoriteCount = count
-      }
-    }
-  } catch (error) {
-    console.error('获取收藏数量失败:', error)
-  }
-}
-
-// 获取用户收藏夹
-const fetchFavoriteFolders = async () => {
-  try {
-    const userId = store.state.user?.id
-    const response = await axios.get('/favorite/folder/list', {
-      params: {  // 添加userId参数
-        userId: userId
-      }
-    })
-    
-    if (response.data.code === 200) {
-      favoriteFolders.value = response.data.data
-    }
-  } catch (error) {
-    console.error('获取收藏夹失败:', error)
-  }
-}
-
-// 初始化时获取收藏状态和收藏夹
-onMounted(async () => {
-  // 获取收藏夹
-  fetchFavoriteFolders()
-})
-
-// 初始化时获取收藏状态
-const fetchFavoriteStatus = async () => {
-  if (!store.state.user) return
-  try {
-    const contentIds = quotes.value.map(q => q.id)
-
-    if (contentIds.length === 0) return
-    const response = await axios.post('/favorite/status', 
-    contentIds, // 直接传数组作为请求体
-      {
-        params: { // userId作为查询参数
-          userId: store.state.user.id
-        }
-      }
-    )
-    
-    if (response.data.code === 200) {
-     const statusMap = new Map(
-        Object.entries(response.data.data).map(([quoteId, favorited]) => [
-          Number(quoteId), // 将字符串键转为数字
-          Boolean(favorited) // 确保是布尔值
-        ])
-      )
-      quotes.value = quotes.value.map(quote => ({
-        ...quote,
-        isFavorited: statusMap.get(quote.id) || false
-      }))
-    }
-  } catch (error) {
-    console.error('获取收藏状态失败:', error)
-  }
-}
-// 关注/取消关注用户
-const toggleFollow = async (quote) => {
-  if (!store.state.user) {
-    showToast('请先登录')
-    return router.push('/login')
-  }
-  
-  // 保存当前ID用于后续操作
-  const targetUserId = quote.createdId;
-  
-  // 设置加载状态
-  followLoading.value = {
-    ...followLoading.value,
-    [targetUserId]: true
-  }
-  
-  try {
-    // 保存当前状态用于回滚
-    const wasFollowing = quote.follow
-    
-    // 立即更新UI（乐观更新）
-    quote.follow = !wasFollowing
-    
-    // 更新列表中所有相同创建者的关注状态
-    quotes.value.forEach(item => {
-      if (item.createdId === targetUserId) {
-        item.follow = !wasFollowing
-      }
-    })
-    
-    // 执行API请求
-    let response;
-    if (wasFollowing) {
-      // 取消关注
-      response = await axios.post(`/user/relations/unfollow?targetUserId=${Number(targetUserId)}`)
-    } else {
-      // 关注
-      response = await axios.post(`/user/relations/follow?targetUserId=${Number(targetUserId)}`)
-    }
-    
-    // 检查响应状态
-    if (response.data.code !== 200) {
-      // 请求失败，回滚UI状态
-      quote.follow = wasFollowing
-      quotes.value.forEach(item => {
-        if (item.createdId === targetUserId) {
-          item.follow = wasFollowing
-        }
-      })
-      showToast(response.data.message || '操作失败')
-    } else {
-      // 请求成功，显示提示
-      showToast(quote.follow ? '关注成功' : '已取消关注')
-    }
-  } catch (error) {
-    console.error('关注操作失败:', error)
-    // 出错时回滚UI状态
-    quote.follow = !quote.follow
-    quotes.value.forEach(item => {
-      if (item.createdId === targetUserId) {
-        item.follow = !item.follow
-      }
-    })
-    showToast(error.response?.data?.message || '操作失败，请重试')
-  } finally {
-    // 清除加载状态
-    followLoading.value = {
-      ...followLoading.value,
-      [targetUserId]: false
-    }
-  }
-}
-// 新增方法：批量获取收藏数量
-const fetchFavoriteCounts = async () => {
-  try {
-    const quoteIds = quotes.value.map(q => q.id)
-    if (quoteIds.length === 0) return
-    
-    const response = await axios.post('/favorite/quote/count', quoteIds)
-    
-    if (response.data.code === 200) {
-      // 创建快速查找映射
-      const countsMap = new Map(
-        Object.entries(response.data.data).map(([quoteId, count]) => [
-          Number(quoteId), 
-          Number(count)
-        ])
-      )
-      
-      // 更新引文数据
-      quotes.value = quotes.value.map(quote => ({
-        ...quote,
-        favoriteCount: countsMap.get(quote.id) || 0
-      }))
-    }
-  } catch (error) {
-    console.error('获取收藏数量失败:', error)
-  }
-}
-
-
-// 状态数据
+const followLoading = ref({})
 const quotes = ref([])
-const categories = ref([]) // 分类列表
-const tags = ref([]) // 标签列表
-const categorySearch = ref('') // 分类搜索词
-const tagSearch = ref('') // 标签搜索词
-const selectedCategoryId = ref(null) // 选中的分类ID
-const selectedTags = ref(new Set()) // 选中的标签ID集合
+const categories = ref([])
+const tags = ref([])
+const categorySearch = ref('')
+const tagSearch = ref('')
+const selectedCategoryId = ref(null)
+const selectedTags = ref(new Set())
 const loading = ref(true)
 const pageNo = ref(1)
 const pageSize = ref(10)
 const totalQuotes = ref(0)
-
-// 防抖相关状态
+const defaultFolderId = ref('')
+const successAddToFolder = ref(false)
+// 防抖计时器
 let categoryDebounceTimer = null
 let tagDebounceTimer = null
 
+// 收藏相关
+const resetShowFavoritePanel = () => {
+    showFavoritePanel.value = false
+}
+const handleFavoriteClick = async (quote) => {
+    if (!store.state.user) {
+        showToast('请先登录')
+        return router.push('/login')
+    }
+    console.log('quote', quote)
+    if (quote.isFavorited) {
+        // 取消收藏
+        await cancelFavorite(quote)
+    } else {
+        await fetchFavoriteFolders();
+        await handleAddToFolder(quote,defaultFolderId.value, true)
+    }
+}
+
+const fetchFavoriteFolders = async () => {
+    folderLoading.value = true
+    try {
+        const response = await axios.get(`/favorite/folder/list`, {
+            params: {
+                userId: store.state.user.id,
+                type: 0  // 引文
+            }
+        })
+        if (response.data.code === 200) {
+            const data = response.data.data
+            // 获取默认收藏夹对象
+            const d = data.find(f => f.isDefault === 1)
+            defaultFolderId.value = d.id
+            // 移除默认收藏夹
+            favoriteFolders.value = data.filter(f => f.isDefault !== 1)
+        } else {
+            showToast('获取收藏夹失败')
+        }
+    } catch (error) {
+        console.error('获取收藏夹失败:', error)
+        showToast('获取收藏夹失败，请重试')
+    } finally {
+        folderLoading.value = false
+    }
+}
+
+const fetchFavoriteStatus = async () => {
+    try {
+        const contentIds = quotes.value.map(q => q.id)
+        if (contentIds.length === 0) return
+        const response = await axios.post('/favorite/status',
+            contentIds,
+            {
+                params: { userId: store.state.user.id }
+            }
+        )
+        if (response.data.code === 200) {
+            const statusMap = new Map(
+                Object.entries(response.data.data).map(([quoteId, favorited]) => [
+                    Number(quoteId),
+                    Boolean(favorited)
+                ])
+            )
+            quotes.value = quotes.value.map(quote => ({
+                ...quote,
+                isFavorited: statusMap.get(quote.id) || false
+            }))
+        }
+    } catch (error) {
+        console.error('获取收藏状态失败:', error)
+    }
+}
+
+const handleAddToFolder = async (quote,folderId, isDefault = false) => {
+    try {
+        // 乐观更新
+        if (isDefault) {
+            quote.isFavorited = true
+            quote.favoriteCount = (quote.favoriteCount || 0) + 1
+            showFavoritePanel.value = true
+        }
+        const response = await axios.post('/favorite/add', null, {
+            params: {
+                userId: Number(store.state.user.id),
+                type: 0,
+                folderId,
+                quoteId: quote.id
+            }
+        });
+
+        if (response.data.code === 200) {
+            // 显示收藏面板
+            selectedQuote.value = quote
+        } else {
+            showToast(response.data.message || '收藏失败')
+            // 回滚
+            if (isDefault) {
+                quote.isFavorited = false
+                quote.favoriteCount = (quote.favoriteCount > 0) ? (quote.favoriteCount - 1) : 0
+            }
+        }
+    } catch (error) {
+        // 回滚
+        if (isDefault) {
+            quote.isFavorited = false
+            quote.favoriteCount = (quote.favoriteCount > 0) ? (quote.favoriteCount - 1) : 0
+        }
+        console.error('添加到收藏夹失败:', error)
+        showToast('收藏失败，请重试')
+    }
+}
+
+const handleCreateFolder = async (quote,folderName) => {
+    folderLoading.value = true
+    try {
+        const response = await axios.post('/favorite/folder/create', null,{
+            params: {
+                userId: Number(store.state.user.id),
+                folderName: folderName
+            }
+        })
+
+        if (response.data.code === 200) {
+            const folderId = response.data.data.id
+            await handleAddToFolder(quote,folderId)
+            successAddToFolder.value = true
+            await fetchFavoriteFolders()
+        } else {
+            showToast(response.data.message || '创建收藏夹失败')
+        }
+    } catch (error) {
+        console.error('创建收藏夹失败:', error)
+        showToast('创建收藏夹失败，请重试')
+    } finally {
+        folderLoading.value = false
+    }
+}
+
+const cancelFavorite = async (quote) => {
+    try {
+        const response = await axios.post('/favorite/remove', null, {
+            params: {  // 使用 `params` 发送 URL 查询参数
+                userId: Number(store.state.user.id),
+                quoteId: quote.id
+            }
+        });
+        if (response.data.code === 200) {
+            showToast('已取消收藏')
+            quote.isFavorited = false
+            quote.favoriteCount = Math.max(0, (quote.favoriteCount || 0) - 1)
+
+        } else {
+            showToast(response.data.message || '取消收藏失败')
+        }
+    } catch (error) {
+        console.error('取消收藏失败:', error)
+        showToast('取消收藏失败，请重试')
+    } finally {
+        showFavoritePanel.value = false
+    }
+}
+
+const closeFavoritePanel = () => {
+    showFavoritePanel.value = false
+}
+
+const goToFavorites = () => {
+    showFavoritePanel.value = false
+    router.push(`/user/profile/${store.state.user.id}`)
+}
+// 检测屏幕尺寸
+const checkScreenSize = () => {
+    isMobile.value = window.innerWidth < 768
+}
+
 // 计算属性
 const filteredCategories = computed(() => {
-  return categories.value.filter(category => 
-    category.name.toLowerCase().includes(categorySearch.value.toLowerCase())
-  )
+    return categories.value.filter(category =>
+        category.name.toLowerCase().includes(categorySearch.value.toLowerCase())
+    )
 })
 
 const filteredTags = computed(() => {
-  return tags.value.filter(tag => 
-    tag.name.toLowerCase().includes(tagSearch.value.toLowerCase())
-  )
+    return tags.value.filter(tag =>
+        tag.name.toLowerCase().includes(tagSearch.value.toLowerCase())
+    )
 })
 
 const totalPages = computed(() => {
-  return Math.ceil(totalQuotes.value / pageSize.value)
+    return Math.ceil(totalQuotes.value / pageSize.value)
 })
 
+// 导航到用户个人主页
+const navigateToUserProfile = async (userId) => {
+    try {
+        if (!store.state.user) {
+            showToast('请先登录查看个人主页')
+            return router.push('/login')
+        }
+        if (!userId) {
+            showToast('用户信息不存在')
+            return
+        }
+        const hasPermission = await checkUserProfilePermission(userId)
+        if (hasPermission) {
+            router.push(`/user/profile/${userId}`)
+        } else {
+            showToast('无权限')
+        }
+    } catch (error) {
+        console.error('导航到个人主页失败:', error)
+        showToast('无法访问该用户主页')
+    }
+}
 
-// 初始化数据
-onMounted(() => {
-  fetchQuotes()
-  fetchCategories() // 加载所有分类
-  fetchTags() // 加载所有标签
-})
+// 检查个人主页权限
+const checkUserProfilePermission = async (targetUserId) => {
+    try {
+        if (String(store.state.user.id) === String(targetUserId)) return true
+        const response = await axios.get('/user/privacy/profile', {
+            params: { targetUserId }
+        })
+        return response.data.code === 200 && response.data.data
+    } catch (error) {
+        console.error('检查个人主页权限失败:', error)
+        return false
+    }
+}
 
-// 在原有代码中添加点赞方法
+// 查看引文详情
+const viewQuoteDetail = (quoteId) => {
+    router.push(`/quotes/${quoteId}`)
+}
+
+// 关注/取消关注
+const toggleFollow = async (quote) => {
+    if (!store.state.user) {
+        showToast('请先登录')
+        return router.push('/login')
+    }
+    const targetUserId = quote.createdId
+    followLoading.value = { ...followLoading.value, [targetUserId]: true }
+    try {
+        const wasFollowing = quote.follow
+        quote.follow = !wasFollowing
+        quotes.value.forEach(item => {
+            if (item.createdId === targetUserId) item.follow = !wasFollowing
+        })
+        let response
+        if (wasFollowing) {
+            response = await axios.post(`/user/relations/unfollow?targetUserId=${Number(targetUserId)}`)
+        } else {
+            response = await axios.post(`/user/relations/follow?targetUserId=${Number(targetUserId)}`)
+        }
+        if (response.data.code !== 200) {
+            quote.follow = wasFollowing
+            quotes.value.forEach(item => {
+                if (item.createdId === targetUserId) item.follow = wasFollowing
+            })
+            showToast(response.data.message || '操作失败')
+        } else {
+            showToast(quote.follow ? '关注成功' : '已取消关注')
+        }
+    } catch (error) {
+        console.error('关注操作失败:', error)
+        quote.follow = !quote.follow
+        quotes.value.forEach(item => {
+            if (item.createdId === targetUserId) item.follow = !item.follow
+        })
+        showToast(error.response?.data?.message || '操作失败，请重试')
+    } finally {
+        followLoading.value = { ...followLoading.value, [targetUserId]: false }
+    }
+}
+
+// 批量获取收藏数量
+const fetchFavoriteCounts = async () => {
+    try {
+        const quoteIds = quotes.value.map(q => q.id)
+        if (quoteIds.length === 0) return
+        const response = await axios.post('/favorite/quote/count', quoteIds)
+        if (response.data.code === 200) {
+            const countsMap = new Map(
+                Object.entries(response.data.data).map(([quoteId, count]) => [
+                    Number(quoteId),
+                    Number(count)
+                ])
+            )
+            quotes.value = quotes.value.map(quote => ({
+                ...quote,
+                favoriteCount: countsMap.get(quote.id) || 0
+            }))
+        }
+    } catch (error) {
+        console.error('获取收藏数量失败:', error)
+    }
+}
+
+// 点赞操作
 const toggleLike = async (quote) => {
-  try {
-    // 立即更新UI（乐观更新）
     const wasLiked = quote.isLiked
-    quote.isLiked = !wasLiked
-    quote.likeCount = wasLiked ? quote.likeCount - 1 : quote.likeCount + 1
-    const operatorUserId = store.state.user?.id
-    // 调用后端接口
-    console.log(quote.createdId)
-    const response = await axios.post('/like/toggle', {
-      userId: quote.createdId,        // 文案作者ID
-      operatorUserId: operatorUserId, // 当前用户ID（需从store获取）
-      entityType: 0,               // 0表示文案
-      entityId: String(quote.id),          // 文案ID
-      content: quote.content       // 文案内容（可选）
-    })
-    
-    // 如果请求失败，回滚UI状态
-    if (response.data.code !== 200) {
-      quote.isLiked = wasLiked
-      quote.likeCount = wasLiked ? quote.likeCount + 1 : quote.likeCount - 1
-      throw new Error(response.data.message || '操作失败')
+    if (!wasLiked) { 
+        // 点赞时添加动画标记
+        quote.justLiked = true;
     }
     
-    // 更新最新数据（确保一致性）
-    quote.likeCount = response.data.data.currentCount
-  } catch (error) {
-    console.error('点赞操作失败:', error)
-    // 可以添加Toast提示
-    showToast(error.message || '点赞失败，请重试')
-  }
+    try {
+        quote.isLiked = !wasLiked
+        quote.likeCount = wasLiked ? Math.max(0, (quote.likeCount || 0) - 1) : quote.likeCount + 1
+        const operatorUserId = store.state.user?.id
+        const response = await axios.post('/like/toggle', {
+            userId: quote.createdId,
+            operatorUserId: operatorUserId,
+            entityType: 0,
+            entityId: String(quote.id),
+            content: quote.content
+        })
+        if (response.data.code !== 200) {
+            quote.isLiked = wasLiked
+            quote.likeCount = wasLiked ? quote.likeCount + 1 : quote.likeCount - 1
+            showToast(response.data.message || '操作失败')
+        }
+        quote.likeCount = response.data.data.currentCount
+    } catch (error) {
+        quote.isLiked = wasLiked
+        quote.likeCount = wasLiked
+            ? (quote.likeCount || 0) + 1
+            : Math.max(0, (quote.likeCount || 0) - 1)
+        throw error
+    } 
 }
 
-// 初始化时批量获取点赞状态
+// 获取点赞状态
 const fetchLikeStatus = async () => {
-  try {
-    const contentIds = quotes.value.map(q => q.id)
-    if (contentIds.length === 0) return
-    const operatorUserId = store.state.user?.id
-    console.log('当前用户ID:', operatorUserId)
-    const response = await axios.post('/like/status', {
-      userId: operatorUserId,
-      entities: contentIds.map(id => ({
-        entityType: 0, // 0表示文案
-        entityId: String(id)
-      }))
-    })
-    if (response.data.code === 200) {
-      // 创建快速查找映射
-      const statusMap = new Map(
-        response.data.data.results.map(item => [
-          item.entityId, 
-          { liked: item.liked, count: item.count }
-        ])
-      )
-      console.log('获取到的点赞状态:', Array.from(statusMap.entries()))
-      // 更新引文数据
-      quotes.value = quotes.value.map(quote => ({
-        ...quote,
-        isLiked: statusMap.get(String(quote.id))?.liked || false,
-        likeCount: statusMap.get(String(quote.id))?.count || 0
-      }))
+    try {
+        const contentIds = quotes.value.map(q => q.id)
+        if (contentIds.length === 0) return
+        const operatorUserId = store.state.user?.id
+        const response = await axios.post('/like/status', {
+            userId: operatorUserId,
+            entities: contentIds.map(id => ({
+                entityType: 0,
+                entityId: String(id)
+            }))
+        })
+        if (response.data.code === 200) {
+            const statusMap = new Map(
+                response.data.data.results.map(item => [
+                    item.entityId,
+                    { liked: item.liked, count: item.count }
+                ])
+            )
+            quotes.value = quotes.value.map(quote => ({
+                ...quote,
+                isLiked: statusMap.get(String(quote.id))?.liked || false,
+                likeCount: statusMap.get(String(quote.id))?.count || 0
+            }))
+        }
+    } catch (error) {
+        console.error('获取点赞状态失败:', error)
     }
-  } catch (error) {
-    console.error('获取点赞状态失败:', error)
-  }
 }
 
-// API请求
-const fetchQuotes = async () => {
-  loading.value = true
-  try {
-    const requestData = {
-      page: pageNo.value,
-      size: pageSize.value
+// 引文数据获取（支持初始加载和滚动加载）
+const fetchQuotes = async (isLoadMore = false) => {
+    // 防止重复加载
+    if (isLoadMore && (isLoadingMore.value || !isScrollEnabled.value || pageNo.value >= totalPages.value)) {
+        return
     }
-    
-    // 添加筛选条件
-    if (selectedCategoryId.value) {
-      requestData.categoryId = selectedCategoryId.value
+
+    // 设置加载状态
+    if (!isLoadMore) {
+        loading.value = true
+    } else {
+        isLoadingMore.value = true
+        isScrollEnabled.value = false // 临时禁用滚动加载
     }
-    
-    if (selectedTags.value.size > 0) {
-      requestData.tagIds = Array.from(selectedTags.value)
+
+    try {
+        const requestData = {
+            page: pageNo.value,
+            size: pageSize.value
+        }
+        // 添加筛选条件
+        if (selectedCategoryId.value) {
+            requestData.categoryId = selectedCategoryId.value
+        }
+        if (selectedTags.value.size > 0) {
+            requestData.tagIds = Array.from(selectedTags.value)
+        }
+
+        const response = await axios.post('/quote/page', requestData)
+        if (response.data.code === 200) {
+            const newQuotes = response.data.data.records.map(quote => ({
+                ...quote,
+                isLiked: false,
+                likeCount: 0,
+                isFavorited: false,
+                favoriteCount: 0,
+                category: quote.categoryName || '',
+                tags: Array.isArray(quote.tags) ? quote.tags : Object.values(quote.tags || {}),
+                justLiked: false
+            }))
+
+            // 处理数据拼接（去重）
+            if (isLoadMore) {
+                const existingIds = new Set(quotes.value.map(q => q.id))
+                const uniqueQuotes = newQuotes.filter(q => !existingIds.has(q.id))
+                quotes.value = quotes.value.concat(uniqueQuotes)
+            } else {
+                quotes.value = newQuotes
+            }
+
+            totalQuotes.value = response.data.data.total
+            // 并行获取状态数据
+            await Promise.all([
+                fetchLikeStatus(),
+                fetchFavoriteStatus(),
+                fetchFavoriteCounts()
+            ])
+        }
+    } catch (error) {
+        console.error('加载引文列表失败:', error)
+        // 加载失败回滚页码
+        if (isLoadMore) {
+            pageNo.value = Math.max(1, pageNo.value - 1)
+        }
+        showToast('数据加载失败，请稍后重试')
+    } finally {
+        // 恢复加载状态
+        if (!isLoadMore) {
+            loading.value = false
+        } else {
+            isLoadingMore.value = false
+            // 恢复滚动加载（延迟100ms避免快速连续触发）
+            setTimeout(() => {
+                isScrollEnabled.value = true
+            }, 100)
+        }
     }
-    
-    const response = await axios.post('/quote/page', requestData)
-    
-    if (response.data.code === 200) {
-      quotes.value = response.data.data.records.map(quote => ({
-        ...quote,
-        isLiked: false,  // 初始化为false
-        likeCount: 0,    // 初始化为0
-        isFavorited: false, // 初始化为false
-        favoriteCount: 0,   // 初始化为0
-        category: quote.categoryName || '',
-        tags: Array.isArray(quote.tags) ? quote.tags : Object.values(quote.tags || {})
-      }))
-      totalQuotes.value = response.data.data.total
-      // 并行获取所有状态
-      await Promise.all([
-        fetchLikeStatus(),
-        fetchFavoriteStatus(),
-        fetchFavoriteCounts() // 新增：获取收藏数量
-      ])
-    }
-  } catch (error) {
-    console.error('加载引文列表失败:', error)
-    if (error.response && error.response.data) {
-      console.error('后端错误详情:', error.response.data)
-    }
-  } finally {
-    loading.value = false
-  }
 }
 
-// 分类获取函数
+// 获取分类数据
 const fetchCategories = async (searchText = '') => {
-  try {
-    const response = await axios.get('/category/list', {
-      params: {
-        categoryName: searchText || undefined
-      }
-    })
-    
-    if (response.data.code === 200) {
-      categories.value = response.data.data
+    try {
+        const response = await axios.get('/category/list', {
+            params: { categoryName: searchText || undefined }
+        })
+        if (response.data.code === 200) {
+            categories.value = response.data.data
+        }
+    } catch (error) {
+        console.error('加载分类失败:', error)
     }
-  } catch (error) {
-    console.error('加载分类失败:', error)
-    if (error.response && error.response.data) {
-      console.error('后端错误详情:', error.response.data)
-    }
-  }
 }
 
-// 标签获取函数
+// 获取标签数据
 const fetchTags = async (searchText = '') => {
-  try {
-    const response = await axios.get('/tag/list', {
-      params: {
-        tagName: searchText || undefined
-      }
-    })
-    
-    if (response.data.code === 200) {
-      tags.value = response.data.data
+    try {
+        // 构造请求参数，与后端TagQuery类对应
+        const params = {
+            tagName: searchText || undefined
+        };
+
+        const response = await axios.post('/tag/list', params);
+        if (response.data.code === 200) {
+            tags.value = response.data.data
+        }
+    } catch (error) {
+        console.error('加载标签失败:', error)
     }
-  } catch (error) {
-    console.error('加载标签失败:', error)
-    if (error.response && error.response.data) {
-      console.error('后端错误详情:', error.response.data)
-    }
-  }
 }
 
-// 分类操作
+// 分类筛选操作
 const toggleCategory = (categoryId) => {
-  if (selectedCategoryId.value === categoryId) {
-    selectedCategoryId.value = null
-  } else {
-    selectedCategoryId.value = categoryId
-  }
-  refreshQuotes()
+    selectedCategoryId.value = selectedCategoryId.value === categoryId ? null : categoryId
+    refreshQuotes()
 }
 
 const removeCategory = () => {
-  selectedCategoryId.value = null
-  refreshQuotes()
+    selectedCategoryId.value = null
+    refreshQuotes()
 }
 
 const getCategoryName = (categoryId) => {
-  const category = categories.value.find(c => c.id === categoryId)
-  return category ? category.name : '未知分类'
+    const category = categories.value.find(c => c.id === categoryId)
+    return category ? category.name : '未知分类'
 }
 
-// 标签操作
+// 标签筛选操作
 const toggleTag = (tagId) => {
-  if (selectedTags.value.has(tagId)) {
-    selectedTags.value.delete(tagId)
-  } else {
-    selectedTags.value.add(tagId)
-  }
-  refreshQuotes()
+    selectedTags.value.has(tagId) ? selectedTags.value.delete(tagId) : selectedTags.value.add(tagId)
+    refreshQuotes()
 }
 
 const removeTag = (tagId) => {
-  selectedTags.value.delete(tagId)
-  refreshQuotes()
-}
-
-const applyTag = (tagId) => {
-  selectedTags.value.clear()
-  selectedTags.value.add(tagId)
-  refreshQuotes()
+    selectedTags.value.delete(tagId)
+    refreshQuotes()
 }
 
 const getTagName = (tagId) => {
-  const tag = tags.value.find(t => t.id === tagId)
-  return tag ? tag.name : '未知标签'
+    const tag = tags.value.find(t => t.id === tagId)
+    return tag ? tag.name : '未知标签'
 }
 
-// 筛选和分页
+// 筛选条件刷新（知乎式：重置滚动到顶部）
 const refreshQuotes = () => {
-  pageNo.value = 1
-  fetchQuotes()
+    pageNo.value = 1
+    // 重置页面滚动位置（关键：筛选时回到顶部）
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    })
+    fetchQuotes()
 }
 
-const changePage = (newPage) => {
-  pageNo.value = newPage
-  fetchQuotes()
-}
-
+// 重置所有筛选条件
 const resetFilters = () => {
-  selectedCategoryId.value = null
-  selectedTags.value.clear()
-  categorySearch.value = ''
-  tagSearch.value = ''
-  refreshQuotes()
-}
-
-// 工具函数
-const formatDate = (dateString) => {
-  const options = { year: 'numeric', month: 'short', day: 'numeric' }
-  return new Date(dateString).toLocaleDateString('zh-CN', options)
+    selectedCategoryId.value = null
+    selectedTags.value.clear()
+    categorySearch.value = ''
+    tagSearch.value = ''
+    refreshQuotes()
 }
 
 // 分类搜索防抖
-const handleCategorySearch = () => {
-  clearTimeout(categoryDebounceTimer)
-  categoryDebounceTimer = setTimeout(() => {
-    fetchCategories(categorySearch.value)
-  }, 500)
+const filterCategories = () => {
+    clearTimeout(categoryDebounceTimer)
+    categoryDebounceTimer = setTimeout(() => {
+        fetchCategories(categorySearch.value)
+    }, 500)
 }
 
 // 标签搜索防抖
-const handleTagSearch = () => {
-  clearTimeout(tagDebounceTimer)
-  tagDebounceTimer = setTimeout(() => {
-    fetchTags(tagSearch.value)
-  }, 500)
+const filterTags = () => {
+    clearTimeout(tagDebounceTimer)
+    tagDebounceTimer = setTimeout(() => {
+        fetchTags(tagSearch.value)
+    }, 500)
 }
 
-// 监听搜索输入变化
-watch(categorySearch, () => {
-  handleCategorySearch()
-})
+// 核心：知乎式页面滚动处理（监听window滚动）
+const handleWindowScroll = () => {
+    // 防抖处理（100ms延迟，避免频繁触发）
+    if (scrollDebounceTimer.value) {
+        clearTimeout(scrollDebounceTimer.value)
+    }
 
-watch(tagSearch, () => {
-  handleTagSearch()
-})
+    scrollDebounceTimer.value = setTimeout(() => {
+        // 禁用状态或无更多数据时不处理
+        if (!isScrollEnabled.value || isLoadingMore.value || pageNo.value >= totalPages.value || loading.value) {
+            return
+        }
+
+        // 计算滚动位置（知乎式：距离底部200px时触发加载）
+        const scrollTop = window.scrollY || document.documentElement.scrollTop
+        const windowHeight = window.innerHeight
+        const documentHeight = document.documentElement.scrollHeight
+
+        // 触发条件：滚动到底部200px范围内
+        const distanceToBottom = documentHeight - (scrollTop + windowHeight)
+        if (distanceToBottom <= 200) {
+            pageNo.value += 1
+            fetchQuotes(true)
+        }
+    }, 100)
+}
+
+// 绑定滚动监听
+const setupScrollListener = () => {
+    removeScrollListener() // 先移除旧监听
+    window.addEventListener('scroll', handleWindowScroll)
+}
+
+// 移除滚动监听（防止内存泄漏）
+const removeScrollListener = () => {
+    window.removeEventListener('scroll', handleWindowScroll)
+    if (scrollDebounceTimer.value) {
+        clearTimeout(scrollDebounceTimer.value)
+    }
+}
 
 // 监听筛选条件变化
-watch([selectedCategoryId, selectedTags], () => {
-  refreshQuotes()
-})
-onMounted(() => {
-  // 确保DOM渲染完成后处理滚动
-  nextTick(() => {
-    // 强制设置容器高度
-    const container = document.querySelector('.quotes-container');
-    if (container) {
-      container.style.height = 'auto';
-      container.style.minHeight = '100vh';
-    }
-    
-    // 重置可能被锁定的滚动
-    document.body.style.overflow = 'auto';
-    window.scrollTo(0, 0); // 重置滚动位置
-    
-    // 触发重绘
-    container?.offsetHeight; // 读取高度触发重绘
-  });
-});
+watch([selectedCategoryId, () => Array.from(selectedTags.value)], () => {
+    refreshQuotes()
+}, { deep: true })
 
+// 监听搜索输入变化
+watch(categorySearch, filterCategories)
+watch(tagSearch, filterTags)
+
+// 初始化
+onMounted(async () => {
+    checkScreenSize()
+    window.addEventListener('resize', checkScreenSize)
+    // 1. 初始化基础数据
+    await Promise.all([
+        fetchQuotes(),
+        fetchCategories(),
+        fetchTags(),
+        fetchFavoriteFolders()
+    ])
+
+    // 2. 绑定页面滚动监听（确保DOM渲染完成）
+    await nextTick()
+    setupScrollListener()
+})
+
+// 组件卸载清理
+onBeforeUnmount(() => {
+    // 移除滚动监听
+    removeScrollListener()
+    // 清理防抖计时器
+    clearTimeout(categoryDebounceTimer)
+    clearTimeout(tagDebounceTimer)
+})
+
+// 日期格式化
 const formatDateTime = (dateString) => {
-  const options = { 
-    year: 'numeric', 
-    month: '2-digit', 
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false
-  }
-  return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
+    const options = {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+    }
+    return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
 }
 </script>
+
 <style scoped>
-.quotes-container {
-  /* 确保容器可以正常滚动 */
-  overflow: visible;
+/* 全局滚动优化（知乎式流畅滚动） */
+:deep(html) {
+    scroll-behavior: smooth; /* 平滑滚动 */
 }
 
-/* 检查是否有全局样式导致滚动问题并覆盖 */
-:deep(body), :deep(html) {
-  overflow: auto !important;
-  height: auto !important;
+:deep(body) {
+    overflow-x: hidden;
+    background-color: #fffbeb; /* 统一背景色 */
 }
 
-/* 增强可点击元素的视觉反馈 */
-.cursor-pointer {
-  cursor: pointer;
+/* 滚动条美化（知乎风格） */
+:deep(::-webkit-scrollbar) {
+    width: 8px;
+    height: 8px;
 }
 
-/* 为用户信息添加悬停效果 */
-:deep(.user-info-hover:hover) {
-  color: #d97706; /* 琥珀色，与主题一致 */
-  transition: color 0.2s ease;
+:deep(::-webkit-scrollbar-track) {
+    background: #f9fafb;
+    border-radius: 4px;
+}
+
+:deep(::-webkit-scrollbar-thumb) {
+    background: #e5e7eb;
+    border-radius: 4px;
+    transition: background 0.2s ease;
+}
+
+:deep(::-webkit-scrollbar-thumb:hover) {
+    background: #d1d5db; /*  hover时加深 */
+}
+
+
+/* 移动端适配：底部导航遮挡问题 */
+@screen md {
+    .pb-16 {
+        padding-bottom: 4rem; /* 适配移动端底部导航高度 */
+    }
+}
+
+/* 筛选侧边栏固定优化 */
+@screen lg {
+    .sticky.top-20 {
+        top: 5rem; /* 适配大屏幕导航栏高度 */
+    }
+}
+
+/* 加载更多提示样式优化 */
+.text-center.py-4 {
+    color: #6b7280;
+    font-size: 0.875rem;
+    border-top: 1px solid #fef3c7;
+    margin-top: 1rem;
+}
+
+/* 空状态样式优化 */
+.py-20 {
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+/* 点赞动画效果 */
+.like-animation {
+    animation: likeEffect 0.6s cubic-bezier(0.17, 0.89, 0.32, 1.49);
+}
+
+@keyframes likeEffect {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.5); /* 中间放大到1.5倍 */
+    }
+    100% {
+        transform: scale(1);
+    }
 }
 </style>

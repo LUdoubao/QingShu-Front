@@ -4,7 +4,7 @@
     <!-- 页面头部 -->
     <div class="notification-header flex items-center mb-6">
       <button class="back-btn flex items-center gap-2 text-amber-600 hover:text-amber-700 transition-colors" @click="goBack">
-        <i class="iconfont icon-fanhui"></i>
+        <i class="iconfont icon-fanhui1"></i>
         返回
       </button>
       <h2 class="text-2xl font-semibold text-gray-800 ml-4">消息详情</h2>
@@ -272,7 +272,7 @@ const markAsRead = async () => {
 const deleteNotification = async () => {
   try {
     await axios.get(`/notifications/${notification.value.id}`)
-    router.push('/notifications')
+    await router.push('/notifications')
   } catch (error) {
     console.error('删除消息失败:', error)
   }

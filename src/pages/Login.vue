@@ -189,18 +189,22 @@ const login = async () => {
     const result = response.data
 
     if (result.code === 200) {
-      const assistantStore = useAssistantStore();
+      // const assistantStore = useAssistantStore();
       // 保存用户信息到store
-      store.dispatch('login', {
-        id: result.data.id,
-        username: result.data.username,
-        isAdmin: result.data.id === 1,
-        nickname: result.data.nickname,
-        email: result.data.email,
-        avatarUrl: result.data.avatarUrl
+      await store.dispatch('login', {
+          id: result.data.id,
+          username: result.data.username,
+          isAdmin: result.data.id === 1,
+          nickname: result.data.nickname,
+          email: result.data.email,
+          avatarUrl: result.data.avatarUrl,
+          bgUrl: result.data.bgUrl,
+          token: result.data.token
       })
-      assistantStore.setUserInfo(result.data);
+      // assistantStore.setUserInfo(result.data);
       console.log('登录成功',JSON.stringify(result.data))
+       await store.dispatch('initWebSocket')
+
       // 保存到本地存储
       localStorage.setItem('token', result.data.token)
       localStorage.setItem('user', JSON.stringify(result.data))
@@ -213,7 +217,7 @@ const login = async () => {
       // 关闭弹窗并跳转
       closeModal()
       const redirectPath = route.query.redirect || '/quotes';
-      router.push(redirectPath)
+      await router.push(redirectPath)
     } else {
       errorMessage.value = result.msg || '登录失败'
     }
