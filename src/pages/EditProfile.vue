@@ -201,7 +201,7 @@ const fetchUserInfo = async () => {
     loading.value = true
     try {
         const userId = route.params.userId || store.state.user?.id
-        const response = await axios.get(`/user/get/${userId}`)
+        const response = await axios.get(`/user/editGet`)
 
         if (response.data.code === 200) {
             user.value = response.data.data

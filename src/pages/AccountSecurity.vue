@@ -69,7 +69,8 @@
 <script setup>
 import { useRouter, useRoute } from 'vue-router'
 import { useStore } from 'vuex'
-import { computed } from 'vue'
+import {computed, onMounted, ref} from 'vue'
+import axios from '@/api'
 
 // 路由与状态管理
 const router = useRouter()
@@ -78,6 +79,7 @@ const store = useStore()
 
 // 获取当前用户信息（从Vuex中获取，需确保用户状态已初始化）
 const userInfo = computed(() => store.state.user || {})
+const formattedEmail = ref('')
 
 // 1. 基础信息（处理默认值）
 const userAvatar = computed(() => {
@@ -113,16 +115,23 @@ const formatEmail = (email) => {
     return `${prefix.slice(0, 2)}***@${suffix}`
 }
 
-/**
- * 用户账号脱敏（假设账号为手机号，若为用户名可调整逻辑）
- */
 const formattedUserAccount = computed(() => {
     return userInfo.value.username || '未设置'
 })
 
-// 3. 脱敏后的联系方式
-const formattedPhone = computed(() => formatPhone(userInfo.value.phone))
-const formattedEmail = computed(() => formatEmail(userInfo.value.email))
+const getEmail = async() => {
+    if (userInfo.value.email) {
+        formattedEmail.value = userInfo.value.email
+    } else {
+        const response = await axios.get(`/user/editGetEmail`)
+        if (response.data.code === 200) {
+            formattedEmail.value = formatEmail(response.data.data.email)
+            store.commit('updateUser', {email: response.data.data})
+        } else {
+            formattedEmail.value = '未绑定'
+        }
+    }
+}
 // 新增：跳转至独立的邮箱修改页面（替代原组件嵌入逻辑）
 const navigateToUpdateEmail = () => {
     router.push({ name: 'UpdateEmail' }) // 指向独立页面路由
@@ -131,6 +140,9 @@ const navigateToUpdateEmail = () => {
 const handleBack = () => {
     router.back()
 }
+onMounted(() => {
+    getEmail()
+})
 </script>
 
 <style scoped>
