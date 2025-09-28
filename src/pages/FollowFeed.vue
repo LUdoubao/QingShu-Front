@@ -125,7 +125,7 @@
                             @click.stop="navigateToUserProfile(dynamic.actorId)"
                         >
                             <img
-                                :src="dynamic.actorAvatar || 'http://82.157.246.233/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O'"
+                                :src="dynamic.actorAvatar || 'https://gin.hk.cn/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O'"
                                 alt="用户头像"
                                 class="w-full h-full object-cover"
                             >

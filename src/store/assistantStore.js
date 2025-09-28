@@ -228,9 +228,9 @@ actions: {
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       let wsUrl = '';
       if (adminFlag) {
-        wsUrl = `${protocol}//82.157.246.233/api/dialog/ws/admin?userId=${this.userId}`;
+        wsUrl = `${protocol}//gin.hk.cn/api/dialog/ws/admin?userId=${this.userId}`;
       } else { 
-        wsUrl = `${protocol}//82.157.246.233/api/dialog/ws/user?userId=${this.userId || ''}`;
+        wsUrl = `${protocol}//gin.hk.cn/api/dialog/ws/user?userId=${this.userId || ''}`;
       }
 
       console.log('wsUrl:', wsUrl);

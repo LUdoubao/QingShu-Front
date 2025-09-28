@@ -12,7 +12,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://82.157.246.233:9005',
+        target: 'https://gin.hk.cn:9005',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, '')
       }

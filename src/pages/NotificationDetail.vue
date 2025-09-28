@@ -167,7 +167,7 @@ const formattedContent = computed(() => {
         title: '提交更新成功',
         message: '请耐心等待审核',
         linkText: '查看原引文',
-        link: `http://localhost:5173/quote/detail/${id}`
+        link: `https://localhost:5173/quote/detail/${id}`
       }
     }
 
@@ -177,7 +177,7 @@ const formattedContent = computed(() => {
         title: '您有新引文待审核',
         message: '请尽快审核',
         linkText: '查看审核列表',
-        link: `http://localhost:5173/quotes/verify`
+        link: `https://localhost:5173/quotes/verify`
       }
     }
 
@@ -188,7 +188,7 @@ const formattedContent = computed(() => {
         message: '审核不通过',
         contentText: content,
         linkText: '查看原引文',
-        link: `http://localhost:5173/quote/detail/${id}`
+        link: `https://localhost:5173/quote/detail/${id}`
       }
     }
 
@@ -199,7 +199,7 @@ const formattedContent = computed(() => {
         message: '审核通过',
         contentText: content,
         linkText: '查看原引文',
-        link: `http://localhost:5173/quote/detail/${id}`
+        link: `https://localhost:5173/quote/detail/${id}`
       }
     }
 
@@ -210,7 +210,7 @@ const formattedContent = computed(() => {
         message: userName + (action ? "点赞了您的引文" : "取消点赞您的引文"),
         contentText: content,
         linkText: '查看原引文',
-        link: `http://localhost:5173/quote/detail/${id}`
+        link: `https://localhost:5173/quote/detail/${id}`
       }
     }
 
@@ -222,7 +222,7 @@ const formattedContent = computed(() => {
         contentText: content,
         commentContentText: commentContent,
         linkText: '查看原引文',
-        link: `http://localhost:5173/quote/detail/${id}`
+        link: `https://localhost:5173/quote/detail/${id}`
       }
     }
 
@@ -234,7 +234,7 @@ const formattedContent = computed(() => {
         contentText: content,
         commentContentText: commentContent,
         linkText: '查看原引文',
-        link: `http://localhost:5173/quote/detail/${id}`
+        link: `https://localhost:5173/quote/detail/${id}`
       }
     }
     

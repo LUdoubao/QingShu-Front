@@ -207,7 +207,7 @@ const quoteId = ref(null); // 存储引文ID
 const shareMode = ref(''); // 分享模式：1-公开，2-密码，3-指定用户
 
 // 文案数据
-const bgImage = ref('http://82.157.246.233/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O');
+const bgImage = ref('https://gin.hk.cn/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O');
 const poet = ref(''); // 文案作者
 const poetSplit = ref('·');
 const poemTitle = ref(''); // 文案作品
@@ -215,7 +215,7 @@ const poemContent = ref(''); // 文案内容
 
 // 分享人信息
 const shareUserName = ref('Gin'); // 分享人
-const shareUserAvatar = ref('http://82.157.246.233/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O'); // 分享人头像
+const shareUserAvatar = ref('https://gin.hk.cn/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O'); // 分享人头像
 const shareTime = ref(''); // 分享时间
 
 const formattedPoemContent = computed(() => {
@@ -365,7 +365,7 @@ const getPoemDetail = async (quoteId) => {
       // 保存分享人信息
       console.log('data', data)
       shareUserName.value = data.userInfo?.nickname || 'Gin';
-      shareUserAvatar.value = data.userInfo?.avatarUrl || 'http://82.157.246.233/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O';
+      shareUserAvatar.value = data.userInfo?.avatarUrl || 'https://gin.hk.cn/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O';
       shareTime.value = data.createdTime || new Date().toISOString();
       bgImage.value = data.backgroundImage || bgImage.value;
       poet.value = data.author || '佚名';

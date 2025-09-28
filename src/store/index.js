@@ -6,8 +6,8 @@ import {useNotificationStore} from "@/store/notification.js";
 const WS_CONFIG = {
     // WS连接地址（示例：基于API地址拼接，携带用户ID）
     getBaseUrl: (token) => {
-        const apiHost = '82.157.246.233/api/dialog'
-        return `ws://${apiHost}/ws/chat?token=${token}`
+        const apiHost = 'gin.hk.cn/api/dialog'
+        return `wss://${apiHost}/ws/chat?token=${token}`
     },
     RECONNECT_INTERVAL: 3000, // 重连间隔（毫秒）
     MAX_RECONNECT_COUNT: 5,   // 最大重连次数

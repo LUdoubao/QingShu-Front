@@ -168,7 +168,7 @@ const route = useRoute()
 
 // 默认资源地址
 const defaultAvatarUrl = '/images/default-avatar.jpg'
-const defaultBgUrl = 'http://82.157.246.233/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O'
+const defaultBgUrl = 'https://gin.hk.cn/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O'
 
 // 状态管理
 const user = ref({

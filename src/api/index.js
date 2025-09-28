@@ -7,7 +7,7 @@ import {showToast} from '@/utils/toast'
 let isRefreshing = false
 
 const instance = axios.create({
-  baseURL: 'http://82.157.246.233/api',
+  baseURL: 'https://gin.hk.cn/api',
   headers: {
     'Content-Type': 'application/json'
   }

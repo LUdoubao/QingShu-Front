@@ -102,8 +102,8 @@
                     {{ quote?.content }}
                 </div>
                 <div class="mt-4 sm:mt-6 text-center text-xs sm:text-sm text-gray-500">
-                    —— 出自
-                    <span v-if="quote?.author">{{ quote?.author }}</span>
+                    ——
+                    <span v-if="quote?.author">{{ quote?.author + ' ' }}</span>
                     <span v-if="quote?.source && quote?.source">·</span>
                     <span v-if="quote?.source">《{{ quote?.source }}》</span>
                 </div>
