@@ -348,15 +348,22 @@
             </ul>
           </div>
         </div>
-        
-        <div class="border-t border-gray-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <p class="text-gray-500 text-sm">© 2025 青书. 保留所有权利.</p>
-          <div class="flex space-x-6 mt-4 md:mt-0">
-            <a href="#" class="text-gray-500 hover:text-gold-light text-sm transition-colors">隐私政策</a>
-            <a href="#" class="text-gray-500 hover:text-gold-light text-sm transition-colors">使用条款</a>
-            <a href="#" class="text-gray-500 hover:text-gold-light text-sm transition-colors">帮助中心</a>
+
+          <div class="border-t border-gray-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
+              <div class="text-center md:text-left mb-4 md:mb-0 flex flex-col sm:flex-row items-center gap-4">
+                  <p class="text-gray-500 text-sm">© 2025 青书. 保留所有权利.</p>
+                  <p class="text-gray-500 text-sm">
+                      <a href="https://beian.miit.gov.cn/" target="_blank" class="hover:text-gold-light transition-colors">
+                          豫ICP备2025144958号-1
+                      </a>
+                  </p>
+              </div>
+              <div class="flex space-x-6">
+                  <a href="#" class="text-gray-500 hover:text-gold-light text-sm transition-colors">隐私政策</a>
+                  <a href="#" class="text-gray-500 hover:text-gold-light text-sm transition-colors">使用条款</a>
+                  <a href="#" class="text-gray-500 hover:text-gold-light text-sm transition-colors">帮助中心</a>
+              </div>
           </div>
-        </div>
       </div>
     </footer>
   </div>
