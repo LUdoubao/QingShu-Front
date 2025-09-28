@@ -912,14 +912,14 @@ const getChatPreview = (content, type, isOwner) => {
  * 跳转到指定类型的通知页面
  */
 const goToNotificationType = (type) => {
-    router.push(`/notifications?type=${type}`)
+    router.push(`/notifications/type/${type}`)
 }
 
 /**
  * 跳转到联系人列表
  */
 const goToContactList = () => {
-    router.push('/contacts')
+    showToast('请先关注后发起聊天')
 }
 </script>
 
