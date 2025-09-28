@@ -36,7 +36,13 @@
                              } : ''">
                      
 
-                            <div class="w-full max-w-2xl mx-auto relative z-10">
+                            <!-- 可自定义宽度的内容容器 -->
+                            <div :style="{
+                                width: '80%',
+                                maxWidth: contentMaxWidth,
+                                transition: 'max-width 0.2s ease'
+                             }"
+                                 class="mx-auto relative z-10">
                                 <!-- 加载状态 -->
                                 <div v-if="loadingQuoteDetail" class="flex justify-center items-center h-64">
                                     <div class="w-10 h-10 border-4 border-purple-400 border-t-transparent rounded-full animate-spin"></div>
@@ -50,8 +56,8 @@
                                             {{ currentQuote?.content }}
                                         </div>
                                         <div class="mt-4 sm:mt-6 text-center">
-                                            —— 出自
-                                            <span v-if="currentQuote?.author">{{ currentQuote?.author }}</span>
+                                            ——
+                                            <span v-if="currentQuote?.author">{{ currentQuote?.author + ' ' }}</span>
                                             <span v-if="currentQuote?.source && currentQuote?.source">·</span>
                                             <span v-if="currentQuote?.source">《{{ currentQuote?.source }}》</span>
                                         </div>
@@ -427,9 +433,7 @@ import { useRouter } from 'vue-router'
 import NavBar from "@/components/NavBar.vue";
 import MobileBottomNav from "@/components/MobileBottomNav.vue";
 import FavoritePanel from '@/components/FavoritePanel.vue'
-import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import ShareLink from '@/components/ShareLink.vue'
-import { comment } from 'postcss';
 const store = useStore()
 const router = useRouter()
 
@@ -476,6 +480,7 @@ const submittingComment = ref(false);
 const commentInput = ref(null);
 
 const hiddenNav = ref(false)
+const contentMaxWidth = ref('64rem')
 // 回复相关变量
 const isReplyMode = ref(false);
 const replyToCommentId = ref(null);
