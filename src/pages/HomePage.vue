@@ -44,7 +44,6 @@
                   :alt="user.nickname || '用户头像'" 
                   class="w-10 h-10 rounded-full border-2 border-gold-light object-cover"
                 >
-                <span class="hidden md:inline-block text-gray-300">{{ user.nickname || '用户' }}</span>
                 <i class="fa fa-angle-down text-gray-400 group-hover:text-gold-light transition-colors"></i>
               </button>
               

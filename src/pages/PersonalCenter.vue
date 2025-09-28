@@ -673,22 +673,14 @@ const openAvatarModal = () => {
     showAvatarModal.value = true
 }
 
-// 权限检查（保持不变）
-const checkUserProfilePermission = (targetUserId) => {
+// 检查个人主页权限
+const checkUserProfilePermission = async (targetUserId) => {
     try {
-        if (store.state.user.id === targetUserId) return true
-        const xhr = new XMLHttpRequest()
-        xhr.open('GET', `/api/user/privacy/profile?targetUserId=${targetUserId}`, false)
-        const token = localStorage.getItem('token')
-        if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`)
-        xhr.send()
-        if (xhr.status === 200) {
-            const response = JSON.parse(xhr.responseText)
-            return response.code === 200 && response.data
-        } else {
-            console.error('权限检查失败，状态码:', xhr.status)
-            return false
-        }
+        if (String(store.state.user.id) === String(targetUserId)) return true
+        const response = await axios.get('/user/privacy/profile', {
+            params: { targetUserId }
+        })
+        return response.data.code === 200 && response.data.data
     } catch (error) {
         console.error('检查个人主页权限失败:', error)
         return false
