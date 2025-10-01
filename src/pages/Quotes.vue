@@ -486,9 +486,11 @@ const closeFavoritePanel = () => {
     showFavoritePanel.value = false
 }
 
-const goToFavorites = () => {
-    showFavoritePanel.value = false
-    router.push(`/user/profile/${store.state.user.id}`)
+const goToFavorites = (folderId) => {
+    // 跳转到管理页面，携带收藏夹ID参数（与管理页面路由配置匹配）
+    router.push({
+        path: `/folder/manage/${folderId}`,
+    })
 }
 // 检测屏幕尺寸
 const checkScreenSize = () => {

@@ -246,7 +246,6 @@
                                     class="flex items-center gap-1.5 text-gray-500 hover:text-blue-600 transition-colors"
                                     @click.stop="enterReplyEditMode(comment)"
                                 >
-                                    <i class="iconfont icon-huifu"></i>
                                     <span>回复</span>
                                 </button>
                             </div>
@@ -288,7 +287,6 @@
                                                     class="flex items-center gap-1 text-gray-500 hover:text-blue-600 transition-colors"
                                                     @click.stop="enterReplyEditMode(comment, reply)"
                                                 >
-                                                    <i class="iconfont icon-huifu"></i>
                                                     <span>回复</span>
                                                 </button>
                                             </div>
@@ -397,58 +395,16 @@
             </div>
         </div>
 
-        <div
-            v-else
-            class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50 shadow-lg w-full"
-            ref="commentEditContainer"
-            @click.stop
-        >
-            <div class="px-4 py-2 border-b border-gray-100 bg-gray-50 flex items-center justify-between">
-                <span class="text-sm text-gray-600">
-                    {{ isReplyMode ? `回复 @${replyToUser.nickname || '用户'}:` : '发表评论' }}
-                </span>
-                <button
-                    class="text-sm text-gray-500 hover:text-gray-700 transition-colors"
-                    @click.stop="exitEditMode"
-                >
-                    取消
-                </button>
-            </div>
-
-            <div class="px-4 py-3 sm:px-6 flex items-center gap-3">
-                <textarea
-                    v-model="newComment"
-                    :placeholder="isReplyMode ? `请输入对 @${replyToUser.nickname || '用户'} 的回复...` : '分享你的看法吧～'"
-                    rows="3"
-                    maxlength="500"
-                    class="flex-1 bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent resize-none"
-                    ref="commentInput"
-                ></textarea>
-
-                <button
-                    class="w-16 sm:w-20 h-10 sm:h-12 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors font-medium text-sm flex items-center justify-center"
-                    :disabled="submittingComment || !(newComment?.trim())"
-                    @click.stop="submitCommentOrReply"
-                >
-                    {{ submittingComment ? '提交中' : (isReplyMode ? '回复' : '发布') }}
-                </button>
-            </div>
-
-            <div class="px-4 py-2 border-t border-gray-100 bg-gray-50 overflow-x-auto">
-                <div class="flex gap-2 sm:gap-3 pb-1 min-w-max">
-                    <button
-                        v-for="(emoji, index) in emojiList"
-                        :key="index"
-                        class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white transition-colors text-lg"
-                        @click.stop="insertEmoji(emoji)"
-                        title="插入表情"
-                    >
-                        {{ emoji }}
-                    </button>
-                </div>
-            </div>
-        </div>
-
+       
+        <!-- 评论组件调用 -->
+        <CommentEditor
+            :visible="isCommentEditing"
+            :is-reply-mode="isReplyMode"
+            :reply-to-user="replyToUser"
+            :emoji-list="emojiList"
+            @cancel="exitEditMode"
+            @submit="submitCommentOrReply"
+        />
         <!-- 收藏组件 - 适配重构后的组件 -->
         <FavoritePanel
             :triggerFavorite="showFavoritePanel"
@@ -483,6 +439,7 @@ import FavoritePanel from '@/components/FavoritePanel.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import ViewCount from '@/components/ViewCount.vue'
 import ShareLink from '@/components/ShareLink.vue'
+import CommentEditor from '@/components/CommentEditor.vue'
 import {computed, nextTick, onMounted, onUnmounted, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import axios from '@/api'
@@ -721,9 +678,11 @@ const closeFavoritePanel = () => {
     showFavoritePanel.value = false
 }
 
-const goToFavorites = () => {
-    showFavoritePanel.value = false
-    router.push(`/user/profile/${store.state.user.id}`)
+const goToFavorites = (folderId) => {
+    // 跳转到管理页面，携带收藏夹ID参数（与管理页面路由配置匹配）
+    router.push({
+        path: `/folder/manage/${folderId}`,
+    })
 }
 // ---------------------- 滚动监听核心方法（新增） ----------------------
 const handleScroll = () => {
@@ -822,8 +781,9 @@ const exitEditMode = () => {
     replyToUser.value = {}
 }
 
-const submitCommentOrReply = async () => {
-    const content = newComment.value.trim()
+const submitCommentOrReply = async (commentData) => {
+    console.log('提交评论数据:', commentData);
+    const content = commentData.content.trim()
     if (!content) {
         showToast(isReplyMode.value ? '回复内容不能为空' : '评论内容不能为空')
         return
@@ -839,13 +799,11 @@ const submitCommentOrReply = async () => {
                 content
             )
         } else {
-            await submitComment()
+            await submitComment(commentData)
         }
-
-        newComment.value = ''
+        showToast(isReplyMode.value ? '回复成功' : '评论发布成功')
         exitEditMode()
         await fetchComments(true)
-        showToast(isReplyMode.value ? '回复成功' : '评论发布成功')
     } catch (error) {
         console.error(isReplyMode.value ? '回复失败' : '评论失败', error)
         showToast(error.response.data.message || (isReplyMode.value ? '回复提交失败，请重试' : '评论提交失败，请重试'))
@@ -1042,8 +1000,8 @@ const fetchComments = async (reset = false) => {
     }
 }
 
-const submitComment = async () => {
-    const content = newComment.value.trim()
+const submitComment = async (commentData) => {
+    const content = commentData.content.trim()
     if (!content) return false
 
     try {

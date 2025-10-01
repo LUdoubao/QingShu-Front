@@ -61,7 +61,8 @@
                             :disabled="isCountingDown || !isEmailValid"
                             @click="sendVerifyCode"
                             class="whitespace-nowrap px-3 py-2.5 text-sm rounded-lg transition-colors
-                               border border-blue-500 bg-blue-50 text-blue-500 hover:bg-blue-100"
+                               border border-blue-500 bg-blue-50 text-blue-500 hover:bg-blue-100
+                               max-w-[90px] w-full"
                         >
                             {{ countdown > 0 ? `${countdown}s后重新获取` : '获取验证码' }}
                         </button>

@@ -27,7 +27,7 @@
                     <span class="toast-text">已添加到
                         <span class="text-red-500">{{ selectedFolderName }}</span>
                     </span>
-                    <div class="action-btn" @click="goToFavorites">
+                    <div class="action-btn" @click="goToFavorites()">
                         去看看 >
                     </div>
                 </div>
@@ -166,6 +166,7 @@ const selectedFolderId = ref(null)       // 选中的收藏夹ID
 const selectedFolderName = ref('')       // 选中的收藏夹名称
 const newFolderName = ref('')            // 新收藏夹名称
 const folderInput = ref(null)            // 新收藏夹输入框引用
+const jumpFolderId = ref('')
 // 监听收藏触发
 watch(() => props.triggerFavorite,  (newVal) => {
     if (newVal) {
@@ -200,6 +201,7 @@ const selectFolder = (folder) => {
 // 添加到选中的收藏夹
 const addToSelectedFolder = (folder, isDefault = false) => {
     emit('addToFolder', props.currentItem, folder.id)
+    jumpFolderId.value = folder.id
     if (isDefault) {
         showSuccessToast.value = true
         showFinalToast.value = false
@@ -264,7 +266,8 @@ const closeAll = () => {
 // 前往收藏夹页面
 const goToFavorites = () => {
     showFinalToast.value = false
-    emit('goToFavorites')
+    console.log(jumpFolderId.value);
+    emit('goToFavorites', jumpFolderId.value)
 }
 </script>
 

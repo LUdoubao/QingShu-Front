@@ -110,64 +110,35 @@
           <div class="bg-ink-dark/60 backdrop-blur-sm rounded-xl p-6 hover:bg-ink-dark/80 transition-all duration-300 transform hover:-translate-y-1">
             <div class="flex justify-between items-start mb-4">
               <div class="flex items-center">
-                <img src="/images/default-avatar.jpg" alt="用户头像" class="w-10 h-10 rounded-full mr-3">
+                <img src="https://gin.hk.cn/api/public/oss/files?fileKey=k2025-15xEXqVDuU9Yf2J7H8iumIXaViJbapFNOotUC" alt="用户头像" class="w-10 h-10 rounded-full mr-3">
                 <div>
                   <h3 class="text-gray-300 font-medium">林深见鹿</h3>
                   <p class="text-xs text-gray-400">2小时前</p>
                 </div>
               </div>
-              <span class="px-3 py-1 bg-cyan-light/30 text-cyan-light text-xs rounded-full">生活</span>
+              <span class="px-3 py-1 bg-cyan-light/30 text-gold-light text-xs rounded-full">#深情</span>
             </div>
             
-            <p class="text-gray-300 text-lg mb-6 italic">"人生忽如寄，莫辜负茶、汤、好天气。"</p>
-            
-            <div class="flex justify-between items-center">
-              <div class="flex space-x-4">
-                <button class="flex items-center gap-1 text-gray-400 hover:text-gold-light transition-colors">
-                  <i class="fa fa-heart-o"></i>
-                  <span>128</span>
-                </button>
-                <button class="flex items-center gap-1 text-gray-400 hover:text-gold-light transition-colors">
-                  <i class="fa fa-bookmark-o"></i>
-                  <span>36</span>
-                </button>
-              </div>
-              <button class="text-gray-400 hover:text-gold-light transition-colors">
-                <i class="fa fa-share-alt"></i>
-              </button>
-            </div>
+            <p class="text-gray-300 text-lg mb-2 italic">"衣带渐宽终不悔，为伊消得人憔悴。"</p>
+            <!-- 补充来源作者和出处作品 -->
+            <p class="text-gray-400 text-sm mb-6">—— 柳永《蝶恋花·伫倚危楼风细细》</p>
           </div>
           
           <!-- 文案卡片 2 -->
           <div class="bg-ink-dark/60 backdrop-blur-sm rounded-xl p-6 hover:bg-ink-dark/80 transition-all duration-300 transform hover:-translate-y-1" style="transition-delay: 0.2s">
             <div class="flex justify-between items-start mb-4">
               <div class="flex items-center">
-                <img src="https://gin.hk.cn/api/public/oss/files?fileKey=k2025-15xEXqVDuU9Yf2J7H8iumIXaViJbapFNOotUC" alt="用户头像" class="w-10 h-10 rounded-full mr-3">
+                <img src="https://gin.hk.cn/api/public/oss/files?fileKey=k2025-2E7zhCwRt7sxuEZMVI291akqixnyn2pDsGH04i" alt="用户头像" class="w-10 h-10 rounded-full mr-3">
                 <div>
                   <h3 class="text-gray-300 font-medium">南风知我意</h3>
                   <p class="text-xs text-gray-400">昨天</p>
                 </div>
               </div>
-              <span class="px-3 py-1 bg-cyan-light/30 text-cyan-light text-xs rounded-full">情感</span>
+              <span class="px-3 py-1 bg-cyan-light/30 text-gold-light text-xs rounded-full">#人生感悟</span>
             </div>
             
-            <p class="text-gray-300 text-lg mb-6 italic">"喜欢是声色犬马，一晌贪欢。而爱是过尽千帆，温酒煮茶共杯盏。"</p>
-            
-            <div class="flex justify-between items-center">
-              <div class="flex space-x-4">
-                <button class="flex items-center gap-1 text-gray-400 hover:text-gold-light transition-colors">
-                  <i class="fa fa-heart-o"></i>
-                  <span>356</span>
-                </button>
-                <button class="flex items-center gap-1 text-gray-400 hover:text-gold-light transition-colors">
-                  <i class="fa fa-bookmark-o"></i>
-                  <span>89</span>
-                </button>
-              </div>
-              <button class="text-gray-400 hover:text-gold-light transition-colors">
-                <i class="fa fa-share-alt"></i>
-              </button>
-            </div>
+            <p class="text-gray-300 text-lg mb-6 italic">"人生海海，山山而川，不过尔尔"</p>
+            <p class="text-gray-400 text-sm mb-6">—— 麦家《人生海海》</p>
           </div>
           
           <!-- 文案卡片 3 -->
@@ -176,30 +147,15 @@
               <div class="flex items-center">
                 <img src="https://gin.hk.cn/api/public/oss/files?fileKey=k2025-2MyP1sqPNbiCD9YN7FGlEmKFB91SPYq8f9iKg" alt="用户头像" class="w-10 h-10 rounded-full mr-3">
                 <div>
-                  <h3 class="text-gray-300 font-medium">北岛余音</h3>
+                  <h3 class="text-gray-300 font-medium">豆包</h3>
                   <p class="text-xs text-gray-400">3天前</p>
                 </div>
               </div>
-              <span class="px-3 py-1 bg-cyan-light/30 text-cyan-light text-xs rounded-full">哲理</span>
+              <span class="px-3 py-1 bg-cyan-light/30 text-gold-light text-xs rounded-full">#哲理</span>
             </div>
             
-            <p class="text-gray-300 text-lg mb-6 italic">"我们这一生，都在学着与自己和解，与世界温柔相处。"</p>
-            
-            <div class="flex justify-between items-center">
-              <div class="flex space-x-4">
-                <button class="flex items-center gap-1 text-gray-400 hover:text-gold-light transition-colors">
-                  <i class="fa fa-heart-o"></i>
-                  <span>247</span>
-                </button>
-                <button class="flex items-center gap-1 text-gray-400 hover:text-gold-light transition-colors">
-                  <i class="fa fa-bookmark-o"></i>
-                  <span>63</span>
-                </button>
-              </div>
-              <button class="text-gray-400 hover:text-gold-light transition-colors">
-                <i class="fa fa-share-alt"></i>
-              </button>
-            </div>
+            <p class="text-gray-300 text-lg mb-6 italic">"一个人知道自己为什么而活，就可以忍受任何一种生活。"</p>
+            <p class="text-gray-400 text-sm mb-6">—— 弗里德里希・尼采《偶像的黄昏》</p>
           </div>
         </div>
         

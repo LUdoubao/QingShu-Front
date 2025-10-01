@@ -224,6 +224,9 @@ export default {
       };
       
       try {
+        if (!this.$api) {
+          return
+        }
         const xhr = new XMLHttpRequest();
         const url = this.$api.viewCount.recordView;
         xhr.open('POST', url, false);

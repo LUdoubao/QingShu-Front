@@ -223,6 +223,7 @@
                         </p>
                         <button
                             v-if="isCurrentUser"
+                            @click="handleGoToPublish"
                             class="mt-3 px-4 py-1.5 bg-red-500 text-white rounded-full text-xs font-medium hover:bg-red-600 transition-colors"
                         >
                             发布作品
@@ -555,6 +556,9 @@ const followerVisibility = ref(1)
 const profileVisibility = ref(1)
 const workVisibility = ref(1)
 
+const handleGoToPublish = () => {
+    router.push('/quotes/create')
+}
 const handleGoToFolderManage = (folderId) => {
     // 跳转到管理页面，携带收藏夹ID参数（与管理页面路由配置匹配）
     router.push({
@@ -692,10 +696,16 @@ const fetchUserProfile = async () => {
     loading.value = true
     try {
         const targetUserId = route.params.userId
-        const userResponse = await axios.get(`/user/get/${targetUserId}`)
+        // TODO 获取目标用户基本信息
+        const userResponse = await axios.get(`/user/editGet`)
         if (userResponse.data.code === 200) {
             user.value = userResponse.data.data
-            store.commit('updateUser', {nickname: user.value.nickname})
+            store.commit('updateUser',
+             {
+                nickname: user.value.nickname,
+                signature: user.value.signature
+             }  
+            )   
         } else return
 
         if (!isCurrentUser.value) {

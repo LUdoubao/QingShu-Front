@@ -2,7 +2,7 @@
     <NavBar/>
 
     <!-- 抖音风格动态流容器 - 确保占满整个屏幕 -->
-    <div class="relative h-screen w-screen overflow-hidden bg-black p-0 m-0">
+    <div class="relative h-screen w-screen overflow-hidden bg-black p-0 m-0" @click="handleOutsideClick">
         <!-- 动态流滚动容器 -->
         <div
             ref="feedContainer"
@@ -82,13 +82,13 @@
                             </div>
                         </div>
 
-                        <!-- 底部内容区 -->
-                        <div class="absolute bottom-0 left-0 right-0 px-4 py-4 pb-20 text-white" v-if="!hiddenNav">
-                            <!-- 用户名和操作 -->
-                            <div class="flex items-center mb-2">
-                                <div
-                                    class="w-8 h-8 rounded-full overflow-hidden border-2 border-white mr-2"
-                                >
+                        <!-- 底部内容区 - 修复被覆盖问题 -->
+                        <div class="absolute bottom-0 left-0 right-0 px-4 py-4 pb-20 text-white z-10" 
+                            v-if="!hiddenNav"
+                            style="pointer-events: auto;">
+                            <!-- 用户名和操作 - 确保点击区域可交互 -->
+                            <div class="flex items-center mb-2 cursor-pointer" @click="navigateToUserProfile(dynamic.actorId)">
+                                <div class="w-8 h-8 rounded-full overflow-hidden border-2 border-white mr-2">
                                     <img
                                         :src="dynamic.actorAvatar || 'https://picsum.photos/id/237/200'"
                                         alt="用户头像"
@@ -102,13 +102,13 @@
                             </p>
                             <!-- 标签 -->
                             <div class="flex flex-wrap">
-                                        <span
-                                            v-for="tag in currentQuote?.tags"
-                                            :key="tag.id"
-                                            class="px-1 py-1.5 text-purple-200 text-xs md:text-sm "
-                                        >
-                                            #{{ tag.name }}
-                                        </span>
+                                <span
+                                    v-for="tag in currentQuote?.tags"
+                                    :key="tag.id"
+                                    class="px-1 py-1.5 text-purple-200 text-xs md:text-sm "
+                                >
+                                    #{{ tag.name }}
+                                </span>
                             </div>
                             <!-- 时间信息 -->
                             <p class="text-xs text-gray-300">
@@ -225,15 +225,15 @@
         >
             <!-- 评论区容器 - 仅占屏幕下半部分 -->
             <div 
-                class="absolute right-0 bottom-0 w-full max-w-md bg-gray-900 text-white transform transition-transform 
+                class="absolute right-0 bottom-0 w-full max-w-md bg-gray-100 transform transition-transform 
                 duration-300 ease-out h-[60vh] rounded-t-2xl shadow-[0_-2px_10px_rgba(0,0,0,0.3)]"
                 :class="{ 'translate-y-0': showComments, 'translate-y-full': !showComments }"
                 @click.stop
             >
                 <!-- 评论区头部 -->
-                <div class="border-b border-gray-800 px-4 py-3 flex items-center justify-between">
-                    <h3 class="font-medium">评论 ({{ totalCommentCount || 0 }})</h3>
-                    <button @click="closeComments" class="text-gray-400 hover:text-white">
+                <div class="border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+                    <h3 class="font-medium text-gray-800">评论 ({{ totalCommentCount || 0 }})</h3>
+                    <button @click="closeComments" class="text-gray-800">
                         <i class="iconfont icon-guanbi text-xl"></i>
                     </button>
                 </div>
@@ -244,7 +244,7 @@
                         <div 
                             v-for="comment in comments" 
                             :key="comment.commentId"
-                            class="py-3 border-b border-gray-800 last:border-0"
+                            class="border-b border-gray-200 pb-4 sm:pb-6"
                         >
                             <div class="flex gap-3">
                                 <img 
@@ -257,12 +257,12 @@
                                         <span class="font-medium text-sm">{{ comment.user.nickname || '匿名用户' }}</span>
                                         <span class="text-gray-400 text-xs">{{ formatDateTime(comment.createdTime) }}</span>
                                     </div>
-                                    <p class="text-sm mt-1 text-gray-200 whitespace-pre-wrap">{{ comment.content }}</p>
+                                    <p class="text-sm mt-1 whitespace-pre-wrap">{{ comment.content }}</p>
                                     
                                     <!-- 评论操作 -->
                                     <div class="flex items-center gap-4 mt-2">
                                         <button 
-                                            class="flex items-center gap-1 text-gray-400 hover:text-red-500 text-xs transition-colors"
+                                            class="flex items-center gap-1 text-gray-500 hover:text-red-500 text-xs transition-colors"
                                             :class="{ 'text-red-500': comment.like }"
                                             @click.stop="toggleCommentLike(comment.commentId)"
                                         >
@@ -271,20 +271,19 @@
                                             <span>{{ comment.likeCount || 0 }}</span>
                                         </button>
                                         <button 
-                                            class="flex items-center gap-1 text-gray-400 hover:text-blue-400 text-xs transition-colors"
+                                            class="flex items-center gap-1 text-gray-500 hover:text-blue-400 text-xs transition-colors"
                                             @click.stop="enterReplyMode(comment)"
                                         >
-                                            <i class="iconfont icon-huifu"></i>
                                             <span>回复</span>
                                         </button>
                                     </div>
                                     
                                     <!-- 回复列表 -->
-                                    <div class="mt-3 ml-2 space-y-3 pl-3 border-l-2 border-gray-700">
+                                    <div class="mt-3 sm:mt-4 ml-1 sm:ml-2 space-y-2 sm:space-y-3 pl-4 sm:pl-6 border-l-2 border-gray-300">
                                         <div 
                                             v-for="reply in comment.replyList" 
                                             :key="reply.replyId"
-                                            class="bg-gray-800/50 rounded-lg p-2"
+                                            class="bg-gray-200 p-2 sm:p-3 rounded-md"
                                         >
                                             <div class="flex gap-2">
                                                 <img 
@@ -298,13 +297,14 @@
                                                         <span v-if="reply.repliedNickname" class="text-xs text-gray-400">
                                                             回复 <span class="text-blue-400">@{{ reply.repliedNickname }}</span>
                                                         </span>
+                                                        <span class="text-[10px] sm:text-xs text-gray-500">{{ formatDateTime(reply.createdTime) }}</span>
                                                     </div>
-                                                    <p class="text-xs mt-1 text-gray-300 whitespace-pre-wrap">{{ reply.content }}</p>
+                                                    <p class="text-xs mt-1 whitespace-pre-wrap">{{ reply.content }}</p>
                                                     
                                                     <!-- 回复操作 -->
                                                     <div class="flex items-center gap-4 mt-1.5">
                                                         <button 
-                                                            class="flex items-center gap-1 text-gray-400 hover:text-red-500 text-xs transition-colors"
+                                                            class="flex items-center gap-1 text-gray-500 hover:text-red-500 text-xs transition-colors"
                                                             :class="{ 'text-red-500': reply.liked }"
                                                             @click.stop="toggleReplyLike(reply.replyId)"
                                                         >
@@ -313,10 +313,9 @@
                                                             <span>{{ reply.likeCount || 0 }}</span>
                                                         </button>
                                                         <button 
-                                                            class="flex items-center gap-1 text-gray-400 hover:text-blue-400 text-xs transition-colors"
+                                                            class="flex items-center gap-1 text-gray-500 hover:text-blue-400 text-xs transition-colors"
                                                             @click.stop="enterReplyMode(comment, reply)"
                                                         >
-                                                            <i class="iconfont icon-huifu"></i>
                                                             <span>回复</span>
                                                         </button>
                                                     </div>
@@ -358,52 +357,30 @@
                 </div>
                 
                 <!-- 评论输入区 -->
-                <div class="absolute bottom-0 left-0 right-0 px-4 py-3 border-t border-gray-800 bg-gray-900">
-                    <div v-if="!isReplyMode" class="relative">
+                <div class="absolute bottom-0 left-0 right-0 px-4 py-3 border-t border-gray-100 bg-gray-100">
+                    <div class="relative">
                         <textarea
                             v-model="newComment"
-                            placeholder="添加评论..."
+                            placeholder="分享你的看法吧..."
                             rows="1"
-                            class="w-full bg-gray-800 border border-gray-700 rounded-full px-4 py-2 pr-12 text-sm focus:outline-none focus:border-purple-500 resize-none text-white"
-                            @input="autoResize"
+                            class="w-full bg-gray-50 border border-gray-200 rounded-full px-4 py-2 pr-12 text-sm focus:outline-none focus:border-purple-500 resize-none"
                             ref="commentInput"
+                            @click="isCommentEditing = true "
                         ></textarea>
-                        <button 
-                            class="absolute right-2 top-1/2 transform -translate-y-1/2 text-purple-400 hover:text-purple-300 disabled:opacity-50"
-                            :disabled="!newComment.trim() || submittingComment"
-                            @click.stop="submitComment"
-                        >
-                            <span class="text-sm font-medium">{{ submittingComment ? '发送中...' : '发送' }}</span>
-                        </button>
-                    </div>
-                    
-                    <!-- 回复模式 -->
-                    <div v-else class="relative">
-                        <div class="flex items-center gap-2 mb-2 text-xs text-gray-400">
-                            <span>回复 @{{ replyToUser.nickname || '用户' }}</span>
-                            <button @click.stop="cancelReply" class="text-gray-500 hover:text-gray-300">取消</button>
-                        </div>
-                        <textarea
-                            v-model="newComment"
-                            placeholder="写下你的回复..."
-                            rows="1"
-                            class="w-full bg-gray-800 border border-gray-700 rounded-full px-4 py-2 pr-12 text-sm focus:outline-none focus:border-purple-500 resize-none text-white"
-                            @input="autoResize"
-                            ref="commentInput"
-                        ></textarea>
-                        <button 
-                            class="absolute right-2 top-1/2 transform -translate-y-1/2 text-purple-400 hover:text-purple-300 disabled:opacity-50"
-                            :disabled="!newComment.trim() || submittingComment"
-                            @click.stop="submitReply"
-                        >
-                            <span class="text-sm font-medium">{{ submittingComment ? '发送中...' : '回复' }}</span>
-                        </button>
                     </div>
                 </div>
                 </div>
             </div>
         </div>
-    
+    <!-- 评论组件调用 -->
+    <CommentEditor
+        :visible="isCommentEditing"
+        :is-reply-mode="isReplyMode"
+        :reply-to-user="replyToUser"
+        :emoji-list="emojiList"
+        @cancel="exitEditMode"
+        @submit="submitCommentOrReply"
+    />
     <MobileBottomNav v-if="!hiddenNav"/>
     <ShareLink
             v-if="showShareModal"
@@ -434,9 +411,14 @@ import NavBar from "@/components/NavBar.vue";
 import MobileBottomNav from "@/components/MobileBottomNav.vue";
 import FavoritePanel from '@/components/FavoritePanel.vue'
 import ShareLink from '@/components/ShareLink.vue'
+import CommentEditor from '@/components/CommentEditor.vue'
 const store = useStore()
 const router = useRouter()
-
+const isCommentEditing = ref(false)
+const emojiList = ref([
+    '😂', '👍', '❤️', '✨', '🎉', '😊', '👏', '💯', '🔥', '🌟',
+    '😎', '🤔', '🤩', '🥰', '😘', '😉', '🙏', '💪', '加油', '666'
+])
 // 动态列表数据
 const dynamicList = ref([]);
 const loading = ref(false);
@@ -487,6 +469,20 @@ const replyToCommentId = ref(null);
 const replyToReplyId = ref(null);
 const replyToUser = ref({});
 const loadingMoreReplies = ref({});
+
+
+const handleOutsideClick = (e) => {
+    if (isCommentEditing.value) {
+        exitEditMode()
+    }
+}
+const exitEditMode = () => {
+    isCommentEditing.value = false
+    isReplyMode.value = false
+    replyToCommentId.value = null
+    replyToUser.value = {}
+}
+
 // 打开评论区
 const openComments = async () => {
     showComments.value = true;
@@ -497,10 +493,8 @@ const openComments = async () => {
 const closeComments = () => {
     showComments.value = false;
     hiddenNav.value = false;  // 显示底部导航栏
-    isReplyMode.value = false; // 同时退出回复模式
-    replyToCommentId.value = null;
+    exitEditMode()
     replyToReplyId.value = null;
-    replyToUser.value = {};
     newComment.value = '';
 };
 const handleMoreClick = () => { 
@@ -618,13 +612,13 @@ const fetchComments = async (reset = false) => {
 };
 
 // 提交评论
-const submitComment = async () => {
+const submitComment = async (commentData) => {
     if (!store.state.user) {
         showToast('请先登录');
         return router.push('/login');
     }
 
-    const content = newComment.value.trim();
+    const content = commentData.content.trim();
     if (!content) {
         showToast('评论内容不能为空');
         return;
@@ -663,8 +657,7 @@ const submitComment = async () => {
             showToast(response.data.message || '评论失败');
         }
     } catch (error) {
-        console.error('提交评论失败:', error);
-        showToast(error.response?.data?.message || '评论失败，请重试');
+        throw error
     } finally {
         submittingComment.value = false;
     }
@@ -677,6 +670,7 @@ const enterReplyMode = (comment, reply = null) => {
         return router.push('/login');
     }
 
+    isCommentEditing.value = true
     isReplyMode.value = true;
     replyToCommentId.value = comment.commentId;
     
@@ -684,13 +678,13 @@ const enterReplyMode = (comment, reply = null) => {
         replyToReplyId.value = reply.replyId;
         replyToUser.value = {
             nickname: reply.user.nickname,
-            userId: reply.userId
+            id: reply.userId
         };
     } else {
         replyToReplyId.value = null;
         replyToUser.value = {
             nickname: comment.user.nickname,
-            userId: comment.userId
+            id: comment.userId
         };
     }
 
@@ -716,13 +710,12 @@ const cancelReply = () => {
 };
 
 // 提交回复
-const submitReply = async () => {
+const submitReply = async (commentId, postId, repliedUserId, content) => {
     if (!store.state.user) {
         showToast('请先登录');
         return router.push('/login');
     }
 
-    const content = newComment.value.trim();
     if (!content) {
         showToast('回复内容不能为空');
         return;
@@ -731,11 +724,10 @@ const submitReply = async () => {
     submittingComment.value = true;
     try {
         const response = await axios.post('/comment/create', {
-            parentId: replyToCommentId.value,
-            repliedId: replyToReplyId.value,
+            parentId: commentId,
             content,
-            postId: currentQuote.value.id,
-            repliedUserId: replyToUser.value.userId
+            postId: postId,
+            repliedUserId: repliedUserId
         });
 
         if (response.data.code === 200) {
@@ -762,13 +754,41 @@ const submitReply = async () => {
             showToast(response.data.message || '回复失败');
         }
     } catch (error) {
-        console.error('提交回复失败:', error);
-        showToast(error.response?.data?.message || '回复失败，请重试');
+        throw error
     } finally {
         submittingComment.value = false;
     }
 };
+const submitCommentOrReply = async (commentData) => {
+    console.log('提交评论数据:', commentData);
+    const content = commentData.content.trim()
+    if (!content) {
+        showToast(isReplyMode.value ? '回复内容不能为空' : '评论内容不能为空')
+        return
+    }
 
+    submittingComment.value = true
+    try {
+        if (isReplyMode.value && replyToCommentId.value) {
+            await submitReply(
+                replyToCommentId.value,
+                currentQuote.value.id,
+                replyToUser.value.id,
+                content
+            )
+        } else {
+            await submitComment(commentData)
+        }
+        showToast(isReplyMode.value ? '回复成功' : '评论发布成功')
+        exitEditMode()
+        await fetchComments(true)
+    } catch (error) {
+        console.error(isReplyMode.value ? '回复失败' : '评论失败', error)
+        showToast(error.response.data.message || (isReplyMode.value ? '回复提交失败，请重试' : '评论提交失败，请重试'))
+    } finally {
+        submittingComment.value = false
+    }
+}
 // 切换评论点赞状态
 const toggleCommentLike = async (commentId) => {
     if (!store.state.user) {
@@ -1206,9 +1226,11 @@ const closeFavoritePanel = () => {
     showFavoritePanel.value = false
 }
 
-const goToFavorites = () => {
-    showFavoritePanel.value = false
-    router.push(`/user/profile/${store.state.user.id}`)
+const goToFavorites = (folderId) => {
+    // 跳转到管理页面，携带收藏夹ID参数（与管理页面路由配置匹配）
+    router.push({
+        path: `/folder/manage/${folderId}`,
+    })
 }
 
 // 获取点赞状态
