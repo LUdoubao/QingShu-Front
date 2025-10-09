@@ -193,7 +193,7 @@ const fetchUserSignature = async () => {
     try {
         const userId = route.params.userId || store.state.user?.id
         // TODO 获取目标用户基本信息
-        const response = await axios.get(`/user/editGet`)
+        const response = await axios.get(`/user/getWithSignature/${userId}`)
         if (response.data.code === 200) {
             // 保留签名的原始换行格式（不做处理，直接赋值）
             user.value.signature = response.data.data.signature || ''

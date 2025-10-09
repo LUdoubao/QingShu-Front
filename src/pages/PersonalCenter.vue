@@ -696,8 +696,7 @@ const fetchUserProfile = async () => {
     loading.value = true
     try {
         const targetUserId = route.params.userId
-        // TODO 获取目标用户基本信息
-        const userResponse = await axios.get(`/user/editGet`)
+        const userResponse = await axios.get(`/user/getWithSignature/${targetUserId}`)
         if (userResponse.data.code === 200) {
             user.value = userResponse.data.data
             store.commit('updateUser',
