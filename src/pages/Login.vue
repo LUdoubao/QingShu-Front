@@ -1,5 +1,9 @@
 <template>
   <!-- 遮罩层 -->
+    <ForgotPassword ref="forgotPasswordModal"
+                    @resetSuccess="handleShowForgotPassword"
+                    @showLogin="visible = true"
+    />
   <div 
     v-if="visible" 
     class="modal-backdrop"
@@ -20,7 +24,7 @@
           <div class="w-12 h-12 mx-auto mb-4">
             
           </div>
-          <h2 class="login-title text-gold-light">​​青书</h2>
+          <h2 class="login-title text-gold-light">青书</h2>
           <p class="login-subtitle">欢迎回来，请登录您的账号</p>
         </div>
         
@@ -56,7 +60,7 @@
             </div>
             
             <div class="form-actions">
-              <a href="#" class="forgot-password hover:text-gold-light transition-colors">忘记密码?</a>
+              <button @click="openForgotPasswordModal" class="forgot-password hover:text-gold-light transition-colors">忘记密码?</button>
             </div>
           </div>
           
@@ -96,7 +100,8 @@ import { ref, watch, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useStore } from 'vuex'
 import axios from '@/api'
-import { useAssistantStore } from '../store/assistantStore';
+import ForgotPassword from './ForgotPassword.vue';
+const forgotPasswordModal = ref(null)
 
 // 弹窗控制
 const visible = ref(false)
@@ -118,6 +123,15 @@ const errorMessage = ref('')
 const router = useRouter()
 const route = useRoute();
 const store = useStore()
+const openForgotPasswordModal = () => {
+    visible.value = false
+    forgotPasswordModal.value?.openModal();
+};
+
+const handleShowForgotPassword = () => {
+    visible.value = true
+    forgotPasswordModal.value?.closeModal()
+}
 
 // 监听弹窗显示状态，添加动画
 watch(visible, (newVal) => {
