@@ -84,7 +84,7 @@
                     <div class="max-w-[70%]">
                         <!-- 消息内容 -->
                         <div
-                            class="bg-white rounded-lg rounded-tl-none px-3 py-2 text-sm text-gray-800 shadow-sm"
+                            class="bg-white rounded-lg rounded-tl-none px-3 py-2 text-sm text-gray-800 shadow-sm break-words"
                         >
                             <!-- 文本消息 -->
                             <p v-if="msg.contentType === 'TEXT'" class="whitespace-pre-wrap">{{ msg.content }}</p>
@@ -172,14 +172,16 @@
                 <i class="iconfont icon-zhaoxiangji text-xl"></i>
             </button>
 
-            <!-- 输入框 -->
-            <input
+            <!-- 输入框改为多行文本框 -->
+            <textarea
                 v-model="inputContent"
                 placeholder="发送消息"
-                class="flex-1 px-4 py-2.5 rounded-full bg-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                class="flex-1 px-4 py-2.5 rounded-lg bg-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none"
                 @keydown.enter.prevent="handleSendMsg"
                 :disabled="isRecording || isUploading"
-            >
+                @input="autoResizeTextarea"
+                rows="1"
+            ></textarea>
 
             <!-- 右侧操作按钮组 -->
             <div class="flex items-center gap-3">
@@ -541,6 +543,12 @@ const sendTextMessage = async (content = inputContent.value.trim()) => {
         // 临时消息先添加到页面（Vuex会在收到服务器消息后替换）
         store.commit('appendMessage', { msgType: 'PRIVATE_MSG', data: tempMsg })
         inputContent.value = ''
+        // 重置文本框高度
+        const textarea = document.querySelector('textarea');
+        if (textarea) {
+            textarea.style.height = 'auto';
+            textarea.rows = 1;
+        }
         await nextTick(() => scrollToBottom())
 
         // 2. 调用接口发送
@@ -742,9 +750,10 @@ const handleSendMsg = () => {
 const autoResizeTextarea = (e) => {
     const textarea = e.target
     textarea.style.height = 'auto'
-    const maxHeight = 120
+    const maxHeight = 120 // 最大高度限制
     const scrollHeight = textarea.scrollHeight
-    textarea.style.height = `${Math.min(scrollHeight, maxHeight)}px`
+    // 确保高度不超过最大值，同时至少显示一行
+    textarea.style.height = `${Math.min(Math.max(scrollHeight, 32), maxHeight)}px`
 }
 
 /**
@@ -848,37 +857,12 @@ const checkUserProfilePermission = async (targetUserId) => {
         return false
     }
 }
-/**
- * 查看完整聊天记录
- */
-const goToChatHistory = () => {
-    showToast('功能开发中...')
-    // if (sessionId.value) {
-    //     router.push({
-    //         path: '/chat/history',
-    //         query: {
-    //             sessionId: sessionId.value,
-    //             targetUserId: targetUserId.value,
-    //             targetUserName: targetUserName.value,
-    //             targetUserAvatar: targetUserAvatar.value
-    //         }
-    //     })
-    // }
-}
 
 /**
  * 窗口关闭处理
  */
 const handleWindowBeforeUnload = () => {
     sendLeaveConversationNotice()
-}
-
-/**
- * 清空聊天确认
- */
-const handleClearChat = () => {
-    showToast('功能开发中...')
-    // showClearConfirm.value = true
 }
 </script>
 
@@ -887,6 +871,7 @@ const handleClearChat = () => {
 .break-words {
     word-break: break-all;
     word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 /* 基础样式 */
 * {
@@ -914,10 +899,6 @@ const handleClearChat = () => {
     background-color: #3b82f6;
 }
 
-.bg-blue-600 {
-    background-color: #2563eb;
-}
-
 .bg-gray-100 {
     background-color: #f3f4f6;
 }
@@ -928,10 +909,6 @@ const handleClearChat = () => {
 
 .bg-gray-50 {
     background-color: #f9fafb;
-}
-
-.bg-red-50 {
-    background-color: #fef2f2;
 }
 
 .bg-gray-400 {
@@ -958,24 +935,8 @@ const handleClearChat = () => {
     color: #9ca3af;
 }
 
-.text-blue-400 {
-    color: #93c5fd;
-}
-
-.text-blue-500 {
-    color: #3b82f6;
-}
-
 .text-red-500 {
     color: #ef4444;
-}
-
-.text-green-500 {
-    color: #22c55e;
-}
-
-.text-blue-200 {
-    color: #bfdbfe;
 }
 
 /* 图标样式 */
@@ -983,7 +944,7 @@ const handleClearChat = () => {
     font-size: 18px;
 }
 
-.icon-biaoqing, .icon-tupian, .icon-wenjian, .icon-yuyin, .icon-guanbi, .icon-yuyinbofang, .icon-xiazai, .icon-preview, .icon-file, .icon-kongshuju, .icon-yidu, .icon-weidu, .icon-fail, .icon-loading, .icon-shoujihao, .icon-chatRecord, .icon-qingchu, .icon-guanfang {
+.icon-kongshuju,.icon-loading, .icon-shoujihao {
     font-size: 16px;
 }
 
@@ -994,10 +955,6 @@ const handleClearChat = () => {
 
 .text-sm {
     font-size: 14px;
-}
-
-.text-lg {
-    font-size: 16px;
 }
 
 .whitespace-pre-wrap {
@@ -1051,23 +1008,6 @@ textarea:focus {
     }
 }
 
-/* 操作菜单样式 */
-.action-menu {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    margin-top: 4px;
-    background-color: #ffffff;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    z-index: 10;
-}
-
-/* 语音进度条 */
-.voice-progress {
-    transition: width 0.1s linear;
-}
-
 /* 图片预览 */
 img[alt="预览图片"] {
     max-height: 90vh;
@@ -1087,8 +1027,5 @@ img[alt="预览图片"] {
         font-size: 16px;
     }
 
-    .icon-biaoqing, .icon-tupian, .icon-wenjian, .icon-yuyin {
-        font-size: 14px;
-    }
 }
 </style>
