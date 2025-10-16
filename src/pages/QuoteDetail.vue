@@ -14,6 +14,18 @@
                     <span class="sm:inline hidden text-sm font-medium">返回</span>
                 </button>
 
+                <!-- 举报按钮（通过ReportFeature组件实现） -->
+                <ReportFeature
+                    v-if="!isUserInfoScrolled"
+                    targetType="content"
+                    :targetInfo="{
+                            id: quote?.id,
+                            title: quote?.content?.length > 20
+                              ? `${quote.content.slice(0, 20)}...`
+                              : quote?.content || '未知内容'
+                          }"
+                />
+
                 <!-- 滚动超出用户信息区时显示的迷你用户信息（核心新增） -->
                 <div
                     v-if="quote?.userInfo && isUserInfoScrolled"
@@ -440,6 +452,7 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import ViewCount from '@/components/ViewCount.vue'
 import ShareLink from '@/components/ShareLink.vue'
 import CommentEditor from '@/components/CommentEditor.vue'
+import ReportFeature from '@/components/ReportFeature.vue'
 import {computed, nextTick, onMounted, onUnmounted, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import axios from '@/api'
@@ -518,7 +531,7 @@ const resetShowFavoritePanel = () => {
 const handleFavoriteClick = async () => {
     if (!store.state.user) {
         showToast('请先登录')
-        return router.push('/login')
+        return router.push('/')
     }
     if (quote.value.isFavorited) {
         // 取消收藏
@@ -703,7 +716,7 @@ const handleScroll = () => {
 const toggleFollow = async (quote) => {
     if (!store.state.user) {
         showToast('请先登录')
-        return router.push('/login')
+        return router.push('/')
     }
     const targetUserId = quote.createdId
     followLoading.value = { ...followLoading.value, [targetUserId]: true }
@@ -736,7 +749,7 @@ const toggleFollow = async (quote) => {
 const enterCommentEditMode = async (isReply = false, comment = null, reply = null) => {
     if (!store.state.user) {
         showToast('请先登录')
-        return router.push('/login')
+        return router.push('/')
     }
 
     isCommentEditing.value = true
@@ -1089,7 +1102,7 @@ const loadMoreReplies = async (commentId) => {
 const toggleCommentLike = async (commentId) => {
     if (!store.state.user) {
         showToast('请先登录')
-        return router.push('/login')
+        return router.push('/')
     }
 
     const comment = comments.value.find(c => c.commentId === commentId)
@@ -1116,7 +1129,7 @@ const toggleCommentLike = async (commentId) => {
 const toggleReplyLike = async (replyId) => {
     if (!store.state.user) {
         showToast('请先登录')
-        return router.push('/login')
+        return router.push('/')
     }
 
     let targetReply = null
@@ -1152,7 +1165,7 @@ const toggleReplyLike = async (replyId) => {
 const toggleLike = async () => {
     if (!store.state.user) {
         showToast('请先登录')
-        return router.push('/login')
+        return router.push('/')
     }
     if (!quote.value) return
 
