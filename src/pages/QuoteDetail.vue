@@ -260,6 +260,15 @@
                                 >
                                     <span>回复</span>
                                 </button>
+                                <ReportFeature
+                                    targetType="comment"
+                                    :targetInfo="{
+                                    id: comment.commentId,
+                                    title: comment?.content?.length > 20
+                                      ? `${comment.content.slice(0, 20)}...`
+                                      : comment?.content || '未知内容'
+                                  }"
+                                />
                             </div>
 
                             <div class="mt-3 sm:mt-4 ml-1 sm:ml-2 space-y-2 sm:space-y-3 pl-4 sm:pl-6 border-l-2 border-gray-50" v-if="comment.replyList && comment.replyList.length > 0">
@@ -301,6 +310,15 @@
                                                 >
                                                     <span>回复</span>
                                                 </button>
+                                                <ReportFeature
+                                                    targetType="comment"
+                                                    :targetInfo="{
+                                                        id: reply.replyId,
+                                                        title: reply?.content?.length > 20
+                                                          ? `${reply.content.slice(0, 20)}...`
+                                                          : reply?.content || '未知内容'
+                                                      }"
+                                                />
                                             </div>
                                         </div>
                                     </div>
