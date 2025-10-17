@@ -29,6 +29,11 @@ instance.interceptors.request.use(config => {
 instance.interceptors.response.use(response => {
     return response
 }, error => {
+    // 关键：判断是否需要跳过错误处理
+    if (error.config?.skipErrorHandler) {
+        // 直接返回错误，不执行后续统一处理
+        return Promise.reject(error);
+    }
     const { response } = error
     // 处理401状态码（通常表示token失效）
     if (response && response.status === 401) {
