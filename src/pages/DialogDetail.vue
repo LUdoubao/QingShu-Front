@@ -23,18 +23,26 @@
                 </div>
             </div>
 
+
             <!-- 更多操作（三个点） -->
             <button class="text-gray-900 p-2 relative" @click="showActionMenu = !showActionMenu">
                 <i class="iconfont icon-gengduo text-[20px]"></i>
-                <!-- 操作菜单 -->
-                <div v-if="showActionMenu" class="absolute top-full right-0 mt-1 w-36 bg-white rounded-lg shadow-lg z-10 overflow-hidden">
-                    <button class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2"
-                            @click="showActionMenu = false; navigateToUserProfile(targetUserId)">
-                        <i class="iconfont icon-shoujihao text-gray-500"></i>
-                        <span>查看资料</span>
-                    </button>
-                </div>
             </button>
+            <!-- 操作菜单 -->
+            <div v-if="showActionMenu" class="absolute top-full right-0  w-36 bg-white rounded-lg shadow-lg z-10 overflow-hidden">
+                <button class="w-full text-left px-4 py-2 text-sm text-gray-500 hover:bg-gray-100 flex items-center gap-2"
+                        @click="showActionMenu = false; navigateToUserProfile(targetUserId)">
+                    <i class="iconfont icon-shoujihao text-gray-500"></i>
+                    <span>查看资料</span>
+                </button>
+                <ReportFeature
+                    targetType="dialog"
+                    :targetInfo="{
+                            id: targetUserId,
+                            title: targetUserName || '未知用户'
+                          }"
+                />
+            </div>
         </div>
     </div>
 
@@ -227,6 +235,7 @@ import { useStore } from 'vuex'
 import axios from '@/api'
 import CustomConfirmDialog from '@/components/CustomConfirmDialog.vue'
 import { showToast } from "@/utils/toast.js";
+import ReportFeature from "@/components/ReportFeature.vue";
 
 // 状态管理与路由
 const router = useRouter()
