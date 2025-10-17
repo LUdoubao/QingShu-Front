@@ -13,7 +13,7 @@
     <teleport to="body">
         <div
             v-if="isModalOpen"
-            class="fixed inset-0 z-100 flex items-end bg-black/50"
+            class="fixed inset-0 z-50 flex items-end bg-black/50"
             @click="closeReportModal"
         >
             <div
@@ -573,7 +573,8 @@ const getReportedTypeCode = () => {
     const typeMap = {
         'content': 1,  // 内容
         'user': 2,     // 用户
-        'comment': 3   // 评论
+        'comment': 3,   // 评论
+        'dialog': 4,   // 对话
     };
     return typeMap[props.targetType] || 1;
 };
