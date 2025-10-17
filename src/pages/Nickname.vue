@@ -130,7 +130,7 @@ const toggleEditNickname = async () => {
         loading.value = true
         try {
             const userId = route.params.userId || store.state.user?.id
-            const response = await axios.put('/user/updateInfo', {
+            const response = await axios.post('/user/updateInfo', {
                 userId,
                 nickname: nicknameTrim
             })
