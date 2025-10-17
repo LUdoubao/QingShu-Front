@@ -3,9 +3,9 @@
     <button
         v-if="!isReportPage"
         @click="openReportModal"
-        class="text-gray-500 hover:text-red-500 text-sm transition-colors duration-200 flex items-center gap-1"
+        class="text-left px-4 py-2 text-sm text-gray-500 hover:bg-gray-100 flex items-center gap-2"
     >
-        <i class="iconfont icon-jubao"></i>
+        <i class="iconfont icon-jubao text-gray-500"></i>
         <span>举报</span>
     </button>
 
@@ -13,7 +13,7 @@
     <teleport to="body">
         <div
             v-if="isModalOpen"
-            class="fixed inset-0 z-50 flex items-end bg-black/50"
+            class="fixed inset-0 z-100 flex items-end bg-black/50"
             @click="closeReportModal"
         >
             <div
@@ -311,11 +311,11 @@ const router = useRouter();
 
 // 组件属性
 const props = defineProps({
-    // 举报目标类型: 'content' 内容, 'comment' 评论, 'user' 用户
+    // 举报目标类型: 'content' 内容, 'comment' 评论, 'user' 用户, 'dialog' 对话
     targetType: {
         type: String,
         required: true,
-        validator: (value) => ['content', 'comment', 'user'].includes(value)
+        validator: (value) => ['content', 'comment', 'user', 'dialog'].includes(value)
     },
     // 举报目标信息
     targetInfo: {
@@ -548,7 +548,8 @@ const submitReport = async () => {
         const response = await axios.post('/user/report/submit', reportData, {
             headers: {
                 'userId': store.state.user.id // 从请求头传递用户ID
-            }
+            },
+            skipErrorHandler: true
         });
 
         if (response.data && response.data.success) {
