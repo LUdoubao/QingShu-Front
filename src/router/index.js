@@ -35,6 +35,10 @@ import DialogDetail from '@/pages/DialogDetail.vue'
 import TagList from '@/pages/TagSelect.vue'
 import SearchPage from '@/pages/SearchPage.vue'
 import BlacklistManagement from '@/pages/BlacklistManagement.vue'
+import UserReportDetail from '@/pages/UserReportDetail.vue'
+import UserReportList from '@/pages/UserReportList.vue'
+import AdminReportList from '@/pages/AdminReportList.vue'
+import AdminReportDetail from '@/pages/AdminReportDetail.vue'
 import QuoteCard from '@/components/card/QuoteCard.vue'
 import ShareCard from '@/components/card/ShareCard.vue'
 import Card1 from '@/components/card/1.vue'
@@ -319,6 +323,42 @@ const routes = [
         meta: {
             requireAuth: true, // 需要登录才能访问
             title: '引文审核结果详情'
+        }
+    },
+    {
+        path: '/user/report/list',
+        name: 'UserReportList',
+        component: UserReportList,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '举报记录'
+        }
+    },
+    {
+        path: '/admin/report/list',
+        name: 'AdminReportList',
+        component: AdminReportList,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '举报管理'
+        }
+    },
+    {
+        path: '/user/reports/:id',
+        name: 'UserReportDetail',
+        component: UserReportDetail,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '举报详情'
+        }
+    },
+    {
+        path: '/admin/reports/:id',
+        name: 'AdminReportDetail',
+        component: AdminReportDetail,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '举报处理'
         }
     },
     {

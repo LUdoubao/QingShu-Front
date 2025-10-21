@@ -261,6 +261,25 @@
                         青书·秩
                     </router-link>
                     <router-link
+                        to="/user/report/list"
+                        class="block px-4 py-3 text-gray-800 hover:bg-gray-100 transition-colors duration-300 flex items-center gap-2"
+                        active-class="bg-gray-100 text-red-500"
+                        @click="toggleMobileMenu"
+                    >
+                        <i class="iconfont icon-guanliyuan_guanliyuanrizhi"></i>
+                        举报记录
+                    </router-link>
+                    <router-link
+                        v-if="isAdmin"
+                        to="/admin/report/list"
+                        class="block px-4 py-3 text-gray-800 hover:bg-gray-100 transition-colors duration-300 flex items-center gap-2"
+                        active-class="bg-gray-100 text-red-500"
+                        @click="toggleMobileMenu"
+                    >
+                        <i class="iconfont icon-guanliyuan_guanliyuanrizhi"></i>
+                        举报管理
+                    </router-link>
+                    <router-link
                         v-if="isAdmin"
                         to="/quotes/verify"
                         class="block px-4 py-3 text-gray-800 hover:bg-gray-100 transition-colors duration-300 flex items-center gap-2"
