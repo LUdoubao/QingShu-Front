@@ -172,14 +172,12 @@
         :visible="showProcessDialog"
         title="处理举报"
         :showInput="true"
-        inputPlaceholder="请输入处理说明"
-        v-model:inputValue="processRemark"
         confirmText="确认处理"
         cancelText="取消"
         confirmType="danger"
         @confirm="confirmProcess"
         @cancel="showProcessDialog = false"
-    />
+        content="确认该审核操作吗"/>
 
     <!-- 证据预览弹窗 -->
     <div v-if="previewUrl" class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" @click="previewUrl = ''">
@@ -193,9 +191,11 @@ import { useRouter, useRoute } from 'vue-router'
 import axios from '@/api'
 import CustomConfirmDialog from '@/components/CustomConfirmDialog.vue'
 import { showToast } from "@/utils/toast.js";
+import { useStore } from 'vuex'
 
 const router = useRouter()
 const route = useRoute()
+const store = useStore()
 
 // 状态管理
 const loading = ref(true)
@@ -271,16 +271,20 @@ const handleProcess = (type) => {
 
 // 确认处理
 const confirmProcess = async () => {
-    if (!processRemark.value.trim()) {
-        showToast('请输入处理说明')
-        return
-    }
+    // if (!processRemark.value.trim()) {
+    //     showToast('请输入处理说明')
+    //     return
+    // }
 
+    console.log('处理举报', reportData.value.reportedId)
     try {
-        const response = await axios.post(`/user/admin/report/review/handle`, {
+        const response = await axios.post(`/user/admin/report/handle`, {
             reportId: reportData.value.id,
-            reviewResult: currentProcessType.value, // 2=通过/3=不通过
-            reviewOpinion: processRemark.value
+            reportedId: reportData.value.reportedId,
+            reportedType: reportData.value.reportedType,
+            reviewResult: currentProcessType.value === 2 ? 1 : 2, // 1=通过/2=不通过
+            reviewOpinion: processRemark.value,
+            reviewerId: store.state.user?.id
         })
 
         if (response.data.code === 200) {
