@@ -23,7 +23,7 @@
               <span class="font-semibold text-amber-600">首页</span>
             </div>
             <div>
-              <h4 class="font-medium text-gray-800">​青书·​天枢​</h4>
+              <h4 class="font-medium text-gray-800">帮助指引</h4>
               <p class="text-gray-600 text-sm mt-1">系统总览与入口，快速导航至各功能模块</p>
             </div>
           </div>
@@ -33,7 +33,7 @@
               <span class="font-semibold text-amber-600">列表</span>
             </div>
             <div>
-              <h4 class="font-medium text-gray-800">青书·集</h4>
+              <h4 class="font-medium text-gray-800">发现</h4>
               <p class="text-gray-600 text-sm mt-1">浏览所有引文内容，支持筛选与搜索</p>
             </div>
           </div>
@@ -43,7 +43,7 @@
               <span class="font-semibold text-amber-600">管理</span>
             </div>
             <div>
-              <h4 class="font-medium text-gray-800">青书·秩</h4>
+              <h4 class="font-medium text-gray-800">管理</h4>
               <p class="text-gray-600 text-sm mt-1">管理您创建的引文，可进行编辑与删除</p>
             </div>
           </div>
@@ -53,7 +53,7 @@
               <span class="font-semibold text-amber-600">排行</span>
             </div>
             <div>
-              <h4 class="font-medium text-gray-800">青书·榜</h4>
+              <h4 class="font-medium text-gray-800">热榜</h4>
               <p class="text-gray-600 text-sm mt-1">查看热门引文排行榜，发现优质内容</p>
             </div>
           </div>
@@ -63,7 +63,7 @@
               <span class="font-semibold text-amber-600">创建</span>
             </div>
             <div>
-              <h4 class="font-medium text-gray-800">青书·志</h4>
+              <h4 class="font-medium text-gray-800">发布</h4>
               <p class="text-gray-600 text-sm mt-1">发布新的引文内容，分享您的发现</p>
             </div>
           </div>
@@ -73,7 +73,7 @@
               <span class="font-semibold text-amber-600">个人</span>
             </div>
             <div>
-              <h4 class="font-medium text-gray-800">青书·庐</h4>
+              <h4 class="font-medium text-gray-800">个人主页</h4>
               <p class="text-gray-600 text-sm mt-1">个人中心，管理账号信息与系统设置</p>
             </div>
           </div>
@@ -83,7 +83,7 @@
               <span class="font-semibold text-amber-600">收藏</span>
             </div>
             <div>
-              <h4 class="font-medium text-gray-800">青书·琅​</h4>
+              <h4 class="font-medium text-gray-800">收藏</h4>
               <p class="text-gray-600 text-sm mt-1">查看您收藏的引文，可按文件夹分类</p>
             </div>
           </div>
