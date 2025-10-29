@@ -1,103 +1,94 @@
 <template>
     <nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
-         :class="isMobile ? (quotesBg ? 'bg-gray-700' : 'bg-transparent shadow-sm')  : 'bg-ink-dark/90 backdrop-blur-md shadow-lg'">
+         :class="isMobile ? 'bg-white shadow-sm' : 'bg-white shadow-md'">
         <div class="container mx-auto px-4 md:px-6">
-            <!-- 调整移动端导航栏高度为h-11 (44px)，保持桌面端h-16 (64px) -->
-            <div class="flex items-center justify-between" :class="isMobile ? 'h-12' : 'h-12'">
-                <!-- 移动端菜单按钮 - 调整图标大小和内边距，确保垂直居中 -->
-                <button
-                    class="md:hidden text-gray-800 transition-colors flex items-center justify-center"
-                    :class="isMobile ? 'p-1.5 h-8 w-8' : 'p-2'"
-                    @click="toggleMobileMenu"
-                    v-if="isMobile"
-                >
-                    <i class="iconfont icon-liebiao mobile-menu-icon text-gray-100"></i>
-                </button>
-
-                <!-- Logo - 移动端隐藏，保持Web端不变 -->
-                <router-link to="/" class="items-center hidden md:flex">
-                    <div class="w-8 h-8 mr-2">
-
+            <!-- PC端与移动端导航高度区分 -->
+            <div class="flex items-center justify-between" :class="isMobile ? 'h-2' : 'h-12'">
+                <!-- PC端Logo与导航栏 -->
+                <div class="hidden md:flex items-center">
+                    <router-link to="/" class="text-blue-600 text-2xl font-bold mr-8 flex items-center">
+                        <div class="w-8 h-8 mr-2"></div>
+                        <span>青书</span>
+                    </router-link>
+                    <div class="flex space-x-6">
+                        <router-link
+                            to="/quotes"
+                            class="nav-link text-gray-800 hover:text-blue-600 transition-colors duration-300 flex items-center gap-1.5"
+                            exact-active-class="active"
+                        >
+                            <i class="iconfont icon-faxian1"></i>
+                            发现
+                        </router-link>
+                        <router-link
+                            to="/followFeed"
+                            class="nav-link text-gray-800 hover:text-blue-600 transition-colors duration-300 flex items-center gap-1.5"
+                            exact-active-class="active"
+                        >
+                            <i class="iconfont icon-faxian"></i>
+                            动态
+                        </router-link>
+                        <router-link
+                            to="/quotes/manager"
+                            class="nav-link text-gray-800 hover:text-blue-600 transition-colors duration-300 flex items-center gap-1.5"
+                            active-class="active"
+                        >
+                            <i class="iconfont icon-guanliyuan_guanliyuanrizhi"></i>
+                            管理
+                        </router-link>
+                        <router-link
+                            v-if="isAdmin"
+                            to="/quotes/verify"
+                            class="nav-link text-gray-800 hover:text-blue-600 transition-colors duration-300 flex items-center gap-1.5"
+                            active-class="active"
+                        >
+                            <i class="iconfont icon-shenhe"></i>
+                            审核
+                        </router-link>
+                        <router-link
+                            to="/like/hot"
+                            class="nav-link text-gray-800 hover:text-blue-600 transition-colors duration-300 flex items-center gap-1.5"
+                            active-class="active"
+                        >
+                            <i class="iconfont icon-remen"></i>
+                            热榜
+                        </router-link>
+                        <router-link
+                            to="/quotes/create"
+                            class="nav-link text-gray-800 hover:text-blue-600 transition-colors duration-300 flex items-center gap-1.5"
+                            active-class="active"
+                        >
+                            <i class="iconfont icon-yongyan"></i>
+                            发布
+                        </router-link>
                     </div>
-                    <span class="text-xl font-serif font-bold text-gold-light">青书</span>
-                </router-link>
-
-                <!-- 桌面端导航链接 -->
-                <div class="hidden md:flex items-center space-x-6">
-                    <router-link
-                        to="/quotes"
-                        class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5"
-                        exact-active-class="active"
-                    >
-                        <i class="iconfont icon-faxian1"></i>
-                        青书·集
-                    </router-link>
-                    <router-link
-                        to="/followFeed"
-                        class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5"
-                        exact-active-class="active"
-                    >
-                        <i class="iconfont icon-faxian"></i>
-                        青书·顾
-                    </router-link>
-                    <router-link
-                        to="/quotes/manager"
-                        class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5"
-                        active-class="active"
-                    >
-                        <i class="iconfont icon-guanliyuan_guanliyuanrizhi"></i>
-                        青书·秩
-                    </router-link>
-                    <router-link
-                        v-if="isAdmin"
-                        to="/quotes/verify"
-                        class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5"
-                        active-class="active"
-                    >
-            <span class="verify-icon">
-              <i class="iconfont icon-shenhe"></i>
-            </span>
-                        青书·鉴
-                    </router-link>
-                    <router-link
-                        to="/like/hot"
-                        class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5"
-                        active-class="active"
-                    >
-                        <i class="iconfont icon-remen hot-icon "></i>
-                        青书·榜
-                    </router-link>
-                    <router-link
-                        to="/quotes/create"
-                        class="nav-link text-gray-300 hover:text-gold-light transition-colors duration-300 flex items-center gap-1.5"
-                        active-class="active"
-                    >
-                        <i class="iconfont icon-yongyan"></i>
-                        青书·志
-                    </router-link>
                 </div>
 
-                <!-- 功能区域 -->
-                <div class="hidden md:flex items-center space-x-3">
+                <!-- PC端搜索框 -->
+                <div class="hidden md:flex flex-1 max-w-xl mx-8">
+                    <input type="text" placeholder="搜索你感兴趣的内容" class="w-full py-2 px-4 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <!-- PC端功能区域 -->
+                <div class="hidden md:flex items-center space-x-4">
                     <!-- 桌面端通知图标 -->
-                    <div class="hidden md:block relative group">
-                        <button class="text-gray-300 hover:text-gold-light p-2 rounded-full hover:bg-cyan-light/20 transition-all duration-300" @click.stop="toggleNotifications">
-                            <i class="iconfont icon-tongzhi text-xl"></i>
+                    <div class="relative group">
+                        <button class="text-gray-600 hover:text-blue-600 p-2 rounded-full hover:bg-gray-100 transition-colors" @click.stop="toggleNotifications">
+                            <i class="iconfont icon-tongzhi"></i>
                             <span v-if="unreadCount > 0" class="absolute top-1 right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                            {{ unreadCount }}
-                          </span>
+                                {{ unreadCount }}
+                            </span>
                         </button>
 
-                        <!-- 通知下拉菜单 (保持不变) -->
+                        <!-- 通知下拉菜单 -->
                         <div
                             v-if="showNotifications"
-                            class="absolute right-0 mt-2 w-80 bg-ink-dark/95 backdrop-blur-md rounded-lg shadow-xl py-2 z-50 transform opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 origin-top-right"
+                            class="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-xl py-2 z-50 transform opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 origin-top-right"
                             @click.stop
                         >
-                            <div class="px-4 py-3 border-b border-gray-700 flex justify-between items-center">
-                                <h3 class="text-gray-300 font-medium">通知</h3>
+                            <div class="px-4 py-3 border-b border-gray-200 flex justify-between items-center">
+                                <h3 class="text-gray-800 font-medium">通知</h3>
                                 <button
-                                    class="text-gray-400 text-sm text-cyan-light hover:text-gold-light transition-colors"
+                                    class="text-gray-500 text-sm text-blue-600 hover:text-blue-800 transition-colors"
                                     @click="markAllAsRead"
                                     :disabled="unreadCount === 0"
                                     :class="unreadCount === 0 ? 'opacity-70 cursor-not-allowed' : ''"
@@ -107,28 +98,28 @@
                             </div>
 
                             <div v-if="loadingNotifications" class="p-6 flex justify-center">
-                                <div class="w-6 h-6 border-2 border-gray-600 border-t-gold-light rounded-full animate-spin"></div>
+                                <div class="w-6 h-6 border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin"></div>
                             </div>
 
                             <div v-else>
-                                <div v-if="notifications.length === 0" class="p-6 text-center text-gray-400">
+                                <div v-if="notifications.length === 0" class="p-6 text-center text-gray-500">
                                     <p>没有新通知</p>
                                 </div>
 
                                 <div
                                     v-for="notification in notifications"
                                     :key="notification.id"
-                                    class="px-4 py-3 border-b border-gray-800 hover:bg-cyan-light/10 transition-colors cursor-pointer"
-                                    :class="{ 'bg-cyan-light/10': notification?.status === 'UNREAD' }"
+                                    class="px-4 py-3 border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer"
+                                    :class="{ 'bg-blue-50': notification?.status === 'UNREAD' }"
                                     @click="viewNotification(notification)"
                                 >
                                     <div class="flex items-start gap-3">
-                                        <div class="w-8 h-8 rounded-full bg-cyan-light/20 flex items-center justify-center flex-shrink-0">
-                                            <i class="iconfont icon-tongzhi text-gold-light"></i>
+                                        <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                                            <i class="iconfont icon-tongzhi text-blue-600"></i>
                                         </div>
                                         <div class="flex-1 min-w-0">
-                                            <div class="text-gray-300 text-sm font-medium truncate">{{ notification?.title || '无标题' }}</div>
-                                            <div class="text-gray-400 text-xs mt-1">{{ formatTimeAgo(notification?.createdTime) }}</div>
+                                            <div class="text-gray-800 text-sm font-medium truncate">{{ notification?.title || '无标题' }}</div>
+                                            <div class="text-gray-500 text-xs mt-1">{{ formatTimeAgo(notification?.createdTime) }}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -137,7 +128,7 @@
                                     <router-link
                                         to="/notifications"
                                         @click="showNotifications = false"
-                                        class="text-gray-400 text-sm text-cyan-light hover:text-gold-light transition-colors"
+                                        class="text-gray-500 text-sm text-blue-600 hover:text-blue-800 transition-colors"
                                     >
                                         查看所有通知
                                     </router-link>
@@ -146,86 +137,91 @@
                         </div>
                     </div>
 
-                    <!-- 桌面端用户菜单 (保持不变) -->
-                    <div class="hidden md:block relative group">
-                        <div class="flex items-center gap-2 p-1 rounded-full hover:bg-cyan-light/10 transition-all duration-300 cursor-pointer" @click.stop="toggleUserMenu"
-                             @touchstart.stop>
-                            <button class="w-8 h-8 rounded-full overflow-hidden border-2 border-gold-light">
+                    <!-- 桌面端用户菜单 -->
+                    <div class="relative group">
+                        <div class="flex items-center gap-2 p-1 rounded-full hover:bg-gray-100 transition-all duration-300 cursor-pointer" @click.stop="toggleUserMenu">
+                            <button class="w-8 h-8 rounded-full overflow-hidden border-2 border-blue-500">
                                 <img :src="userAvatar" alt="用户头像" class="w-full h-full object-cover">
                             </button>
-                            <span class="inline-block text-gray-300 text-sm font-medium">{{ displayName || '用户' }}</span>
+                            <span class="inline-block text-gray-800 text-sm font-medium">{{ displayName || '用户' }}</span>
                         </div>
 
                         <div
                             v-show="showUserMenu"
-                            class="absolute right-0 mt-2 w-64 bg-ink-dark/95 backdrop-blur-md rounded-lg shadow-xl py-2 z-50 transform opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 origin-top-right"
+                            class="absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-xl py-2 z-50 transform opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 origin-top-right"
                             @click.stop
-                            @touchstart.stop
                         >
-                            <div class="px-4 py-3 border-b border-gray-700">
+                            <div class="px-4 py-3 border-b border-gray-200">
                                 <div class="flex items-center gap-3">
-                                    <img :src="userAvatar" alt="用户头像" class="w-10 h-10 rounded-full border-2 border-gold-light object-cover">
+                                    <img :src="userAvatar" alt="用户头像" class="w-10 h-10 rounded-full border-2 border-blue-500 object-cover">
                                     <div>
-                                        <h2 class="text-gray-300 font-medium">{{ displayName || '未命名用户' }}</h2>
-                                        <p v-if="email" class="text-gray-400 text-xs">{{ email }}</p>
+                                        <h2 class="text-gray-800 font-medium">{{ displayName || '未命名用户' }}</h2>
+                                        <p v-if="email" class="text-gray-500 text-xs">{{ email }}</p>
                                     </div>
                                 </div>
                             </div>
 
                             <div
-                                class=" px-4 py-2.5 text-sm text-gray-300 hover:bg-cyan-light/10 hover:text-gold-light transition-colors flex items-center gap-2"
+                                class=" px-4 py-2.5 text-sm text-gray-800 hover:bg-gray-100 hover:text-blue-600 transition-colors flex items-center gap-2"
                                 @click="toPersonalCenter(store.state.user.id)"
                             >
-                                <i class="iconfont icon-iconuser text-gray-400"></i> 青书·庐
+                                <i class="iconfont icon-iconuser text-gray-500"></i> 个人主页
                             </div>
 
-                            <div class="border-t border-gray-800 my-1"></div>
+                            <div class="border-t border-gray-200 my-1"></div>
 
                             <button
-                                class="w-full text-left px-4 py-2.5 text-sm text-gray-300 hover:bg-cyan-light/10 hover:text-red-400 transition-colors flex items-center gap-2"
+                                class="w-full text-left px-4 py-2.5 text-sm text-gray-800 hover:bg-gray-100 hover:text-red-500 transition-colors flex items-center gap-2"
                                 @click="logout"
                             >
-                                <i class="iconfont icon-logout text-gray-400"></i> 退出登录
+                                <i class="iconfont icon-logout text-gray-500"></i> 退出登录
                             </button>
                         </div>
                     </div>
                 </div>
-
-                <!-- 移动端中间导航标签 -->
-                <div class="md:hidden flex items-center">
-                    <div class="flex space-x-6 flex-1 justify-center">
-                        <button
-                            class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
-                            :class="['mobile-tab-text', activeTab === 'follow' ? 'border-red-500 text-red-500' : 'border-transparent']"
-                            @click="switchTab('follow')"
-                        >
-                            <span class="text-gray-100">关注</span>
-                        </button>
-                        <button
-                            class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
-                            :class="['mobile-tab-text', activeTab === 'recommend' ? 'border-red-500 text-red-500' : 'border-transparent']"
-                            @click="switchTab('recommend')"
-                        >
-                            <span class="text-gray-100">推荐</span>
-                        </button>
-                        <button
-                            class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
-                            :class="['mobile-tab-text', activeTab === 'hot' ? 'border-red-500 text-red-500' : 'border-transparent']"
-                            @click="switchTab('hot')"
-                        >
-                            <span class="text-gray-100">热门</span>
-                        </button>
-                    </div>
-                </div>
-                <!-- 移动端搜索按钮 - 调整图标大小和内边距，确保垂直居中 -->
+            </div>
+            <!-- 移动端中间导航标签 -->
+            <div class="md:hidden flex items-center text-gray-950">
                 <button
                     class="md:hidden text-gray-800 transition-colors flex items-center justify-center"
                     :class="isMobile ? 'p-1.5 h-8 w-8' : 'p-2'"
+                    @click="toggleMobileMenu"
+                    v-if="isMobile"
+                >
+                    <i class="iconfont icon-liebiao mobile-menu-icon text-gray-950"></i>
+                </button>
+                <div class="flex space-x-6 flex-1 justify-center">
+                    <button
+                        class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
+                        :class="['mobile-tab-text', activeTab === 'follow' ? 'border-red-500 text-red-500' : 'border-transparent']"
+                        @click="switchTab('follow')"
+                    >
+                        <span >关注</span>
+                    </button>
+                    <button
+                        class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
+                        :class="['mobile-tab-text', activeTab === 'recommend' ? 'border-red-500 text-red-500' : 'border-transparent']"
+                        @click="switchTab('recommend')"
+                    >
+                        <span >推荐</span>
+                    </button>
+                    <button
+                        class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
+                        :class="['mobile-tab-text', activeTab === 'hot' ? 'border-red-500 text-red-500' : 'border-transparent']"
+                        @click="switchTab('hot')"
+                    >
+                        <span >热门</span>
+                    </button>
+                </div>
+                <button
+                    class="md:hidden text-gray-950 transition-colors flex items-center justify-center"
+                    :class="isMobile ? 'p-1.5 h-8 w-8' : 'p-2'"
                     @click="goToSearch"
                 >
-                    <i class="iconfont search-icon icon-sousuo text-gray-100"></i>
+                    <i class="iconfont search-icon icon-sousuo "></i>
                 </button>
             </div>
+
             <!-- 移动端侧边菜单 (保持不变) -->
             <div
                 class="fixed inset-0 bg-black/50 z-50 transition-opacity duration-300"
@@ -258,7 +254,7 @@
                         @click="toggleMobileMenu"
                     >
                         <i class="iconfont icon-guanliyuan_guanliyuanrizhi"></i>
-                        青书·秩
+                        管理
                     </router-link>
                     <router-link
                         to="/user/report/list"
@@ -287,7 +283,7 @@
                         @click="toggleMobileMenu"
                     >
                         <i class="iconfont icon-shenhe"></i>
-                        青书·鉴
+                        审核
                     </router-link>
                 </div>
 
@@ -305,19 +301,14 @@
 </template>
 
 <script setup>
-// 脚本部分保持不变
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useStore } from 'vuex'
 import axios from '@/api'
-import {useRoute, useRouter} from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useNotificationStore } from '@/store/notification'
 import { useAssistantStore } from '../store/assistantStore';
-import {showToast} from "@/utils/toast.js";
 const route = useRoute()
 
-const quotesBg = computed( () => {
-    return route.path.includes('/quotes')
-})
 const assistantStore = useAssistantStore();
 const notificationStore = useNotificationStore()
 const store = useStore()
@@ -459,7 +450,7 @@ const logout = async () => {
         await axios.post('/user/logout')
         if (assistantStore) {
             assistantStore.isVisible = false
-            console.log('窗口状态',assistantStore.isVisible)
+            console.log('窗口状态', assistantStore.isVisible)
         }
         // 清除本地存储
         localStorage.removeItem('token')
@@ -544,7 +535,11 @@ const fetchNotifications = async () => {
         const userId = store.state.user?.id
         if (!userId) return
 
-        const response = await axios.get(`/notifications/latest/${userId}`)
+        const response = await axios.post(`/notifications/latest`, {
+            userId,
+            page: 1,
+            size: 5
+        })
         if (response.data?.code === 200) {
             notifications.value = (response.data.data?.records || [])
                 .filter(noti => noti?.id)
@@ -632,7 +627,6 @@ const formatTimeAgo = (dateString) => {
 
 // 移动端搜索跳转
 const goToSearch = () => {
-    // showToast('搜索功能暂未开放')
     router.push('/search')
 }
 
@@ -640,7 +634,7 @@ const goToSearch = () => {
 const switchTab = (tab) => {
     activeTab.value = tab
     // 根据选择的标签跳转到相应页面
-    switch(tab) {
+    switch (tab) {
         case 'follow':
             router.push('/followFeed')
             break
@@ -728,13 +722,52 @@ watch([mobileMenuOpen, showNotifications, showUserMenu], () => {
 </script>
 
 <style scoped>
-/* 仅保留必要的自定义样式 */
+/* 知乎风格样式调整 */
+.nav-link {
+    font-size: 0.9rem;
+}
+
+.nav-link.active {
+    color: #0084ff;
+    border-bottom: 2px solid #0084ff;
+    padding-bottom: 0.5rem;
+}
+
+/* 搜索框样式 */
+input[type="text"] {
+    font-size: 0.9rem;
+}
+
+/* 移动端底部导航图标 */
+.iconfont {
+    font-size: 1.2rem;
+}
+
+/* 标签栏激活样式 */
+.border-blue-600 {
+    border-color: #0084ff;
+}
+
+.text-blue-600 {
+    color: #0084ff;
+}
+
+/* 调整移动端标签栏滚动 */
+.flex.overflow-x-auto {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.flex.overflow-x-auto::-webkit-scrollbar {
+    display: none;
+}
+
+/* 原有动画与图标样式保持 */
 @keyframes spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
 }
 
-/* 解决图标的一些样式问题 */
 .iconfont {
     font-family: "iconfont" !important;
     font-style: normal;
@@ -742,16 +775,13 @@ watch([mobileMenuOpen, showNotifications, showUserMenu], () => {
     -moz-osx-font-smoothing: grayscale;
 }
 
-/* 移动端图标大小调整 */
 .mobile-menu-icon, .search-icon {
-    font-size: 1.25rem; /* 20px */
+    font-size: 1.25rem;
 }
 
-/* 移动端标签文字大小调整 */
 .mobile-tab-text {
-    font-size: 1rem; /* 16px */
+    font-size: 1rem;
 }
-
 
 @keyframes slideIn {
     from { transform: translateX(-100%); }
