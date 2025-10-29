@@ -5,12 +5,25 @@
 <!--  <ChatWindow />-->
 </template>
 <script setup>
-import { onMounted } from 'vue';
+import { onMounted,onUnmounted } from 'vue';
 import { useStore } from 'vuex';
 import { useAssistantStore } from './store/assistantStore';
-
+import { isMobile } from '@/utils/device';
+import {useRouter} from "vue-router";
 // 在根组件中获取Vuex信息并传递给Pinia
+const router = useRouter();
+let lastIsMobile = isMobile();
+
+const handleResize = () => {
+    const currentIsMobile = isMobile();
+    // 设备类型变化且当前在个人中心路由时，重定向刷新组件
+    if (currentIsMobile !== lastIsMobile && router.currentRoute.value.name === 'PersonalCenter') {
+        lastIsMobile = currentIsMobile;
+        router.replace(router.currentRoute.value.fullPath); // 重定向当前路由，触发组件重新渲染
+    }
+};
 onMounted(() => {
+    window.addEventListener('resize', handleResize);
   // 这里是Vue组件上下文，一定能获取到Vuex
   const vuexStore = useStore();
   const assistantStore = useAssistantStore();
@@ -21,6 +34,9 @@ onMounted(() => {
   } else {
     console.warn('Vuex中未找到用户信息，可能未登录');
   }
+});
+onUnmounted(() => {
+    window.removeEventListener('resize', handleResize);
 });
 </script>
 <style scoped>

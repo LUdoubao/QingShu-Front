@@ -1,18 +1,15 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { showToast } from "@/utils/toast.js";
-
+import { isMobile } from '@/utils/device';
 import HomePage from '@/pages/HomePage.vue'
 import Login from '@/pages/Login.vue'
 import Register from '@/pages/Register.vue'
 import Quotes from '@/pages/Quotes.vue'
-import QuoteCreate from '@/pages/QuoteCreate.vue'
 import QuoteManager from '@/pages/QuoteManager.vue'
 import QuoteUpdate from '@/pages/QuoteUpdate.vue'
 import QuoteVerify from '@/pages/QuoteVerify.vue'
 import NotificationList from '@/pages/NotificationList.vue'
 import NotificationDetail from '@/pages/NotificationDetail.vue'
-import HotContentPage from '@/pages/QuoteHot.vue'
-import PersonalCenter from '@/pages/PersonalCenter.vue'
 import FollowFeed from '@/pages/FollowFeed.vue'
 import QuoteDetail from '@/pages/QuoteDetail.vue'
 import SettingsPage from '@/pages/SettingsPage.vue'
@@ -61,18 +58,21 @@ const routes = [
     component: Quotes,
     meta: { requiresAuth: true }
   },
-  {
-    path: '/quotes/create', // 动态路由参数
-    component: QuoteCreate,
-    meta: { requiresAuth: true }
-  },
  {
     path: '/quotes',
     children: [
         // 创建引文路由
         {
             path: 'create',
-            component: QuoteCreate,
+            component: () => {
+                if (isMobile()) {
+                    // 移动端组件
+                    return import('@/pages/QuoteCreate.vue')
+                } else {
+                    // 桌面端组件
+                    return import('@/pages/QuoteCreate_PC.vue')
+                }
+            },
             meta: { requiresAuth: true },
             name: 'QuoteCreate' // 添加命名路由，便于编程式导航
         },
@@ -126,7 +126,15 @@ const routes = [
   {
     path: '/like/hot',
     name: 'HotContent',
-    component: HotContentPage,
+      component: () => {
+          if (isMobile()) {
+              // 移动端组件
+              return import('@/pages/QuoteHot.vue')
+          } else {
+              // 桌面端组件
+              return import('@/pages/QuoteHot_PC.vue')
+          }
+      },
     meta: { 
       title: '热门排行榜',
       meta: { requiresAuth: true }
@@ -135,7 +143,15 @@ const routes = [
   {
     path: '/user/profile/:userId',
     name: 'PersonalCenter',
-    component: PersonalCenter,
+      component: () => {
+          if (isMobile()) {
+              // 移动端组件
+              return import('@/pages/PersonalCenter.vue')
+          } else {
+              // 桌面端组件
+              return import('@/pages/PersonalCenter_PC.vue')
+          }
+      },
     meta: { requiresAuth: true }
   },
   {
