@@ -73,12 +73,11 @@
                     <!-- 桌面端通知图标 -->
                     <div class="relative group">
                         <button class="text-gray-600 hover:text-blue-600 p-2 rounded-full hover:bg-gray-100 transition-colors" @click.stop="toggleNotifications">
-                            <i class="iconfont icon-tongzhi"></i>
-                            <span v-if="unreadCount > 0" class="absolute top-1 right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                                {{ unreadCount }}
-                            </span>
+                            <i class="iconfont icon-tongzhi text-lg"></i>
+                            <span v-if="unreadCount > 0" class="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center -mt-1 -mr-1">
+                            {{ unreadCount > 99 ? '99+' : unreadCount }}
+                        </span>
                         </button>
-
                         <!-- 通知下拉菜单 -->
                         <div
                             v-if="showNotifications"
@@ -136,6 +135,16 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- 私信组件 -->
+                    <ChatPreview
+                        ref="chatPreviewRef"
+                        :chats="chatSessions"
+                        :loading-chats="loadingChats"
+                        @open-chat="openChatDetail"
+                        @new-chat="goToNewChat"
+                        @view-all="viewAllChats"
+                    />
 
                     <!-- 桌面端用户菜单 -->
                     <div class="relative group">
@@ -307,12 +316,15 @@ import axios from '@/api'
 import { useRoute, useRouter } from 'vue-router'
 import { useNotificationStore } from '@/store/notification'
 import { useAssistantStore } from '../store/assistantStore';
+// 引入私信预览组件
+import ChatPreview from './ChatPreview.vue'
+
 const route = useRoute()
+const router = useRouter()
 
 const assistantStore = useAssistantStore();
 const notificationStore = useNotificationStore()
 const store = useStore()
-const router = useRouter()
 
 // 移动端相关状态
 const isMobile = ref(false)
@@ -326,7 +338,13 @@ const loadingNotifications = ref(false)
 const pollInterval = ref(null)
 const pollingIntervalTime = 60000 // 一分钟
 
-const unreadCount = computed(() => notificationStore.unreadCount)
+// 私信相关状态
+const chatSessions = ref([])
+const loadingChats = ref(false)
+const chatPreviewRef = ref(null)
+
+const unreadCount = computed(() => notificationStore.getUnreadCount)
+const unreadChatCount = computed(() => notificationStore.getUnreadCountChat)
 const isAdmin = computed(() => store.getters.isAdmin)
 
 // 用户菜单状态
@@ -379,6 +397,36 @@ const fetchFavoriteCount = async () => {
     }
 }
 
+// 获取私信会话列表
+const fetchChatSessions = async () => {
+    const userId = store.state.user?.id
+    if (!userId) return
+
+    loadingChats.value = true
+    try {
+        const response = await axios.get(`/dialog/session/list`, {
+            params: {
+                userId,
+                pageNo: 1,
+                pageSize: 5
+            }
+        })
+
+        if (response.data.code === 200) {
+            chatSessions.value = response.data.data.records.map(session => ({
+                ...session,
+                // 补充认证标识字段，根据实际业务调整
+                verified: session.targetNickname.includes('AI') || session.targetNickname.includes('官方')
+            }))
+        }
+    } catch (error) {
+        console.error('获取私信会话失败:', error)
+        chatSessions.value = []
+    } finally {
+        loadingChats.value = false
+    }
+}
+
 const displayName = computed(() => {
     // 1. 优先获取昵称
     const nickname = store.state.user?.nickname
@@ -411,6 +459,9 @@ const toggleUserMenu = () => {
     if (showNotifications.value) {
         showNotifications.value = false;
     }
+    if (chatPreviewRef.value) {
+        chatPreviewRef.value.closeChats()  // 调用子组件的关闭方法
+    }
 
     // 过渡结束后重置标志
     setTimeout(() => {
@@ -426,6 +477,9 @@ const toggleMobileMenu = () => {
 
         // 关闭其他菜单
         if (showNotifications.value) showNotifications.value = false
+        if (chatPreviewRef.value) {
+            chatPreviewRef.value.closeChats()  // 调用子组件的关闭方法
+        }
         if (showUserMenu.value) showUserMenu.value = false
 
         // 控制页面滚动
@@ -521,7 +575,8 @@ const fetchUnreadCount = async () => {
         const response = await axios.get(`/notifications/unread-count/${userId}`)
         const chatResp = await axios.get(`/dialog/session/unreadCount/get`)
         if (response.data.code === 200 && chatResp.data.code === 200) {
-            notificationStore.setUnreadCount(response.data.data.unreadCount + chatResp.data.data || 0)
+            notificationStore.setUnreadCount(response.data.data.unreadCount || 0)
+            notificationStore.setUnreadCountChat(chatResp.data.data || 0)
         }
     } catch (error) {
         console.error('获取未读消息数量失败:', error)
@@ -569,6 +624,9 @@ const toggleNotifications = async () => {
     // 关闭用户菜单
     if (showUserMenu.value) {
         showUserMenu.value = false
+    }
+    if (chatPreviewRef.value) {
+        chatPreviewRef.value.closeChats()  // 调用子组件的关闭方法
     }
     if (showNotifications.value) {
         await fetchNotifications()
@@ -647,6 +705,21 @@ const switchTab = (tab) => {
     }
 }
 
+// 私信相关方法
+const openChatDetail = (chat) => {
+    // 跳转到聊天详情页
+    router.push(`/chat/${chat.targetId}`)
+}
+
+const goToNewChat = () => {
+    // 跳转到新建私信页
+    router.push('/chat/new')
+}
+
+const viewAllChats = () => {
+    // 跳转到所有私信页
+    router.push('/chats')
+}
 
 // 初始化
 onMounted(() => {
@@ -671,9 +744,12 @@ onUnmounted(() => {
 watch(() => store.state.user, (newUser) => {
     if (newUser) {
         startPolling()
+        // 用户登录后获取私信列表
+        fetchChatSessions()
     } else {
         stopPolling()
         notificationStore.setUnreadCount(0)
+        chatSessions.value = []
     }
 }, { immediate: true })
 
@@ -696,8 +772,8 @@ watch(isMobile, (newIsMobile) => {
 })
 
 // 点击页面其他地方关闭菜单
-watch([mobileMenuOpen, showNotifications, showUserMenu], () => {
-    if (mobileMenuOpen.value || showNotifications.value || showUserMenu.value) {
+watch([mobileMenuOpen, showNotifications, showUserMenu,  chatPreviewRef], () => {
+    if (mobileMenuOpen.value || showNotifications.value || showUserMenu.value || chatPreviewRef.value) {
         const handleClickOutside = (e) => {
             // 避免在过渡动画中触发
             if (userMenuTransition.value) return;
@@ -708,6 +784,7 @@ watch([mobileMenuOpen, showNotifications, showUserMenu], () => {
                 mobileMenuOpen.value = false;
                 showNotifications.value = false;
                 showUserMenu.value = false;
+                chatPreviewRef.value.closeChats()
                 document.body.style.overflow = '';
                 document.removeEventListener('click', handleClickOutside);
                 document.removeEventListener('touchstart', handleClickOutside); // 新增移动端触摸事件

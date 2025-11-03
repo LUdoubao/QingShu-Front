@@ -1,6 +1,7 @@
 import { createStore } from 'vuex'
 import createPersistedState from 'vuex-persistedstate'
 import {useNotificationStore} from "@/store/notification.js";
+import {isDeepEqual} from "@/pages/@/utils/helper.js";
 
 // WebSocket常量配置（可根据环境变量调整）
 const WS_CONFIG = {
@@ -701,33 +702,4 @@ function formatMsgTime(timeStr) {
         return `${date.getMonth() + 1}-${date.getDate()} ${date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
     }
     return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()} ${date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
-}
-// 新增：深度对比两个对象是否相同（用于检测数据是否真的变化）
-function isDeepEqual(a, b) {
-    // 基本类型对比
-    if (a === b) return true;
-
-    // 类型或null判断
-    if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') {
-        return false;
-    }
-
-    // 数组对比
-    if (Array.isArray(a) && Array.isArray(b)) {
-        if (a.length !== b.length) return false;
-        for (let i = 0; i < a.length; i++) {
-            if (!isDeepEqual(a[i], b[i])) return false;
-        }
-        return true;
-    }
-
-    // 对象对比
-    const keysA = Object.keys(a);
-    const keysB = Object.keys(b);
-    if (keysA.length !== keysB.length) return false;
-
-    for (const key of keysA) {
-        if (!keysB.includes(key) || !isDeepEqual(a[key], b[key])) return false;
-    }
-    return true;
 }

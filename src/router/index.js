@@ -36,6 +36,7 @@ import UserReportDetail from '@/pages/UserReportDetail.vue'
 import UserReportList from '@/pages/UserReportList.vue'
 import AdminReportList from '@/pages/AdminReportList.vue'
 import AdminReportDetail from '@/pages/AdminReportDetail.vue'
+import ChatList from "@/pages/ChatList.vue";
 import QuoteCard from '@/components/card/QuoteCard.vue'
 import ShareCard from '@/components/card/ShareCard.vue'
 import Card1 from '@/components/card/1.vue'
@@ -114,13 +115,27 @@ const routes = [
   {
     path: '/notifications',
     name: 'NotificationList',
-    component: NotificationList,
+      component: () => {
+          if (isMobile()) {
+              // 移动端组件
+              return import('@/pages/NotificationList.vue')
+          } else {
+              // 桌面端组件
+              return import('@/pages/NotificationList_PC.vue')
+          }
+      },
     meta: { requiresAuth: true }
   },
   {
     path: '/notifications/detail/:id',
     name: 'NotificationDetail',
     component: NotificationDetail,
+    meta: { requiresAuth: true }
+  },
+    {
+    path: '/chats',
+    name: 'ChatList',
+    component: ChatList,
     meta: { requiresAuth: true }
   },
   {

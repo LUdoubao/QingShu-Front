@@ -336,6 +336,7 @@ import CustomConfirmDialog from '@/components/CustomConfirmDialog.vue'
 import { useNotificationStore } from '@/store/notification'
 import { showToast } from "@/utils/toast.js";
 import MobileBottomNav from "@/components/MobileBottomNav.vue";
+import {isDeepEqual} from "@/pages/@/utils/helper.js";
 
 // 状态管理与路由
 const notificationStore = useNotificationStore()
@@ -697,32 +698,6 @@ const confirmHidden = async () => {
         // 恢复滚动
         document.body.style.overflow = ''
     }
-}
-
-// 深度对比两个对象是否相同
-function isDeepEqual(a, b) {
-    if (a === b) return true;
-
-    if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') {
-        return false;
-    }
-
-    if (Array.isArray(a) && Array.isArray(b)) {
-        if (a.length !== b.length) return false;
-        for (let i = 0; i < a.length; i++) {
-            if (!isDeepEqual(a[i], b[i])) return false;
-        }
-        return true;
-    }
-
-    const keysA = Object.keys(a);
-    const keysB = Object.keys(b);
-    if (keysA.length !== keysB.length) return false;
-
-    for (const key of keysA) {
-        if (!keysB.includes(key) || !isDeepEqual(a[key], b[key])) return false;
-    }
-    return true;
 }
 
 // 处理返回按钮点击，关闭可能打开的菜单
