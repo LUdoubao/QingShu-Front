@@ -63,9 +63,130 @@
                     </div>
                 </div>
 
-                <!-- PC端搜索框 -->
-                <div class="hidden md:flex flex-1 max-w-xl mx-8">
-                    <input type="text" placeholder="搜索你感兴趣的内容" class="w-full py-2 px-4 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <!-- 重构后的PC端搜索框 -->
+                <div class="hidden md:block flex-1 max-w-xl mx-8 relative" :class="searchPanelOpen ? 'z-50' : ''"     >
+                    <div class="relative">
+                        <input
+                            v-model="keyword"
+                            type="text"
+                            placeholder="搜索你感兴趣的内容"
+                            class="w-full py-2 px-4 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            @focus="openSearchPanel"
+                            @input="handleInput"
+                            @keydown.enter="performSearch"
+                        >
+
+                        <!-- 搜索按钮（最右侧） -->
+                        <button
+                            @click="performSearch"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-blue-600"
+                        >
+                            <i class="iconfont icon-sousuo"></i>
+                        </button>
+
+                        <!-- 清除按钮（搜索按钮左侧） -->
+                        <button
+                            v-if="keyword"
+                            @click="clearKeyword"
+                            class="absolute right-10 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                        >
+                            <i class="iconfont icon-guanbi"></i>
+                        </button>
+                    </div>
+
+                    <!-- 搜索面板（保持不变） -->
+                    <div
+                        v-if="searchPanelOpen"
+                        class="absolute left-0 right-0 mt-1 bg-white rounded-lg shadow-lg overflow-hidden z-50"
+                    >
+                        <!-- 搜索类型选择器 -->
+                        <div v-if="searching" class="bg-white border-b border-gray-100 px-4">
+                            <div class="flex overflow-x-auto py-2 space-x-4 no-scrollbar">
+                                <button
+                                    @click="changeType('quote')"
+                                    :class="currentType === 'quote' ? 'text-red-500 font-medium' : 'text-gray-500'"
+                                    class="whitespace-nowrap pb-1"
+                                >
+                                    文案
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 搜索历史区 -->
+                        <div v-if="!searching && !hasSuggestions" class="p-4">
+                            <div class="flex justify-between items-center mb-4">
+                                <h2 class="text-base font-bold text-gray-900">搜索历史</h2>
+
+                                <!-- 一键删除按钮 -->
+                                <button
+                                    @click="showClearHistoryConfirm = true"
+                                    class="text-red-500 text-sm flex items-center"
+                                >
+                                    <i class="fa fa-trash-o mr-1"></i>
+                                    一键删除
+                                </button>
+                            </div>
+
+                            <!-- 历史记录列表 -->
+                            <div v-if="searchHistory.length > 0" class="grid grid-cols-2 gap-2 px-2">
+                                <div
+                                    v-for="(item, index) in searchHistory"
+                                    :key="index"
+                                    @click="searchWithKeyword(item.keyword)"
+                                    class="h-8 bg-gray-100 rounded-full flex items-center justify-center text-sm text-gray-900 cursor-pointer"
+                                    :title="item.keyword"
+                                >
+                                    {{ item.keyword }}
+                                </div>
+                            </div>
+
+                            <!-- 无历史记录提示 -->
+                            <div v-else class="text-center py-8">
+                                <p class="text-gray-400 text-sm">暂无搜索历史</p>
+                            </div>
+                        </div>
+
+                        <!-- 搜索建议区 -->
+                        <div v-if="!searching && hasSuggestions" class="bg-white">
+                            <div
+                                v-for="(item, index) in suggestions"
+                                :key="index"
+                                class="border-b border-gray-100 last:border-0"
+                            >
+                                <button
+                                    @click="searchWithKeyword(item.content)"
+                                    class="w-full flex items-center justify-between p-4 text-left"
+                                >
+                                    <div class="flex items-center">
+                                        <!-- 类型标签 -->
+                                        <span
+                                            class="text-xs px-2 py-1 rounded mr-3"
+                                            :class="getTagClass(item.type)"
+                                        >
+                        {{ item.typeText }}
+                      </span>
+
+                                        <!-- 建议内容（带高亮） -->
+                                        <span class="text-sm text-gray-900 flex-1">
+                            <span
+                                v-for="(part, i) in item.highlightedContent"
+                                :key="i"
+                                :class="part.highlight ? 'text-red-500' : ''"
+                            >
+                              {{ part.text }}
+                            </span>
+                        </span>
+                                    </div>
+
+                                    <!-- 右侧图标 -->
+                                    <div class="flex items-center text-gray-400">
+                                        <i class="fa fa-search mr-3"></i>
+                                        <i class="fa fa-angle-right"></i>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- PC端功能区域 -->
@@ -231,7 +352,7 @@
                 </button>
             </div>
 
-            <!-- 移动端侧边菜单 (保持不变) -->
+            <!-- 移动端侧边菜单 -->
             <div
                 class="fixed inset-0 bg-black/50 z-50 transition-opacity duration-300"
                 :class="mobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'"
@@ -306,6 +427,31 @@
                 </button>
             </div>
         </div>
+
+        <!-- 清空历史确认弹窗 -->
+        <div v-if="showClearHistoryConfirm" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-lg w-full max-w-xs transform transition-all duration-300 scale-100">
+                <div class="p-6 text-center">
+                    <p class="text-gray-900 text-base">确定清空所有搜索历史？</p>
+                </div>
+
+                <div class="flex border-t border-gray-100">
+                    <button
+                        @click="showClearHistoryConfirm = false"
+                        class="flex-1 py-3 text-gray-900 text-base hover:bg-gray-50 transition-colors"
+                    >
+                        取消
+                    </button>
+
+                    <button
+                        @click="clearSearchHistory"
+                        class="flex-1 py-3 text-red-500 text-base border-l border-gray-100 hover:bg-gray-50 transition-colors"
+                    >
+                        确定
+                    </button>
+                </div>
+            </div>
+        </div>
     </nav>
 </template>
 
@@ -343,9 +489,22 @@ const chatSessions = ref([])
 const loadingChats = ref(false)
 const chatPreviewRef = ref(null)
 
+// 搜索相关状态
+const keyword = ref('')
+const searchHistory = ref([])
+const suggestions = ref([])
+const searchPanelOpen = ref(false)
+const searching = ref(false)
+const showClearHistoryConfirm = ref(false)
+const currentPage = ref(1)
+const pageSize = ref(10)
+const debounceTimer = ref(null)
+const currentType = ref('quote') // 搜索类型
+
 const unreadCount = computed(() => notificationStore.getUnreadCount)
 const unreadChatCount = computed(() => notificationStore.getUnreadCountChat)
 const isAdmin = computed(() => store.getters.isAdmin)
+const hasSuggestions = computed(() => suggestions.value.length > 0)
 
 // 用户菜单状态
 const showUserMenu = ref(false)
@@ -374,6 +533,9 @@ onMounted(() => {
         document.documentElement.style.overflowX = 'hidden'
         document.body.style.overflowX = 'hidden'
     }
+
+    // 初始化搜索历史
+    initSearchHistory()
 })
 
 onUnmounted(() => {
@@ -382,6 +544,23 @@ onUnmounted(() => {
     document.documentElement.style.overflowX = ''
     document.body.style.overflowX = ''
 })
+
+// 初始化搜索历史
+const initSearchHistory = async () => {
+    // 从本地存储加载搜索历史
+    const savedHistory = localStorage.getItem('searchHistory')
+    if (savedHistory) {
+        try {
+            searchHistory.value = JSON.parse(savedHistory)
+        } catch (e) {
+            console.error('Failed to parse search history', e)
+            localStorage.removeItem('searchHistory')
+        }
+    } else {
+        // 从接口获取搜索历史
+        await getSearchHistory()
+    }
+}
 
 const fetchFavoriteCount = async () => {
     const userId = store.state.user?.id
@@ -415,7 +594,7 @@ const fetchChatSessions = async () => {
         if (response.data.code === 200) {
             chatSessions.value = response.data.data.records.map(session => ({
                 ...session,
-                // 补充认证标识字段，根据实际业务调整
+                // 补充认证标识字段
                 verified: session.targetNickname.includes('AI') || session.targetNickname.includes('官方')
             }))
         }
@@ -455,9 +634,12 @@ const toggleUserMenu = () => {
     userMenuTransition.value = true;
     showUserMenu.value = !showUserMenu.value;
 
-    // 关闭通知菜单
+    // 关闭通知菜单和搜索面板
     if (showNotifications.value) {
         showNotifications.value = false;
+    }
+    if (searchPanelOpen.value) {
+        searchPanelOpen.value = false;
     }
     if (chatPreviewRef.value) {
         chatPreviewRef.value.closeChats()  // 调用子组件的关闭方法
@@ -475,8 +657,9 @@ const toggleMobileMenu = () => {
     if (isMobile.value) {
         mobileMenuOpen.value = !mobileMenuOpen.value
 
-        // 关闭其他菜单
+        // 关闭其他菜单和搜索面板
         if (showNotifications.value) showNotifications.value = false
+        if (searchPanelOpen.value) searchPanelOpen.value = false
         if (chatPreviewRef.value) {
             chatPreviewRef.value.closeChats()  // 调用子组件的关闭方法
         }
@@ -523,6 +706,7 @@ const logout = async () => {
         // 关闭用户菜单和移动端菜单
         showUserMenu.value = false
         mobileMenuOpen.value = false
+        searchPanelOpen.value = false
 
         // 跳转到登录页
         await router.push('/')
@@ -541,6 +725,7 @@ const logout = async () => {
             assistantStore.isVisible = false
         }
         mobileMenuOpen.value = false
+        searchPanelOpen.value = false
         await router.push('/')
     }
 }
@@ -621,9 +806,12 @@ const fetchNotifications = async () => {
 // 切换通知显示
 const toggleNotifications = async () => {
     showNotifications.value = !showNotifications.value
-    // 关闭用户菜单
+    // 关闭用户菜单和搜索面板
     if (showUserMenu.value) {
         showUserMenu.value = false
+    }
+    if (searchPanelOpen.value) {
+        searchPanelOpen.value = false
     }
     if (chatPreviewRef.value) {
         chatPreviewRef.value.closeChats()  // 调用子组件的关闭方法
@@ -721,6 +909,277 @@ const viewAllChats = () => {
     router.push('/chats')
 }
 
+// 搜索相关方法
+const openSearchPanel = () => {
+    searchPanelOpen.value = true
+    // 关闭其他菜单
+    if (showUserMenu.value) {
+        showUserMenu.value = false
+    }
+    if (showNotifications.value) {
+        showNotifications.value = false
+    }
+    if (chatPreviewRef.value) {
+        chatPreviewRef.value.closeChats()
+    }
+}
+
+// 处理输入事件（带防抖）
+const handleInput = (e) => {
+    // 清除之前的定时器
+    if (debounceTimer.value) {
+        clearTimeout(debounceTimer.value)
+    }
+
+    // 设置新的定时器（300ms防抖）
+    debounceTimer.value = setTimeout(() => {
+        const value = e.target.value.trim()
+        if (value) {
+            suggestions.value = []
+            // fetchSuggestions(value)
+        } else {
+            suggestions.value = []
+        }
+    }, 300)
+}
+
+// 清除关键词
+const clearKeyword = () => {
+    keyword.value = ''
+    suggestions.value = []
+    // 清除防抖定时器
+    if (debounceTimer.value) {
+        clearTimeout(debounceTimer.value)
+    }
+}
+
+// 获取搜索历史
+const getSearchHistory = async () => {
+    try {
+        const response = await axios.get('/search/history')
+        if (response.data.code === 200) {
+            searchHistory.value = response.data.data
+            console.log('获取搜索历史成功', response.data.data)
+        }
+    } catch (error) {
+        console.error('获取搜索历史失败:', error)
+    }
+}
+
+// 获取搜索建议
+const fetchSuggestions = async (keyword) => {
+    try {
+        // 模拟API请求延迟
+        await new Promise(resolve => setTimeout(resolve, 100))
+
+        // 模拟返回数据
+        const mockData = {
+            code: 200,
+            data: {
+                user: [
+                    { id: 1, nickname: `用户${keyword}` },
+                    { id: 2, nickname: `创作者${keyword}` },
+                    { id: 3, nickname: `${keyword}达人` }
+                ],
+                quote: [
+                    { id: 101, content: `这是包含${keyword}的文案内容，非常精彩` },
+                    { id: 102, content: `${keyword}相关的示例引文，值得一读` },
+                    { id: 103, content: `关于${keyword}的经典句子，广为流传` }
+                ],
+                tag: [
+                    { id: 201, name: `${keyword}标签` },
+                    { id: 202, name: `热门${keyword}` },
+                    { id: 203, name: `精选${keyword}` }
+                ],
+                category: [
+                    { id: 301, name: `${keyword}分类` },
+                    { id: 302, name: `${keyword}合集` }
+                ]
+            }
+        }
+
+        // 处理建议数据，添加高亮和类型信息
+        const processedSuggestions = []
+
+        // 处理用户建议
+        mockData.data.user.forEach(item => {
+            processedSuggestions.push({
+                type: 'user',
+                typeText: '用户',
+                content: item.nickname,
+                highlightedContent: getHighlightedParts(item.nickname, keyword)
+            })
+        })
+
+        // 处理文案建议
+        mockData.data.quote.forEach(item => {
+            processedSuggestions.push({
+                type: 'quote',
+                typeText: '文案',
+                content: item.content,
+                highlightedContent: getHighlightedParts(item.content, keyword)
+            })
+        })
+
+        // 处理标签建议
+        mockData.data.tag.forEach(item => {
+            processedSuggestions.push({
+                type: 'tag',
+                typeText: '标签',
+                content: item.name,
+                highlightedContent: getHighlightedParts(item.name, keyword)
+            })
+        })
+
+        // 处理分类建议
+        mockData.data.category.forEach(item => {
+            processedSuggestions.push({
+                type: 'category',
+                typeText: '分类',
+                content: item.name,
+                highlightedContent: getHighlightedParts(item.name, keyword)
+            })
+        })
+
+        // 限制最多10条建议
+        suggestions.value = processedSuggestions.slice(0, 10)
+    } catch (error) {
+        console.error('Error fetching suggestions:', error)
+    }
+}
+
+// 获取带高亮的文本片段
+const getHighlightedParts = (text, keyword) => {
+    if (!keyword) return [{ text, highlight: false }]
+
+    const parts = []
+    let remainingText = text
+    let index = remainingText.indexOf(keyword)
+
+    while (index !== -1) {
+        // 关键词前的部分
+        if (index > 0) {
+            parts.push({ text: remainingText.substring(0, index), highlight: false })
+        }
+
+        // 关键词部分
+        parts.push({
+            text: remainingText.substring(index, index + keyword.length),
+            highlight: true
+        })
+
+        // 更新剩余文本，继续查找
+        remainingText = remainingText.substring(index + keyword.length)
+        index = remainingText.indexOf(keyword)
+    }
+
+    // 添加剩余的文本
+    if (remainingText.length > 0) {
+        parts.push({ text: remainingText, highlight: false })
+    }
+
+    return parts
+}
+
+// 获取标签样式类
+const getTagClass = (type) => {
+    const baseClasses = 'text-white'
+    switch (type) {
+        case 'user':
+            return `${baseClasses} bg-blue-500`
+        case 'quote':
+            return `${baseClasses} bg-green-500`
+        case 'tag':
+            return `${baseClasses} bg-purple-500`
+        case 'category':
+            return `${baseClasses} bg-yellow-500`
+        default:
+            return `${baseClasses} bg-gray-500`
+    }
+}
+
+// 执行搜索
+const performSearch = async () => {
+    const searchWord = keyword.value.trim()
+    if (!searchWord) return
+
+    // 隐藏搜索面板，显示搜索结果
+    searching.value = true
+
+    try {
+        // 更新路由
+        await router.push({
+            path: '/search',
+            query: { keyword: searchWord, type: currentType.value }
+        })
+
+        // 保存搜索历史
+        saveSearchHistory(searchWord)
+
+        // 重置搜索状态
+        keyword.value = ''
+        searchPanelOpen.value = false
+    } catch (error) {
+        console.error('Search error:', error)
+    } finally {
+        searching.value = false
+    }
+}
+
+// 使用指定关键词搜索
+const searchWithKeyword = (keywordVal) => {
+    keyword.value = keywordVal
+    performSearch()
+}
+
+// 保存搜索历史
+const saveSearchHistory = (keyword) => {
+    // 去重 - 如果已存在则移除旧的
+    const existingIndex = searchHistory.value.findIndex(
+        item => item.keyword === keyword
+    )
+
+    if (existingIndex !== -1) {
+        searchHistory.value.splice(existingIndex, 1)
+    }
+
+    // 添加新的搜索记录到最前面
+    searchHistory.value.unshift({
+        keyword,
+        timestamp: new Date().getTime()
+    })
+
+    // 限制历史记录数量为20条
+    if (searchHistory.value.length > 20) {
+        searchHistory.value = searchHistory.value.slice(0, 20)
+    }
+
+    // 保存到本地存储
+    localStorage.setItem('searchHistory', JSON.stringify(searchHistory.value))
+}
+
+// 改变搜索类型
+const changeType = (type) => {
+    if (currentType.value === type) return
+    currentType.value = type
+}
+
+// 清空搜索历史
+const clearSearchHistory = async () => {
+    try {
+        const response = await axios.post(`/search/clear`)
+        if (response.data.code === 200) {
+            searchHistory.value = []
+            localStorage.removeItem('searchHistory')
+            showClearHistoryConfirm.value = false
+        } else {
+            console.log('清空失败')
+        }
+    } catch ( error) {
+        console.error('Error clearing search history:', error)
+    }
+}
+
 // 初始化
 onMounted(() => {
     startPolling()
@@ -771,9 +1230,9 @@ watch(isMobile, (newIsMobile) => {
     }
 })
 
-// 点击页面其他地方关闭菜单
-watch([mobileMenuOpen, showNotifications, showUserMenu,  chatPreviewRef], () => {
-    if (mobileMenuOpen.value || showNotifications.value || showUserMenu.value || chatPreviewRef.value) {
+// 点击页面其他地方关闭菜单和搜索面板
+watch([mobileMenuOpen, showNotifications, showUserMenu, searchPanelOpen], () => {
+    if (mobileMenuOpen.value || showNotifications.value || showUserMenu.value || searchPanelOpen.value) {
         const handleClickOutside = (e) => {
             // 避免在过渡动画中触发
             if (userMenuTransition.value) return;
@@ -784,10 +1243,13 @@ watch([mobileMenuOpen, showNotifications, showUserMenu,  chatPreviewRef], () => 
                 mobileMenuOpen.value = false;
                 showNotifications.value = false;
                 showUserMenu.value = false;
-                chatPreviewRef.value.closeChats()
+                searchPanelOpen.value = false;
+                if (chatPreviewRef.value) {
+                    chatPreviewRef.value.closeChats()
+                }
                 document.body.style.overflow = '';
                 document.removeEventListener('click', handleClickOutside);
-                document.removeEventListener('touchstart', handleClickOutside); // 新增移动端触摸事件
+                document.removeEventListener('touchstart', handleClickOutside);
             }
         };
 
@@ -868,5 +1330,19 @@ input[type="text"] {
 @keyframes slideOut {
     from { transform: translateX(0); }
     to { transform: translateX(-100%); }
+}
+
+/* 搜索相关样式 */
+.no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.icon-search-button {
+    font-size: 1rem;
 }
 </style>

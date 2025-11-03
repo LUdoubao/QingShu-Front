@@ -8,7 +8,6 @@ import Quotes from '@/pages/Quotes.vue'
 import QuoteManager from '@/pages/QuoteManager.vue'
 import QuoteUpdate from '@/pages/QuoteUpdate.vue'
 import QuoteVerify from '@/pages/QuoteVerify.vue'
-import NotificationList from '@/pages/NotificationList.vue'
 import NotificationDetail from '@/pages/NotificationDetail.vue'
 import FollowFeed from '@/pages/FollowFeed.vue'
 import QuoteDetail from '@/pages/QuoteDetail.vue'
@@ -30,7 +29,6 @@ import VerifyQuoteDetail from '@/pages/VerifyQuoteDetail.vue'
 import AuditQuoteDetail from '@/pages/AuditQuoteDetail.vue'
 import DialogDetail from '@/pages/DialogDetail.vue'
 import TagList from '@/pages/TagSelect.vue'
-import SearchPage from '@/pages/SearchPage.vue'
 import BlacklistManagement from '@/pages/BlacklistManagement.vue'
 import UserReportDetail from '@/pages/UserReportDetail.vue'
 import UserReportList from '@/pages/UserReportList.vue'
@@ -42,160 +40,160 @@ import ShareCard from '@/components/card/ShareCard.vue'
 import Card1 from '@/components/card/1.vue'
 import Card2 from '@/components/card/2.vue'
 const routes = [
-  { 
-    path: '/', 
-    component: HomePage
-  },
-  { 
-    path: '/login', 
-    component: Login  
-  },
-  { 
-    path: '/register', 
-    component: Register 
-  },
-  {
-    path: '/quotes', // 动态路由参数
-    component: Quotes,
-    meta: { requiresAuth: true }
-  },
- {
-    path: '/quotes',
-    children: [
-        // 创建引文路由
-        {
-            path: 'create',
-            component: () => {
-                if (isMobile()) {
-                    // 移动端组件
-                    return import('@/pages/QuoteCreate.vue')
-                } else {
-                    // 桌面端组件
-                    return import('@/pages/QuoteCreate_PC.vue')
-                }
-            },
-            meta: { requiresAuth: true },
-            name: 'QuoteCreate' // 添加命名路由，便于编程式导航
-        },
-        {
-            path: 'edit/:id',
-            component: QuoteUpdate,
-            meta: { requiresAuth: true },
-            name: 'QuoteUpdate'
-        }
-    ]
- },
-  // 新增标签相关路由
-  {
-      path: '/tags',
-      meta: { requiresAuth: true }, // 标签管理也需要认证
-      children: [
-          // 标签列表路由
-          {
-              path: '',
-              component: TagList,
-              name: 'TagList'
-          }
-      ]
-  },
-  {
-    path: '/quotes/manager', // 动态路由参数
-    component: QuoteManager,
-    meta: { requiresAuth: true }
-  },
-  {
-    path: '/quotes/verify',
-    name: 'QuoteVerify',
-    component: QuoteVerify,
-    meta: { 
-      requiresAuth: true,
-      requiresAdmin: true // 添加管理员标记
-    }
-  },
-  {
-    path: '/notifications',
-    name: 'NotificationList',
-      component: () => {
-          if (isMobile()) {
-              // 移动端组件
-              return import('@/pages/NotificationList.vue')
-          } else {
-              // 桌面端组件
-              return import('@/pages/NotificationList_PC.vue')
-          }
-      },
-    meta: { requiresAuth: true }
-  },
-  {
-    path: '/notifications/detail/:id',
-    name: 'NotificationDetail',
-    component: NotificationDetail,
-    meta: { requiresAuth: true }
-  },
     {
-    path: '/chats',
-    name: 'ChatList',
-    component: ChatList,
-    meta: { requiresAuth: true }
-  },
-  {
-    path: '/like/hot',
-    name: 'HotContent',
-      component: () => {
-          if (isMobile()) {
-              // 移动端组件
-              return import('@/pages/QuoteHot.vue')
-          } else {
-              // 桌面端组件
-              return import('@/pages/QuoteHot_PC.vue')
-          }
-      },
-    meta: { 
-      title: '热门排行榜',
-      meta: { requiresAuth: true }
-    }
-  },
-  {
-    path: '/user/profile/:userId',
-    name: 'PersonalCenter',
-      component: () => {
-          if (isMobile()) {
-              // 移动端组件
-              return import('@/pages/PersonalCenter.vue')
-          } else {
-              // 桌面端组件
-              return import('@/pages/PersonalCenter_PC.vue')
-          }
-      },
-    meta: { requiresAuth: true }
-  },
-  {
-    path: '/quotes/:id',
-    name: 'QuoteDetail',
-    component: QuoteDetail,
-    props: true, // 将路由参数传递为组件的props
-    meta: {
-      requiresAuth: true
-    }
-  },
-  {
-    path: '/public/share/:type/:id/:hash',
-    name: 'QuoteShare',
-    component: ShareCard,
-    props: route => ({
-      shareType: route.params.type,
-      resourceId: route.params.id,
-      shareHash: route.params.hash
-    })
-  },
-  {
-    path: '/followFeed',
-    name: 'FollowFeed',
-    component: FollowFeed,
-    meta: {
-      requiresAuth: true
-    }
-  },
+        path: '/',
+        component: HomePage
+    },
+    {
+        path: '/login',
+        component: Login
+    },
+    {
+        path: '/register',
+        component: Register
+    },
+    {
+        path: '/quotes', // 动态路由参数
+        component: Quotes,
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/quotes',
+        children: [
+            // 创建引文路由
+            {
+                path: 'create',
+                component: () => {
+                    if (isMobile()) {
+                        // 移动端组件
+                        return import('@/pages/QuoteCreate.vue')
+                    } else {
+                        // 桌面端组件
+                        return import('@/pages/QuoteCreate_PC.vue')
+                    }
+                },
+                meta: { requiresAuth: true },
+                name: 'QuoteCreate' // 添加命名路由，便于编程式导航
+            },
+            {
+                path: 'edit/:id',
+                component: QuoteUpdate,
+                meta: { requiresAuth: true },
+                name: 'QuoteUpdate'
+            }
+        ]
+    },
+    // 新增标签相关路由
+    {
+        path: '/tags',
+        meta: { requiresAuth: true }, // 标签管理也需要认证
+        children: [
+            // 标签列表路由
+            {
+                path: '',
+                component: TagList,
+                name: 'TagList'
+            }
+        ]
+    },
+    {
+        path: '/quotes/manager', // 动态路由参数
+        component: QuoteManager,
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/quotes/verify',
+        name: 'QuoteVerify',
+        component: QuoteVerify,
+        meta: {
+            requiresAuth: true,
+            requiresAdmin: true // 添加管理员标记
+        }
+    },
+    {
+        path: '/notifications',
+        name: 'NotificationList',
+        component: () => {
+            if (isMobile()) {
+                // 移动端组件
+                return import('@/pages/NotificationList.vue')
+            } else {
+                // 桌面端组件
+                return import('@/pages/NotificationList_PC.vue')
+            }
+        },
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/notifications/detail/:id',
+        name: 'NotificationDetail',
+        component: NotificationDetail,
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/chats',
+        name: 'ChatList',
+        component: ChatList,
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/like/hot',
+        name: 'HotContent',
+        component: () => {
+            if (isMobile()) {
+                // 移动端组件
+                return import('@/pages/QuoteHot.vue')
+            } else {
+                // 桌面端组件
+                return import('@/pages/QuoteHot_PC.vue')
+            }
+        },
+        meta: {
+            title: '热门排行榜',
+            meta: { requiresAuth: true }
+        }
+    },
+    {
+        path: '/user/profile/:userId',
+        name: 'PersonalCenter',
+        component: () => {
+            if (isMobile()) {
+                // 移动端组件
+                return import('@/pages/PersonalCenter.vue')
+            } else {
+                // 桌面端组件
+                return import('@/pages/PersonalCenter_PC.vue')
+            }
+        },
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/quotes/:id',
+        name: 'QuoteDetail',
+        component: QuoteDetail,
+        props: true, // 将路由参数传递为组件的props
+        meta: {
+            requiresAuth: true
+        }
+    },
+    {
+        path: '/public/share/:type/:id/:hash',
+        name: 'QuoteShare',
+        component: ShareCard,
+        props: route => ({
+            shareType: route.params.type,
+            resourceId: route.params.id,
+            shareHash: route.params.hash
+        })
+    },
+    {
+        path: '/followFeed',
+        name: 'FollowFeed',
+        component: FollowFeed,
+        meta: {
+            requiresAuth: true
+        }
+    },
     {
         path: '/settings',
         name: 'SettingsPage',
@@ -323,7 +321,15 @@ const routes = [
     {
         path: '/search',
         name: 'SearchPage',
-        component: SearchPage,
+        component: () => {
+            if (isMobile()) {
+                // 移动端组件
+                return import('@/pages/SearchPage.vue')
+            } else {
+                // 桌面端组件
+                return import('@/pages/SearchPage_PC.vue')
+            }
+        },
         meta: {
             requireAuth: true, // 需要登录才能访问
             title: '搜索' // 页面标题
@@ -426,8 +432,8 @@ const routes = [
 ]
 
 const router = createRouter({
-  history: createWebHistory(),
-  routes,
+    history: createWebHistory(),
+    routes,
     scrollBehavior() {
         return { top: 0 }
     }
@@ -435,62 +441,62 @@ const router = createRouter({
 
 // 添加导航守卫
 router.beforeEach(async (to, from, next) => {
-  const token = localStorage.getItem('token')
-  const user = JSON.parse(localStorage.getItem('user') || 'null')
-  
-  // 1. 检查认证页面（登录/注册）
-  const isAuthRoute = ['/login', '/register'].includes(to.path)
-  if (isAuthRoute) {
-    if (token && user) {
-      // 已登录用户访问认证页面，重定向到首页
-      return next('/quotes')
+    const token = localStorage.getItem('token')
+    const user = JSON.parse(localStorage.getItem('user') || 'null')
+
+    // 1. 检查认证页面（登录/注册）
+    const isAuthRoute = ['/login', '/register'].includes(to.path)
+    if (isAuthRoute) {
+        if (token && user) {
+            // 已登录用户访问认证页面，重定向到首页
+            return next('/quotes')
+        }
+        // 未登录用户访问认证页面，直接放行
+        return next()
     }
-    // 未登录用户访问认证页面，直接放行
-    return next()
-  }
 
-  // 2. 检查受保护路由
-  const isProtectedRoute = to.matched.some(record => record.meta.requiresAuth)
-  if (isProtectedRoute && !token) {
-    // 未登录用户访问受保护路由，重定向到登录页
-    return next({
-      path: '/',
-      query: { redirect: to.fullPath } // 保存原始路径以便登录后跳转
-    })
-  }
-
-  // 3. 检查管理员权限
-  if (to.meta.requiresAdmin) {
-    try {
-      // 验证管理员身份
-      if (user?.id === 1 && user?.username === 'admin') {
-        return next() // 是管理员，放行
-      } else {
-        return next('/') // 非管理员，重定向到首页
-      }
-    } catch (error) {
-      console.error('验证管理员失败:', error)
-      return next('/')
+    // 2. 检查受保护路由
+    const isProtectedRoute = to.matched.some(record => record.meta.requiresAuth)
+    if (isProtectedRoute && !token) {
+        // 未登录用户访问受保护路由，重定向到登录页
+        return next({
+            path: '/',
+            query: { redirect: to.fullPath } // 保存原始路径以便登录后跳转
+        })
     }
-  }
 
-  // 4. 默认放行
-  next()
+    // 3. 检查管理员权限
+    if (to.meta.requiresAdmin) {
+        try {
+            // 验证管理员身份
+            if (user?.id === 1 && user?.username === 'admin') {
+                return next() // 是管理员，放行
+            } else {
+                return next('/') // 非管理员，重定向到首页
+            }
+        } catch (error) {
+            console.error('验证管理员失败:', error)
+            return next('/')
+        }
+    }
+
+    // 4. 默认放行
+    next()
 })
 // 路由配置中添加全局后置守卫
 router.afterEach((to, from) => {
-  // 当跳转到quotes页面时
-  if (to.path === '/quotes') {
-    // 确保页面加载后重置滚动相关样式
-    setTimeout(() => {
-      // 重置body的overflow属性
-      document.body.style.overflow = 'auto';
-      // 重置html的overflow属性
-      document.documentElement.style.overflow = 'auto';
-      // 触发一次滚动事件刷新
-      window.dispatchEvent(new Event('scroll'));
-    }, 0);
-  }
+    // 当跳转到quotes页面时
+    if (to.path === '/quotes') {
+        // 确保页面加载后重置滚动相关样式
+        setTimeout(() => {
+            // 重置body的overflow属性
+            document.body.style.overflow = 'auto';
+            // 重置html的overflow属性
+            document.documentElement.style.overflow = 'auto';
+            // 触发一次滚动事件刷新
+            window.dispatchEvent(new Event('scroll'));
+        }, 0);
+    }
 });
 
 export default router
