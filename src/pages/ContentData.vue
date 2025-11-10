@@ -72,7 +72,7 @@
                         <div class="bg-white rounded-lg border border-gray-200 p-4 shadow-sm">
                             <p class="text-sm text-gray-500 mb-2">文章收藏数</p>
                             <div class="flex items-end gap-2">
-                                <span class="text-2xl font-bold text-gray-900">{{ stats.collections }}</span>
+                                <span class="text-2xl font-bold text-gray-900">{{ stats.favorites }}</span>
                             </div>
                         </div>
                     </template>
@@ -85,9 +85,6 @@
                         <div class="flex">
                             <button class="py-3 px-5 border-b-2 border-blue-600 text-blue-600 font-medium">
                                 整体分析
-                            </button>
-                            <button class="py-3 px-5 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium">
-                                单篇分析
                             </button>
                         </div>
                     </div>
@@ -118,15 +115,16 @@
                             </button>
                         </div>
                         <div class="flex items-center gap-4">
-                            <!-- 数据选择器 -->
+                            <!-- 数据选择器部分 -->
                             <div class="flex flex-wrap gap-3">
                                 <label class="flex items-center gap-1.5 cursor-pointer">
                                     <input
                                         type="checkbox"
                                         v-model="checkedData.views"
                                         class="rounded text-blue-600 focus:ring-blue-500"
-                                        @change="handleDataChange"
+                                        @change="handleDataChange($event)"
                                         :disabled="trendLoading"
+                                        data-field="views"
                                     >
                                     <span class="text-xs text-gray-700">浏览量</span>
                                 </label>
@@ -135,8 +133,9 @@
                                         type="checkbox"
                                         v-model="checkedData.likes"
                                         class="rounded text-blue-600 focus:ring-blue-500"
-                                        @change="handleDataChange"
+                                        @change="handleDataChange($event)"
                                         :disabled="trendLoading"
+                                        data-field="likes"
                                     >
                                     <span class="text-xs text-gray-700">点赞数</span>
                                 </label>
@@ -145,29 +144,24 @@
                                         type="checkbox"
                                         v-model="checkedData.comments"
                                         class="rounded text-blue-600 focus:ring-blue-500"
-                                        @change="handleDataChange"
+                                        @change="handleDataChange($event)"
                                         :disabled="trendLoading"
+                                        data-field="comments"
                                     >
                                     <span class="text-xs text-gray-700">评论数</span>
                                 </label>
                                 <label class="flex items-center gap-1.5 cursor-pointer">
                                     <input
                                         type="checkbox"
-                                        v-model="checkedData.collections"
+                                        v-model="checkedData.favorites"
                                         class="rounded text-blue-600 focus:ring-blue-500"
-                                        @change="handleDataChange"
+                                        @change="handleDataChange($event)"
                                         :disabled="trendLoading"
+                                        data-field="favorites"
                                     >
                                     <span class="text-xs text-gray-700">收藏数</span>
                                 </label>
                             </div>
-
-                            <button class="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
-                                </svg>
-                                导出数据
-                            </button>
                         </div>
                     </div>
 
@@ -182,7 +176,7 @@
                         </div>
                         <div v-else class="h-80">
                             <LineChart
-                                :key="chartKey"
+                                :chartKey="chartKey"
                                 :data="chartData"
                                 :options="chartOptions"
                             />
@@ -202,7 +196,7 @@
                                 <span class="w-3 h-3 rounded-full bg-amber-500"></span>
                                 <span class="text-xs text-gray-500">评论数</span>
                             </div>
-                            <div class="flex items-center gap-1.5" :class="{ 'opacity-50': !checkedData.collections }">
+                            <div class="flex items-center gap-1.5" :class="{ 'opacity-50': !checkedData.favorites }">
                                 <span class="w-3 h-3 rounded-full bg-red-500"></span>
                                 <span class="text-xs text-gray-500">收藏数</span>
                             </div>
@@ -230,6 +224,7 @@ import NavBar from '@/components/NavBar.vue';
 import Sidebar from '@/components/layout/Sidebar.vue';
 import LineChart from "@/components/LineChart.vue";
 import { getContentOverview, getContentTrend } from '@/api/quote';
+import {showToast} from "@/utils/toast.js";
 
 // 数据统计
 const stats = ref({
@@ -237,7 +232,7 @@ const stats = ref({
     views: 0,
     likes: 0,
     comments: 0,
-    collections: 0
+    favorites: 0
 });
 
 // 加载状态管理
@@ -254,7 +249,7 @@ const checkedData = reactive({
     views: true,
     likes: true,
     comments: true,
-    collections: true
+    favorites: true
 });
 
 // 用于强制图表重新渲染的key
@@ -273,7 +268,7 @@ const chartData = ref({
             fill: true,
             pointRadius: 2,
             pointHoverRadius: 4,
-            visible: true
+            hidden: false
         },
         {
             label: '点赞数',
@@ -284,7 +279,8 @@ const chartData = ref({
             fill: true,
             pointRadius: 2,
             pointHoverRadius: 4,
-            visible: true
+            hidden: false
+
         },
         {
             label: '评论数',
@@ -295,7 +291,8 @@ const chartData = ref({
             fill: true,
             pointRadius: 2,
             pointHoverRadius: 4,
-            visible: true
+            hidden: false
+
         },
         {
             label: '收藏数',
@@ -306,12 +303,12 @@ const chartData = ref({
             fill: true,
             pointRadius: 2,
             pointHoverRadius: 4,
-            visible: true
+            hidden: false
+
         }
     ]
 });
 
-// 图表配置
 const chartOptions = ref({
     responsive: true,
     maintainAspectRatio: false,
@@ -346,18 +343,24 @@ const chartOptions = ref({
                 display: false
             },
             ticks: {
-                color: '#94a3b8'
+                color: '#94a3b8',
+                autoSkip: true, // 自动跳过部分标签（避免拥挤）
+                maxTicksLimit: 10 // 最多显示10个标签
             }
         },
         y: {
             type: 'linear',
             beginAtZero: true,
+            stepSize: 10, // 强制刻度间隔为10
+            // 核心修复：设置建议最大值（必须是10的倍数）
+            suggestedMax: 10, // 初始值，可根据数据动态调整
             grid: {
-                color: 'rgba(226, 232, 240, 0.5)'
+                color: 'rgba(226, 232, 240, 0.5)',
             },
             ticks: {
                 color: '#94a3b8',
-                padding: 10
+                padding: 10,
+                precision: 0 // 确保刻度为整数
             }
         }
     }
@@ -382,7 +385,7 @@ const loadOverviewData = async () => {
                 views: data.totalViews,
                 likes: data.totalLikes,
                 comments: data.totalComments,
-                collections: data.totalFavorites,
+                favorites: data.totalFavorites,
             };
         } else {
             errorMsg.value = response.data.message || '获取数据概览失败';
@@ -422,14 +425,14 @@ const loadTrendData = async () => {
                     '浏览量': 'views',
                     '点赞数': 'likes',
                     '评论数': 'comments',
-                    '收藏数': 'collections'
+                    '收藏数': 'favorites'
                 };
 
                 const field = fieldMap[dataset.label];
                 return {
                     ...dataset,
                     data: trendData.map(item => item[field] || 0),
-                    visible: checkedData[field]
+                    hidden: !checkedData[field]
                 };
             });
 
@@ -452,29 +455,33 @@ const handleRangeChange = (days) => {
 };
 
 // 处理数据选择变化
-const handleDataChange = () => {
-    // 确保至少选中一个指标
+const handleDataChange = (event) => {
+    // 获取当前操作的字段（从data-field属性）
+    const currentField = event.target.dataset.field;
+    // 计算当前勾选的总数量
     const checkedCount = Object.values(checkedData).filter(Boolean).length;
-    if (checkedCount === 0) {
-        // 如果全部取消，默认选中浏览量
-        checkedData.views = true;
-    }
 
+    // 核心逻辑：如果勾选数量为0（说明刚取消了最后一项），则强制恢复勾选
+    if (checkedCount === 0) {
+        // 恢复当前字段为勾选状态
+        checkedData[currentField] = true;
+        showToast("至少选择一项")
+        return; // 终止后续操作，避免图表更新
+    }
     // 更新数据集可见性
     chartData.value.datasets = chartData.value.datasets.map(dataset => {
         const fieldMap = {
             '浏览量': 'views',
             '点赞数': 'likes',
             '评论数': 'comments',
-            '收藏数': 'collections'
+            '收藏数': 'favorites'
         };
         const field = fieldMap[dataset.label];
         return {
             ...dataset,
-            visible: checkedData[field]
+            hidden: !checkedData[field]
         };
     });
-
     chartKey.value++;
 };
 

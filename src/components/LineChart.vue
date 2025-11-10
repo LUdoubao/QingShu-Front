@@ -3,14 +3,15 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch, onUnmounted } from 'vue';
+import {ref, onMounted, watch, onUnmounted, nextTick} from 'vue';
 import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);
 
 const props = defineProps({
     data: { type: Object, required: true },
-    options: { type: Object, required: true }
+    options: { type: Object, required: true },
+    chartKey: { type: Number, required: true }
 });
 
 const chartRef = ref(null);
@@ -36,15 +37,17 @@ const updateChart = () => {
 // 组件挂载时初始化
 onMounted(updateChart);
 
-// 深度监听数据变化（包括 visible 属性）
+// 监听key变化，等待数据更新后再刷新图表
 watch(
-    () => props.data,
-    (newData) => {
-        // 确认新数据中的 visible 状态正确
-        console.log('数据集变化:', newData.datasets.map(d => ({ label: d.label, visible: d.visible })));
-        updateChart();
-    },
-    { deep: true }
+    () => props.chartKey,
+    (newVal) => {
+        if (newVal) {
+            // 使用nextTick确保data和options已同步更新
+            nextTick(() => {
+                updateChart();
+            });
+        }
+    }
 );
 
 // 组件卸载时清理
