@@ -9,7 +9,7 @@
             <Sidebar />
 
             <!-- 中间主内容区 -->
-            <main class="flex-1 overflow-y-auto p-6">
+            <main class="flex-1 overflow-y-auto p-6 ml-16 md:ml-56">
                 <!-- 数据概览 -->
                 <div class="bg-white rounded-lg border border-gray-200 mb-6 overflow-hidden shadow-sm">
                     <div class="flex items-center justify-between px-5 py-3 border-b border-gray-100">

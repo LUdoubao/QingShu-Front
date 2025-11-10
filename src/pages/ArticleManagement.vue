@@ -9,7 +9,7 @@
             <Sidebar />
 
             <!-- 中间主内容区 -->
-            <main class="flex-1 overflow-y-auto p-6">
+            <main class="flex-1 overflow-y-auto p-6 ml-16 md:ml-56">
                 <!-- 筛选组件 -->
                 <ArticleFilter
                     :status-count="statusCount"

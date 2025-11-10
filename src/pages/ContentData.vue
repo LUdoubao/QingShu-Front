@@ -9,7 +9,7 @@
             <Sidebar />
 
             <!-- 中间主内容区 -->
-            <main class="flex-1 overflow-y-auto p-6">
+            <main class="flex-1 overflow-y-auto p-6 ml-16 md:ml-56">
                 <h2 class="text-xl font-bold text-gray-900 mb-6">内容数据</h2>
 
                 <!-- 数据类型标签 -->

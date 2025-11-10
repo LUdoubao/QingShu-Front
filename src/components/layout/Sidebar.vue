@@ -1,5 +1,5 @@
 <template>
-    <aside class="w-16 md:w-56 bg-white border-r border-gray-200 flex-shrink-0">
+    <aside class="w-16 md:w-56 bg-white border-r border-gray-200 flex-shrink-0 fixed h-full z-20">
         <nav class="py-4 h-full flex flex-col">
             <!-- 首页（独立菜单） -->
             <a
