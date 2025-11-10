@@ -1,7 +1,7 @@
 <template>
     <div class="hot-ranking-page relative min-h-screen flex flex-col bg-gray-50">
         <!-- 顶部导航栏 - 仿照知乎导航样式 -->
-        <NavBar class="sticky top-0 z-50 bg-white border-b text-gray-950 border-gray-200 shadow-sm" />
+        <NavBar class="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-none" />
 
         <!-- 主内容容器 -->
         <div class="flex-1 container mx-auto px-4 py-1 md:py-6">
@@ -229,7 +229,7 @@
                                 <div class="text-gray-900 font-medium">0</div>
                             </div>
                         </div>
-                        <button class="w-full py-2 bg-blue-50 text-blue-600 rounded-md hover:bg-blue-100 transition-colors text-sm font-medium">
+                        <button @click="goToCreatorCenter()" class="w-full py-2 bg-blue-50 text-blue-600 rounded-md hover:bg-blue-100 transition-colors text-sm font-medium">
                             进入创作中心
                         </button>
                     </div>
@@ -238,62 +238,8 @@
                     <div class="bg-white rounded-lg shadow-sm p-5 border border-gray-100">
                         <h3 class="font-medium text-gray-900 mb-3">分享你的引文</h3>
                         <p class="text-gray-500 text-sm mb-4">优质内容将有机会登上热榜</p>
-                        <button class="w-full py-2 bg-red-50 text-red-600 rounded-md hover:bg-red-100 transition-colors text-sm font-medium">
+                        <button @click="goToCreateContent()" class="w-full py-2 bg-red-50 text-red-600 rounded-md hover:bg-red-100 transition-colors text-sm font-medium">
                             发布新引文
-                        </button>
-                    </div>
-
-                    <!-- 推荐关注 -->
-                    <div class="bg-white rounded-lg shadow-sm p-5 border border-gray-100">
-                        <h3 class="font-medium text-gray-900 mb-4">推荐关注</h3>
-                        <div class="space-y-4">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center">
-                                    <div class="w-10 h-10 rounded-full bg-gray-200 overflow-hidden mr-3">
-                                        <img src="https://picsum.photos/200/200?random=1" alt="用户头像" class="w-full h-full object-cover">
-                                    </div>
-                                    <div>
-                                        <div class="text-sm font-medium text-gray-900">文学爱好者</div>
-                                        <div class="text-xs text-gray-500">分享经典文学引文</div>
-                                    </div>
-                                </div>
-                                <button class="text-xs text-blue-600 border border-blue-200 px-3 py-1 rounded-full hover:bg-blue-50 transition-colors">
-                                    关注
-                                </button>
-                            </div>
-
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center">
-                                    <div class="w-10 h-10 rounded-full bg-gray-200 overflow-hidden mr-3">
-                                        <img src="https://picsum.photos/200/200?random=2" alt="用户头像" class="w-full h-full object-cover">
-                                    </div>
-                                    <div>
-                                        <div class="text-sm font-medium text-gray-900">哲学语录</div>
-                                        <div class="text-xs text-gray-500">精选哲学思想片段</div>
-                                    </div>
-                                </div>
-                                <button class="text-xs text-blue-600 border border-blue-200 px-3 py-1 rounded-full hover:bg-blue-50 transition-colors">
-                                    关注
-                                </button>
-                            </div>
-
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center">
-                                    <div class="w-10 h-10 rounded-full bg-gray-200 overflow-hidden mr-3">
-                                        <img src="https://picsum.photos/200/200?random=3" alt="用户头像" class="w-full h-full object-cover">
-                                    </div>
-                                    <div>
-                                        <div class="text-sm font-medium text-gray-900">诗歌精选</div>
-                                        <div class="text-xs text-gray-500">现代诗与古典诗词</div>
-                                    </div>
-                                </div>
-                                <button class="text-xs text-blue-600 border border-blue-200 px-3 py-1 rounded-full hover:bg-blue-50 transition-colors">
-                                    关注
-                                </button>
-                            </div>
-                        </div>
-                        <button class="w-full mt-4 py-1.5 text-sm text-gray-600 hover:text-gray-900 transition-colors">
-                            查看更多
                         </button>
                     </div>
                 </div>
@@ -339,7 +285,12 @@ const formatNumber = (num) => {
 const handleGoBack = () => {
     router.back()
 }
-
+const goToCreatorCenter = () => {
+    router.push('/creator/center');
+};
+const goToCreateContent = () => {
+    router.push('/quotes/create');
+};
 // 切换标签
 const switchTab = (index) => {
     if (index !== 0) {

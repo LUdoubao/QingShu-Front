@@ -1,0 +1,46 @@
+import request from '@/api'
+
+/**
+ * 查询引用数据列表
+ * @param {Object} params - 查询参数（对应QueryDataPageDto）
+ * @param {number} params.page - 页码（默认1）
+ * @param {number} params.size - 每页条数（默认5）
+ * @param {number} [params.original] - 是否原创（0/1，可选）
+ * @param {string} [params.quoteKeyword] - 搜索关键词（可选）
+ * @param {number} [params.status] - 状态（可选，默认全部）
+ * @returns {Promise} - 接口响应Promise
+ */
+export const queryQuoteData = (params) => {
+    return request.post('/quote/queryQuoteData', {
+        page: params.page || 1,
+        size: params.size || 5,
+        original: params.original,
+        quoteKeyword: params.quoteKeyword || null,
+        status: params.status
+    });
+};
+
+// 新增：状态统计查询接口
+export const queryStatusCount = () => {
+    return request.get('/quote/queryStatusCount');
+};
+/**
+ * 获取内容数据概览
+ */
+export const getContentOverview = () => {
+    return request.get('/quote/queryContentOverview');
+};
+
+/**
+ * 获取内容趋势数据
+ * @param {number} days - 最近天数
+ * @param {Array} metrics - 指标列表
+ */
+export const getContentTrend = (days, metrics) => {
+    return request.get('/quote/queryContentTrend', {
+        params: {
+            days,
+            metrics: metrics.join(',')
+        }
+    });
+};

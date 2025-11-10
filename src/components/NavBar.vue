@@ -28,14 +28,6 @@
                             动态
                         </router-link>
                         <router-link
-                            to="/quotes/manager"
-                            class="nav-link text-gray-800 hover:text-blue-600 transition-colors duration-300 flex items-center gap-1.5"
-                            active-class="active"
-                        >
-                            <i class="iconfont icon-guanliyuan_guanliyuanrizhi"></i>
-                            管理
-                        </router-link>
-                        <router-link
                             v-if="isAdmin"
                             to="/quotes/verify"
                             class="nav-link text-gray-800 hover:text-blue-600 transition-colors duration-300 flex items-center gap-1.5"
@@ -59,6 +51,14 @@
                         >
                             <i class="iconfont icon-yongyan"></i>
                             发布
+                        </router-link>
+                        <router-link
+                            to="/creator/center"
+                            class="nav-link text-gray-800 hover:text-blue-600 transition-colors duration-300 flex items-center gap-1.5"
+                            active-class="active"
+                        >
+                            <i class="iconfont icon-guanliyuan_guanliyuanrizhi"></i>
+                            创作者中心
                         </router-link>
                     </div>
                 </div>

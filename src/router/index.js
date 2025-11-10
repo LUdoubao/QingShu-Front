@@ -35,6 +35,9 @@ import UserReportList from '@/pages/UserReportList.vue'
 import AdminReportList from '@/pages/AdminReportList.vue'
 import AdminReportDetail from '@/pages/AdminReportDetail.vue'
 import ChatList from "@/pages/ChatList.vue";
+import CreatorCenter from "@/pages/CreatorCenter.vue";
+import ArticleManagement from "@/pages/ArticleManagement.vue";
+import ContentData from "@/pages/ContentData.vue";
 import QuoteCard from '@/components/card/QuoteCard.vue'
 import ShareCard from '@/components/card/ShareCard.vue'
 import Card1 from '@/components/card/1.vue'
@@ -428,7 +431,34 @@ const routes = [
             // 校验通过，允许进入页面
             next()
         }
-    }
+    },
+    {
+        path: '/creator/center',
+        name: 'CreatorCenter',
+        component: CreatorCenter,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '创作者中心'
+        }
+    },
+    {
+        path: '/creator/articles',
+        name: 'ArticleManagement',
+        component: ArticleManagement,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '文章管理'
+        }
+    },
+    {
+        path: '/content/data',
+        name: 'ContentData',
+        component: ContentData,
+        meta: {
+            requireAuth: true, // 需要登录才能访问
+            title: '内容数据'
+        }
+    },
 ]
 
 const router = createRouter({
