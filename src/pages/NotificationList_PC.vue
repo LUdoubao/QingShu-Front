@@ -53,7 +53,7 @@
                                             >
                                                 {{ category.label }}
                                                 <span v-if="category.count > 0" class="ml-2 inline-flex items-center justify-center w-5 h-5 rounded-full bg-orange-100 text-orange-600 text-xs">
-                                                    {{ category.count > 9 ? '9+' : category.count }}
+                                                    {{ category.count > 99 ? '99+' : category.count }}
                                                 </span>
                                             </li>
                                         </ul>
