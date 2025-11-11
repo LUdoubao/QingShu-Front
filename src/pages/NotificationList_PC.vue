@@ -469,14 +469,26 @@ const getCategoryColor = (type) => {
  * 动态生成通知标题组件
  */
 const getNotificationTitleComponent = (notification) => {
-    const { type, content, title } = notification
+    const { type, content, title,action } = notification
     switch(type) {
         case 'COMMENT':
+            if (action === 'REPLY_COMMENT') {
+                return () => h('span', null, [
+                    h('span', { class: 'font-medium' }, content.operatorUserName),
+                    h('span', { class: 'mx-1 text-gray-500' }, '回复了你的评论：')
+                ])
+            }
             return () => h('span', null, [
                 h('span', { class: 'font-medium' }, content.operatorUserName),
                 h('span', { class: 'mx-1 text-gray-500' }, '评论了你的内容：')
             ])
         case 'LIKE':
+            if (action === 'LIKE_COMMENT') {
+                return () => h('span', null, [
+                    h('span', { class: 'font-medium' }, content.operatorUserName),
+                    h('span', { class: 'mx-1 text-gray-500' }, '点赞了你的评论：')
+                ])
+            }
             return () => h('span', null, [
                 h('span', { class: 'font-medium' }, content.operatorUserName),
                 h('span', { class: 'mx-1 text-gray-500' }, '点赞了你的内容')
