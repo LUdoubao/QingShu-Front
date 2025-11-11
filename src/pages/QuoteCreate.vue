@@ -460,7 +460,7 @@ const submitForm = async () => {
         })
 
         if (response.data.code === 200) {
-            showToast('发布成功')
+            showToast('发布成功,请耐心等待审核')
             clearFormData() // 提交成功后清除本地存储
             await router.push('/quotes')
         }
