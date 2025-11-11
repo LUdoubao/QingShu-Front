@@ -490,7 +490,7 @@ import { showToast } from '@/utils/toast.js'
 import NavBar from "@/components/NavBar.vue";
 import ReportFeature from "@/components/ReportFeature.vue";
 import CustomConfirmDialog from "@/components/CustomConfirmDialog.vue";
-import {isDeepEqual} from "@/pages/@/utils/helper.js";
+import {isDeepEqual} from "@/utils/helper.js";
 
 // 状态管理与路由
 const notificationStore = useNotificationStore()

@@ -336,7 +336,7 @@ import CustomConfirmDialog from '@/components/CustomConfirmDialog.vue'
 import { useNotificationStore } from '@/store/notification'
 import { showToast } from "@/utils/toast.js";
 import MobileBottomNav from "@/components/MobileBottomNav.vue";
-import {isDeepEqual} from "@/pages/@/utils/helper.js";
+import {isDeepEqual} from "@/utils/helper.js";
 
 // 状态管理与路由
 const notificationStore = useNotificationStore()

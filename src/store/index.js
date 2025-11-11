@@ -1,7 +1,7 @@
 import { createStore } from 'vuex'
 import createPersistedState from 'vuex-persistedstate'
 import {useNotificationStore} from "@/store/notification.js";
-import {isDeepEqual} from "@/pages/@/utils/helper.js";
+import {isDeepEqual} from "@/utils/helper.js";
 
 // WebSocket常量配置（可根据环境变量调整）
 const WS_CONFIG = {
