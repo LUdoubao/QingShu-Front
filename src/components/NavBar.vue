@@ -787,7 +787,7 @@ const fetchNotifications = async () => {
                     id: noti.id,
                     userId: noti.userId,
                     type: noti.type,
-                    title: noti.title,
+                    title: generateNotificationTitle(noti), // 调用封装的方法生成标题
                     content: noti.content,
                     status: noti.status === 0 ? 'UNREAD' : 'READ',
                     sourceId: noti.sourceId,
@@ -802,7 +802,26 @@ const fetchNotifications = async () => {
         loadingNotifications.value = false
     }
 }
+const generateNotificationTitle = (noti) => {
+    // 若原有标题存在，直接返回
+    if (noti.title) {
+        return noti.title;
+    }
 
+    // 提取操作用户名（处理可能的空值）
+    const operatorName = noti?.content?.operatorUserName || '有人';
+
+    // 根据action类型生成对应标题
+    const actionTitleMap = {
+        'QUOTE_COMMENT': `${operatorName}评论了你的内容`,
+        'LIKE_QUOTE': `${operatorName}点赞了你的内容`,
+        'LIKE_COMMENT': `${operatorName}点赞了你的评论`,
+        'REPLY_COMMENT': `${operatorName}回复了你的评论`,
+    };
+
+    // 若匹配不到具体action，返回默认标题
+    return actionTitleMap[noti.action] || `${operatorName}与你互动了`;
+};
 // 切换通知显示
 const toggleNotifications = async () => {
     showNotifications.value = !showNotifications.value
