@@ -358,7 +358,15 @@ const routes = [
     {
         path: '/notifications/verifyQuote/detail/:id',
         name: 'VerifyQuoteDetail',
-        component: VerifyQuoteDetail,
+        component: () => {
+            if (isMobile()) {
+                // 移动端组件
+                return import('@/pages/VerifyQuoteDetail.vue')
+            } else {
+                // 桌面端组件
+                return import('@/pages/VerifyQuoteDetail_PC.vue')
+            }
+        },
         meta: {
             requireAuth: true, // 需要登录才能访问
             title: '引文待审核详情'

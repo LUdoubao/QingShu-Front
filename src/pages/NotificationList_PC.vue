@@ -400,12 +400,11 @@ const markAsRead = async (notification) => {
  * 跳转到通知对应的目标页面
  */
 const goToNotificationTarget = (notification) => {
-    // if (notification.sourceType && notification.sourceId) {
-    //     router.push(`/${notification.sourceType}/${notification.sourceId}`)
-    // } else {
-    //     showToast('功能开发中')
-    // }
-    showToast('功能开发中')
+    if (notification.action && notification.action === 'VERIFY_QUOTE') {
+        router.push(`/notifications/verifyQuote/detail/${notification.id}`)
+    } else {
+        showToast('开发中')
+    }
 }
 
 /**

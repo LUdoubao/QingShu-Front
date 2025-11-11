@@ -233,7 +233,9 @@ const handleApprove = async () => {
 
 const fetchQuoteDetail = async (quoteId) => {
     try {
-        const response = await axios.get(`/quote/detail/${quoteId}`)
+        const response = await axios.get(`/quote/detail/${quoteId}`, {
+            skipErrorHandler: true
+        })
         if (response.data.code === 200) {
             quote.value = response.data.data
             status.value = 1
