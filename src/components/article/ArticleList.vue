@@ -45,10 +45,15 @@
                             </div>
                         </div>
 
-                        <!-- 操作按钮 -->
-                        <button class="text-gray-500 hover:text-gray-700 self-start p-1">
+                        <!-- 操作按钮 - 新增编辑功能 -->
+                        <button
+                            v-if="article.status === 1 || article.status === 4"
+                            class="text-gray-500 hover:text-blue-600 self-start p-1 transition-colors"
+                            @click="handleEdit(article.id)"
+                            title="编辑文章"
+                        >
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 19.5l-3.536-3.536m2.036 5.036L19.5 6.5"></path>
                             </svg>
                         </button>
                     </div>
@@ -74,7 +79,13 @@
 
 <script setup>
 import { defineProps } from 'vue';
-
+import { useRouter } from 'vue-router'
+const router = useRouter()
+// 处理编辑跳转
+const handleEdit = (articleId) => {
+    // 跳转到文章编辑页面，路由路径根据实际项目调整
+    router.push(`/quotes/edit/${articleId}`)
+}
 // 接收文章列表数据（严格匹配QuoteDataVo结构）
 const props = defineProps({
     articles: {

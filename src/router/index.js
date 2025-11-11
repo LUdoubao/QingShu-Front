@@ -80,7 +80,15 @@ const routes = [
             },
             {
                 path: 'edit/:id',
-                component: QuoteUpdate,
+                component: () => {
+                    if (isMobile()) {
+                        // 移动端组件
+                        return import('@/pages/QuoteUpdate.vue')
+                    } else {
+                        // 桌面端组件
+                        return import('@/pages/QuoteUpdate_PC.vue')
+                    }
+                },
                 meta: { requiresAuth: true },
                 name: 'QuoteUpdate'
             }
