@@ -361,7 +361,7 @@ const checkScreenSize = () => {
 // 获取引文详情
 const fetchQuoteDetail = async (id) => {
     try {
-        const response = await axios.get(`/quote/detail/${id}`)
+        const response = await axios.get(`/quote/updateDetail/${id}`)
         if (response.data.code === 200) {
             const quote = response.data.data
             originalQuote.value = { ...quote } // 保存原始数据
@@ -381,12 +381,12 @@ const fetchQuoteDetail = async (id) => {
             saveToLocalStorage();
         } else {
             showToast(response.data.message || '获取引文详情失败')
-            router.push('/quotes')
+            goBack()
         }
     } catch (error) {
         console.error('获取引文详情失败:', error)
         showToast('获取引文详情失败')
-        router.push('/quotes')
+        goBack()
     } finally {
         loading.value = false
     }
@@ -633,9 +633,7 @@ const submitForm = async () => {
             showToast('提交更新成功，请耐心等待审核')
             // 提交成功后清除本地存储
             clearLocalStorage();
-            setTimeout(() => {
-                router.push('/quotes/manager')
-            }, 1000)
+            goBack()
         } else {
             showToast(response.data.message || '更新失败')
         }
@@ -650,7 +648,7 @@ const submitForm = async () => {
 const goBack = () => {
     // 返回时清除本地存储
     clearLocalStorage();
-    router.push('/quotes/manager')
+    router.push('/creator/articles')
 }
 
 // 监听表单数据变化，自动保存

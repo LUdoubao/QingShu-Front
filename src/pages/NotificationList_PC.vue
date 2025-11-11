@@ -521,14 +521,22 @@ const getNotificationTitleComponent = (notification) => {
  * 获取通知详情内容
  */
 const getNotificationContent = (notification) => {
-    const { type, content } = notification
+    const { type, content, action } = notification
     switch(type) {
         case 'COMMENT':
-            return content.commentContent || content.content
+            return content.content
         case 'LIKE':
             return content.content
         case 'SYSTEM':
-            return `【${content.result === 'APPROVED' ? '审核通过' : '审核驳回'}】${content.reason || ''}${content.quoteContent ? `内容：${content.quoteContent}` : ''}`
+            if (action === 'VERIFY_QUOTE' ) {
+                return content.quoteContent
+            }
+            if (action === 'AUDIT_QUOTE') {
+                if (content.result === 'APPROVED') {
+                    return `【审核通过】${content.quoteContent ? `内容：${content.quoteContent}` : ''}`
+                }
+                return `【审核未通过】原因：${content.reason || ''} ${content.quoteContent ? `内容：${content.quoteContent}` : ''}`
+            }
         case 'INVITE':
             return content.content
         default:
