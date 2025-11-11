@@ -1,29 +1,30 @@
 <template>
     <!-- 顶部导航栏 -->
-    <NavBar class="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-none" />
+    <NavBar class="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-sm" />
 
     <!-- 主容器 - 两栏式结构 居中显示 -->
     <div class="min-h-screen bg-gray-50 pt-6 w-full">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col lg:flex-row gap-8 py-4">
-                <div class="w-full lg:w-60 flex-shrink-0">
-
+                <div class="w-full lg:w-40 flex-shrink-0">
+                    <!-- 可用于未来添加筛选侧边栏 -->
                 </div>
-                <!-- 左侧主内容区 - 占据主要宽度，增加左侧留白 -->
+                
+                <!-- 左侧主内容区 -->
                 <div class="flex-1">
                     <!-- 通知中心标题栏 -->
-                    <div class="mb-6 pl-1"> <!-- 轻微左移修正对齐 -->
+                    <div class="mb-6 pl-1">
                         <div class="flex justify-between items-center">
                             <h1 class="text-2xl font-bold text-gray-900">通知中心</h1>
                             <div class="flex items-center gap-6">
                                 <!-- 全部已读按钮 -->
                                 <button
                                     @click="showConfirmDialog = true"
-                                    class="px-4 py-1.5 text-sm"
+                                    class="px-4 py-1.5 text-sm transition-all duration-200"
                                     :disabled="unreadCount === 0"
                                     :class="unreadCount === 0
                                         ? 'opacity-40 cursor-not-allowed text-gray-500'
-                                        : 'text-blue-600 hover:text-blue-800 transition-colors'"
+                                        : 'text-blue-600 hover:text-blue-800 hover:bg-blue-50 px-3 py-1.5 rounded-md'"
                                 >
                                     全部已读
                                 </button>
@@ -35,23 +36,23 @@
                                         @click="showCategoryDropdown = !showCategoryDropdown"
                                     >
                                         <span>全部分类</span>
-                                        <i class="iconfont icon-icon-arrow-down text-xs"></i>
+                                        <i class="iconfont icon-icon-arrow-down text-xs transition-transform duration-200" :class="showCategoryDropdown ? 'rotate-180' : ''"></i>
                                     </button>
 
                                     <!-- 下拉菜单内容 -->
                                     <div
                                         v-if="showCategoryDropdown"
-                                        class="absolute right-0 mt-1 w-56 bg-white rounded-md shadow-lg border border-gray-200 z-50"
+                                        class="absolute right-0 mt-1 w-56 bg-white rounded-md shadow-lg border border-gray-200 z-50 transform origin-top-right transition-all duration-200 opacity-100 scale-100"
                                     >
                                         <ul>
                                             <li
                                                 v-for="category in notificationCategories"
                                                 :key="category.value"
-                                                class="px-4 py-2.5 text-sm hover:bg-gray-50 cursor-pointer transition-colors"
+                                                class="px-4 py-2.5 text-sm hover:bg-gray-50 cursor-pointer transition-colors flex justify-between items-center"
                                                 :class="currentCategory === category.value ? 'bg-blue-50 text-blue-600' : 'text-gray-700'"
                                                 @click="filterByCategory(category.value)"
                                             >
-                                                {{ category.label }}
+                                                <span>{{ category.label }}</span>
                                                 <span v-if="category.count > 0" class="ml-2 inline-flex items-center justify-center w-5 h-5 rounded-full bg-orange-100 text-orange-600 text-xs">
                                                     {{ category.count > 99 ? '99+' : category.count }}
                                                 </span>
@@ -65,18 +66,18 @@
                     </div>
 
                     <!-- 加载状态 -->
-                    <div v-if="isLoading" class="py-12 flex items-center justify-center">
+                    <div v-if="isLoading" class="py-16 flex items-center justify-center">
                         <i class="iconfont icon-jiazai animate-spin text-gray-500 mr-2"></i>
                         <span class="text-sm text-gray-500">加载中...</span>
                     </div>
 
-                    <!-- 通知列表容器：增加背景和圆角，与侧边栏视觉统一 -->
+                    <!-- 通知列表容器 -->
                     <div class="bg-white rounded-xl p-4 shadow-sm">
                         <!-- 通知列表 -->
                         <div v-if="!isLoading" class="space-y-4">
                             <!-- 无通知时显示空状态 -->
                             <div v-if="filteredNotifications.length === 0" class="py-20 flex flex-col items-center justify-center text-gray-400">
-                                <i class="iconfont icon-kongshuju text-[60px] mb-4"></i>
+                                <i class="iconfont icon-kongshuju text-[60px] mb-4 opacity-30"></i>
                                 <p class="text-lg">暂无通知</p>
                             </div>
 
@@ -85,24 +86,27 @@
                                 <div class="space-y-6">
                                     <div v-for="(group, date) in groupedNotifications" :key="date">
                                         <!-- 日期分组标题 -->
-                                        <div class="mb-3 pl-2"> <!-- 日期标题左移，增加层次感 -->
-                                            <h3 class="text-sm font-medium text-gray-900">{{ formatDateGroup(date) }}</h3>
+                                        <div class="mb-3 pl-2">
+                                            <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wide">{{ formatDateGroup(date) }}</h3>
                                         </div>
 
                                         <!-- 通知项列表 -->
-                                        <div class="space-y-1">
+                                        <div class="space-y-2">
                                             <div
                                                 v-for="notification in group"
                                                 :key="notification.id"
-                                                class="px-4 py-3 hover:bg-gray-50 transition-colors cursor-pointer rounded-md"
-                                                :class="!isRead(notification) ? '' : ''"
+                                                class="px-4 py-3.5 hover:bg-gray-50 transition-all duration-200 cursor-pointer rounded-lg border-l-4"
+                                                :class="[
+                                                    !isRead(notification) ? 'border-l-orange-500 bg-orange-50/50' : 'border-l-transparent',
+                                                    isRead(notification) ? 'opacity-90' : 'opacity-100'
+                                                ]"
                                                 @click="markAsRead(notification)"
                                             >
                                                 <div class="flex">
                                                     <!-- 通知类型图标 -->
                                                     <div class="flex-shrink-0">
                                                         <div
-                                                            class="w-8 h-8 rounded-full flex items-center justify-center"
+                                                            class="w-9 h-9 rounded-full flex items-center justify-center shadow-sm"
                                                             :class="getCategoryColor(notification.type)"
                                                         >
                                                             <i class="iconfont" :class="getCategoryIcon(notification.type)"></i>
@@ -119,19 +123,18 @@
                                                                     :notification="notification"
                                                                 />
                                                             </p>
-                                                            <!-- 新增：标题右侧显示时分 -->
-                                                            <span class="text-xs text-gray-500 ml-2">
+                                                            <!-- 时间显示 -->
+                                                            <span class="text-xs text-gray-500 ml-2 whitespace-nowrap">
                                                                 {{ formatNotificationTime(notification.createdTime) }}
                                                               </span>
                                                         </div>
 
                                                         <!-- 通知详情内容 -->
-                                                        <p v-if="getNotificationContent(notification)" class="text-sm text-gray-600 mt-1 line-clamp-2">
+                                                        <p v-if="getNotificationContent(notification)" class="text-sm text-gray-600 mt-1.5 line-clamp-2 leading-relaxed">
                                                             {{ getNotificationContent(notification) }}
                                                         </p>
 
-                                                        <!-- 未读标识 -->
-                                                        <span v-if="!isRead(notification)" class="inline-block w-2 h-2 rounded-full bg-orange-500 mt-2 ml-0"></span>
+                                                    
                                                     </div>
                                                 </div>
                                             </div>
@@ -145,7 +148,7 @@
                         <div v-if="hasMore && filteredNotifications.length > 0" class="mt-8 text-center">
                             <button
                                 @click="loadMore"
-                                class="px-6 py-2 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                                class="px-6 py-2 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-50 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0"
                             >
                                 加载更多
                             </button>
@@ -153,7 +156,7 @@
                     </div>
                 </div>
 
-                <!-- 右侧侧边栏 - 固定宽度，与主内容区保持视觉平衡 -->
+                <!-- 右侧侧边栏 -->
                 <div class="w-full lg:w-80 flex-shrink-0">
                     <div class="sticky top-20 space-y-6">
                         <!-- 推荐关注 -->
@@ -184,6 +187,69 @@
         @close="showConfirmDialog = false"
     />
 </template>
+
+<style scoped>
+/* 优化样式补充 */
+.animate-pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+/* 通知项悬停效果增强 */
+.hover\:-translate-y-1 {
+    transform: translateY(-0.125rem);
+}
+
+.active\:translate-y-0:active {
+    transform: translateY(0);
+}
+
+/* 日期标题样式优化 */
+.uppercase {
+    text-transform: uppercase;
+}
+
+.tracking-wide {
+    letter-spacing: 0.05em;
+}
+
+/* 行高优化 */
+.leading-relaxed {
+    line-height: 1.6;
+}
+
+/* 过渡动画统一管理 */
+.transition-all {
+    transition-property: all;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.duration-200 {
+    transition-duration: 200ms;
+}
+
+/* 响应式优化 */
+@media (max-width: 768px) {
+    .lg\:w-60, .lg\:w-80 {
+        display: none;
+    }
+    
+    .py-3 {
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+    }
+}
+</style>
+
+
 <script setup>
 import { ref, computed, onMounted, watch, h } from 'vue'
 import { useRouter } from 'vue-router'
@@ -280,7 +346,7 @@ const fetchNotifications = async (loading = true, reset = false) => {
 
             hasMore.value = pageNo.value * pageSize.value < data.total
             filterNotifications()
-            updateCategoryCounts()
+            // updateCategoryCounts()
         }
     } catch (error) {
         console.error('获取通知列表失败:', error)
@@ -400,10 +466,14 @@ const markAsRead = async (notification) => {
  * 跳转到通知对应的目标页面
  */
 const goToNotificationTarget = (notification) => {
-    if (notification.action && notification.action === 'VERIFY_QUOTE') {
-        router.push(`/notifications/verifyQuote/detail/${notification.id}`)
-    } else {
-        showToast('开发中')
+    if (notification.action) {
+        const action = notification.action
+        switch(action) {
+            case 'VERIFY_QUOTE':
+                return router.push(`/notifications/verifyQuote/detail/${notification.id}`)
+            default:
+                 router.push(`/quotes/${notification.sourceId}`)
+        }
     }
 }
 
@@ -587,105 +657,3 @@ watch(() => store.state.user, (newUser) => {
     }
 }, { immediate: true, deep: true })
 </script>
-
-<style scoped>
-/* 基础样式调整 */
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-/* 顶部栏样式优化 */
-.border-b {
-    border-bottom-width: 1px;
-}
-
-.border-gray-200 {
-    border-color: #e5e7eb;
-}
-
-/* 图标样式补充 */
-.icon-guanfang {
-    font-size: 12px;
-}
-
-.icon-hot {
-    font-size: 12px;
-}
-
-/* 文本样式调整 */
-.text-gray-900 {
-    color: #111827;
-}
-
-/* 背景色调整 - 整体改为白色背景 */
-.bg-white {
-    background-color: #ffffff;
-}
-
-/* 通知项样式优化 */
-.rounded-md {
-    border-radius: 0.375rem;
-}
-
-/* 间距调整 */
-.mt-6 {
-    margin-top: 1.5rem;
-}
-
-.mb-6 {
-    margin-bottom: 1.5rem;
-}
-
-.py-3 {
-    padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
-}
-
-.px-4 {
-    padding-left: 1rem;
-    padding-right: 1rem;
-}
-
-/* 按钮样式优化 */
-.bg-blue-50 {
-    background-color: #eff6ff;
-}
-
-.bg-blue-100 {
-    background-color: #dbeafe;
-}
-
-.bg-gray-50 {
-    background-color: #f9fafb;
-}
-
-.bg-gray-100 {
-    background-color: #f3f4f6;
-}
-
-/* 加载动画 */
-.animate-spin {
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-
-/* 响应式调整 */
-@media (max-width: 1024px) {
-}
-
-@media (max-width: 768px) {
-    .max-w-3xl {
-        max-width: 100%;
-    }
-    .px-6 {
-        padding-left: 1rem;
-        padding-right: 1rem;
-    }
-}
-</style>
