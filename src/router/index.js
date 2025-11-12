@@ -6,7 +6,6 @@ import Login from '@/pages/Login.vue'
 import Register from '@/pages/Register.vue'
 import Quotes from '@/pages/Quotes.vue'
 import QuoteManager from '@/pages/QuoteManager.vue'
-import QuoteUpdate from '@/pages/QuoteUpdate.vue'
 import QuoteVerify from '@/pages/QuoteVerify.vue'
 import NotificationDetail from '@/pages/NotificationDetail.vue'
 import FollowFeed from '@/pages/FollowFeed.vue'
@@ -25,7 +24,6 @@ import ChangePassword from '@/pages/ChangePassword.vue'
 import SystemNotification from '@/pages/SystemNotification.vue'
 import LikeNotification from '@/pages/LikeNotification.vue'
 import CommentNotification from '@/pages/CommentNotification.vue'
-import VerifyQuoteDetail from '@/pages/VerifyQuoteDetail.vue'
 import AuditQuoteDetail from '@/pages/AuditQuoteDetail.vue'
 import DialogDetail from '@/pages/DialogDetail.vue'
 import TagList from '@/pages/TagSelect.vue'
@@ -181,7 +179,15 @@ const routes = [
     {
         path: '/quotes/:id',
         name: 'QuoteDetail',
-        component: QuoteDetail,
+        component: () => {
+            if (isMobile()) {
+                // 移动端组件
+                return import('@/pages/QuoteDetail.vue')
+            } else {
+                // 桌面端组件
+                return import('@/pages/QuoteDetail_PC.vue')
+            }
+        },
         props: true, // 将路由参数传递为组件的props
         meta: {
             requiresAuth: true
