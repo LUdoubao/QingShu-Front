@@ -464,6 +464,7 @@ import { useNotificationStore } from '@/store/notification'
 import { useAssistantStore } from '../store/assistantStore';
 // 引入私信预览组件
 import ChatPreview from './ChatPreview.vue'
+import {showToast} from "@/utils/toast.js";
 
 const route = useRoute()
 const router = useRouter()
@@ -843,13 +844,12 @@ const toggleNotifications = async () => {
 // 标记所有为已读
 const markAllAsRead = async () => {
     try {
-        const ids = notifications.value
-            .filter(n => n.status === 'UNREAD')
-            .map(n => n.id)
-
-        await axios.post('/notifications/batch-read', ids)
-        notifications.value.forEach(n => n.status = 'READ')
-        notificationStore.setUnreadCount(0)
+        const response =  await axios.post('/notifications/batch-read', [])
+        if (response.data.code === 200) {
+            notifications.value.forEach(n => n.status = 'READ')
+            notificationStore.setUnreadCount(0)
+            showToast('全部通知已标记为已读')
+        }
     } catch (error) {
         console.error('标记全部为已读失败:', error)
     }

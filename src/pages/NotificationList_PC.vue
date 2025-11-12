@@ -486,17 +486,14 @@ const handleConfirmMarkAll = async () => {
         if (!userId) return
 
         isLoading.value = true
-        const response = await axios.post(`/notifications/batch-read`, {
-            type: currentCategory.value === 'all' ? '' : currentCategory.value
-        })
+        const response = await axios.post('/notifications/batch-read', [])
         if (response.data.code === 200) {
             notifications.value = notifications.value.map(item => ({ ...item, status: 1 }))
             filterNotifications()
-            fetchUnreadCount()
+            await fetchUnreadCount()
             showToast('全部通知已标记为已读')
         }
     } catch (error) {
-        console.error('标记全部已读失败:', error)
         showToast('操作失败，请重试')
     } finally {
         isLoading.value = false
