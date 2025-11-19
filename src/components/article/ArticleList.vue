@@ -45,17 +45,19 @@
                             </div>
                         </div>
 
-                        <!-- 操作按钮 - 新增编辑功能 -->
-                        <button
-                            v-if="article.status === 1 || article.status === 4"
-                            class="text-gray-500 hover:text-blue-600 self-start p-1 transition-colors"
-                            @click="handleEdit(article.id)"
-                            title="编辑文章"
-                        >
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 19.5l-3.536-3.536m2.036 5.036L19.5 6.5"></path>
-                            </svg>
-                        </button>
+                        <ArticleActionButton
+                            :status="article.status"
+                            :is-admin="isAdmin"
+                        @edit="handleEdit(article.id)"
+                        @publish="handlePublish(article.id)"
+                        @delete="handleDelete(article.id)"
+                        @offline="handleOffline(article.id)"
+                        @reOnline="handleReOnline(article.id)"
+                        @viewDetail="handleViewDetail(article.id)"
+                        @unblock="handleUnblock(article.id)"
+                        @reSubmit="handleReSubmit(article.id)"
+                        @analysis="handleAnalysis(article.id)"
+                        />
                     </div>
                 </div>
             </div>
@@ -78,14 +80,58 @@
 </template>
 
 <script setup>
-import { defineProps } from 'vue';
+import { defineProps, ref } from 'vue';
 import { useRouter } from 'vue-router'
+import ArticleActionButton from './ArticleActionButton.vue';
+import {useStore} from "vuex";
+const store = useStore()
+
 const router = useRouter()
+const isAdmin = ref(store.state.user?.isAdmin)
 // 处理编辑跳转
 const handleEdit = (articleId) => {
-    // 跳转到文章编辑页面，路由路径根据实际项目调整
     router.push(`/quotes/edit/${articleId}`)
 }
+// 新增其他操作方法（根据实际业务逻辑实现）
+const handlePublish = (articleId) => {
+    console.log('发布文章:', articleId);
+    // 实际逻辑：调用发布接口...
+};
+
+const handleDelete = (articleId) => {
+    console.log('删除文章:', articleId);
+    // 实际逻辑：调用删除接口...
+};
+
+const handleOffline = (articleId) => {
+    console.log('下架文章:', articleId);
+    // 实际逻辑：调用下架接口...
+};
+
+const handleReOnline = (articleId) => {
+    console.log('重新上架文章:', articleId);
+    // 实际逻辑：调用重新上架接口...
+};
+
+const handleViewDetail = (articleId) => {
+    router.push(`/quotes/${articleId}`)
+
+};
+
+const handleUnblock = (articleId) => {
+    console.log('解除屏蔽文章:', articleId);
+    // 实际逻辑：调用解除屏蔽接口...
+};
+
+const handleReSubmit = (articleId) => {
+    console.log('重新提交文章:', articleId);
+    // 实际逻辑：调用重新提交接口...
+};
+
+const handleAnalysis = (articleId) => {
+    console.log('查看文章数据分析:', articleId);
+    // 实际逻辑：跳转到数据分析页...
+};
 // 接收文章列表数据（严格匹配QuoteDataVo结构）
 const props = defineProps({
     articles: {
@@ -97,23 +143,26 @@ const props = defineProps({
 // 状态文本映射（数值型status对应显示文本）
 const statusText = (status) => {
     const map = {
-        1: '已发布',
         0: '审核中',
+        1: '已发布',
+        2: '屏蔽',
+        3: '草稿',
         4: '未通过',
-        2: '屏蔽'
+        5: '下架'
     };
     return map[status] || '未知状态';
 };
-
 // 状态标签样式（根据状态值显示不同颜色）
 const statusLabelClass = (status) => {
     const map = {
-        1: 'bg-green-100 text-green-800',    // 已发布：绿色
         0: 'bg-orange-100 text-orange-800',  // 审核中：橙色
-        4: 'bg-red-100 text-red-800',         // 未通过：红色
-        2: 'bg-gray-300 text-gray-800'         // 屏蔽：灰色
+        1: 'bg-green-100 text-green-800',    // 已发布：绿色
+        2: 'bg-gray-300 text-gray-800',      // 屏蔽：灰色
+        3: 'bg-blue-100 text-blue-800',      // 草稿：蓝色
+        4: 'bg-red-100 text-red-800',        // 未通过：红色
+        5: 'bg-purple-100 text-purple-800'   // 下架：紫色
     };
-    return map[status] || 'bg-gray-100 text-gray-800'; // 未知状态：灰色
+    return map[status] || 'bg-gray-100 text-gray-800';
 };
 
 // 时间格式化（适配LocalDateTime转换的字符串）

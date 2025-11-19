@@ -413,7 +413,7 @@
                                     class="aspect-square bg-gray-50 rounded-sm border border-gray-100 relative overflow-hidden group"
                                 >
                                     <div class="w-full h-full p-2 flex items-center justify-center bg-white">
-                                        <p class="text-xs text-gray-700 text-center break-words line-clamp-3"  @click = "handleWorkClick(item.quote.id)">{{ item.quote.content || '无内容' }}</p>
+                                        <p class="text-xs text-gray-700 text-center break-words line-clamp-3"  @click = "handleWorkClick(item.quote.id)">{{ item.quote?.content || '该文案已失效' }}</p>
                                     </div>
                                     <div class="absolute bottom-2 right-2 flex flex-col items-end gap-1">
                                         <span class="text-xs text-white  px-1 py-0.5 rounded flex items-center gap-0.5">
@@ -429,42 +429,17 @@
 
             <!-- 右侧边栏 - 仅PC端显示 -->
             <div class="hidden lg:block w-80 space-y-6">
-                <!-- 个人资料卡片 -->
-                <div class="bg-white rounded-lg shadow-sm p-5">
-                    <h3 class="font-medium text-gray-900 mb-4">个人资料</h3>
-                    <div class="space-y-3 text-sm">
-                        <div class="flex justify-between">
-                            <span class="text-gray-500">所在行业</span>
-                            <span class="text-gray-900">{{ user.industry || '未填写' }}</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-gray-500">教育经历</span>
-                            <span class="text-gray-900">{{ user.education || '未填写' }}</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-gray-500">加入时间</span>
-                            <span class="text-gray-900">{{ user.createdTime ? formatDate(user.createdTime) : '未知' }}</span>
-                        </div>
-                    </div>
-                    <button
-                        v-if="isCurrentUser"
-                        class="w-full mt-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
-                        @click="navigateToEditProfile"
-                    >
-                        编辑个人资料
-                    </button>
-                </div>
-
                 <!-- 创作中心卡片 -->
                 <div class="bg-white rounded-lg shadow-sm p-5">
                     <h3 class="font-medium text-gray-900 mb-4">创作中心</h3>
                     <div class="space-y-4">
                         <div class="flex items-center justify-between">
                             <span class="text-sm text-gray-600">内容数据</span>
-                            <span class="text-sm text-blue-500 cursor-pointer">查看详情</span>
+                            <span class="text-sm text-blue-500 cursor-pointer" @click="navigateToContentData">查看详情</span>
                         </div>
                         <div class="pt-3 border-t border-gray-100">
-                            <button class="w-full py-2 bg-red-500 text-white rounded-md text-sm font-medium hover:bg-red-600 transition-colors">
+                            <button class="w-full py-2 bg-red-500 text-white rounded-md text-sm font-medium hover:bg-red-600 transition-colors"
+                            @click="handleGoToPublish()">
                                 发布作品
                             </button>
                         </div>
@@ -610,6 +585,9 @@ const checkScreenSize = () => {
 // 前往发布页面
 const handleGoToPublish = () => {
     router.push('/quotes/create')
+}
+const  navigateToContentData = () => {
+    router.push('/content/data')
 }
 
 // 前往收藏夹管理页面
