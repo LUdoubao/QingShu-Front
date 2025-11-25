@@ -99,6 +99,7 @@ const STATUS_MAP = {
     'auditPass': 1,
     'auditWait': 0,
     'auditReject': 4,
+    'draft':  3,
     'block': 2
 };
 

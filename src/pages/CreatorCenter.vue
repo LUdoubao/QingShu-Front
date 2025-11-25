@@ -75,14 +75,6 @@
                                             <span>{{ article.commentCount }} 评论</span>
                                         </div>
                                     </div>
-<!--                                    <div class="flex gap-2 self-start">-->
-<!--                                        <button class="text-xs text-gray-600 border border-gray-200 rounded px-2 py-1 hover:bg-gray-50 transition-colors">-->
-<!--                                            编辑-->
-<!--                                        </button>-->
-<!--                                        <button class="text-xs text-gray-600 border border-gray-200 rounded px-2 py-1 hover:bg-gray-50 transition-colors">-->
-<!--                                            数据分析-->
-<!--                                        </button>-->
-<!--                                    </div>-->
                                 </div>
                             </div>
                         </div>
@@ -134,6 +126,7 @@ const statusText = (status) => {
         1: '已发布',
         0: '审核中',
         4: '未通过',
+        3: '草稿',
         2: '屏蔽'
     };
     return map[status] || '未知';
@@ -145,6 +138,7 @@ const statusLabelClass = (status) => {
         1: 'bg-green-100 text-green-800',    // 已发布：绿色
         0: 'bg-orange-100 text-orange-800',  // 审核中：橙色
         4: 'bg-red-100 text-red-800',         // 未通过：红色
+        3: 'bg-blue-100 text-blue-800',      // 草稿：蓝色
         2: 'bg-gray-300 text-gray-800'         // 屏蔽：灰色
     };
     return map[status] || 'bg-gray-100 text-gray-800'; // 未知状态：灰色

@@ -29,10 +29,11 @@
             <!-- 中间主内容区 -->
             <div class="flex-1 max-w-4xl mx-auto w-full">
                 <!-- 顶部标题栏 - 固定定位确保始终显示 -->
-                <div class="fixed  left-0 right-0 z-50 bg-white border-b border-gray-100 px-4 py-3 shadow-sm lg:static lg:mt-4
+                <div class="fixed left-0 right-0 z-50 bg-white border-b border-gray-100 px-4 py-3 shadow-sm lg:static lg:mt-4
                  lg:mb-6 lg:border-0 lg:shadow-none lg:bg-transparent"
-                :class="isMobile ? 'top-0' : 'top-10' ">
+                     :class="isMobile ? 'top-0' : 'top-10'">
                     <div class="flex justify-between items-center max-w-3xl mx-auto lg:max-w-none">
+                        <!-- 取消按钮 -->
                         <button
                             class="text-gray-500 hover:text-gray-900 transition-colors flex items-center gap-1"
                             @click="cancelCreate"
@@ -40,16 +41,32 @@
                             <i class="iconfont icon-zuo text-lg mr-1 hidden sm:inline-block"></i>
                             <span>取消</span>
                         </button>
+
+                        <!-- 标题 - 始终居中 -->
                         <h1 class="text-lg font-medium text-gray-900">发布引文</h1>
-                        <button
-                            type="submit"
-                            form="quoteForm"
-                            class="px-4 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-md transition-colors flex items-center gap-1 disabled:opacity-70 disabled:cursor-not-allowed"
-                            :disabled="!form.content || isSubmitting || !form.categoryId"
-                        >
-                            <span v-if="isSubmitting" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                            <span>{{ isSubmitting ? '发布中...' : '发布' }}</span>
-                        </button>
+
+                        <!-- 自动保存提示 + 发布按钮（右侧组合）- 动态切换提示文字 -->
+                        <div class="flex items-center gap-2">
+                            <!-- 自动保存提示文字（动态切换）- 仅大屏幕显示 -->
+                            <span class="hidden sm:inline-block text-xs mr-1"
+                                  :class="{'text-gray-500': saveStatus === 'default' || saveStatus === 'saving', 'text-green-500': saveStatus === 'success'}">
+                                {{
+                                    saveStatus === 'default' ? '文章将自动保存在草稿箱中' :
+                                        saveStatus === 'saving' ? '保存中...' : '保存成功'
+                                }}
+                            </span>
+
+                            <!-- 发布按钮 -->
+                            <button
+                                type="submit"
+                                form="quoteForm"
+                                class="px-4 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-md transition-colors flex items-center gap-1 disabled:opacity-70 disabled:cursor-not-allowed"
+                                :disabled="!form.content || isSubmitting || !form.categoryId"
+                            >
+                                <span v-if="isSubmitting" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                                <span>{{ isSubmitting ? '发布中...' : '发布' }}</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -67,7 +84,8 @@
                             placeholder="分享新鲜事..."
                             rows="6"
                             class="w-full px-3 py-3 bg-white placeholder-gray-400 focus:outline-none resize-none text-base rounded-lg border-0 focus:ring-0 transition-all lg:text-lg"
-                            @input="saveFormData"
+                            @input="handleContentChange"
+                            @blur="handleBlurSave"
                         ></textarea>
 
                         <!-- 添加标签按钮 -->
@@ -112,7 +130,8 @@
                                     type="text"
                                     placeholder="例如：鲁迅"
                                     class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm"
-                                    @input="saveFormData"
+                                    @input="handleContentChange"
+                                    @blur="handleBlurSave"
                                 >
                             </div>
                         </div>
@@ -132,7 +151,8 @@
                                     type="text"
                                     placeholder="例如：朝花夕拾"
                                     class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm"
-                                    @input="saveFormData"
+                                    @input="handleContentChange"
+                                    @blur="handleBlurSave"
                                 >
                             </div>
                         </div>
@@ -153,6 +173,7 @@
                                 <div
                                     class="relative category-dropdown-container"
                                     @click="isCategoryOpen = !isCategoryOpen"
+                                    @blur="handleBlurSave"
                                 >
                                     <div class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm bg-white cursor-pointer hover:border-gray-300 transition-all flex justify-between items-center">
                                         <span v-if="form.categoryId">
@@ -201,7 +222,7 @@
                                 <div class="flex rounded-lg overflow-hidden border border-gray-200 h-12">
                                     <!-- 原创选项 -->
                                     <div
-                                        @click="form.original = '1'; saveFormData()"
+                                        @click="form.original = '1'; handleContentChange()"
                                         class="flex-1 transition-all duration-200 cursor-pointer flex flex-col justify-center px-2"
                                         :class="form.original === '1'
                         ? 'bg-blue-500 text-white'
@@ -222,7 +243,7 @@
 
                                     <!-- 非原创选项 -->
                                     <div
-                                        @click="form.original = '0'; saveFormData()"
+                                        @click="form.original = '0'; handleContentChange()"
                                         class="flex-1 transition-all duration-200 cursor-pointer flex flex-col justify-center px-2"
                                         :class="form.original === '0'
                         ? 'bg-blue-500 text-white'
@@ -259,7 +280,7 @@
                     <div class="flex flex-wrap gap-2 mb-4">
                         <span
                             class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm cursor-pointer hover:bg-gray-200 transition-colors"
-                            @click="form.categoryId = category.id; isCategoryOpen = false"
+                            @click="form.categoryId = category.id; isCategoryOpen = false; handleContentChange()"
                             v-for="category in categories.slice(0, 6)"
                             :key="category.id"
                         >
@@ -285,15 +306,36 @@
                 </div>
             </div>
         </div>
+
+        <!-- 保存失败重试弹窗 -->
+        <div v-if="showRetryDialog" class="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-xl p-6 max-w-md w-full">
+                <h3 class="text-lg font-medium text-gray-900 mb-2">保存失败</h3>
+                <p class="text-gray-600 mb-4">{{ saveErrorMsg || '网络异常或服务器错误，请重试' }}</p>
+                <div class="flex gap-3 justify-end">
+                    <button
+                        class="px-4 py-2 border border-gray-200 rounded-md text-gray-700 hover:bg-gray-50 transition-colors"
+                        @click="showRetryDialog = false"
+                    >
+                        取消
+                    </button>
+                    <button
+                        class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors"
+                        @click="retrySave"
+                    >
+                        重试
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
 <script setup>
-// 脚本代码保持不变，此处省略
-import {onMounted,onUnmounted, ref, shallowRef, watch} from 'vue'
-import {useRoute, useRouter} from 'vue-router'
+import { onMounted, onUnmounted, ref, shallowRef, watch, onBeforeUnmount, onDeactivated } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import axios from '@/api'
-import {showToast} from '@/utils/toast'
+import { showToast } from '@/utils/toast'
 import NavBar from "@/components/NavBar.vue";
 
 // 防抖函数
@@ -308,12 +350,25 @@ const debounce = (func, delay = 300) => {
     }
 }
 
+// 节流函数（用于控制保存频率）
+const throttle = (func, interval = 3000) => {
+    let lastTime = 0
+    return (...args) => {
+        const now = Date.now()
+        if (now - lastTime >= interval) {
+            lastTime = now
+            func.apply(this, args)
+        }
+    }
+}
+
 const router = useRouter()
 const route = useRoute()
 const isMobile = ref(false)
 
 // 表单数据
 const form = ref({
+    id: '',
     content: '',
     author: '',
     source: '',
@@ -330,16 +385,26 @@ const selectedTags = ref([])
 const lastTagIds = ref('') // 用于记录上一次的标签ID，避免重复请求
 const isLoadingTags = ref(false) // 标签加载状态
 
-// 状态
+// 状态管理
 const isSubmitting = ref(false)
+const isSavingDraft = ref(false) // 草稿保存状态
 const STORAGE_KEY = 'quoteDraftData' // 本地存储键名
+const autoSaveTimer = ref(null) // 自动保存定时器
+const showRetryDialog = ref(false) // 保存失败重试弹窗
+const saveErrorMsg = ref('') // 保存失败信息
+// 新增：自动保存提示状态（default:默认提示, saving:保存中, success:保存成功）
+const saveStatus = ref('default')
+
+// 屏幕尺寸检测
 const checkScreenSize = () => {
     isMobile.value = window.innerWidth < 768
 }
-// 保存表单数据到本地存储
-const saveFormData = debounce(() => {
+
+// 保存表单数据到本地存储（防抖）
+const saveFormData = debounce((id) => {
     try {
         const dataToSave = {
+            id: id || form.value.id ||  '',
             content: form.value.content,
             author: form.value.author,
             source: form.value.source,
@@ -350,7 +415,7 @@ const saveFormData = debounce(() => {
         }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave))
     } catch (error) {
-        console.error('保存表单数据失败:', error)
+        console.error('保存表单数据到本地失败:', error)
     }
 }, 500)
 
@@ -365,6 +430,7 @@ const loadFormData = () => {
             const oneDay = 24 * 60 * 60 * 1000
             if (now - parsedData.timestamp < oneDay) {
                 form.value = {
+                    id: parsedData.id,
                     content: parsedData.content,
                     author: parsedData.author,
                     source: parsedData.source,
@@ -381,15 +447,120 @@ const loadFormData = () => {
     return false
 }
 
+// 保存为草稿（全自动化，无需手动触发）
+const saveAsDraft = async (isAutoSave = true) => {
+    if (isSavingDraft.value) return
+    isSavingDraft.value = true
+    saveStatus.value = 'saving' // 切换为"保存中"状态
+
+    // 空表单无需保存
+    if (!form.value.content && !form.value.author && !form.value.source && !form.value.categoryId) {
+        isSavingDraft.value = false
+        saveStatus.value = 'default' // 恢复默认提示
+        return
+    }
+
+    try {
+        const response = await axios.post('/quote/saveAsDraft', {
+            id: form.value.id,
+            content: form.value.content,
+            author: form.value.author,
+            source: form.value.source,
+            categoryId: form.value.categoryId,
+            tagIds: form.value.tagIds,
+            original: form.value.original === '1' ? 1 : 0
+        })
+
+        if (response.data.code === 200) {
+            const id = response.data.data
+            form.value.id = id
+            // 同步更新本地存储
+            saveFormData(id)
+            // 关闭重试弹窗（如果打开）
+            showRetryDialog.value = false
+            // 切换为"保存成功"状态
+            saveStatus.value = 'success'
+        }
+    } catch (error) {
+        saveErrorMsg.value = error.response?.data?.message || '网络异常，请检查网络连接'
+        showRetryDialog.value = true
+        saveStatus.value = 'default' // 保存失败，恢复默认提示
+        console.error('保存草稿失败:', error)
+    } finally {
+        isSavingDraft.value = false
+    }
+}
+
+// 节流后的保存函数（3秒内最多执行一次）
+const throttledSaveAsDraft = throttle(saveAsDraft)
+
+// 内容变化处理（防抖保存本地 + 节流保存后端）
+const handleContentChange = () => {
+    // 保存到本地存储（防抖）
+    saveFormData()
+    // 保存到后端（节流）
+    throttledSaveAsDraft(true)
+}
+
+// 焦点离开时保存
+const handleBlurSave = () => {
+    if (!isSavingDraft.value) {
+        saveAsDraft(true)
+    }
+}
+
+// 重试保存
+const retrySave = () => {
+    showRetryDialog.value = false
+    saveAsDraft(true)
+}
+
+// 快捷键处理（Ctrl+S/Cmd+S - 触发自动保存，无手动保存按钮）
+const handleKeydown = (e) => {
+    // 检测Ctrl+S或Cmd+S
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault() // 阻止浏览器默认保存行为
+        if (!isSavingDraft.value && !isSubmitting.value) {
+            saveAsDraft(true) // 触发自动保存逻辑
+        }
+    }
+}
+
+// 页面离开时保存并清除缓存
+const handleBeforeUnload = () => {
+    // 仅保存到本地，避免阻塞页面卸载
+    saveFormData()
+
+    // 清除缓存（页面关闭时清除缓存）
+    setTimeout(() => {
+        clearFormData()
+    }, 0)
+
+    // 如果有未保存的内容，提示用户
+    if (form.value.content) {
+        return '你有未保存的内容，是否确定离开？'
+    }
+}
+
 // 清除本地存储的表单数据
 const clearFormData = () => {
     localStorage.removeItem(STORAGE_KEY)
+    // 同时重置表单数据
+    form.value = {
+        id: '',
+        content: '',
+        author: '',
+        source: '',
+        categoryId: '',
+        tagIds: [],
+        original: '0'
+    }
+    selectedTags.value = []
 }
 
 // 初始化加载
 onMounted(async () => {
     checkScreenSize()
-
     await fetchCategories()
 
     // 先尝试从本地存储加载数据
@@ -398,7 +569,7 @@ onMounted(async () => {
     // 如果没有从本地存储加载到数据，再检查路由参数
     if (!loadedFromStorage && route.query.tags) {
         handleTagsFromRoute(route.query.tags)
-    } else if (loadedFromStorage && !route.query.tags  && form.value.tagIds.length > 0) {
+    } else if (loadedFromStorage && !route.query.tags && form.value.tagIds.length > 0) {
         // 如果从本地存储加载了数据且有标签ID，获取标签详情
         try {
             const params = { ids: form.value.tagIds };
@@ -410,7 +581,43 @@ onMounted(async () => {
     } else if (route.query.tags) {
         handleTagsFromRoute(route.query.tags)
     }
+
+    // 注册事件监听
     document.addEventListener('click', handleClickOutside)
+    document.addEventListener('keydown', handleKeydown)
+    window.addEventListener('beforeunload', handleBeforeUnload)
+
+    // 启动自动保存定时器（7秒间隔）
+    autoSaveTimer.value = setInterval(() => {
+        if (!isSavingDraft.value && !isSubmitting.value && form.value.content) {
+            saveAsDraft(true)
+        }
+    }, 7000)
+})
+
+// 组件卸载前清理
+onBeforeUnmount(() => {
+    // 清除定时器
+    if (autoSaveTimer.value) {
+        clearInterval(autoSaveTimer.value)
+    }
+    // 移除事件监听
+    document.removeEventListener('click', handleClickOutside)
+    document.removeEventListener('keydown', handleKeydown)
+    window.removeEventListener('beforeunload', handleBeforeUnload)
+
+    // 清除缓存（组件卸载时清除缓存）
+    clearFormData()
+})
+
+// 组件失活时清除缓存（路由切换时清除缓存）
+onDeactivated(() => {
+    clearFormData()
+})
+
+// 组件卸载时移除事件监听
+onUnmounted(() => {
+    document.removeEventListener('click', handleClickOutside)
 })
 
 // 处理从路由参数返回的标签
@@ -442,11 +649,13 @@ const processTags = async (tagIdsStr) => {
             // 更新表单中的tagIds
             form.value.tagIds = tagIds
             saveFormData() // 保存更新后的标签数据
+            handleContentChange() // 触发保存
         } else {
             // 如果标签为空，清空选择
             selectedTags.value = []
             form.value.tagIds = []
             saveFormData() // 保存更新后的标签数据
+            handleContentChange() // 触发保存
         }
     } catch (error) {
         console.error('解析标签ID失败:', error)
@@ -471,7 +680,6 @@ const handleTagsFromRoute = (tagIdsStr) => {
     debouncedProcessTags.value(tagIdsStr)
 }
 
-
 // 获取分类
 const fetchCategories = async () => {
     try {
@@ -488,7 +696,7 @@ const fetchCategories = async () => {
 const selectCategory = (categoryId) => {
     form.value.categoryId = categoryId
     isCategoryOpen.value = false
-    saveFormData() // 保存选择的分类
+    handleContentChange() // 触发保存
 }
 
 // 跳转到标签选择页面，并携带当前已选中的标签ID
@@ -503,7 +711,6 @@ const goToTagSelect = () => {
         }
     })
 }
-
 
 // 表单提交
 const submitForm = async () => {
@@ -567,9 +774,12 @@ const handleClickOutside = (e) => {
         isCategoryOpen.value = false
     }
 }
-// 组件卸载时移除
-onUnmounted(() => {
-    document.removeEventListener('click', handleClickOutside)
+
+// 监听路由变化，确保离开页面时清除缓存
+watch(() => route.path, (newPath) => {
+    if (newPath !== '/create-quote') {
+        clearFormData()
+    }
 })
 </script>
 
@@ -607,6 +817,22 @@ onUnmounted(() => {
 @media (min-width: 1024px) {
     .lg\:content-auto {
         content-visibility: auto;
+    }
+}
+
+/* 弹窗动画 */
+.fade-in {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }
 </style>

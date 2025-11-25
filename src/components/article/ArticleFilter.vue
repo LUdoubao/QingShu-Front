@@ -42,6 +42,13 @@
                 </button>
                 <span class="text-gray-300">|</span>
                 <button
+                    :class="[{ 'text-blue-600 font-medium': activeStatus === 'draft' }, 'text-sm hover:text-blue-500 transition-colors']"
+                    @click="activeStatus = 'draft'"
+                >
+                    草稿 ({{ statusCount.draft }})
+                </button>
+                <span class="text-gray-300">|</span>
+                <button
                     :class="[{ 'text-blue-600 font-medium': activeStatus === 'block' }, 'text-sm hover:text-blue-500 transition-colors']"
                     @click="activeStatus = 'block'"
                 >
