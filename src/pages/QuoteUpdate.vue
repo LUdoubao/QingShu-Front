@@ -243,11 +243,10 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch, shallowRef } from 'vue'
+import { ref, onBeforeUnmount, onMounted, watch, shallowRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '@/api'
 import { showToast } from '@/utils/toast'
-import { lo } from 'element-plus/es/locales.mjs'
 
 // 防抖函数
 const debounce = (func, delay = 300) => {
@@ -295,7 +294,8 @@ const lastTagIds = ref('') // 用于记录上一次的标签ID，避免重复请
 const isLoadingTags = ref(false) // 标签加载状态
 
 // 暂存数据的键名
-const STORAGE_KEY = `quote_edit_${route.params.id || 'temp'}`;
+const initialStorageKey = `quote_edit_${route.params.id || 'temp'}`;
+let STORAGE_KEY = initialStorageKey; // 使用let以便在ID变化时更新
 
 // 获取引文详情
 const fetchQuoteDetail = async (id) => {
@@ -472,6 +472,7 @@ const restoreFromLocalStorage = () => {
 
 // 清除本地存储的数据
 const clearLocalStorage = () => {
+    localStorage.removeItem(initialStorageKey);
     localStorage.removeItem(STORAGE_KEY);
 }
 
@@ -555,7 +556,8 @@ const submitForm = async () => {
         const response = await axios.post('/quote/update', updateDto)
         if (response.data.code === 200) {
             showToast('提交更新成功，请耐心等待审核')
-            // 提交成功后清除本地存储
+            // 提交成功后清除本地存储（包括初始键和当前键）
+            localStorage.removeItem(initialStorageKey);
             clearLocalStorage();
             goBack()
         } else {
@@ -570,7 +572,8 @@ const submitForm = async () => {
 
 // 返回列表
 const goBack = () => {
-    // 返回时清除本地存储
+    // 返回时清除本地存储（包括初始键和当前键）
+    localStorage.removeItem(initialStorageKey);
     clearLocalStorage();
     router.push('/creator/articles')
 }
@@ -624,6 +627,11 @@ document.addEventListener('click', (e) => {
     if (categoryDropdown && !categoryDropdown.contains(e.target)) {
         isCategoryOpen.value = false
     }
+})
+
+// 组件卸载前清理
+onBeforeUnmount(() => {
+    clearLocalStorage();
 })
 </script>
 

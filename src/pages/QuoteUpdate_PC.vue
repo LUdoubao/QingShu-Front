@@ -410,7 +410,8 @@ const saveErrorMsg = ref('')
 const autoSaveTimer = ref(null)
 
 // 暂存数据的键名
-const STORAGE_KEY = `quote_edit_${route.params.id || 'temp'}`;
+const initialStorageKey = `quote_edit_${route.params.id || 'temp'}`;
+let STORAGE_KEY = initialStorageKey; // 使用let以便在ID变化时更新
 
 // 检查屏幕尺寸
 const checkScreenSize = () => {
@@ -618,21 +619,24 @@ const restoreFromLocalStorage = () => {
                 form.value = parsedData.form;
                 selectedTags.value = parsedData.selectedTags;
                 isDraft.value = parsedData.isDraft || false;
-                return true;
             } else {
                 // 数据过期，清除
                 localStorage.removeItem(STORAGE_KEY);
+                fetchQuoteDetail(route.params.id)
             }
+        } else {
+            fetchQuoteDetail(route.params.id)
         }
     } catch (error) {
         console.error('从本地存储恢复数据失败:', error);
         localStorage.removeItem(STORAGE_KEY);
+        fetchQuoteDetail(route.params.id)
     }
-    return false;
 }
 
 // 清除本地存储的数据
 const clearLocalStorage = () => {
+    localStorage.removeItem(initialStorageKey);
     localStorage.removeItem(STORAGE_KEY);
 }
 
@@ -724,7 +728,7 @@ const submitForm = async () => {
             const response = await axios.post('/quote/create', quoteDto);
             if (response.data.code === 200) {
                 showToast('引文创建成功，请耐心等待审核');
-                // 提交成功后清除本地存储
+                // 提交成功后清除本地存储（包括初始键和当前键）
                 clearLocalStorage();
                 goBack();
             } else {
@@ -742,7 +746,7 @@ const submitForm = async () => {
             const response = await axios.post('/quote/update', updateDto)
             if (response.data.code === 200) {
                 showToast('提交更新成功，请耐心等待审核')
-                // 提交成功后清除本地存储
+                // 提交成功后清除本地存储（包括初始键和当前键）
                 clearLocalStorage();
                 goBack()
             } else {
@@ -758,7 +762,7 @@ const submitForm = async () => {
 
 // 返回列表
 const goBack = () => {
-    // 返回时清除本地存储
+    // 返回时清除本地存储（包括初始键和当前键）
     clearLocalStorage();
     router.push('/creator/articles')
 }
@@ -789,7 +793,16 @@ const saveAsDraft = async () => {
 
         if (response.data.code === 200) {
             const id = response.data.data
-            form.value.id = id
+            // 如果ID发生变化，更新STORAGE_KEY以确保后续操作使用正确的键
+            if (form.value.id !== id) {
+                // 先保存当前的STORAGE_KEY作为旧键
+                const oldStorageKey = STORAGE_KEY;
+                form.value.id = id
+                // 更新STORAGE_KEY，这样goBack时能清除正确的缓存
+                STORAGE_KEY = `quote_edit_${id}`
+                // 移除旧的本地存储键
+                localStorage.removeItem(oldStorageKey);
+            }
             saveToLocalStorage()
             showRetryDialog.value = false
             saveStatus.value = 'success'
@@ -900,12 +913,9 @@ onMounted(async () => {
     await fetchCategories()
 
     // 先尝试从本地存储恢复数据
-    const restored = restoreFromLocalStorage();
+    restoreFromLocalStorage();
 
-    // 如果没有从本地存储加载到数据，再检查路由参数
-    if (!restored) {
-        await fetchQuoteDetail(route.params.id)
-    } else if (restored && !route.query.tags  && form.value.tagIds.length > 0) {
+    if ( !route.query.tags  && form.value.tagIds.length > 0) {
         // 如果从本地存储加载了数据且有标签ID，获取标签详情
         try {
             const params = { ids: form.value.tagIds };
@@ -929,9 +939,7 @@ onMounted(async () => {
 // 组件卸载前清理
 onBeforeUnmount(() => {
     stopAutoSave()
-    if (isDraft.value) {
-        saveToLocalStorage()
-    }
+    clearLocalStorage();
 })
 
 onUnmounted(() => {
