@@ -761,6 +761,8 @@ const fetchUnreadCount = async () => {
         const response = await axios.get(`/notifications/unread-count/${userId}`)
         const chatResp = await axios.get(`/dialog/session/unreadCount/get`)
         if (response.data.code === 200 && chatResp.data.code === 200) {
+            console.log(response.data.data.unreadCount)
+            console.log(chatResp.data.data)
             notificationStore.setUnreadCount(response.data.data.unreadCount || 0)
             notificationStore.setUnreadCountChat(chatResp.data.data || 0)
         }

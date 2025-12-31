@@ -131,10 +131,10 @@
                         </div>
                     </div>
 
-                    <!-- 右侧点赞数 -->
+
                     <div class="right-info flex items-center text-red-500 text-sm ml-3">
-                        <i class="iconfont icon-dianzan1 mr-1"></i>
-                        <span>{{ formatNumber(item.likeCount) }}</span>
+                        <i class="iconfont icon-remen mr-1"></i>
+                        <span>{{ formatNumber(item.heatValue) }}</span>
                     </div>
                 </div>
             </div>

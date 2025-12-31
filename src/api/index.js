@@ -2,12 +2,13 @@ import axios from 'axios'
 import router from '@/router'  // 直接导入 router 实例
 import store from '@/store'    // 直接导入 store 实例
 import {showToast} from '@/utils/toast'
+import { ENV } from '@/config/env'
 
 // 用于标记是否正在处理token失效
 let isRefreshing = false
 
 const instance = axios.create({
-  baseURL: 'https://gin.hk.cn/api',
+  baseURL: `${ENV.API_FRONT}` + '/api',
   headers: {
     'Content-Type': 'application/json'
   }

@@ -86,9 +86,9 @@
           <div class="flex justify-center items-center gap-2 text-gray-300">
             <div class="flex -space-x-2">
               <img src="/images/default-avatar.jpg" alt="用户头像" class="w-8 h-8 rounded-full border-2 border-cyan-light">
-              <img src="https://gin.hk.cn/api/public/oss/files?fileKey=k2025-2MyP1sqPNbiCD9YN7FGlEmKFB91SPYq8f9iKg" alt="用户头像" class="w-8 h-8 rounded-full border-2 border-cyan-light">
-              <img src="https://gin.hk.cn/api/public/oss/files?fileKey=k2025-15xEXqVDuU9Yf2J7H8iumIXaViJbapFNOotUC" alt="用户头像" class="w-8 h-8 rounded-full border-2 border-cyan-light">
-              <img src="https://gin.hk.cn/api/public/oss/files?fileKey=k2025-2E7zhCwRt7sxuEZMVI291akqixnyn2pDsGH04i" alt="用户头像" class="w-8 h-8 rounded-full border-2 border-cyan-light">
+              <img src="/images/default-avatar.jpg" alt="用户头像" class="w-8 h-8 rounded-full border-2 border-cyan-light">
+              <img src="/images/default-avatar.jpg" alt="用户头像" class="w-8 h-8 rounded-full border-2 border-cyan-light">
+              <img src="/images/default-avatar.jpg" alt="用户头像" class="w-8 h-8 rounded-full border-2 border-cyan-light">
               <div class="w-8 h-8 rounded-full bg-cyan-light/50 border-2 border-cyan-light flex items-center justify-center text-xs">+2k</div>
             </div>
             <span>加入我们的创作者社区</span>
@@ -110,7 +110,7 @@
           <div class="bg-ink-dark/60 backdrop-blur-sm rounded-xl p-6 hover:bg-ink-dark/80 transition-all duration-300 transform hover:-translate-y-1">
             <div class="flex justify-between items-start mb-4">
               <div class="flex items-center">
-                <img src="https://gin.hk.cn/api/public/oss/files?fileKey=k2025-15xEXqVDuU9Yf2J7H8iumIXaViJbapFNOotUC" alt="用户头像" class="w-10 h-10 rounded-full mr-3">
+                <img src="/images/default-avatar.jpg" alt="用户头像" class="w-10 h-10 rounded-full mr-3">
                 <div>
                   <h3 class="text-gray-300 font-medium">林深见鹿</h3>
                   <p class="text-xs text-gray-400">2小时前</p>
@@ -128,7 +128,7 @@
           <div class="bg-ink-dark/60 backdrop-blur-sm rounded-xl p-6 hover:bg-ink-dark/80 transition-all duration-300 transform hover:-translate-y-1" style="transition-delay: 0.2s">
             <div class="flex justify-between items-start mb-4">
               <div class="flex items-center">
-                <img src="https://gin.hk.cn/api/public/oss/files?fileKey=k2025-2E7zhCwRt7sxuEZMVI291akqixnyn2pDsGH04i" alt="用户头像" class="w-10 h-10 rounded-full mr-3">
+                <img src="/images/default-avatar.jpg" alt="用户头像" class="w-10 h-10 rounded-full mr-3">
                 <div>
                   <h3 class="text-gray-300 font-medium">南风知我意</h3>
                   <p class="text-xs text-gray-400">昨天</p>
@@ -145,7 +145,7 @@
           <div class="bg-ink-dark/60 backdrop-blur-sm rounded-xl p-6 hover:bg-ink-dark/80 transition-all duration-300 transform hover:-translate-y-1" style="transition-delay: 0.4s">
             <div class="flex justify-between items-start mb-4">
               <div class="flex items-center">
-                <img src="https://gin.hk.cn/api/public/oss/files?fileKey=k2025-2MyP1sqPNbiCD9YN7FGlEmKFB91SPYq8f9iKg" alt="用户头像" class="w-10 h-10 rounded-full mr-3">
+                <img src="/images/default-avatar.jpg" alt="用户头像" class="w-10 h-10 rounded-full mr-3">
                 <div>
                   <h3 class="text-gray-300 font-medium">豆包</h3>
                   <p class="text-xs text-gray-400">3天前</p>

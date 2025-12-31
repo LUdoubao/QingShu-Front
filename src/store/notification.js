@@ -7,10 +7,14 @@ export const useNotificationStore = defineStore('notification', {
     }),
     actions: {
         setUnreadCount(count) {
+            console.log('setUnreadCount', count)
             this.unreadCount = count
+            console.log('this.unreadCount', this.unreadCount)
         },
         setUnreadCountChat(count) {
+            console.log('setUnreadCountChat', count)
             this.unreadChatCount = count
+            console.log('this.unreadChatCount', this.unreadChatCount)
         },
         decrementUnreadCount() {
             if (this.unreadCount > 0) {

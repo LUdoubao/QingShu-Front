@@ -108,6 +108,7 @@ export default {
     computed: {
         // 计算未读私信总数
         unreadChatCount() {
+            console.log('chats', this.chats)
             return this.chats.reduce((total, chat) => total + (chat.unreadCount || 0), 0)
         }
     },

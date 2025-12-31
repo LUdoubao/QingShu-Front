@@ -2,12 +2,13 @@ import { createStore } from 'vuex'
 import createPersistedState from 'vuex-persistedstate'
 import {useNotificationStore} from "@/store/notification.js";
 import {isDeepEqual} from "@/utils/helper.js";
+import { ENV } from '@/config/env'
 
 // WebSocket常量配置（可根据环境变量调整）
 const WS_CONFIG = {
     // WS连接地址（示例：基于API地址拼接，携带用户ID）
     getBaseUrl: (token) => {
-        const apiHost = 'gin.hk.cn/api/dialog'
+        const apiHost =`${ENV.API_HOST_PROT}` + '/api/dialog'
         return `wss://${apiHost}/ws/chat?token=${token}`
     },
     RECONNECT_INTERVAL: 3000, // 重连间隔（毫秒）

@@ -143,7 +143,7 @@ import { ref, computed, onMounted, watch, defineProps } from 'vue';
 import axios from '@/api';
 import { useRouter, useRoute } from 'vue-router';
 import { useStore } from 'vuex'
-
+import { ENV } from '@/config/env'
 const store = useStore()
 const router = useRouter();
 const route = useRoute(); // 获取当前路由实例
@@ -209,7 +209,7 @@ const quoteId = ref(null); // 存储引文ID
 const shareMode = ref(''); // 分享模式：1-公开，2-密码，3-指定用户
 
 // 文案数据
-const bgImage = ref('https://gin.hk.cn/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O');
+const bgImage = ref(`${ENV.API_FRONT}` + '/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O');
 const poet = ref(''); // 文案作者
 const poetSplit = ref('·');
 const poemTitle = ref(''); // 文案作品
@@ -217,7 +217,7 @@ const poemContent = ref(''); // 文案内容
 
 // 分享人信息
 const shareUserName = ref(''); // 分享人
-const shareUserAvatar = ref('https://gin.hk.cn/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O'); // 分享人头像
+const shareUserAvatar = ref(`${ENV.API_FRONT}` + '/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O'); // 分享人头像
 const shareTime = ref(''); // 分享时间
 
 const formattedPoemContent = computed(() => {
@@ -285,7 +285,7 @@ const fetchShareDetail = async () => {
       
       // 保存分享人信息
       shareUserName.value = detail.userInfo?.nickname || '未知用户';
-      shareUserAvatar.value = detail.userInfo?.avatarUrl || 'https://gin.hk.cn/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O';
+      shareUserAvatar.value = detail.userInfo?.avatarUrl || `${ENV.API_FRONT}` + '/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O';
       shareTime.value = detail.createdTime || new Date().toISOString();
       
       // 1-公开模式，2-密码模式，3-指定用户模式

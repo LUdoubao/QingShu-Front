@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { getDialogs, getMessages, sendMessage as apiSendMessage } from '../api/assistant';
-
+import { ENV } from '@/config/env'
 export const useAssistantStore = defineStore('assistant', {
 state: () => ({
   // 统一窗口状态管理（移除冗余状态）
@@ -228,9 +228,9 @@ actions: {
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       let wsUrl = '';
       if (adminFlag) {
-        wsUrl = `${protocol}//gin.hk.cn/api/dialog/ws/admin?userId=${this.userId}`;
+        wsUrl = `${protocol}//${ENV.API_FRONT}/api/dialog/ws/admin?userId=${this.userId}`;
       } else { 
-        wsUrl = `${protocol}//gin.hk.cn/api/dialog/ws/user?userId=${this.userId || ''}`;
+        wsUrl = `${protocol}//${ENV.API_FRONT}/api/dialog/ws/user?userId=${this.userId || ''}`;
       }
 
       console.log('wsUrl:', wsUrl);

@@ -41,10 +41,11 @@
 
 <script setup>
 import { useRoute } from 'vue-router'
-import {computed, ref, onMounted, onUnmounted} from 'vue'
+import {computed, onMounted} from 'vue'
 import { useStore } from 'vuex'
 import axios from '@/api'
 import { useNotificationStore } from '@/store/notification'
+import { isMobile } from '@/utils/device';
 const notificationStore = useNotificationStore()
 const route = useRoute()
 const store = useStore()
@@ -57,6 +58,7 @@ const  blackBg = computed(() => route.path === '/followFeed')
 // 获取未读消息数量
 const fetchUnreadCount = async () => {
     try {
+        if (!isMobile()) return
         const userId = store.state.user?.id
         if (!userId) return
 

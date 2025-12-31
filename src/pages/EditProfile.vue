@@ -154,7 +154,7 @@ import { useStore } from 'vuex'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '@/api'
 import { showToast } from '@/utils/toast'
-
+import { ENV } from '@/config/env'
 // 组件引用
 import Modal from '@/components/Modal.vue'
 import AvatarUploader from '@/components/AvatarUploader.vue'
@@ -168,7 +168,7 @@ const route = useRoute()
 
 // 默认资源地址
 const defaultAvatarUrl = '/images/default-avatar.jpg'
-const defaultBgUrl = 'https://gin.hk.cn/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O'
+const defaultBgUrl = `${ENV.API_FRONT}` + '/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O'
 
 // 状态管理
 const user = ref({

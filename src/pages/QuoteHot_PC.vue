@@ -85,8 +85,8 @@
                                                 <span v-if="hotContents[0].tag" class="tag px-2 py-1 bg-gray-100 rounded text-xs">{{ hotContents[0].tag }}</span>
                                             </div>
                                             <div class="flex items-center text-red-500 text-sm">
-                                                <i class="iconfont icon-dianzan1 mr-1"></i>
-                                                <span>{{ formatNumber(hotContents[0].likeCount) }} 热度</span>
+                                                <i class="iconfont icon-remen mr-1"></i>
+                                                <span>{{ formatNumber(hotContents[0].heatValue) }} 热度</span>
                                                 <span v-if="hotContents[0].trend" class="ml-3 flex items-center" :class="hotContents[0].trend === 'up' ? 'text-green-500' : 'text-red-500'">
                           <i class="iconfont mr-1" :class="hotContents[0].trend === 'up' ? 'icon-shangzhang' : 'icon-xiajiang'"></i>
                           {{ hotContents[0].trend === 'up' ? '上升' : '下降' }}
@@ -113,8 +113,8 @@
                                                 <span v-if="hotContents[1].tag" class="tag px-2 py-1 bg-gray-100 rounded text-xs">{{ hotContents[1].tag }}</span>
                                             </div>
                                             <div class="flex items-center text-red-500 text-sm">
-                                                <i class="iconfont icon-dianzan1 mr-1"></i>
-                                                <span>{{ formatNumber(hotContents[1].likeCount) }} 热度</span>
+                                                <i class="iconfont icon-remen mr-1"></i>
+                                                <span>{{ formatNumber(hotContents[1].heatValue) }} 热度</span>
                                                 <span v-if="hotContents[1].trend" class="ml-3 flex items-center" :class="hotContents[1].trend === 'up' ? 'text-green-500' : 'text-red-500'">
                           <i class="iconfont mr-1" :class="hotContents[1].trend === 'up' ? 'icon-shangzhang' : 'icon-xiajiang'"></i>
                           {{ hotContents[1].trend === 'up' ? '上升' : '下降' }}
@@ -141,8 +141,8 @@
                                                 <span v-if="hotContents[2].tag" class="tag px-2 py-1 bg-gray-100 rounded text-xs">{{ hotContents[2].tag }}</span>
                                             </div>
                                             <div class="flex items-center text-red-500 text-sm">
-                                                <i class="iconfont icon-dianzan1 mr-1"></i>
-                                                <span>{{ formatNumber(hotContents[2].likeCount) }} 热度</span>
+                                                <i class="iconfont icon-remen mr-1"></i>
+                                                <span>{{ formatNumber(hotContents[2].heatValue) }} 热度</span>
                                                 <span v-if="hotContents[2].trend" class="ml-3 flex items-center" :class="hotContents[2].trend === 'up' ? 'text-green-500' : 'text-red-500'">
                           <i class="iconfont mr-1" :class="hotContents[2].trend === 'up' ? 'icon-shangzhang' : 'icon-xiajiang'"></i>
                           {{ hotContents[2].trend === 'up' ? '上升' : '下降' }}
@@ -195,10 +195,10 @@
                                         </div>
                                     </div>
 
-                                    <!-- 右侧点赞数 -->
+
                                     <div class="right-info flex items-center text-red-500 text-sm ml-3 flex-shrink-0">
-                                        <i class="iconfont icon-dianzan1 mr-1"></i>
-                                        <span>{{ formatNumber(item.likeCount) }}</span>
+                                        <i class="iconfont icon-remen mr-1"></i>
+                                        <span>{{ formatNumber(item.heatValue) }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -273,10 +273,12 @@ const isScrollUp = ref(false) // 滚动方向标识
 const contentScroll = ref(null)
 let lastScrollTop = 0
 
-// 格式化数字（如1.2w）
+// 格式化数字（如1.2k, 1.2w）
 const formatNumber = (num) => {
     if (num >= 10000) {
         return (num / 10000).toFixed(1) + 'w'
+    } else if (num >= 1000) {
+        return (num / 1000).toFixed(1) + 'k'
     }
     return num.toString()
 }
