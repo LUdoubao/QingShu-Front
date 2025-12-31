@@ -562,7 +562,7 @@ const submitForm = async () => {
             showToast(response.data.message || '更新失败')
         }
     } catch (error) {
-        showToast('请求失败，请稍后重试')
+        throw error;
     } finally {
         submitting.value = false
     }

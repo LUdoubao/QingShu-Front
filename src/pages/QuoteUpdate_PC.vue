@@ -40,15 +40,26 @@
                             <span>取消</span>
                         </button>
                         <h1 class="text-lg font-medium text-gray-900">编辑引文</h1>
-                        <button
-                            type="submit"
-                            form="quoteForm"
-                            class="px-4 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-md transition-colors flex items-center gap-1 disabled:opacity-70 disabled:cursor-not-allowed"
-                            :disabled="!form.content || submitting || !form.categoryId || form.tagIds.length === 0"
-                        >
-                            <span v-if="submitting" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                            <span>{{ submitting ? '保存中...' : '保存' }}</span>
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <!-- 自动保存提示文字（仅草稿状态显示） -->
+                            <span v-if="isDraft" class="hidden sm:inline-block text-xs mr-1"
+                                  :class="{'text-gray-500': saveStatus === 'default' || saveStatus === 'saving', 'text-green-500': saveStatus === 'success'}">
+                                {{
+                                    saveStatus === 'default' ? '草稿将自动保存' :
+                                        saveStatus === 'saving' ? '保存中...' : '保存成功'
+                                }}
+                            </span>
+
+                            <button
+                                type="submit"
+                                form="quoteForm"
+                                class="px-4 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-md transition-colors flex items-center gap-1 disabled:opacity-70 disabled:cursor-not-allowed"
+                                :disabled="!form.content || submitting || !form.categoryId || form.tagIds.length === 0"
+                            >
+                                <span v-if="submitting" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                                <span>{{ submitting ? '提交中...' : '提交' }}</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -72,6 +83,8 @@
                             rows="6"
                             required
                             class="w-full px-3 py-3 bg-white placeholder-gray-400 focus:outline-none resize-none text-base rounded-lg border-0 focus:ring-0 transition-all lg:text-lg"
+                            @input="handleContentChange"
+                            @blur="handleBlurSave"
                         ></textarea>
 
                         <!-- 添加标签按钮 -->
@@ -127,6 +140,8 @@
                                     type="text"
                                     placeholder="例如：鲁迅"
                                     class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm"
+                                    @input="handleContentChange"
+                                    @blur="handleBlurSave"
                                 >
                             </div>
                         </div>
@@ -146,6 +161,8 @@
                                     type="text"
                                     placeholder="例如：朝花夕拾"
                                     class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm"
+                                    @input="handleContentChange"
+                                    @blur="handleBlurSave"
                                 >
                             </div>
                         </div>
@@ -214,7 +231,7 @@
                                 <div class="flex rounded-lg overflow-hidden border border-gray-200 h-12">
                                     <!-- 原创选项 -->
                                     <div
-                                        @click="form.original = '1'"
+                                        @click="form.original = '1'; handleContentChange()"
                                         class="flex-1 transition-all duration-200 cursor-pointer flex flex-col justify-center px-2"
                                         :class="form.original === '1'
                         ? 'bg-blue-500 text-white'
@@ -235,7 +252,7 @@
 
                                     <!-- 非原创选项 -->
                                     <div
-                                        @click="form.original = '0'"
+                                        @click="form.original = '0'; handleContentChange()"
                                         class="flex-1 transition-all duration-200 cursor-pointer flex flex-col justify-center px-2"
                                         :class="form.original === '0'
                         ? 'bg-blue-500 text-white'
@@ -272,7 +289,7 @@
                     <div class="flex flex-wrap gap-2 mb-4">
                         <span
                             class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm cursor-pointer hover:bg-gray-200 transition-colors"
-                            @click="form.categoryId = category.id; isCategoryOpen = false"
+                            @click="form.categoryId = category.id; isCategoryOpen = false; handleContentChange()"
                             v-for="category in categories.slice(0, 6)"
                             :key="category.id"
                         >
@@ -298,11 +315,33 @@
                 </div>
             </div>
         </div>
+
+        <!-- 保存失败重试弹窗（仅草稿状态显示） -->
+        <div v-if="isDraft && showRetryDialog" class="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-xl p-6 max-w-md w-full">
+                <h3 class="text-lg font-medium text-gray-900 mb-2">保存失败</h3>
+                <p class="text-gray-600 mb-4">{{ saveErrorMsg || '网络异常或服务器错误，请重试' }}</p>
+                <div class="flex gap-3 justify-end">
+                    <button
+                        class="px-4 py-2 border border-gray-200 rounded-md text-gray-700 hover:bg-gray-50 transition-colors"
+                        @click="showRetryDialog = false"
+                    >
+                        取消
+                    </button>
+                    <button
+                        class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors"
+                        @click="retrySave"
+                    >
+                        重试
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, watch, shallowRef } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, shallowRef, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '@/api'
 import { showToast } from '@/utils/toast'
@@ -317,6 +356,18 @@ const debounce = (func, delay = 300) => {
             func.apply(this, args)
             timer = null
         }, delay)
+    }
+}
+
+// 节流函数（用于控制保存频率）
+const throttle = (func, interval = 3000) => {
+    let lastTime = 0
+    return (...args) => {
+        const now = Date.now()
+        if (now - lastTime >= interval) {
+            lastTime = now
+            func.apply(this, args)
+        }
     }
 }
 
@@ -337,6 +388,7 @@ const form = ref({
 })
 
 const originalQuote = ref(null) // 保存原始引文数据
+const isDraft = ref(false) // 判断是否为草稿状态
 
 // 状态数据
 const loading = ref(true)
@@ -349,6 +401,13 @@ const isCategoryOpen = ref(false) // 控制分类下拉框显示/隐藏
 let tagDebounceTimer = null
 const lastTagIds = ref('') // 用于记录上一次的标签ID，避免重复请求
 const isLoadingTags = ref(false) // 标签加载状态
+
+// 草稿自动保存相关状态
+const isSavingDraft = ref(false)
+const saveStatus = ref('default') // default:默认提示, saving:保存中, success:保存成功
+const showRetryDialog = ref(false)
+const saveErrorMsg = ref('')
+const autoSaveTimer = ref(null)
 
 // 暂存数据的键名
 const STORAGE_KEY = `quote_edit_${route.params.id || 'temp'}`;
@@ -365,6 +424,10 @@ const fetchQuoteDetail = async (id) => {
         if (response.data.code === 200) {
             const quote = response.data.data
             originalQuote.value = { ...quote } // 保存原始数据
+            // 判断是否为草稿状态
+            isDraft.value = quote.status === 3
+
+            console.log(isDraft.value)
             form.value = {
                 id: quote.id,
                 content: quote.content,
@@ -379,6 +442,11 @@ const fetchQuoteDetail = async (id) => {
 
             // 保存到本地存储，防止数据丢失
             saveToLocalStorage();
+
+            // 如果是草稿状态，启动自动保存
+            if (isDraft.value) {
+                startAutoSave();
+            }
         } else {
             showToast(response.data.message || '获取引文详情失败')
             goBack()
@@ -451,6 +519,11 @@ const processTags = async (tagIdsStr) => {
 
         // 保存到本地存储
         saveToLocalStorage();
+
+        // 如果是草稿，触发自动保存
+        if (isDraft.value) {
+            handleContentChange();
+        }
     } catch (error) {
         console.error('解析标签ID失败:', error)
     } finally {
@@ -497,6 +570,11 @@ const removeTag = (tagId) => {
 
     // 保存到本地存储
     saveToLocalStorage();
+
+    // 如果是草稿，触发自动保存
+    if (isDraft.value) {
+        handleContentChange();
+    }
 }
 
 // 选择分类
@@ -506,6 +584,11 @@ const selectCategory = (categoryId) => {
 
     // 保存到本地存储
     saveToLocalStorage();
+
+    // 如果是草稿，触发自动保存
+    if (isDraft.value) {
+        handleContentChange();
+    }
 }
 
 // 保存数据到本地存储
@@ -514,6 +597,7 @@ const saveToLocalStorage = () => {
         const dataToSave = {
             form: form.value,
             selectedTags: selectedTags.value,
+            isDraft: isDraft.value,
             timestamp: new Date().getTime()
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
@@ -533,6 +617,7 @@ const restoreFromLocalStorage = () => {
             if (parsedData.timestamp && parsedData.timestamp > oneHourAgo) {
                 form.value = parsedData.form;
                 selectedTags.value = parsedData.selectedTags;
+                isDraft.value = parsedData.isDraft || false;
                 return true;
             } else {
                 // 数据过期，清除
@@ -581,7 +666,8 @@ const buildBeforeQuoteVo = () => {
         original: originalQuote.value.original || 0,
         categoryId: originalQuote.value.categoryId || '',
         categoryName: category ? category.name : '',
-        tags: originalQuote.value.tags || []
+        tags: originalQuote.value.tags || [],
+        status: originalQuote.value.status || 4,
     }
 }
 
@@ -598,7 +684,8 @@ const buildAfterQuoteVo = () => {
         original: form.value.original === '1' ? 1 : 0,
         categoryId: form.value.categoryId || '',
         tags: selectedTags.value.filter(tag => form.value.tagIds.includes(tag.id)),
-        createdId: form.value.createdId
+        createdId: form.value.createdId,
+        status: 0,
     }
 }
 
@@ -622,23 +709,48 @@ const submitForm = async () => {
 
     submitting.value = true
     try {
-        const updateDto = {
-            quoteId: form.value.id,
-            beforeQuoteVo: buildBeforeQuoteVo(),
-            afterQuoteVo: buildAfterQuoteVo()
-        }
+        // 草稿状态调用创建接口
+        if (isDraft.value) {
+            const quoteDto = {
+                id: form.value.id,
+                content: form.value.content,
+                author: form.value.author,
+                source: form.value.source,
+                categoryId: form.value.categoryId,
+                tagIds: form.value.tagIds,
+                original: form.value.original === '1' ? 1 : 0
+            };
+            
+            const response = await axios.post('/quote/create', quoteDto);
+            if (response.data.code === 200) {
+                showToast('引文创建成功，请耐心等待审核');
+                // 提交成功后清除本地存储
+                clearLocalStorage();
+                goBack();
+            } else {
+                showToast(response.data.message || '创建失败');
+            }
+        } 
+        // 非草稿状态调用更新接口
+        else {
+            const updateDto = {
+                quoteId: form.value.id,
+                beforeQuoteVo: buildBeforeQuoteVo(),
+                afterQuoteVo: buildAfterQuoteVo()
+            }
 
-        const response = await axios.post('/quote/update', updateDto)
-        if (response.data.code === 200) {
-            showToast('提交更新成功，请耐心等待审核')
-            // 提交成功后清除本地存储
-            clearLocalStorage();
-            goBack()
-        } else {
-            showToast(response.data.message || '更新失败')
+            const response = await axios.post('/quote/update', updateDto)
+            if (response.data.code === 200) {
+                showToast('提交更新成功，请耐心等待审核')
+                // 提交成功后清除本地存储
+                clearLocalStorage();
+                goBack()
+            } else {
+                showToast(response.data.message || '更新失败')
+            }
         }
     } catch (error) {
-        showToast('请求失败，请稍后重试')
+        throw error
     } finally {
         submitting.value = false
     }
@@ -651,7 +763,112 @@ const goBack = () => {
     router.push('/creator/articles')
 }
 
-// 监听表单数据变化，自动保存
+// 草稿自动保存相关函数
+const saveAsDraft = async () => {
+    if (!isDraft.value || isSavingDraft.value || submitting.value) return
+    isSavingDraft.value = true
+    saveStatus.value = 'saving'
+
+    // 空表单无需保存
+    if (!form.value.content && !form.value.author && !form.value.source && !form.value.categoryId) {
+        isSavingDraft.value = false
+        saveStatus.value = 'default'
+        return
+    }
+
+    try {
+        const response = await axios.post('/quote/saveAsDraft', {
+            id: form.value.id,
+            content: form.value.content,
+            author: form.value.author,
+            source: form.value.source,
+            categoryId: form.value.categoryId,
+            tagIds: form.value.tagIds,
+            original: form.value.original === '1' ? 1 : 0
+        })
+
+        if (response.data.code === 200) {
+            const id = response.data.data
+            form.value.id = id
+            saveToLocalStorage()
+            showRetryDialog.value = false
+            saveStatus.value = 'success'
+        }
+    } catch (error) {
+        saveErrorMsg.value = error.response?.data?.message || '网络异常，请检查网络连接'
+        showRetryDialog.value = true
+        saveStatus.value = 'default'
+        console.error('保存草稿失败:', error)
+    } finally {
+        isSavingDraft.value = false
+    }
+}
+
+// 节流后的保存函数
+const throttledSaveAsDraft = throttle(saveAsDraft)
+
+// 内容变化处理
+const handleContentChange = () => {
+    if (!isDraft.value) return
+
+    saveToLocalStorage()
+    throttledSaveAsDraft()
+}
+
+// 焦点离开时保存
+const handleBlurSave = () => {
+    if (isDraft.value && !isSavingDraft.value && !submitting.value) {
+        saveAsDraft()
+    }
+}
+
+// 重试保存
+const retrySave = () => {
+    showRetryDialog.value = false
+    if (isDraft.value) {
+        saveAsDraft()
+    }
+}
+
+// 启动自动保存定时器
+const startAutoSave = () => {
+    if (!isDraft.value || autoSaveTimer.value) return
+
+    // 7秒自动保存一次
+    autoSaveTimer.value = setInterval(() => {
+        if (!isSavingDraft.value && !submitting.value && form.value.content) {
+            saveAsDraft()
+        }
+    }, 7000)
+}
+
+// 停止自动保存
+const stopAutoSave = () => {
+    if (autoSaveTimer.value) {
+        clearInterval(autoSaveTimer.value)
+        autoSaveTimer.value = null
+    }
+}
+
+// 快捷键处理 (Ctrl+S/Cmd+S)
+const handleKeydown = (e) => {
+    if (isDraft.value && (e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault()
+        if (!isSavingDraft.value && !submitting.value) {
+            saveAsDraft()
+        }
+    }
+}
+
+// 页面离开时处理
+const handleBeforeUnload = () => {
+    if (isDraft.value && form.value.content) {
+        saveToLocalStorage()
+        return '你有未保存的草稿内容，是否确定离开？'
+    }
+}
+
+// 监听表单数据变化，自动保存（仅草稿状态）
 watch([
     () => form.value.content,
     () => form.value.author,
@@ -661,6 +878,9 @@ watch([
     () => form.value.tagIds
 ], debounce(() => {
     saveToLocalStorage();
+    if (isDraft.value) {
+        throttledSaveAsDraft();
+    }
 }, 500))
 
 // 点击外部关闭下拉框
@@ -675,7 +895,10 @@ const handleClickOutside = (e) => {
 onMounted(async () => {
     checkScreenSize()
     window.addEventListener('resize', checkScreenSize)
+    document.addEventListener('keydown', handleKeydown)
+    window.addEventListener('beforeunload', handleBeforeUnload)
     await fetchCategories()
+
     // 先尝试从本地存储恢复数据
     const restored = restoreFromLocalStorage();
 
@@ -692,6 +915,10 @@ onMounted(async () => {
             console.error('加载已选标签详情失败:', error)
         }
 
+        // 如果是草稿状态，启动自动保存
+        if (isDraft.value) {
+            startAutoSave();
+        }
     } else if (route.query.tags) {
         handleTagsFromRoute(route.query.tags)
     }
@@ -699,9 +926,19 @@ onMounted(async () => {
     document.addEventListener('click', handleClickOutside)
 })
 
+// 组件卸载前清理
+onBeforeUnmount(() => {
+    stopAutoSave()
+    if (isDraft.value) {
+        saveToLocalStorage()
+    }
+})
+
 onUnmounted(() => {
     window.removeEventListener('resize', checkScreenSize)
     document.removeEventListener('click', handleClickOutside)
+    document.removeEventListener('keydown', handleKeydown)
+    window.removeEventListener('beforeunload', handleBeforeUnload)
 })
 </script>
 
@@ -739,6 +976,22 @@ onUnmounted(() => {
 @media (min-width: 1024px) {
     .lg\:content-auto {
         content-visibility: auto;
+    }
+}
+
+/* 弹窗动画 */
+.fade-in {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }
 </style>
