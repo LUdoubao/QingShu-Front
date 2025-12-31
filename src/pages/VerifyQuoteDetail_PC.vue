@@ -243,12 +243,12 @@ const handleApprove = async () => {
 // 获取引文详情
 const fetchQuoteDetail = async (quoteId) => {
     try {
-        const response = await axios.get(`/quote/detail/${quoteId}`, {
+        const response = await axios.get(`/quote/updateDetail/${quoteId}`, {
             skipErrorHandler: true
         })
         if (response.data.code === 200) {
             quote.value = response.data.data
-            status.value = 1
+            status.value = quote.value.status
         }
     } catch (error) {
         console.error('加载引文详情失败:', error)
