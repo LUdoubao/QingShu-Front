@@ -595,6 +595,13 @@ onMounted(async () => {
     }, 7000)
 })
 
+// 监听路由参数变化，确保从标签选择页面返回时能正确更新标签
+watch(() => route.query.tags, (newTags) => {
+    if (newTags) {
+        handleTagsFromRoute(newTags)
+    }
+})
+
 // 组件卸载前清理
 onBeforeUnmount(() => {
     // 清除定时器
@@ -606,14 +613,14 @@ onBeforeUnmount(() => {
     document.removeEventListener('keydown', handleKeydown)
     window.removeEventListener('beforeunload', handleBeforeUnload)
 
-    // 清除缓存（组件卸载时清除缓存）
-    clearFormData()
+    // 组件卸载时不清除本地存储的数据，只有在提交成功或取消时才清除
+    // clearFormData()
 })
 
-// 组件失活时清除缓存（路由切换时清除缓存）
-onDeactivated(() => {
-    clearFormData()
-})
+// 组件失活时不自动清除数据，避免标签选择返回时数据丢失
+// onDeactivated(() => {
+//     clearFormData()
+// })
 
 // 组件卸载时移除事件监听
 onUnmounted(() => {
@@ -749,8 +756,7 @@ const submitForm = async () => {
             await router.push('/quotes')
         }
     } catch (error) {
-        showToast('创建引文失败:' + (error.response?.data?.message || error.message))
-        console.error('创建引文失败:', error)
+        throw error;
     } finally {
         isSubmitting.value = false
     }
@@ -775,9 +781,9 @@ const handleClickOutside = (e) => {
     }
 }
 
-// 监听路由变化，确保离开页面时清除缓存
+// 监听路由变化，仅在离开引文创建相关页面时清除缓存
 watch(() => route.path, (newPath) => {
-    if (newPath !== '/create-quote') {
+    if (!newPath.includes('/quotes/create') && !newPath.includes('/tags')) {
         clearFormData()
     }
 })

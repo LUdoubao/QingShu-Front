@@ -382,16 +382,16 @@ const confirmSelection = () => {
     const selectedTagIds = selectedTags.value.map(tag => tag.id)
 
     if (route.query.quoteId) {
-        // 返回引文页面，并带上选中的标签ID
-        router.push({
+        // 返回引文编辑页面，并带上选中的标签ID
+        router.replace({
             path: `/quotes/edit/${route.query.quoteId}`,
             query: {
                 tags: JSON.stringify(selectedTagIds)
             }
         })
     } else {
-        // 返回引文页面，并带上选中的标签ID
-        router.push({
+        // 返回引文创建页面，并带上选中的标签ID
+        router.replace({
             path: '/quotes/create',
             query: {
                 tags: JSON.stringify(selectedTagIds)
