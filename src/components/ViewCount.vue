@@ -1,10 +1,9 @@
 <template>
-  <span class="flex items-center  rounded-md transition-colors cursor-pointer">
-    <i class="iconfont icon-icon1 mr-1.5" v-if="!loading"></i>
+  <span class="items-center  rounded-md transition-colors cursor-pointer">
     <i class="iconfont icon-loading mr-1.5 animate-spin" v-if="loading"></i>
     <!-- 优化显示条件：加载中不显示数字，避免0的闪烁 -->
-    <span v-if="!loading && !error">{{ count }}</span>
-    <span v-if="error" >0</span>
+    <span v-if="!loading && !error"><i class="iconfont icon-icon1 mr-0.5" v-if="!loading"></i>{{ count }}</span>
+    <span v-if="error" ><i class="iconfont icon-icon1 mr-0.5"></i>0</span>
   </span>
 </template>
 
