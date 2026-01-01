@@ -121,6 +121,10 @@ const openChatDetail = (chat) => {
   showChats.value = false
 }
 
+const closeChats = () => {
+  showChats.value = false
+}
+
 // 查看全部私信
 const viewAllChats = () => {
   emit('view-all')

@@ -167,7 +167,6 @@ export default createStore({
         },
         handleHeartBeatRespMessage(state, newMsg) {
             state.lastHeartbeatTime = newMsg?.data?.timestamp || Date.now()
-            console.log(`收到心跳响应 | 服务器时间: ${new Date(state.lastHeartbeatTime).toLocaleTimeString()}`)
         },
         // 追加消息
         appendMessage(state, newMsg) {
@@ -296,7 +295,6 @@ export default createStore({
             }
             const newId = newMsg?.msgId
             const id = newMsg?.tmpId
-            console.log('handleSentMessage', id)
             const msgIndex = state.messages.findIndex(m => String(m.id) === String(id))
             if (msgIndex !== -1) {
                 state.messages[msgIndex] = {
@@ -313,7 +311,6 @@ export default createStore({
             }
             state.sessions = state.sessions.map(s => {
                 if (s.id === newMsg?.data?.sessionId) {
-                    console.log('上线成功', s.id)
                     s.online = true
                 }
                 return s
@@ -326,7 +323,6 @@ export default createStore({
             }
             state.sessions = state.sessions.map(s => {
                 if (s.id === newMsg?.data?.sessionId) {
-                    console.log('下线成功', s.id)
                     s.online = false
                 }
                 return s
@@ -409,7 +405,6 @@ export default createStore({
             commit('setUser', user)
             // 登录成功后初始化WebSocket
             commit('setWsReconnectCount', 0) // 重置重连次数
-            console.log('initWebSocket')
             dispatch('initWebSocket')
         },
         logout({ commit, dispatch }) {
@@ -435,7 +430,6 @@ export default createStore({
             const ws = new WebSocket(wsUrl)
             commit('setWebSocket', ws)
             commit('setWsStatus', 'connecting')
-            console.log(ws)
 
             // 3. 监听WS事件
             // 连接成功
@@ -623,7 +617,6 @@ export default createStore({
                     })
                 }
             }, WS_CONFIG.HEARTBEAT_INTERVAL)
-            console.log(`发送心跳 | 时间: ${new Date().toLocaleTimeString()}`)
             // 检查心跳超时（防止后端无响应）
             if (getters.isHeartbeatTimeout) {
                 console.warn('心跳超时，触发重连')

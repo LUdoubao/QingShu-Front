@@ -26,11 +26,11 @@ onMounted(() => {
     window.addEventListener('resize', handleResize);
   // 这里是Vue组件上下文，一定能获取到Vuex
   const vuexStore = useStore();
-  const assistantStore = useAssistantStore();
+  // const assistantStore = useAssistantStore();
   
   // 将Vuex中的用户信息设置到Pinia中
   if (vuexStore.state.user) {
-    assistantStore.setUserInfo(vuexStore.state.user);
+    // assistantStore.setUserInfo(vuexStore.state.user);
   } else {
     console.warn('Vuex中未找到用户信息，可能未登录');
   }

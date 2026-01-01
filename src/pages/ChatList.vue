@@ -582,15 +582,12 @@ const fetchChatConversations = async (loading) => {
         })
 
         if (response.data.code === 200) {
-            console.log('获取私聊会话列表成功:', chatConversations.value)
             // 判断数据是否有变化
             if (isDeepEqual(chatConversations.value, response.data.data.records)) {
                 if (filteredChats.value.length === 0) {
                     filteredChats.value = [...chatConversations.value]
                 }
-                console.log('会话列表无变化，不更新DOM');
             } else {
-                console.log('会话列表有变化，更新DOM');
                 store.commit('updateSessions', response.data.data.records || [])
                 filteredChats.value = [...chatConversations.value]
             }

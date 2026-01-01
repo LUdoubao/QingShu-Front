@@ -492,8 +492,6 @@ const suggestions = ref([])
 const searchPanelOpen = ref(false)
 const searching = ref(false)
 const showClearHistoryConfirm = ref(false)
-const currentPage = ref(1)
-const pageSize = ref(10)
 const debounceTimer = ref(null)
 const currentType = ref('quote') // 搜索类型
 
@@ -942,7 +940,6 @@ const getSearchHistory = async () => {
         const response = await axios.get('/search/history')
         if (response.data.code === 200) {
             searchHistory.value = response.data.data
-            console.log('获取搜索历史成功', response.data.data)
         }
     } catch (error) {
         console.error('获取搜索历史失败:', error)
