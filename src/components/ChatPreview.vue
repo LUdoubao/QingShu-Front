@@ -1,11 +1,11 @@
 <template>
     <!-- 私信图标按钮 -->
     <div class="relative" @click.stop="toggleChats">
-        <button class="text-gray-600 hover:text-blue-600 p-2 rounded-full hover:bg-gray-100 transition-colors">
+        <button @click= "fetchChatSessions()" class="text-gray-600 hover:text-blue-600 p-2 rounded-full hover:bg-gray-100 transition-colors">
             <i class="iconfont icon-sixin text-lg"></i>
             <span v-if="unreadChatCount > 0" class="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center -mt-1 -mr-1">
-        {{ unreadChatCount > 9 ? '9+' : unreadChatCount }}
-      </span>
+                {{ unreadChatCount > 99 ? '99+' : unreadChatCount }}
+            </span>
         </button>
 
         <!-- 私信预览面板 (点击图标弹出) -->
@@ -30,13 +30,13 @@
                     <div class="w-6 h-6 border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin"></div>
                 </div>
 
-                <div v-else-if="chats.length === 0" class="p-6 text-center text-gray-500">
+                <div v-else-if="chatSessions.length === 0" class="p-6 text-center text-gray-500">
                     <p>暂无私信</p>
                 </div>
 
                 <div v-else>
                     <div
-                        v-for="chat in chats"
+                        v-for="chat in chatSessions"
                         :key="chat.id"
                         class="px-4 py-3 border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer flex items-start gap-3"
                         :class="{ 'bg-blue-50': chat.unreadCount > 0 }"
@@ -66,8 +66,8 @@
 
                         <!-- 未读提示 -->
                         <span v-if="chat.unreadCount > 0" class="bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center flex-shrink-0 mt-1">
-              {{ chat.unreadCount > 9 ? '9+' : chat.unreadCount }}
-            </span>
+                          {{ chat.unreadCount > 99 ? '99+' : chat.unreadCount }}
+                        </span>
                     </div>
                 </div>
             </div>
@@ -85,57 +85,74 @@
     </div>
 </template>
 
-<script>
-export default {
-    name: 'ChatPreview',
-    props: {
-        // 私信列表数据
-        chats: {
-            type: Array,
-            default: () => []
-        },
-        // 加载状态
-        loadingChats: {
-            type: Boolean,
-            default: false
+<script setup>
+import { ref, computed } from 'vue'
+import {useNotificationStore} from "@/store/notification.js";
+import axios from '@/api'
+import { useStore } from 'vuex'
+
+const store = useStore()
+const notificationStore = useNotificationStore()
+const loadingChats = ref(false)
+const chatSessions = ref([])
+
+// 定义组件名称
+defineOptions({
+  name: 'ChatPreview'
+})
+
+// 定义 emits
+const emit = defineEmits(['open-chat', 'new-chat', 'view-all'])
+
+// 控制私信面板显示/隐藏
+const showChats = ref(false)
+
+// 未读私信总数
+const unreadChatCount = computed(() => notificationStore.getUnreadCountChat)
+
+// 切换私信面板显示状态
+const toggleChats = () => {
+  showChats.value = !showChats.value
+}
+
+// 打开聊天详情
+const openChatDetail = (chat) => {
+  emit('open-chat', chat)
+  showChats.value = false
+}
+
+// 查看全部私信
+const viewAllChats = () => {
+  emit('view-all')
+  showChats.value = false
+}
+// 获取私信会话列表
+const fetchChatSessions = async () => {
+    const userId = store.state.user?.id
+    if (!userId) return
+
+    loadingChats.value = true
+    try {
+        const response = await axios.get(`/dialog/session/list`, {
+            params: {
+                userId,
+                pageNo: 1,
+                pageSize: 5
+            }
+        })
+
+        if (response.data.code === 200) {
+            chatSessions.value = response.data.data.records.map(session => ({
+                ...session,
+                // 补充认证标识字段
+                verified: session.targetNickname.includes('AI') || session.targetNickname.includes('官方')
+            }))
         }
-    },
-    data() {
-        return {
-            showChats: false // 控制私信面板显示/隐藏
-        }
-    },
-    computed: {
-        // 计算未读私信总数
-        unreadChatCount() {
-            console.log('chats', this.chats)
-            return this.chats.reduce((total, chat) => total + (chat.unreadCount || 0), 0)
-        }
-    },
-    methods: {
-        // 切换私信面板显示状态
-        toggleChats() {
-            this.showChats = !this.showChats
-        },
-        // 关闭私信面板 - 供父组件调用
-        closeChats() {
-            this.showChats = false
-        },
-        // 打开聊天详情
-        openChatDetail(chat) {
-            this.$emit('open-chat', chat)
-            this.showChats = false
-        },
-        // 跳转到新建私信页面
-        goToNewChat() {
-            this.$emit('new-chat')
-            this.showChats = false
-        },
-        // 查看全部私信
-        viewAllChats() {
-            this.$emit('view-all')
-            this.showChats = false
-        }
+    } catch (error) {
+        console.error('获取私信会话失败:', error)
+        chatSessions.value = []
+    } finally {
+        loadingChats.value = false
     }
 }
 </script>

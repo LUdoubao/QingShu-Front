@@ -200,7 +200,7 @@ export default createStore({
 
                     // 通知数+1
                     const notificationStore = useNotificationStore()
-                    notificationStore.incrementUnreadCount()
+                    notificationStore.incrementUnreadCountChat()
                 }
             }
 

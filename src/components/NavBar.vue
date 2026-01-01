@@ -260,8 +260,6 @@
                     <!-- 私信组件 -->
                     <ChatPreview
                         ref="chatPreviewRef"
-                        :chats="chatSessions"
-                        :loading-chats="loadingChats"
                         @open-chat="openChatDetail"
                         @new-chat="goToNewChat"
                         @view-all="viewAllChats"
@@ -459,14 +457,13 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useStore } from 'vuex'
 import axios from '@/api'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { useNotificationStore } from '@/store/notification'
 import { useAssistantStore } from '../store/assistantStore';
 // 引入私信预览组件
 import ChatPreview from './ChatPreview.vue'
 import {showToast} from "@/utils/toast.js";
 
-const route = useRoute()
 const router = useRouter()
 
 const assistantStore = useAssistantStore();
@@ -486,8 +483,6 @@ const pollInterval = ref(null)
 const pollingIntervalTime = 60000 // 一分钟
 
 // 私信相关状态
-const chatSessions = ref([])
-const loadingChats = ref(false)
 const chatPreviewRef = ref(null)
 
 // 搜索相关状态
@@ -503,7 +498,6 @@ const debounceTimer = ref(null)
 const currentType = ref('quote') // 搜索类型
 
 const unreadCount = computed(() => notificationStore.getUnreadCount)
-const unreadChatCount = computed(() => notificationStore.getUnreadCountChat)
 const isAdmin = computed(() => store.getters.isAdmin)
 const hasSuggestions = computed(() => suggestions.value.length > 0)
 
@@ -574,36 +568,6 @@ const fetchFavoriteCount = async () => {
         }
     } catch (error) {
         console.error('获取收藏数量失败:', error)
-    }
-}
-
-// 获取私信会话列表
-const fetchChatSessions = async () => {
-    const userId = store.state.user?.id
-    if (!userId) return
-
-    loadingChats.value = true
-    try {
-        const response = await axios.get(`/dialog/session/list`, {
-            params: {
-                userId,
-                pageNo: 1,
-                pageSize: 5
-            }
-        })
-
-        if (response.data.code === 200) {
-            chatSessions.value = response.data.data.records.map(session => ({
-                ...session,
-                // 补充认证标识字段
-                verified: session.targetNickname.includes('AI') || session.targetNickname.includes('官方')
-            }))
-        }
-    } catch (error) {
-        console.error('获取私信会话失败:', error)
-        chatSessions.value = []
-    } finally {
-        loadingChats.value = false
     }
 }
 
@@ -761,8 +725,6 @@ const fetchUnreadCount = async () => {
         const response = await axios.get(`/notifications/unread-count/${userId}`)
         const chatResp = await axios.get(`/dialog/session/unreadCount/get`)
         if (response.data.code === 200 && chatResp.data.code === 200) {
-            console.log(response.data.data.unreadCount)
-            console.log(chatResp.data.data)
             notificationStore.setUnreadCount(response.data.data.unreadCount || 0)
             notificationStore.setUnreadCountChat(chatResp.data.data || 0)
         }
@@ -1224,12 +1186,9 @@ onUnmounted(() => {
 watch(() => store.state.user, (newUser) => {
     if (newUser) {
         startPolling()
-        // 用户登录后获取私信列表
-        fetchChatSessions()
     } else {
         stopPolling()
         notificationStore.setUnreadCount(0)
-        chatSessions.value = []
     }
 }, { immediate: true })
 
