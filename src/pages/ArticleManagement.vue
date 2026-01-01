@@ -102,7 +102,8 @@ const STATUS_MAP = {
     'auditWait': 0,
     'auditReject': 4,
     'draft':  3,
-    'block': 2
+    'block': 2,
+    "offShelf": 5
 };
 
 // 状态统计数据（从接口获取）
@@ -111,7 +112,7 @@ const statusCountData = ref({
     auditPassCount: 0,
     auditRejectCount: 0,
     auditWaitCount: 0,
-    withdrawCount: 0,
+    offShelfCount: 0,
     blockCount: 0,
     draftCount: 0
 });
@@ -122,10 +123,9 @@ const statusCount = computed(() => ({
     auditPassCount: statusCountData.value.auditPassCount, // 已发布 = 审核通过
     auditWaitCount: statusCountData.value.auditWaitCount, // 审核中 = 等待审核
     auditRejectCount: statusCountData.value.auditRejectCount, // 未通过 = 审核拒绝
-    // 可选：如果需要展示其他状态（如下架、屏蔽、草稿），可在此扩展
-    withdraw: statusCountData.value.withdrawCount,
-    block: statusCountData.value.blockCount,
-    draft: statusCountData.value.draftCount
+    offShelfCount: statusCountData.value.offShelfCount, //下架
+    block: statusCountData.value.blockCount, // 屏蔽
+    draft: statusCountData.value.draftCount // 草稿
 }));
 
 // 加载状态统计数据

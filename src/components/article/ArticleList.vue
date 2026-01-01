@@ -84,7 +84,7 @@ import { defineProps, ref } from 'vue';
 import { useRouter } from 'vue-router'
 import ArticleActionButton from './ArticleActionButton.vue';
 import {useStore} from "vuex";
-import { deleteQuote } from '@/api/quote';
+import { deleteQuote, offOrOnShelf } from '@/api/quote';
 import {showToast} from "@/utils/toast.js";
 const store = useStore()
 
@@ -117,14 +117,28 @@ const handleDelete = async (articleId) => {
     }
 };
 
-const handleOffline = (articleId) => {
-    console.log('下架文章:', articleId);
-    // 实际逻辑：调用下架接口...
+const handleOffline = async (articleId) => {
+    try {
+        // 调用下架接口，状态5表示下架
+        await offOrOnShelf(articleId, 5);
+        showToast('下架成功');
+        emit('refresh');
+    } catch (error) {
+        showToast('下架失败');
+        console.error('下架失败:', error);
+    }
 };
 
-const handleReOnline = (articleId) => {
-    console.log('重新上架文章:', articleId);
-    // 实际逻辑：调用重新上架接口...
+const handleReOnline = async (articleId) => {
+    try {
+        // 调用上架接口，状态1表示上架
+        await offOrOnShelf(articleId, 1);
+        showToast('上架成功');
+        emit('refresh');
+    } catch (error) {
+        showToast('上架失败');
+        console.error('上架失败:', error);
+    }
 };
 
 const handleViewDetail = (articleId) => {

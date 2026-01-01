@@ -123,14 +123,6 @@
             </button>
 
             <button
-                class="p-1 text-green-500 hover:text-green-700 transition-colors"
-                @click="$emit('reOnline')"
-                title="重新上架"
-            >
-                <i class="iconfont icon-shangjia mr-1 text-xl"></i>
-            </button>
-
-            <button
                 class="p-1 text-red-500 hover:text-red-700 transition-colors"
                 @click="handleConfirm('确定删除该文章？删除后不可恢复', 'delete')"
                 title="删除文章"

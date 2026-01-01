@@ -42,6 +42,13 @@
                 </button>
                 <span class="text-gray-300">|</span>
                 <button
+                    :class="[{ 'text-blue-600 font-medium': activeStatus === 'offShelf' }, 'text-sm hover:text-blue-500 transition-colors']"
+                    @click="activeStatus = 'offShelf'"
+                >
+                    下架 ({{ statusCount.offShelfCount }})
+                </button>
+                <span class="text-gray-300">|</span>
+                <button
                     :class="[{ 'text-blue-600 font-medium': activeStatus === 'draft' }, 'text-sm hover:text-blue-500 transition-colors']"
                     @click="activeStatus = 'draft'"
                 >
@@ -94,7 +101,7 @@ const props = defineProps({
             auditPassCount: 0,
             auditWaitCount: 0,
             auditRejectCount: 0,
-            withdraw: 0,
+            offShelfCount: 0,
             block: 0,
             draft: 0
         })

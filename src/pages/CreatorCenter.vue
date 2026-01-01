@@ -123,11 +123,12 @@ const stats = ref({
 // 状态文本映射
 const statusText = (status) => {
     const map = {
-        1: '已发布',
         0: '审核中',
-        4: '未通过',
+        1: '已发布',
+        2: '屏蔽',
         3: '草稿',
-        2: '屏蔽'
+        4: '未通过',
+        5: '下架'
     };
     return map[status] || '未知';
 };
@@ -135,11 +136,12 @@ const statusText = (status) => {
 // 状态标签样式
 const statusLabelClass = (status) => {
     const map = {
-        1: 'bg-green-100 text-green-800',    // 已发布：绿色
         0: 'bg-orange-100 text-orange-800',  // 审核中：橙色
-        4: 'bg-red-100 text-red-800',         // 未通过：红色
+        1: 'bg-green-100 text-green-800',    // 已发布：绿色
+        2: 'bg-gray-300 text-gray-800',      // 屏蔽：灰色
         3: 'bg-blue-100 text-blue-800',      // 草稿：蓝色
-        2: 'bg-gray-300 text-gray-800'         // 屏蔽：灰色
+        4: 'bg-red-100 text-red-800',        // 未通过：红色
+        5: 'bg-purple-100 text-purple-800'   // 下架：紫色
     };
     return map[status] || 'bg-gray-100 text-gray-800'; // 未知状态：灰色
 };

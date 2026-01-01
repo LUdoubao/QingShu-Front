@@ -53,3 +53,18 @@ export const getContentTrend = (days, metrics) => {
 export const deleteQuote = (quoteIds) => {
     return request.post('/quote/delete', quoteIds);
 };
+
+/**
+ * 下架或上架引用数据
+ * @param {number} quoteId - 引用数据ID
+ * @param {number} status - 状态（5-下架，1-上架）
+ * @returns {Promise} - 接口响应Promise
+ */
+export const offOrOnShelf = (quoteId, status) => {
+    return request.post('/quote/offOrOnShelf', null, {
+        params: {
+            quoteId,
+            status
+        }
+    });
+};
