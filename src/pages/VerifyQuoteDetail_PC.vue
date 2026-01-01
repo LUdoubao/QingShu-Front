@@ -136,7 +136,7 @@ const showResultToast = ref(false) // 结果提示弹框
 const resultType = ref('success') // 结果类型：success/error
 const resultMessage = ref('') // 结果提示文字
 const quote = ref(null)
-const status = ref(0)
+const status = ref(-1)
 
 // 核心数据（匹配后端VERIFY_QUOTE类型结构）
 const quoteData = ref({
@@ -251,8 +251,7 @@ const fetchQuoteDetail = async (quoteId) => {
             status.value = quote.value.status
         }
     } catch (error) {
-        console.error('加载引文详情失败:', error)
-        status.value = 0
+        status.value = -1
     }
 }
 
@@ -366,11 +365,6 @@ const formatSourceType = (type) => {
 /* 卡片悬停效果 */
 .hover\:shadow-md {
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-}
-
-/* 焦点状态优化 */
-.focus\:ring-2 {
-    box-shadow: 0 0 0 2px var(--tw-ring-color);
 }
 
 .focus\:ring-offset-2 {
