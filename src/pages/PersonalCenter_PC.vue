@@ -294,7 +294,7 @@
                                             class="aspect-square bg-gray-50 relative overflow-hidden rounded-sm border border-gray-100"
                                         >
                                             <div class="w-full h-full p-2 flex items-center justify-center bg-white">
-                                                <p class="text-xs text-gray-700 text-center break-words line-clamp-3" @click = "handleWorkClick(item.quote.id)">{{ item.quote.content || '无内容' }}</p>
+                                                <p class="text-xs text-gray-700 text-center break-words line-clamp-3" @click = "handleWorkClick(item.quote?.id)">{{ item.quote?.content || '该内容已删除' }}</p>
                                             </div>
                                             <!-- 超出3个时显示数量标记 -->
                                             <div
@@ -353,13 +353,13 @@
                                     >
                                         <!-- 文本内容 -->
                                         <p class="text-sm text-gray-800 mb-3 break-words" @click="handleWorkClick(item.quote.id)">
-                                            {{ item.quote.content || '无内容' }}
+                                            {{ item.quote?.content || '该内容已删除' }}
                                         </p>
 
                                         <!-- 收藏时间和来源 -->
                                         <div class="flex justify-between items-center text-xs text-gray-500">
                                             <span>收藏于 {{ formatDateTime(item.createdTime) }}</span>
-                                            <span @click="handleWorkClick(item.quote.id)" class="text-red-500 cursor-pointer">查看原文</span>
+                                            <span @click="handleWorkClick(item.quote?.id)" class="text-red-500 cursor-pointer">查看原文</span>
                                         </div>
                                     </div>
                                 </div>
@@ -701,7 +701,11 @@ const handleStatClick = (tab, targetUserId) => {
 
 // 作品点击事件
 const handleWorkClick = (workId) => {
-    router.push(`/quotes/${workId}`)
+    if (!workId) {
+        showToast("该内容已被删除")
+    } else {
+        router.push(`/quotes/${workId}`)
+    }
 }
 
 // 页面跳转方法
