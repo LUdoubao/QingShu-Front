@@ -159,4 +159,8 @@ const fetchChatSessions = async () => {
         loadingChats.value = false
     }
 }
+
+defineExpose({
+    closeChats
+});
 </script>
