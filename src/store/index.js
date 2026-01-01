@@ -4,12 +4,11 @@ import {useNotificationStore} from "@/store/notification.js";
 import {isDeepEqual} from "@/utils/helper.js";
 import { ENV } from '@/config/env'
 
-// WebSocket常量配置（可根据环境变量调整）
+const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
 const WS_CONFIG = {
-    // WS连接地址（示例：基于API地址拼接，携带用户ID）
     getBaseUrl: (token) => {
         const apiHost =`${ENV.API_HOST_PROT}` + '/api/dialog'
-        return `wss://${apiHost}/ws/chat?token=${token}`
+        return `${protocol}//${apiHost}/ws/chat?token=${token}`
     },
     RECONNECT_INTERVAL: 3000, // 重连间隔（毫秒）
     MAX_RECONNECT_COUNT: 5,   // 最大重连次数
@@ -289,6 +288,24 @@ export default createStore({
                 return m
             })
         },
+
+        handleSentMessage(state, newMsg) {
+            if (!newMsg?.msgType || newMsg?.msgType !== 'SENT') {
+                console.error('无效消息，跳过处理：', newMsg)
+                return
+            }
+            const newId = newMsg?.msgId
+            const id = newMsg?.tmpId
+            console.log('handleSentMessage', id)
+            const msgIndex = state.messages.findIndex(m => String(m.id) === String(id))
+            if (msgIndex !== -1) {
+                state.messages[msgIndex] = {
+                    ...state.messages[msgIndex],
+                    id: newId,
+                    status: 'SENT'
+                }
+            }
+        },
         handleUserOnlineMessage (state, newMsg) {
             if (!newMsg?.msgType || newMsg?.msgType !== 'USER_ONLINE') {
                 console.error('无效消息，跳过更新：', newMsg)
@@ -418,6 +435,7 @@ export default createStore({
             const ws = new WebSocket(wsUrl)
             commit('setWebSocket', ws)
             commit('setWsStatus', 'connecting')
+            console.log(ws)
 
             // 3. 监听WS事件
             // 连接成功
@@ -485,6 +503,9 @@ export default createStore({
                 case 'USER_OFFLINE':
                     commit('handleUserOfflineMessage', newMsg);
                     break;
+                case 'SENT':
+                    commit('handleSentMessage', newMsg);
+                    break
                 // 其他消息类型...
                 default:
                     console.log('未处理的消息类型:', newMsg.msgType);

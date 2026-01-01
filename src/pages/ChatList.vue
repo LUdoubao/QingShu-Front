@@ -1009,17 +1009,13 @@ const sendTextMessage = async  () => {
         const response = await axios.post('/dialog/message/send', {
             sessionId: currentSessionId.value,
             contentType: 'TEXT',
-            content: content
+            content,
+            extInfo: JSON.stringify({
+                tempId: tempId
+            })
         })
 
-        if (response.data.code === 200) {
-            const newMsg = {
-                id: tempMsg.id,
-                status: 'SENT',
-                newId: response.data.data
-            }
-            store.commit('updateMessage', { msgType: 'UPDATE_MSG', data: newMsg })
-        } else {
+        if (response.data.code !== 200) {
             // 更新临时消息状态为失败
             const tempMsg = {
                 id: tempId,

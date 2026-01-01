@@ -21,7 +21,9 @@ export default defineConfig(({ mode }) => {
                     target: env.VITE_API_TARGET,
                     changeOrigin: true,
                     rewrite: (path) =>
-                        path.replace(new RegExp(`^${env.VITE_API_BASE}`), '')
+                        path.replace(new RegExp(`^${env.VITE_API_BASE}`), ''),
+                    ws: true, // 启用WebSocket代理
+                    upgrade: true, // 支持协议升级
                 }
             }
         }
