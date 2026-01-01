@@ -72,7 +72,7 @@
             </div>
             <h3 class="text-lg font-medium text-gray-900 mb-2">暂无相关文章</h3>
             <p class="text-gray-500 mb-4">请尝试其他筛选条件或发布新文章</p>
-            <button class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+            <button @click="goToCreateContent" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
                 发布新文章
             </button>
         </div>
@@ -84,10 +84,19 @@ import { defineProps, ref } from 'vue';
 import { useRouter } from 'vue-router'
 import ArticleActionButton from './ArticleActionButton.vue';
 import {useStore} from "vuex";
+import { deleteQuote } from '@/api/quote';
+import {showToast} from "@/utils/toast.js";
 const store = useStore()
+
+// 定义事件
+const emit = defineEmits(['refresh']);
 
 const router = useRouter()
 const isAdmin = ref(store.state.user?.isAdmin)
+const goToCreateContent = () => {
+    router.push('/quotes/create');
+};
+
 // 处理编辑跳转
 const handleEdit = (articleId) => {
     router.push(`/quotes/edit/${articleId}`)
@@ -98,9 +107,14 @@ const handlePublish = (articleId) => {
     // 实际逻辑：调用发布接口...
 };
 
-const handleDelete = (articleId) => {
-    console.log('删除文章:', articleId);
-    // 实际逻辑：调用删除接口...
+const handleDelete = async (articleId) => {
+    try {
+        await deleteQuote([articleId]);
+        showToast('删除成功')
+        emit('refresh');
+    } catch (error) {
+        showToast('删除失败',);
+    }
 };
 
 const handleOffline = (articleId) => {

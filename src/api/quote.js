@@ -44,3 +44,12 @@ export const getContentTrend = (days, metrics) => {
         }
     });
 };
+
+/**
+ * 删除引用数据
+ * @param {Array<number>} quoteIds - 引用数据ID列表
+ * @returns {Promise} - 接口响应Promise
+ */
+export const deleteQuote = (quoteIds) => {
+    return request.post('/quote/delete', quoteIds);
+};

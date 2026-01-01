@@ -59,7 +59,7 @@
             <div class="relative w-full sm:w-64">
                 <input
                     type="text"
-                    placeholder="请输入标题或标签关键字"
+                    placeholder="请输入内容关键字"
                     v-model="searchKeyword"
                     @keyup.enter="handleSearch"
                     class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-shadow"

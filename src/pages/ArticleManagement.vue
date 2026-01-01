@@ -34,8 +34,10 @@
                 </div>
 
                 <!-- 文章列表 -->
-                <ArticleList v-else :articles="articles" class="mt-4" />
-
+                <ArticleList v-else
+                             :articles="articles"
+                             @refresh="refresh()"
+                             class="mt-4" />
                 <!-- 分页控件 -->
                 <div v-if="articles.length > 0 && pagination.pages > 1" class="mt-6 flex justify-center">
                     <div class="flex items-center gap-2">
@@ -69,7 +71,7 @@ import NavBar from '@/components/NavBar.vue';
 import Sidebar from '@/components/layout/Sidebar.vue';
 import ArticleFilter from '@/components/article/ArticleFilter.vue';
 import ArticleList from '@/components/article/ArticleList.vue';
-import { queryQuoteData,queryStatusCount  } from '@/api/quote'; // 引入接口请求
+import { queryQuoteData,queryStatusCount  } from '@/api/quote';
 
 // 文章列表数据
 const articles = ref([]);
@@ -185,6 +187,10 @@ const loadArticles = async () => {
     }
 };
 
+const refresh = () => {
+    loadStatusCount();
+    loadArticles();
+};
 // 初始化加载：先加载状态统计，再加载文章列表
 onMounted(async () => {
     await loadStatusCount(); // 先获取状态统计

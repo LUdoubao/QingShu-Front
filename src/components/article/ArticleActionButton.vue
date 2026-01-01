@@ -2,16 +2,6 @@
     <div class="flex items-center gap-2 self-start">
         <!-- 审核中（0） -->
         <template v-if="status === 0">
-            <button
-                class="p-1 text-gray-500 hover:text-gray-700 transition-colors"
-                @click="$emit('viewDetail')"
-                title="查看详情"
-            >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                </svg>
-            </button>
         </template>
 
         <!-- 已发布（1） -->
@@ -21,28 +11,21 @@
                 @click="$emit('edit')"
                 title="编辑文章"
             >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 19.5l-3.536-3.536m2.036 5.036L19.5 6.5"></path>
-                </svg>
+                <i class="iconfont icon-bianji mr-1 text-xl"></i>
             </button>
             <button
                 class="p-1 text-gray-500 hover:text-gray-700 transition-colors"
                 @click="$emit('viewDetail')"
                 title="查看详情"
             >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                </svg>
+                <i class="iconfont icon-icon1 mr-1 text-xl"></i>
             </button>
             <button
                 class="p-1 text-orange-500 hover:text-orange-700 transition-colors"
                 @click="handleConfirm('确定下架该文章？下架后用户将无法查看', 'offline')"
                 title="下架文章"
             >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                </svg>
+                <i class="iconfont icon-xiajia mr-1 text-xl"></i>
             </button>
 
             <button
@@ -50,25 +33,26 @@
                 @click="$emit('analysis')"
                 title="数据分析"
             >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2v-6a2 2 0 00-2-2h-2a2 2 0 00-2 2v6z"></path>
-                </svg>
+                <i class="iconfont icon-shujufenxi mr-1 text-xl"></i>
+            </button>
+            <button
+                class="p-1 text-red-500 hover:text-red-700 transition-colors"
+                @click="handleConfirm('确定删除该文章？删除后不可恢复', 'delete')"
+                title="删除文章"
+            >
+                <i class="iconfont icon-shanchu text-xl"></i>
             </button>
         </template>
 
         <!-- 屏蔽（2） -->
         <template v-else-if="status === 2">
             <button
-                class="p-1 text-gray-500 hover:text-gray-700 transition-colors"
-                @click="$emit('viewDetail')"
-                title="查看详情"
+                class="p-1 text-red-500 hover:text-red-700 transition-colors"
+                @click="handleConfirm('确定删除该文章？删除后不可恢复', 'delete')"
+                title="删除文章"
             >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                </svg>
+                <i class="iconfont icon-shanchu text-xl"></i>
             </button>
-
             <button
                 v-if="isAdmin"
                 class="p-1 text-green-500 hover:text-green-700 transition-colors"
@@ -79,6 +63,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                 </svg>
             </button>
+
         </template>
 
         <!-- 草稿（3） -->
@@ -88,19 +73,7 @@
                 @click="$emit('edit')"
                 title="编辑草稿"
             >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 19.5l-3.536-3.536m2.036 5.036L19.5 6.5"></path>
-                </svg>
-            </button>
-
-            <button
-                class="p-1 text-green-500 hover:text-green-700 transition-colors"
-                @click="$emit('publish')"
-                title="发布文章"
-            >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                </svg>
+                <i class="iconfont icon-bianji mr-1 text-xl"></i>
             </button>
 
             <button
@@ -108,9 +81,7 @@
                 @click="handleConfirm('确定删除该草稿？删除后不可恢复', 'delete')"
                 title="删除草稿"
             >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                </svg>
+                <i class="iconfont icon-shanchu text-xl"></i>
             </button>
         </template>
 
@@ -121,9 +92,7 @@
                 @click="$emit('edit')"
                 title="编辑文章"
             >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 19.5l-3.536-3.536m2.036 5.036L19.5 6.5"></path>
-                </svg>
+                <i class="iconfont icon-bianji mr-1 text-xl"></i>
             </button>
 
             <button
@@ -131,9 +100,7 @@
                 @click="$emit('reSubmit')"
                 title="重新提交"
             >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                </svg>
+                <i class="iconfont icon-zhongxintijiao mr-1 text-xl"></i>
             </button>
 
             <button
@@ -141,9 +108,7 @@
                 @click="handleConfirm('确定删除该文章？删除后不可恢复', 'delete')"
                 title="删除文章"
             >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                </svg>
+                <i class="iconfont icon-shanchu text-xl"></i>
             </button>
         </template>
 
@@ -154,9 +119,7 @@
                 @click="$emit('edit')"
                 title="编辑文章"
             >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 19.5l-3.536-3.536m2.036 5.036L19.5 6.5"></path>
-                </svg>
+                <i class="iconfont icon-bianji mr-1 text-xl"></i>
             </button>
 
             <button
@@ -164,9 +127,7 @@
                 @click="$emit('reOnline')"
                 title="重新上架"
             >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                </svg>
+                <i class="iconfont icon-shangjia mr-1 text-xl"></i>
             </button>
 
             <button
@@ -174,16 +135,26 @@
                 @click="handleConfirm('确定删除该文章？删除后不可恢复', 'delete')"
                 title="删除文章"
             >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                </svg>
+                <i class="iconfont icon-shanchu text-xl"></i>
             </button>
         </template>
     </div>
+    <!-- 自定义确认对话框 -->
+    <CustomConfirmDialog
+        :visible="confirmDialog.visible"
+        :title="'提示'"
+        :content="confirmDialog.message"
+        :confirm-text="'确定'"
+        :cancel-text="'取消'"
+        @confirm="handleDialogConfirm"
+        @cancel="handleDialogCancel"
+        @close="handleDialogCancel"
+    />
 </template>
 
 <script setup>
-import { defineProps } from 'vue';
+import { defineProps, ref } from 'vue';
+import CustomConfirmDialog from "@/components/CustomConfirmDialog.vue";
 
 // 接收属性
 const props = defineProps({
@@ -213,10 +184,30 @@ const emit = defineEmits([
     'analysis'     // 数据分析
 ]);
 
+// 响应式数据
+const confirmDialog = ref({
+    visible: false,
+    message: '',
+    action: ''
+});
+
 // 处理需要确认的操作
 const handleConfirm = (message, action) => {
-    if (window.confirm(message)) {
-        emit(action);
-    }
+    confirmDialog.value = {
+        visible: true,
+        message,
+        action
+    };
+};
+
+// 确认操作
+const handleDialogConfirm = () => {
+    emit(confirmDialog.value.action);
+    confirmDialog.value.visible = false;
+};
+
+// 取消操作
+const handleDialogCancel = () => {
+    confirmDialog.value.visible = false;
 };
 </script>
