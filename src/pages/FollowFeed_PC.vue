@@ -31,10 +31,11 @@
                 </div>
             </aside>
 
-            <!-- 中间动态流核心区 -->
-            <section class="feed-container"
-                     @wheel="handleMouseWheel"
-                     @click="handleOutsideClick"
+            <!-- 中间动态流核心区 - 关键修改：添加动态类 with-comment -->
+            <section
+                :class="['feed-container', { 'with-comment': showComments }]"
+                @wheel="handleMouseWheel"
+                @click="handleOutsideClick"
             >
                 <!-- 动态卡片容器 -->
                 <div class="feed-wrapper" ref="feedWrapper">
@@ -82,7 +83,7 @@
                             </div>
 
                             <!-- 左下角信息栏 -->
-                            <div class="content-info" v-if="!hiddenNav">
+                            <div class="content-info">
                                 <div class="user-info" @click="navigateToUserProfile(dynamic.actorId)">
                                     <img
                                         :src="dynamic.actorAvatar || 'https://picsum.photos/id/237/100'"
@@ -108,7 +109,7 @@
                         </div>
 
                         <!-- 右侧互动栏 -->
-                        <div class="card-actions" v-if="!hiddenNav">
+                        <div class="card-actions">
                             <div class="action-list">
                                 <!-- 点赞 -->
                                 <button
@@ -123,7 +124,7 @@
                                 <!-- 评论 -->
                                 <button
                                     class="action-btn"
-                                    @click.stop="openComments"
+                                    @click.stop="toggleComments"
                                     :class="{ active: showComments }"
                                 >
                                     <i class="iconfont icon-pinglun"></i>
@@ -172,26 +173,14 @@
                 </div>
             </section>
 
-            <!-- 右侧边栏（PC端额外信息区） -->
-            <aside class="right-sidebar" v-if="!showComments">
-                <div class="sidebar-header">
-                    <h3>推荐关注</h3>
-                    <button class="more-btn">更多</button>
-                </div>
-            </aside>
-        </main>
-
-        <!-- 评论区弹窗 - PC端优化版 -->
-        <div
-            v-if="showComments"
-            class="comment-modal"
-            @click="closeComments"
-        >
-            <div class="modal-content" @click.stop>
+            <!-- 右侧评论侧边栏 -->
+            <aside class="comment-sidebar" :class="{ show: showComments }">
                 <!-- 评论区头部 -->
                 <div class="comment-header">
-                    <h3 class="comment-title">评论 ({{ totalCommentCount || 0 }})</h3>
-                    <button class="close-btn" @click="closeComments">
+                    <div class="header-left">
+                        <h3 class="comment-title">评论 ({{ totalCommentCount || 0 }})</h3>
+                    </div>
+                    <button class="close-btn" @click="toggleComments">
                         <i class="iconfont icon-guanbi"></i>
                     </button>
                 </div>
@@ -306,39 +295,60 @@
                     </div>
                 </div>
 
-                <!-- 评论输入区 -->
+                <!-- 评论输入区（重构） -->
                 <div class="comment-input-area">
-                    <CommentEditor
-                        :visible="isCommentEditing"
-                        :is-reply-mode="isReplyMode"
-                        :reply-to-user="replyToUser"
-                        :emoji-list="emojiList"
-                        @cancel="exitEditMode"
-                        @submit="submitCommentOrReply"
-                    />
-                    <div class="input-wrapper" v-if="!isCommentEditing">
+                    <div class="input-header" v-if="isReplyMode">
+                        <span class="reply-tip">回复 @{{ replyToUser.nickname }}：</span>
+                        <button class="cancel-reply" @click="exitEditMode">取消</button>
+                    </div>
+                    <div class="input-wrapper">
                         <img
                             :src="store.state.user?.avatarUrl || 'https://picsum.photos/id/237/100'"
                             alt="用户头像"
                             class="input-avatar"
                         >
-                        <textarea
-                            v-model="newComment"
-                            placeholder="说点什么..."
-                            class="comment-input"
-                            @click="isCommentEditing = true"
-                        ></textarea>
-                        <button
-                            class="send-btn"
-                            @click="submitCommentOrReply({content: newComment})"
-                            :disabled="!newComment.trim()"
-                        >
-                            发送
-                        </button>
+                        <div class="input-content">
+                            <textarea
+                                v-model="newComment"
+                                :placeholder="isReplyMode ? '输入回复内容...' : '留下你的精彩评论吧'"
+                                class="comment-input"
+                                @click="isCommentEditing = true"
+                                @keydown.enter.exact="handleEnterSubmit"
+                            ></textarea>
+                            <div class="input-toolbar">
+                                <button class="toolbar-btn emoji-btn" @click.stop="showEmojiPanel = !showEmojiPanel">
+                                    <i class="iconfont icon-biaoqing"></i>
+                                </button>
+                                <button class="toolbar-btn at-btn">
+                                    <i class="iconfont icon-at"></i>
+                                </button>
+                                <button
+                                    class="send-btn"
+                                    @click="submitCommentOrReply({
+                                        content: newComment,
+                                        replyNickName: replyToUser.nickname
+                                    })"
+                                    :disabled="!newComment.trim()"
+                                >
+                                    发送
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 表情面板 -->
+                    <div class="emoji-panel" v-if="showEmojiPanel">
+                        <div class="emoji-list">
+                            <span
+                                class="emoji-item"
+                                v-for="emoji in emojiList"
+                                :key="emoji"
+                                @click="insertEmoji(emoji)"
+                            >{{ emoji }}</span>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
+            </aside>
+        </main>
 
         <!-- 分享弹窗 -->
         <ShareLink
@@ -371,7 +381,6 @@ import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
 import ShareLink from '@/components/ShareLink.vue'
 import FavoritePanel from '@/components/FavoritePanel.vue'
-import CommentEditor from '@/components/CommentEditor.vue'
 import NavBar from "@/components/NavBar.vue";
 
 // 核心状态管理
@@ -384,7 +393,7 @@ const currentIndex = ref(0)
 const loading = ref(false)
 const loadingQuoteDetail = ref(false)
 const currentQuote = ref(null)
-const hiddenNav = ref(false)
+// const hiddenNav = ref(false)
 const page = ref(1)
 const size = ref(5)
 const sortType = ref(0)
@@ -407,6 +416,7 @@ const replyToCommentId = ref(null)
 const replyToReplyId = ref(null)
 const replyToUser = ref({})
 const loadingMoreReplies = ref({})
+const showEmojiPanel = ref(false) // 表情面板显示状态
 
 // 收藏/分享相关
 const showShareModal = ref(false)
@@ -432,15 +442,39 @@ const getCardTransform = (index) => {
 
 // 格式化时间
 const formatDateTime = (dateString) => {
-    const options = {
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
-    }
-    return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
+    if (!dateString) return ''
+    const date = new Date(dateString)
+    const now = new Date()
+    const diff = now - date
+    const minutes = Math.floor(diff / 60000)
+    const hours = Math.floor(diff / 3600000)
+    const days = Math.floor(diff / 86400000)
+
+    if (minutes < 1) return '刚刚'
+    if (minutes < 60) return `${minutes}分钟前`
+    if (hours < 24) return `${hours}小时前`
+    if (days < 30) return `${days}天前`
+
+    const options = { month: '2-digit', day: '2-digit' }
+    return date.toLocaleString('zh-CN', options).replace(/\//g, '-')
 }
 
+// 切换评论栏显示/隐藏 - 关键修改：添加nextTick确保DOM重绘
+const toggleComments = async () => {
+    showComments.value = !showComments.value
+    if (showComments.value) {
+        await fetchComments(true)
+        // hiddenNav.value = true
+        // 强制触发DOM重绘，确保样式立即生效
+        await nextTick()
+    } else {
+        // hiddenNav.value = false
+        exitEditMode()
+        replyToReplyId.value = null
+        newComment.value = ''
+        showEmojiPanel.value = false
+    }
+}
 
 // 头像点击
 const handleAvatarClick = () => {
@@ -483,9 +517,13 @@ const switchDynamic = async (index) => {
 }
 
 // 点击空白处关闭编辑状态
-const handleOutsideClick = () => {
-    if (isCommentEditing.value) {
-        exitEditMode();
+const handleOutsideClick = (e) => {
+    // 仅点击feed区域时关闭表情面板/编辑状态
+    if (e.target.closest('.feed-container') && !e.target.closest('.comment-input')) {
+        showEmojiPanel.value = false
+        if (isCommentEditing.value && !newComment.value.trim()) {
+            exitEditMode();
+        }
     }
 }
 
@@ -495,22 +533,8 @@ const exitEditMode = () => {
     isReplyMode.value = false;
     replyToCommentId.value = null;
     replyToUser.value = {};
+    showEmojiPanel.value = false
 }
-
-// 打开/关闭评论区
-const openComments = async () => {
-    showComments.value = true;
-    await fetchComments(true);
-    hiddenNav.value = true;
-};
-
-const closeComments = () => {
-    showComments.value = false;
-    hiddenNav.value = false;
-    exitEditMode();
-    replyToReplyId.value = null;
-    newComment.value = '';
-};
 
 // 获取动态列表
 const fetchDynamicList = async (reset = false) => {
@@ -650,6 +674,7 @@ const fetchComments = async (reset = false) => {
 // 提交评论/回复
 const submitCommentOrReply = async (commentData) => {
     const content = commentData.content.trim();
+    const replyNickName = commentData.replyNickName
     if (!content) {
         showToast(isReplyMode.value ? '回复内容不能为空' : '评论内容不能为空');
         return;
@@ -679,7 +704,8 @@ const submitCommentOrReply = async (commentData) => {
                     user: store.state.user,
                     createdTime: new Date().toISOString(),
                     liked: false,
-                    likeCount: 0
+                    likeCount: 0,
+                    repliedNickname: replyNickName
                 };
 
                 // 插入到对应评论的回复列表
@@ -690,6 +716,7 @@ const submitCommentOrReply = async (commentData) => {
                 }
                 exitEditMode();
                 newComment.value = '';
+                showEmojiPanel.value = false
             } else {
                 showToast(response.data.message || '回复失败');
             }
@@ -714,17 +741,35 @@ const submitCommentOrReply = async (commentData) => {
                 comments.value.unshift(newCommentObj);
                 totalCommentCount.value++;
                 newComment.value = '';
+                showEmojiPanel.value = false
             } else {
                 showToast(response.data.message || '评论失败');
             }
         }
     } catch (error) {
-        console.error('提交失败:', error);
-        showToast('操作失败，请重试');
+        throw error;
     } finally {
         submittingComment.value = false;
     }
 };
+
+// Enter键提交（Shift+Enter换行）
+const handleEnterSubmit = (e) => {
+    if (e.shiftKey) return // Shift+Enter换行
+    e.preventDefault()
+    submitCommentOrReply({content: newComment.value})
+}
+
+// 插入表情
+const insertEmoji = (emoji) => {
+    newComment.value += emoji
+    showEmojiPanel.value = false
+    // 聚焦输入框
+    nextTick(() => {
+        const input = document.querySelector('.comment-input')
+        input?.focus()
+    })
+}
 
 // 切换点赞状态
 const toggleLike = async () => {
@@ -1235,16 +1280,64 @@ onUnmounted(() => {
     color: #999;
 }
 
-/* 中间动态流区域 */
+/* 中间动态流区域 - 关键修改：优化宽度和过渡 */
 .feed-container {
     flex: 1;
     margin-left: 240px;
-    margin-right: 300px;
     height: calc(100vh - 60px);
     overflow: hidden;
     position: relative;
+    transition: all 0.3s ease; /* 包含所有属性的过渡动画 */
+    width: calc(100% - 240px); /* 初始宽度（减去左侧栏） */
+    box-sizing: border-box; /* 确保内边距不影响宽度计算 */
 }
 
+/* 评论栏显示时的主区域样式 - 关键修改 */
+.feed-container.with-comment {
+    margin-right: 400px; /* 评论栏宽度 */
+    width: calc(100% - 240px - 400px); /* 减去左侧栏+评论栏宽度 */
+}
+
+/* 上下切换按钮 */
+.feed-nav-btns {
+    position: fixed;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 99;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.nav-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.nav-btn:hover:not(:disabled) {
+    background-color: rgba(255,255,255,0.2);
+}
+
+.nav-btn i {
+    font-size: 20px;
+}
+
+/* 动态卡片容器 */
 .feed-wrapper {
     width: 100%;
     height: 100%;
@@ -1466,28 +1559,392 @@ onUnmounted(() => {
     justify-content: center;
 }
 
-/* 右侧边栏 */
-.right-sidebar {
-    width: 300px;
+/* 右侧评论侧边栏 - 关键修改：添加box-sizing确保宽度稳定 */
+.comment-sidebar {
+    width: 400px;
     height: calc(100vh - 60px);
-    background-color: #000;
+    background-color: #111;
     border-left: 1px solid #222;
     position: fixed;
     top: 60px;
     right: 0;
-    overflow-y: auto;
-    padding: 20px;
+    z-index: 98;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box; /* 避免内边距导致宽度溢出 */
 }
 
-.sidebar-header {
+.comment-sidebar.show {
+    transform: translateX(0);
+}
+
+/* 评论头部 */
+.comment-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid #222;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
 }
 
-.sidebar-footer {
-    margin-top: 30px;
+.header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.comment-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.hot-tag {
+    font-size: 12px;
+    color: #258bf7;
+}
+
+.close-btn {
+    background: transparent;
+    border: none;
+    color: #999;
+    font-size: 18px;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.close-btn:hover {
+    background-color: #222;
+}
+
+/* 评论列表 */
+.comment-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 15px 20px;
+}
+
+.comment-items {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.comment-item {
+    display: flex;
+    gap: 12px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #222;
+}
+
+.comment-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.comment-content {
+    flex: 1;
+}
+
+.comment-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    padding: 0;
+    border: none;
+}
+
+.comment-username {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.comment-time {
+    font-size: 12px;
+    color: #999;
+}
+
+.comment-text {
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 8px;
+    color: #eee;
+}
+
+.comment-actions {
+    display: flex;
+    gap: 15px;
+}
+
+.comment-actions .action-btn {
+    flex-direction: row;
+    gap: 5px;
+    color: #999;
+    height: 24px;
+    padding: 0 5px;
+}
+
+.comment-actions .action-btn.liked {
+    color: #f00;
+}
+
+.reply-list {
+    margin-top: 12px;
+    padding-left: 12px;
+    border-left: 2px solid #222;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.reply-item {
+    display: flex;
+    gap: 8px;
+}
+
+.reply-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.reply-content {
+    flex: 1;
+}
+
+.reply-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 4px;
+    font-size: 12px;
+}
+
+.reply-username {
+    font-weight: 600;
+}
+
+.reply-to {
+    color: #258bf7;
+}
+
+.reply-time {
+    color: #999;
+}
+
+.reply-text {
+    font-size: 13px;
+    line-height: 1.4;
+    margin-bottom: 6px;
+    color: #ddd;
+}
+
+.reply-actions {
+    display: flex;
+    gap: 10px;
+    font-size: 12px;
+}
+
+.reply-actions .action-btn {
+    flex-direction: row;
+    gap: 5px;
+    color: #999;
+    height: 20px;
+    padding: 0 3px;
+}
+
+.load-more-reply, .load-more-comment {
+    text-align: center;
+    padding: 8px 0;
+}
+
+.load-more-reply {
+    color: #258bf7;
+    font-size: 12px;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    width: 100%;
+}
+
+.load-more-btn {
+    padding: 6px 16px;
+    background-color: #222;
+    border: none;
+    border-radius: 4px;
+    color: #999;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.empty-comment {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+}
+
+.empty-comment i {
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+/* 重构评论输入区 */
+.comment-input-area {
+    padding: 15px 20px;
+    border-top: 1px solid #222;
+    background-color: #111;
+}
+
+.input-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #222;
+}
+
+.reply-tip {
+    font-size: 14px;
+    color: #258bf7;
+}
+
+.cancel-reply {
+    background: transparent;
+    border: none;
+    color: #999;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.cancel-reply:hover {
+    color: #fff;
+}
+
+.input-wrapper {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.input-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.input-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.comment-input {
+    width: 100%;
+    min-height: 60px;
+    background-color: #1a1a1a;
+    border: 1px solid #222;
+    border-radius: 8px;
+    color: #fff;
+    padding: 10px 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    resize: none;
+    outline: none;
+}
+
+.comment-input:focus {
+    border-color: #258bf7;
+}
+
+.input-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.toolbar-btn {
+    background: transparent;
+    border: none;
+    color: #999;
+    font-size: 18px;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.toolbar-btn:hover {
+    background-color: #222;
+    color: #fff;
+}
+
+.send-btn {
+    padding: 6px 20px;
+    background-color: #258bf7;
+    border: none;
+    border-radius: 20px;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.send-btn:disabled {
+    background-color: #444;
+    cursor: not-allowed;
+}
+
+.send-btn:hover:not(:disabled) {
+    background-color: #1a78e2;
+}
+
+/* 表情面板 */
+.emoji-panel {
+    margin-top: 10px;
+    background-color: #1a1a1a;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.emoji-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.emoji-item {
+    font-size: 20px;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+}
+
+.emoji-item:hover {
+    background-color: #222;
 }
 
 /* 空状态 */
@@ -1516,242 +1973,21 @@ onUnmounted(() => {
     font-size: 14px;
 }
 
-/* 评论弹窗 */
-.comment-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0,0,0,0.8);
-    z-index: 9999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+/* 响应式适配（可选）- 小屏设备优化 */
+@media (max-width: 1200px) {
+    .left-sidebar {
+        width: 80px;
+    }
+    .feed-container {
+        margin-left: 80px;
+        width: calc(100% - 80px);
+    }
+    .feed-container.with-comment {
+        margin-right: 300px;
+        width: calc(100% - 80px - 300px);
+    }
+    .comment-sidebar {
+        width: 300px;
+    }
 }
-
-.modal-content {
-    width: 80%;
-    max-width: 800px;
-    height: 80vh;
-    background-color: #111;
-    border-radius: 8px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-.comment-header {
-    padding: 20px;
-    border-bottom: 1px solid #222;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.comment-title {
-    font-size: 18px;
-    font-weight: 600;
-}
-
-.close-btn {
-    background: transparent;
-    border: none;
-    color: #999;
-    font-size: 20px;
-    cursor: pointer;
-}
-
-.comment-list {
-    flex: 1;
-    overflow-y: auto;
-    padding: 20px;
-}
-
-.comment-items {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.comment-item {
-    display: flex;
-    gap: 15px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid #222;
-}
-
-.comment-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
-.comment-content {
-    flex: 1;
-}
-
-.comment-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
-    padding: 0;
-    border: none;
-}
-
-.comment-username {
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.comment-time {
-    font-size: 12px;
-    color: #999;
-}
-
-.comment-text {
-    font-size: 14px;
-    line-height: 1.5;
-    margin-bottom: 10px;
-}
-
-.comment-actions {
-    display: flex;
-    gap: 15px;
-}
-
-.comment-actions .action-btn {
-    flex-direction: row;
-    gap: 5px;
-    color: #999;
-}
-
-.comment-actions .action-btn.liked {
-    color: #f00;
-}
-
-.reply-list {
-    margin-top: 15px;
-    padding-left: 15px;
-    border-left: 2px solid #222;
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-}
-
-.reply-item {
-    display: flex;
-    gap: 10px;
-}
-
-.reply-avatar {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
-.reply-content {
-    flex: 1;
-}
-
-.reply-header {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin-bottom: 5px;
-    font-size: 12px;
-}
-
-.reply-username {
-    font-weight: 600;
-}
-
-.reply-to {
-    color: #258bf7;
-}
-
-.reply-time {
-    color: #999;
-}
-
-.reply-text {
-    font-size: 13px;
-    line-height: 1.4;
-    margin-bottom: 8px;
-}
-
-.reply-actions {
-    display: flex;
-    gap: 10px;
-    font-size: 12px;
-}
-
-.reply-actions .action-btn {
-    flex-direction: row;
-    gap: 5px;
-    color: #999;
-}
-.load-more-reply, .load-more-comment {
-    text-align: center;
-    padding: 10px 0;
-}
-
-.load-more-reply {
-    color: #258bf7;
-    font-size: 12px;
-    cursor: pointer;
-}
-
-.load-more-btn {
-    padding: 8px 20px;
-    background-color: #222;
-    border: none;
-    border-radius: 4px;
-    color: #999;
-    cursor: pointer;
-}
-
-.empty-comment {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    color: #999;
-}
-
-.empty-comment i {
-    font-size: 40px;
-    margin-bottom: 15px;
-}
-
-/* 评论输入区 */
-.comment-input-area {
-    padding: 20px;
-    border-top: 1px solid #222;
-}
-
-.input-wrapper {
-    display: flex;
-    align-items: flex-start;
-    gap: 15px;
-}
-
-.input-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
-.comment-input {
-    flex: 1;
-    min-height: 40px;
-    background-color: #222;
-    border: none
-}
-
 </style>
