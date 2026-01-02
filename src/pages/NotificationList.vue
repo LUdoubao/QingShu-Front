@@ -1,28 +1,29 @@
 <template>
     <!-- 1. 顶部返回栏 -->
-    <div class="fixed top-0 left-0 right-0 z-50 bg-white shadow-sm">
-        <div class="h-14 flex items-center justify-between px-4">
-            <!-- 返回按钮 -->
-            <button @click="handleBackClick" class="text-gray-900 p-2">
-                <i class="iconfont icon-fanhui1 text-[20px]"></i>
-            </button>
-            <!-- 标题 -->
-            <h1 class="text-lg text-gray-900">消息</h1>
-            <!-- 全部已读按钮 -->
-            <button
-                @click="showConfirmDialog = true"
-                class="px-2 py-1 relative"
-                :disabled="unreadCount === 0"
-                :class="unreadCount === 0 ? 'opacity-40 cursor-not-allowed' : 'text-gray-950 transition-colors'"
-            >
-                <i class="iconfont icon-qingchu text-[20px]"></i>
-                <!-- 未读红点 -->
-                <span
-                    v-if="unreadCount > 0"
-                    class="unread-dot absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full"
-                ></span>
-            </button>
-        </div>
+    <div class="sticky top-0 z-10 bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
+        <!-- 返回按钮 -->
+        <button @click="handleBackClick" class="text-gray-900 w-8 h-12 flex items-center justify-center">
+            <i class="iconfont icon-fanhui1 text-[20px]"></i>
+        </button>
+        <!-- 标题 -->
+        <h1 class="text-lg text-gray-900 font-bold">消息</h1>
+        <!-- 全部已读按钮 -->
+        <button
+            @click="showConfirmDialog = true"
+            :disabled="unreadCount === 0"
+            :class="{
+                    'pr-2': true,
+                    'opacity-40 cursor-not-allowed': unreadCount === 0,
+                    'text-gray-950 transition-colors': unreadCount !== 0
+                }"
+        >
+            <i class="iconfont icon-qingchu text[20px]"></i>
+            <!-- 未读红点 -->
+            <span
+                v-if="unreadCount > 0"
+                class="unread-dot absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full"
+            ></span>
+        </button>
     </div>
 
     <!-- 加载状态 -->
@@ -32,7 +33,7 @@
     </div>
 
     <!-- 主容器 -->
-    <div class="pt-14 bg-gray-50 min-h-screen" :class="isLoading ? 'opacity-50' : ''">
+    <div class="px-4 py-2 bg-gray-50 min-h-screen">
         <!-- 2. 消息类型导航 -->
         <div class="bg-white border-b border-gray-100">
             <div class="flex justify-around py-4">
@@ -899,12 +900,6 @@ const goToContactList = () => {
 </script>
 
 <style scoped>
-/* 基础样式 */
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
 
 /* 顶部栏样式 */
 .shadow-sm {
