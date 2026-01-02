@@ -29,7 +29,7 @@
                     </div>
                     <!-- 下拉箭头 -->
                     <svg
-                        class="w-4 h-4 transition-transform duration-200"
+                        class="w-4 h-4 transition-transform duration-200 md:ml-auto"
                         :class="isContentOpen ? 'rotate-180' : ''"
                         fill="none"
                         stroke="currentColor"
@@ -41,15 +41,13 @@
 
                 <!-- 子菜单 -->
                 <div
-                    class="hidden md:block pl-10 py-1 space-y-1 border-l-2 ml-3 overflow-hidden transition-all duration-200"
-                    :class="[
-                    isContentOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0',
-                    isContentParentActive ? 'border-blue-200' : 'border-gray-100'
-                  ]"
+                    class="overflow-hidden transition-all duration-300 md:pl-10 md:py-1 md:space-y-1 md:border-l-2 md:ml-3 md:overflow-visible"
+                    :class="[isContentOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0', isContentParentActive ? 'md:border-blue-200' : 'md:border-gray-100']"
                 >
+
                     <a
                         href="/creator/articles"
-                        class="block py-1.5 text-xs font-medium transition-colors"
+                        class="block px-4 py-2 text-sm transition-colors md:py-1.5 md:text-xs md:font-medium md:transition-colors"
                         :class="isActive('/creator/articles') ? 'text-blue-600' : 'text-gray-600 hover:text-blue-600'"
                     >
                         文章管理
@@ -73,7 +71,7 @@
                     </div>
                     <!-- 下拉箭头 -->
                     <svg
-                        class="w-4 h-4 transition-transform duration-200"
+                        class="w-4 h-4 transition-transform duration-200 md:ml-auto"
                         :class="isDataOpen ? 'rotate-180' : ''"
                         fill="none"
                         stroke="currentColor"
@@ -85,15 +83,13 @@
 
                 <!-- 子菜单 -->
                 <div
-                    class="hidden md:block pl-10 py-1 space-y-1 border-l-2 ml-3 overflow-hidden transition-all duration-200"
-                    :class="[
-                    isDataOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0',
-                    isDataParentActive ? 'border-blue-200' : 'border-gray-100'
-                  ]"
+                    class="overflow-hidden transition-all duration-300 md:pl-10 md:py-1 md:space-y-1 md:border-l-2 md:ml-3 md:overflow-visible"
+                    :class="[isDataOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0', isDataParentActive ? 'md:border-blue-200' : 'md:border-gray-100']"
                 >
+
                     <a
                         href="/content/data"
-                        class="block py-1.5 text-xs font-medium transition-colors"
+                        class="block px-4 py-2 text-sm transition-colors md:py-1.5 md:text-xs md:font-medium md:transition-colors"
                         :class="isActive('/content/data') ? 'text-blue-600' : 'text-gray-600 hover:text-blue-600'"
                     >
                         内容数据
@@ -117,11 +113,7 @@ a {
     @apply bg-gray-50 text-gray-900;
 }
 
-@media (max-width: 768px) {
-    .w-4.h-4 {
-        display: none;
-    }
-}
+
 </style>
 
 <script setup lang="ts">
