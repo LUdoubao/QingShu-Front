@@ -8,8 +8,6 @@ import Quotes from '@/pages/Quotes.vue'
 import QuoteManager from '@/pages/QuoteManager.vue'
 import QuoteVerify from '@/pages/QuoteVerify.vue'
 import NotificationDetail from '@/pages/NotificationDetail.vue'
-import FollowFeed from '@/pages/FollowFeed.vue'
-import QuoteDetail from '@/pages/QuoteDetail.vue'
 import SettingsPage from '@/pages/SettingsPage.vue'
 import PrivacySettingsPage from '@/pages/PrivacySettingsPage.vue'
 import UserFollowing from '@/pages/UserFollowing.vue'
@@ -206,7 +204,15 @@ const routes = [
     {
         path: '/followFeed',
         name: 'FollowFeed',
-        component: FollowFeed,
+        component: () => {
+            if (isMobile()) {
+                // 移动端组件
+                return import('@/pages/FollowFeed.vue')
+            } else {
+                // 桌面端组件
+                return import('@/pages/FollowFeed_PC.vue')
+            }
+        },
         meta: {
             requiresAuth: true
         }
