@@ -518,7 +518,6 @@ const checkScreenSize = () => {
 }
 
 onMounted(() => {
-    fetchFavoriteCount()
     checkScreenSize()
     window.addEventListener('resize', checkScreenSize)
     // 禁止移动端横向滚动
@@ -552,20 +551,6 @@ const initSearchHistory = async () => {
     } else {
         // 从接口获取搜索历史
         await getSearchHistory()
-    }
-}
-
-const fetchFavoriteCount = async () => {
-    const userId = store.state.user?.id
-    if (!userId) return
-    try {
-        const response = await axios.get(`/favorite/count?userId=${userId}`)
-
-        if (response.data.code === 200) {
-            favoriteCount.value = response.data.data
-        }
-    } catch (error) {
-        console.error('获取收藏数量失败:', error)
     }
 }
 
@@ -722,12 +707,14 @@ const fetchUnreadCount = async () => {
 
         const response = await axios.get(`/notifications/unread-count/${userId}`)
         const chatResp = await axios.get(`/dialog/session/unreadCount/get`)
-        if (response.data.code === 200 && chatResp.data.code === 200) {
+        if (response.data.code === 200) {
             notificationStore.setUnreadCount(response.data.data.unreadCount || 0)
+        }
+        if (chatResp.data.code === 200) {
             notificationStore.setUnreadCountChat(chatResp.data.data || 0)
         }
     } catch (error) {
-        console.error('获取未读消息数量失败:', error)
+        throw  error
     }
 }
 
@@ -1185,6 +1172,7 @@ watch(() => store.state.user, (newUser) => {
         startPolling()
     } else {
         stopPolling()
+        console.log('用户已注销')
         notificationStore.setUnreadCount(0)
     }
 }, { immediate: true })
