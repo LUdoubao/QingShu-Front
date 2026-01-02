@@ -368,10 +368,10 @@ const fetchUnreadCount = async () => {
         if (response.data.code === 200) {
             const counts = response.data.data
             notificationCategories.value = notificationCategories.value.map(cat => {
-                if (cat.value === 'all') return { ...cat, count: counts.total || 0 }
+                if (cat.value === 'all') return { ...cat, count: counts.unreadCount || 0 }
                 return { ...cat, count: counts[cat.value.toLowerCase() + 'Count'] || 0 }
             })
-            notificationStore.setUnreadCount(counts.total || 0)
+            notificationStore.setUnreadCount(counts.unreadCount || 0)
         }
     } catch (error) {
         console.error('获取未读计数失败:', error)
