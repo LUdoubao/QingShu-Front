@@ -376,7 +376,7 @@
 
                 <div class="py-2">
                     <router-link
-                        to="/quotes/manager"
+                        to="/creator/center"
                         class="block px-4 py-3 text-gray-800 hover:bg-gray-100 transition-colors duration-300 flex items-center gap-2"
                         active-class="bg-gray-100 text-red-500"
                         @click="toggleMobileMenu"
