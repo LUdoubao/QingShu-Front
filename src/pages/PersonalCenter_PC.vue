@@ -23,7 +23,7 @@
                     <button
                         v-if="!isMobile.value && isCurrentUser"
                         class="absolute top-4 right-4 z-20 px-3 py-1.5 bg-black/20 text-white text-sm rounded hover:bg-black/30 transition-colors"
-                        @click="navigateToSettings"
+                        @click="showSettings = true"
                     >
                         <i class="iconfont icon-shezhi mr-1"></i>设置
                     </button>
@@ -491,6 +491,8 @@
             :user="user"
             @success="fetchUserInfo"
         />
+        <!-- 引入设置弹窗组件 -->
+        <SettingsModal v-model="showSettings" />
     </div>
 </template>
 
@@ -507,12 +509,13 @@ import Modal from '@/components/Modal.vue'
 import AvatarUploader from '@/components/AvatarUploader.vue'
 import NavBar from "@/components/NavBar.vue";
 import EditProfileModal from "@/components/EditProfileModal.vue";
+import SettingsModal from "@/components/SettingsModal.vue";
 
 const router = useRouter()
 const store = useStore()
 const route = useRoute()
 const showEditModal = ref(false)
-
+const showSettings = ref(false)
 // 背景图与头像滚动控制
 const bgContainer = ref(null)
 const avatarContainer = ref(null)
