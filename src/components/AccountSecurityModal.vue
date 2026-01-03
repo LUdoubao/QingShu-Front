@@ -44,7 +44,7 @@
                 <!-- 2.4 账号安全设置列表 -->
                 <div class="space-y-1">
                     <!-- 邮箱设置（脱敏展示） -->
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg" @click="handleNavigateToUpdateEmail">
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg" @click="handleOpenUpdateEmail">
                         <!-- 左侧：图标 + 文字 -->
                         <div class="flex items-center gap-3">
                             <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-500">
@@ -73,6 +73,8 @@
             </div>
         </div>
     </div>
+    <!-- 引入修改邮箱PC端弹窗 -->
+    <EmailFormModal v-model="showUpdateEmail" />
 </template>
 
 <script setup>
@@ -80,6 +82,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useStore } from 'vuex'
 import { computed, onMounted, ref, watch } from 'vue'
 import axios from '@/api'
+import EmailFormModal from "@/components/EmailFormModal.vue";
 
 // 定义Props：控制账号安全弹窗显隐（由设置弹窗通过v-model控制）
 const props = defineProps({
@@ -99,7 +102,7 @@ const store = useStore()
 // 获取当前用户信息（从Vuex中获取，需确保用户状态已初始化）
 const userInfo = computed(() => store.state.user || {})
 const formattedEmail = ref('')
-
+const showUpdateEmail = ref(false)
 
 // 1. 基础信息（处理默认值）
 const userAvatar = computed(() => {
@@ -113,6 +116,12 @@ const formattedUserAccount = computed(() => {
     return userInfo.value.username || '未设置'
 })
 
+// 打开修改邮箱弹窗：先关闭账号安全弹窗，再显示修改邮箱弹窗
+const handleOpenUpdateEmail = () => {
+    closeAccountSafeModal()
+
+    showUpdateEmail.value = true
+}
 /**
  * 邮箱脱敏：保留前2位 + @ + 域名，中间用*代替（示例：zh***@163.com）
  * @param {string} email - 原始邮箱
