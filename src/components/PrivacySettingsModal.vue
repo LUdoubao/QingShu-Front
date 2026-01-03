@@ -107,7 +107,7 @@
                     <h3 class="text-sm font-medium text-gray-500 px-4 py-3">黑名单管理</h3>
                     <button
                         class="w-full flex items-center justify-between p-4 border-t border-gray-100 text-left rounded-b-lg"
-                        @click="navigateToBlacklist()"
+                        @click="handleOpenBlacklist()"
                         :disabled="blacklistLoading"
                     >
                         <span class="text-gray-900">黑名单</span>
@@ -182,6 +182,9 @@
         </button>
     </div>
     </div>
+
+    <!-- 引入黑名单PC端弹窗 -->
+    <BlacklistModal v-model="showBlacklist" />
 </template>
 
 <script setup>
@@ -190,6 +193,7 @@ import { useStore } from 'vuex'
 import { ref, onMounted, computed,watch  } from 'vue'
 import axios from '@/api'
 import { showToast } from '@/utils/toast'
+import BlacklistModal from "@/components/BlacklistModal.vue";
 
 // 定义Props：控制隐私弹窗显隐（由设置弹窗通过v-model控制）
 const props = defineProps({
@@ -203,6 +207,7 @@ const emit = defineEmits(['update:modelValue'])
 
 const router = useRouter()
 const store = useStore()
+const showBlacklist = ref(false)
 
 // 隐私设置状态
 const followingVisibility = ref(1)
@@ -245,7 +250,10 @@ const currentOptionsTitle = computed(() => {
     }
     return titles[currentOptionsType.value] || ''
 })
-
+// 打开黑名单弹窗：先关闭隐私弹窗，再显示黑名单弹窗
+const handleOpenBlacklist = () => {
+    showBlacklist.value = true
+}
 // 关闭隐私弹窗
 const closePrivacyModal = () => {
     emit('update:modelValue', false)
@@ -264,12 +272,6 @@ const showOptions = (type, event) => {
 const hideOptions = () => {
     showOptionsModal.value = false
     currentOptionsType.value = ''
-}
-
-// 跳转到黑名单管理页面（跳转前关闭所有弹窗）
-const navigateToBlacklist = () => {
-    closePrivacyModal()
-    router.push('/privacy/blacklist')
 }
 
 // 获取当前值
