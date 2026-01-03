@@ -60,7 +60,7 @@
                     </div>
 
                     <!-- 密码设置 -->
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg" @click="handleNavigateToChangePassword">
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg" @click="handleOpenChangePwd">
                         <div class="flex items-center gap-3">
                             <div class="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center text-purple-500">
                                 <i class="iconfont icon-xiugaimima"></i>
@@ -75,6 +75,8 @@
     </div>
     <!-- 引入修改邮箱PC端弹窗 -->
     <EmailFormModal v-model="showUpdateEmail" />
+    <!-- 引入修改密码PC端弹窗 -->
+    <ChangePasswordModal v-model="showChangePwd" />
 </template>
 
 <script setup>
@@ -83,6 +85,7 @@ import { useStore } from 'vuex'
 import { computed, onMounted, ref, watch } from 'vue'
 import axios from '@/api'
 import EmailFormModal from "@/components/EmailFormModal.vue";
+import ChangePasswordModal from "@/components/ChangePasswordModal.vue";
 
 // 定义Props：控制账号安全弹窗显隐（由设置弹窗通过v-model控制）
 const props = defineProps({
@@ -103,7 +106,7 @@ const store = useStore()
 const userInfo = computed(() => store.state.user || {})
 const formattedEmail = ref('')
 const showUpdateEmail = ref(false)
-
+const showChangePwd = ref(false)
 // 1. 基础信息（处理默认值）
 const userAvatar = computed(() => {
     return userInfo.value.avatarUrl || '/images/default-avatar.jpg' // 默认头像路径
@@ -152,17 +155,14 @@ const getEmail = async () => {
     }
 }
 
-// 跳转修改邮箱页面（先关闭弹窗，再跳转）
-const handleNavigateToUpdateEmail = () => {
+// 打开修改密码弹窗：先关闭账号安全弹窗，再显示修改密码弹窗
+const handleOpenChangePwd = () => {
     closeAccountSafeModal()
-    router.push({ name: 'UpdateEmail' }) // 指向独立页面路由
+
+    showChangePwd.value = true
 }
 
-// 跳转修改密码页面（先关闭弹窗，再跳转）
-const handleNavigateToChangePassword = () => {
-    closeAccountSafeModal()
-    router.push({ name: 'ChangePassword' }) // 匹配路由配置的name
-}
+
 
 // 关闭账号安全弹窗
 const closeAccountSafeModal = () => {
