@@ -92,14 +92,10 @@
                             <span class="text-xl font-bold text-gray-900">{{ followingCount }}</span>
                             <span class="text-sm text-gray-500">关注</span>
                         </div>
-                    </div>
-
-                    <!-- 2.3 操作按钮 -->
-                    <div class="flex gap-3 mb-8">
                         <!-- 自己主页：编辑资料 -->
                         <button
                             v-if="isCurrentUser"
-                            class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
+                            class="px-4 py-2 border bg-red-500 rounded-md text-sm font-medium text-white hover:bg-red-600 transition-colors"
                             @click="navigateToEditProfile"
                         >
                             编辑资料
