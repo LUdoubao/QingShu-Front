@@ -5,13 +5,13 @@
         class="fixed inset-0 bg-black/50 z-40 flex justify-center items-center"
         @click="closePrivacyModal"
     >
-        <!-- 弹窗主体：适配PC端，可滚动，保留所有功能 -->
+        <!-- 弹窗主体：适配PC端，可滚动，保留所有功能（移除内部子选项弹窗） -->
         <div
             class="bg-white rounded-lg max-w-lg w-full max-h-[80vh] overflow-y-auto z-60 shadow-lg transition-all duration-300"
             :class="{ 'opacity-100 scale-100': modelValue, 'opacity-0 scale-95': !modelValue }"
             @click.stop
         >
-            <!-- 弹窗头部：关闭按钮 + 标题（替换原有返回按钮，适配PC端弹窗逻辑） -->
+            <!-- 弹窗头部：关闭按钮 + 标题 -->
             <div class="sticky top-0 z-10 bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
                 <button class="w-8 h-8 flex items-center justify-center" @click="closePrivacyModal">
                     <i class="iconfont icon-guanbi text-[20px] text-gray-900"></i>
@@ -118,69 +118,69 @@
                     </button>
                 </div>
             </div>
-
-            <!-- PC端子选项弹窗：居中显示（替换原有移动端底部弹窗） -->
-            <div
-                v-if="showOptionsModal"
-                class="fixed inset-0 z-70 flex justify-center items-center"
-                @click="hideOptions()"
-            >
-                <div
-                    class="bg-white rounded-lg max-w-sm w-full p-4 shadow-xl transition-all duration-300"
-                    :class="{ 'opacity-100 scale-100': showOptionsModal, 'opacity-0 scale-95': !showOptionsModal }"
-                    @click.stop
-                >
-                    <h4 class="text-center font-medium text-gray-900 py-3 border-b border-gray-100">
-                        {{ currentOptionsTitle }}
-                    </h4>
-
-                    <div class="py-2">
-                        <!-- 通用选项列表 (除私信外) -->
-                        <template v-if="currentOptionsType !== 'chatVisibility'">
-                            <button
-                                v-for="option in commonOptions"
-                                :key="option.value"
-                                class="w-full text-left p-4 flex items-center justify-between hover:bg-gray-50 rounded-lg"
-                                @click="selectOption(option.value)"
-                                :disabled="privacyLoading"
-                            >
-                                <span class="text-gray-900">{{ option.label }}</span>
-                                <i
-                                    v-if="getCurrentValue() === option.value"
-                                    class="iconfont icon-duigou text-red-500"
-                                ></i>
-                            </button>
-                        </template>
-
-                        <!-- 私信选项列表 -->
-                        <template v-if="currentOptionsType === 'chatVisibility'">
-                            <button
-                                v-for="option in chatOptions"
-                                :key="option.value"
-                                class="w-full text-left p-4 flex items-center justify-between hover:bg-gray-50 rounded-lg"
-                                @click="selectOption(option.value)"
-                                :disabled="privacyLoading"
-                            >
-                                <span class="text-gray-900">{{ option.label }}</span>
-                                <i
-                                    v-if="getCurrentValue() === option.value"
-                                    class="iconfont icon-duigou text-red-500"
-                                ></i>
-                            </button>
-                        </template>
-                    </div>
-
-                    <!-- 取消按钮 -->
-                    <button
-                        class="w-full mt-4 py-3 text-gray-500 font-medium border-t border-gray-100 pt-4"
-                        @click="hideOptions()"
-                        :disabled="privacyLoading"
-                    >
-                        取消
-                    </button>
-                </div>
-            </div>
         </div>
+    </div>
+
+    <!-- 子选项弹窗：独立于主弹窗（同级结构），不受主弹窗滚动影响，始终屏幕居中 -->
+    <div
+        v-if="showOptionsModal && modelValue"
+        class="fixed inset-0 z-40 flex justify-center items-center"
+        @click="hideOptions()"
+        >
+    <div
+        class="bg-white rounded-lg max-w-sm w-full p-4 shadow-xl transition-all duration-300"
+        :class="{ 'opacity-100 scale-100': showOptionsModal, 'opacity-0 scale-95': !showOptionsModal }"
+        @click.stop
+    >
+        <h4 class="text-center font-medium text-gray-900 py-3 border-b border-gray-100">
+            {{ currentOptionsTitle }}
+        </h4>
+
+        <div class="py-2">
+            <!-- 通用选项列表 (除私信外) -->
+            <template v-if="currentOptionsType !== 'chatVisibility'">
+                <button
+                    v-for="option in commonOptions"
+                    :key="option.value"
+                    class="w-full text-left p-4 flex items-center justify-between hover:bg-gray-50 rounded-lg"
+                    @click="selectOption(option.value)"
+                    :disabled="privacyLoading"
+                >
+                    <span class="text-gray-900">{{ option.label }}</span>
+                    <i
+                        v-if="getCurrentValue() === option.value"
+                        class="iconfont icon-duigou text-red-500"
+                    ></i>
+                </button>
+            </template>
+
+            <!-- 私信选项列表 -->
+            <template v-if="currentOptionsType === 'chatVisibility'">
+                <button
+                    v-for="option in chatOptions"
+                    :key="option.value"
+                    class="w-full text-left p-4 flex items-center justify-between hover:bg-gray-50 rounded-lg"
+                    @click="selectOption(option.value)"
+                    :disabled="privacyLoading"
+                >
+                    <span class="text-gray-900">{{ option.label }}</span>
+                    <i
+                        v-if="getCurrentValue() === option.value"
+                        class="iconfont icon-duigou text-red-500"
+                    ></i>
+                </button>
+            </template>
+        </div>
+
+        <!-- 取消按钮 -->
+        <button
+            class="w-full mt-4 py-3 text-gray-500 font-medium border-t border-gray-100 pt-4"
+            @click="hideOptions()"
+            :disabled="privacyLoading"
+        >
+            取消
+        </button>
+    </div>
     </div>
 </template>
 
