@@ -26,7 +26,7 @@
                 <div class="mb-4">
                     <h2 class="text-xs text-gray-500 px-2 py-2">账号设置</h2>
                     <div class="space-y-1">
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg" @click="navigateToPrivacy">
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg"  @click="handleOpenPrivacy">
                             <div class="flex items-center gap-3">
                                 <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-500">
                                     <i class="iconfont icon-suo"></i>
@@ -81,6 +81,8 @@
             </div>
         </div>
     </div>
+    <!-- 引入隐私设置PC端弹窗 -->
+    <PrivacySettingsModal v-model="showPrivacy" />
 </template>
 
 <script setup>
@@ -89,7 +91,11 @@ import { useStore } from 'vuex'
 import { useAssistantStore } from '../store/assistantStore';
 import { showToast } from '@/utils/toast'
 import axios from '@/api'
+import PrivacySettingsModal from "@/components/PrivacySettingsModal.vue";
+import {ref} from "vue";
 
+
+const showPrivacy = ref(false)
 // 定义Props：控制弹窗显隐（v-model绑定）
 const props = defineProps({
     modelValue: {
@@ -114,7 +120,11 @@ const closePopup = () => {
 const handleMaskClick = () => {
     closePopup()
 }
-
+// 打开隐私弹窗：先关闭设置弹窗，再显示隐私弹窗
+const handleOpenPrivacy = () => {
+    closePopup()
+    showPrivacy.value = true
+}
 // 退出登录
 const logout = async () => {
     try {
@@ -161,11 +171,6 @@ const logout = async () => {
     }
 }
 
-// 跳转到隐私设置页（跳转前关闭弹窗）
-const navigateToPrivacy = () => {
-    closePopup()
-    router.push('/settings/privacy')
-}
 
 // 功能开发中提示
 const developing = () => {
