@@ -493,6 +493,12 @@
         />
         <!-- 引入设置弹窗组件 -->
         <SettingsModal v-model="showSettings" />
+        <UserFollowModal
+            v-model="showRelationModal"
+            :target-user-id="targetUserId"
+            :follower-count="followerCount"
+            :following-count="followingCount"
+        />
     </div>
 </template>
 
@@ -510,6 +516,7 @@ import AvatarUploader from '@/components/AvatarUploader.vue'
 import NavBar from "@/components/NavBar.vue";
 import EditProfileModal from "@/components/EditProfileModal.vue";
 import SettingsModal from "@/components/SettingsModal.vue";
+import UserFollowModal from "@/components/UserFollowModal.vue";
 
 const router = useRouter()
 const store = useStore()
@@ -521,7 +528,8 @@ const bgContainer = ref(null)
 const avatarContainer = ref(null)
 const bgHeight = ref(250)
 const avatarTop = ref(100)
-
+const showRelationModal = ref(false)
+const targetUserId = ref(store.state.user?.id) // 目标用户ID
 // 收藏相关状态
 const favoriteFolders = ref([]) // 收藏夹列表（包含内容）
 const favoriteLoading = ref(false)
@@ -592,7 +600,10 @@ const fetchUserInfo = async () => {
         user.value = res.data.data
     }
 }
-
+// 打开弹窗并指定默认页签
+const openRelationModal = () => {
+    showRelationModal.value = true
+}
 // 前往发布页面
 const handleGoToPublish = () => {
     router.push('/quotes/create')
@@ -700,10 +711,10 @@ const handleScroll = () => {
 const handleStatClick = (tab, targetUserId) => {
     activeTab.value = tab
     if (tab === 'following') {
-        router.push(`/user/following/${targetUserId}`)
+        openRelationModal()
     }
     if (tab === 'followers') {
-        router.push(`/user/followers/${targetUserId}`)
+        openRelationModal()
     }
     if (tab === 'works') fetchWorkList()
     if (tab === 'favorite') fetchFavoriteFolders()
