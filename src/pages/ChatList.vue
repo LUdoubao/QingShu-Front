@@ -544,7 +544,18 @@ const currentUserId = computed(() => store.state.user?.id)
 const currentUserAvatar = computed(() => store.state.user?.avatarUrl)
 const canSendWsMessage = computed(() => store.getters.canSendWsMessage)
 const currentSessionMessages = computed(() => store.state.messages)
-
+const props = defineProps({
+    shareSessionId: {
+        type: String,
+        required: true,
+        validator: (val) => val.trim() !== ''
+    },
+    defaultContent : {
+        type: String,
+        required: false,
+        validator: (val) => val.trim() !== ''
+    }
+})
 // 轮询相关方法 - 复用NotificationList
 const startPolling = () => {
     if (!pollInterval.value && store.state.user?.id) {
@@ -600,6 +611,28 @@ const fetchChatConversations = async (loading) => {
     }
 }
 
+const fetchChatConversation = async () => {
+    // 加载会话信息
+    const response = await axios.get(`/dialog/session/list`, {
+        params: {
+            currentSessionId: props.shareSessionId,
+            pageNo: 1,
+            pageSize: 10 // 分页获取最近10条会话
+        }
+    })
+
+    if (response.data.code === 200) {
+        console.log( response.data.data)
+
+        if (response.data.data.records && response.data.data.records.length > 0) {
+            const currentSession = response.data.data.records.find(session => session.id === Number(props.shareSessionId))
+            if (currentSession) {
+                inputContent.value = props.defaultContent || ''
+                await viewChatDetail(currentSession)
+            }
+        }
+    }
+}
 /**
  * 获取各类型未读计数 - 复用NotificationList
  */
@@ -1138,6 +1171,9 @@ const unblockUser = async (sessionId) => {
 onMounted(() => {
     startPolling()
     fetchChatConversations(true)
+    if (props.shareSessionId) {
+        fetchChatConversation()
+    }
     fetchUnreadCountByType()
     store.dispatch("initWebSocket")
     window.addEventListener('beforeunload', handleWindowBeforeUnload)
@@ -1166,9 +1202,6 @@ watch(() => store.state.user, (newUser) => {
         store.commit('setSessions',[])
         filteredChats.value = []
         notificationStore.setUnreadCount(0)
-        unreadTypeCountComment.value = 0
-        unreadTypeCountLike.value = 0
-        unreadTypeCountSystem.value = 0
     }
 }, { immediate: true, deep: true })
 

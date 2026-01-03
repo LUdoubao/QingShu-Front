@@ -141,6 +141,10 @@ const routes = [
         path: '/chats',
         name: 'ChatList',
         component: ChatList,
+        props: (route) => ({
+            shareSessionId: route.query.shareSessionId,
+            defaultContent: route.query.defaultContent
+        }),
         meta: { requiresAuth: true }
     },
     {
