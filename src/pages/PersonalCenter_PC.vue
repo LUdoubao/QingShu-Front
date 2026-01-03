@@ -65,70 +65,70 @@
                 <!-- 2. 白色主内容区（带阴影分层） -->
                 <div class="bg-white rounded-lg shadow-md mt-6 p-6">
                     <!-- 2.1 个性签名区域 -->
-                    <div class="mb-6">
+                    <div class="mb-2">
                         <p class="text-gray-700">{{ user.signature || '暂无个性签名' }}</p>
                     </div>
 
                     <!-- 2.2 统计数据 -->
-                    <div class="flex gap-8 mb-8">
+                    <div class="flex items-center gap-0 mb-2">
+                        <!-- 关注统计项（横向排列） -->
                         <div
-                            class="flex flex-col cursor-pointer"
-                            @click="handleStatClick('works')"
-                        >
-                            <span class="text-xl font-bold text-gray-900">{{ workCount }}</span>
-                            <span class="text-sm text-gray-500">作品</span>
-                        </div>
-                        <div
-                            class="flex flex-col cursor-pointer"
-                            @click="handleStatClick('followers', user?.id)"
-                        >
-                            <span class="text-xl font-bold text-gray-900">{{ followerCount }}</span>
-                            <span class="text-sm text-gray-500">粉丝</span>
-                        </div>
-                        <div
-                            class="flex flex-col cursor-pointer"
+                            class="flex flex-row items-center cursor-pointer px-2 gap-1"
                             @click="handleStatClick('following', user?.id)"
                         >
+                            <span class="text-sm text-gray-500">关注  </span>
                             <span class="text-xl font-bold text-gray-900">{{ followingCount }}</span>
-                            <span class="text-sm text-gray-500">关注</span>
                         </div>
-                        <!-- 自己主页：编辑资料 -->
-                        <button
-                            v-if="isCurrentUser"
-                            class="px-4 py-2 border bg-red-500 rounded-md text-sm font-medium text-white hover:bg-red-600 transition-colors"
-                            @click="navigateToEditProfile"
+                        <!-- 分隔符 | -->
+                        <span class="text-sm text-gray-300 mx-1">|</span>
+                        <!-- 粉丝统计项（横向排列） -->
+                        <div
+                            class="flex flex-row items-center cursor-pointer px-2 gap-1"
+                            @click="handleStatClick('followers', user?.id)"
                         >
-                            编辑资料
-                        </button>
-                        <!-- 他人主页：关注按钮和发消息按钮 -->
-                        <template v-else-if="!isCurrentUser && store.state.user">
-                            <!-- 发消息按钮（仅已关注时显示） -->
+                            <span class="text-sm text-gray-500">粉丝  </span>
+                            <span class="text-xl font-bold text-gray-900">{{ followerCount }}</span>
+                        </div>
+                        <!-- 按钮区域：和统计项保持对齐 -->
+                        <div class="ml-6 flex items-center gap-2">
+                            <!-- 自己主页：编辑资料 -->
                             <button
-                                v-if="isFollowing"
-                                class="px-4 py-2 bg-blue-500 text-white rounded-md text-sm font-medium hover:bg-blue-600 transition-colors"
-                                :disabled="messageLoading"
-                                @click="handleSendMessage"
+                                v-if="isCurrentUser"
+                                class="px-4 py-1 border bg-red-500 rounded-md text-sm font-medium text-white hover:bg-red-600 transition-colors"
+                                @click="navigateToEditProfile"
                             >
+                                编辑资料
+                            </button>
+                            <!-- 他人主页：关注按钮和发消息按钮 -->
+                            <template v-else-if="!isCurrentUser && store.state.user">
+                                <!-- 发消息按钮（仅已关注时显示） -->
+                                <button
+                                    v-if="isFollowing"
+                                    class="px-4 py-1 bg-blue-500 text-white rounded-md text-sm font-medium hover:bg-blue-600 transition-colors"
+                                    :disabled="messageLoading"
+                                    @click="handleSendMessage"
+                                >
                                 <span v-if="messageLoading">
-                                    <i class="iconfont icon-jiazai animate-spin mr-1"></i>处理中
+                                  <i class="iconfont icon-jiazai animate-spin mr-1"></i>处理中
                                 </span>
-                                <span v-else>发消息</span>
-                            </button>
-                            <!-- 关注按钮 -->
-                            <button
-                                class="px-4 py-2 rounded-md text-sm font-medium transition-all"
-                                :class="isFollowing
-                                    ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                                    : 'bg-red-500 text-white hover:bg-red-600'"
-                                :disabled="followLoading"
-                                @click="toggleFollow"
-                            >
-                                <span v-if="followLoading">
-                                    <i class="iconfont icon-jiazai animate-spin mr-1"></i>处理中
-                                </span>
-                                <span v-else>{{ isFollowing ? '已关注' : '关注' }}</span>
-                            </button>
-                        </template>
+                                    <span v-else>发消息</span>
+                                </button>
+                                <!-- 关注按钮 -->
+                                <button
+                                    class="px-4 py-1 rounded-md text-sm font-medium transition-all"
+                                    :class="isFollowing
+                                      ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                                      : 'bg-red-500 text-white hover:bg-red-600'"
+                                                                :disabled="followLoading"
+                                                                @click="toggleFollow"
+                                                            >
+                                    <span v-if="followLoading">
+                                      <i class="iconfont icon-jiazai animate-spin mr-1"></i>处理中
+                                    </span>
+                                    <span v-else>{{ isFollowing ? '已关注' : '关注' }}</span>
+                                </button>
+                            </template>
+                        </div>
                     </div>
 
                     <!-- 2.4 多页签导航（作品/收藏/点赞） -->
@@ -139,7 +139,7 @@
                                 :class="activeTab === 'works' ? 'text-red-500 border-b-2 border-red-500' : 'text-gray-500 hover:text-gray-700'"
                                 @click="activeTab = 'works'"
                             >
-                                作品
+                                作品  {{workCount}}
                             </button>
                             <button
                                 class="tab-button px-6 py-3 text-center font-medium transition-colors"
