@@ -709,13 +709,15 @@ const handleScroll = () => {
 
 // 统计项点击事件
 const handleStatClick = (tab, targetUserId) => {
-    activeTab.value = tab
     if (tab === 'following') {
         openRelationModal()
+        return
     }
     if (tab === 'followers') {
         openRelationModal()
+        return;
     }
+    activeTab.value = tab
     if (tab === 'works') fetchWorkList()
     if (tab === 'favorite') fetchFavoriteFolders()
     if (tab === 'liked') fetchLikedList()
