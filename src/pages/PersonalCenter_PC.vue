@@ -277,7 +277,7 @@
                                     class="border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
                                 >
                                     <!-- 收藏夹头部（名称+数量） -->
-                                    <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center" @click="handleGoToFolderManage(folder.id)">
+                                    <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center" @click="openFolderModal(folder.id)">
                                         <h3 class="text-base font-medium text-gray-900">{{ folder.name }}</h3>
                                         <span class="text-xs text-gray-500">{{ folder.itemCount || 0 }} 个内容</span>
                                     </div>
@@ -495,6 +495,13 @@
             :follower-count="followerCount"
             :following-count="followingCount"
         />
+        <!-- 收藏夹详情弹窗 -->
+        <FolderManagementModal
+            v-model="showFolderModal"
+            :folder-id="currentFolderId"
+            @folderDeleted="handleFolderDeleted"
+            @folderRenamed="handleFolderRenamed"
+        />
     </div>
 </template>
 
@@ -513,6 +520,7 @@ import NavBar from "@/components/NavBar.vue";
 import EditProfileModal from "@/components/EditProfileModal.vue";
 import SettingsModal from "@/components/SettingsModal.vue";
 import UserFollowModal from "@/components/UserFollowModal.vue";
+import FolderManagementModal from "@/components/FolderManagementModal.vue";
 
 const router = useRouter()
 const store = useStore()
@@ -533,7 +541,8 @@ const activeCollectionType = ref('my-collection') // 收藏分类：我的收藏
 const showCreateFolderModal = ref(false) // 新增收藏夹模态框
 const newFolderName = ref('') // 新收藏夹名称
 const defaultFolderId = ref(null)
-
+const showFolderModal = ref(false)
+const currentFolderId = ref('')
 // 点赞内容相关状态
 const likedList = ref([])
 const likedLoading = ref(false)
@@ -614,7 +623,20 @@ const handleGoToFolderManage = (folderId) => {
         path: `/folder/manage/${folderId}`,
     })
 }
-
+// 打开收藏夹弹窗
+const openFolderModal = (folderId) => {
+    currentFolderId.value = folderId
+    showFolderModal.value = true
+}
+// 收藏夹删除后刷新列表
+const handleFolderDeleted = (folderId) => {
+    favoriteFolders.value = favoriteFolders.value.filter(item => item.id !== folderId)
+}
+// 收藏夹重命名后刷新列表
+const handleFolderRenamed = ({ folderId, newName }) => {
+    const target = favoriteFolders.value.find(item => item.id === folderId)
+    if (target) target.name = newName
+}
 // 返回上一页
 const goBack = () => {
     router.back()
