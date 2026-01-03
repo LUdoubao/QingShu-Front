@@ -35,7 +35,7 @@
                             </div>
                             <i class="iconfont icon-right text-gray-400"></i>
                         </div>
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg"  @click="navigateToAccountSecurity">
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg"  @click="handleOpenAccountSafe">
                             <div class="flex items-center gap-3">
                                 <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-500">
                                     <i class="iconfont icon-icon-lock"></i>
@@ -83,6 +83,8 @@
     </div>
     <!-- 引入隐私设置PC端弹窗 -->
     <PrivacySettingsModal v-model="showPrivacy" />
+    <!-- 引入账号安全PC端弹窗 -->
+    <AccountSecurityModal v-model="showAccountSafe" />
 </template>
 
 <script setup>
@@ -93,8 +95,9 @@ import { showToast } from '@/utils/toast'
 import axios from '@/api'
 import PrivacySettingsModal from "@/components/PrivacySettingsModal.vue";
 import {ref} from "vue";
+import AccountSecurityModal from "@/components/AccountSecurityModal.vue";
 
-
+const showAccountSafe = ref(false)
 const showPrivacy = ref(false)
 // 定义Props：控制弹窗显隐（v-model绑定）
 const props = defineProps({
@@ -124,6 +127,11 @@ const handleMaskClick = () => {
 const handleOpenPrivacy = () => {
     closePopup()
     showPrivacy.value = true
+}
+// 打开账号安全弹窗：先关闭设置弹窗，再显示账号安全弹窗
+const handleOpenAccountSafe = () => {
+    closePopup()
+    showAccountSafe.value = true
 }
 // 退出登录
 const logout = async () => {
