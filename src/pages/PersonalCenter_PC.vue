@@ -11,7 +11,7 @@
                 <div
                     ref="bgContainer"
                     class="relative w-full overflow-hidden rounded-lg transition-all duration-300 ease-in-out z-0"
-                    :style="{ height: isMobile ? (bgHeight + 'px') : '300px' }"
+                    :style="{ height: isMobile.value ? (bgHeight + 'px') : '300px' }"
                 >
                     <!-- 背景图（默认图+用户自定义） -->
                     <img
@@ -21,7 +21,7 @@
                     >
                     <!-- 顶部设置按钮 - 仅PC端显示 -->
                     <button
-                        v-if="!isMobile && isCurrentUser"
+                        v-if="!isMobile.value && isCurrentUser"
                         class="absolute top-4 right-4 z-20 px-3 py-1.5 bg-black/20 text-white text-sm rounded hover:bg-black/30 transition-colors"
                         @click="navigateToSettings"
                     >
@@ -32,7 +32,7 @@
                     <div
                         ref="avatarContainer"
                         class="absolute left-6 z-20 transition-all duration-300 ease-in-out"
-                        :style="{ top: isMobile ? (avatarTop + 'px') : '170px' }"
+                        :style="{ top: isMobile.value ? (avatarTop + 'px') : '170px' }"
                     >
                         <img
                             :src="avatarUrl"
@@ -53,7 +53,7 @@
                     <!-- 用户基础信息（昵称+账号，重叠在背景图上） -->
                     <div
                         class="absolute left-36 md:left-44 z-20 transition-all duration-300 ease-in-out"
-                        :style="{ top: isMobile ? (avatarTop + 16 + 'px') : '230px' }"
+                        :style="{ top: isMobile.value ? (avatarTop + 16 + 'px') : '230px' }"
                     >
                         <!-- 昵称（白色） -->
                         <h1 class="text-2xl md:text-3xl font-bold text-white mb-1">{{ displayName }}</h1>
@@ -451,7 +451,7 @@
         <!-- 模态框 -->
         <Modal v-model="showAvatarModal" title="修改头像" @close="showAvatarModal = false">
             <AvatarUploader :userId="user.id"
-                            @upload-success="handleAvatarUpload()"
+                            @upload-success="handleAvatarUpload"
                             @close="showAvatarModal = false"/>
         </Modal>
         <!-- 新增收藏夹模态框 -->
@@ -485,6 +485,12 @@
                 </div>
             </div>
         </Modal>
+        <!-- 编辑资料弹窗（PC） -->
+        <EditProfileModal
+            v-model="showEditModal"
+            :user="user"
+            @success="fetchUserInfo"
+        />
     </div>
 </template>
 
@@ -494,17 +500,18 @@ import { useStore } from 'vuex'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '@/api'
 import { showToast } from '@/utils/toast'
+import {isMobile} from "@/utils/device.js";
 
 // 组件引用
 import Modal from '@/components/Modal.vue'
 import AvatarUploader from '@/components/AvatarUploader.vue'
-import MobileBottomNav  from "@/components/MobileBottomNav.vue";
 import NavBar from "@/components/NavBar.vue";
+import EditProfileModal from "@/components/EditProfileModal.vue";
 
 const router = useRouter()
 const store = useStore()
 const route = useRoute()
-const isMobile = ref(false)
+const showEditModal = ref(false)
 
 // 背景图与头像滚动控制
 const bgContainer = ref(null)
@@ -576,10 +583,11 @@ const followingVisibility = ref(1)
 const followerVisibility = ref(1)
 const profileVisibility = ref(1)
 const workVisibility = ref(1)
-
-// 检查屏幕尺寸
-const checkScreenSize = () => {
-    isMobile.value = window.innerWidth < 1024
+const fetchUserInfo = async () => {
+    const res = await axios.get('/user/editGet')
+    if (res.data.code === 200) {
+        user.value = res.data.data
+    }
 }
 
 // 前往发布页面
@@ -713,7 +721,11 @@ const navigateToSettings = () => {
     router.push('/settings')
 }
 const navigateToEditProfile = () => {
-    router.push(`/user/edit/${user.value.id}`)
+    if (!isMobile.value) {
+        showEditModal.value = true
+    } else {
+        router.push(`/user/edit/${user.value.id}`)
+    }
 }
 
 // 打开头像模态框
@@ -786,7 +798,7 @@ const fetchUserProfile = async () => {
 }
 
 // 头像上传成功处理
-const handleAvatarUpload = (newAvatarUrl) => {
+const handleAvatarUpload = async (newAvatarUrl) => {
     user.value.avatarUrl = newAvatarUrl
     store.commit('updateUser', { avatarUrl: newAvatarUrl })
     showAvatarModal.value = false
@@ -1174,8 +1186,6 @@ watch(() => route.params.userId, () => {
 
 // 初始化加载数据
 onMounted(() => {
-    checkScreenSize()
-    window.addEventListener('resize', checkScreenSize)
     window.addEventListener('scroll', handleScroll)
     const hasPermission = checkUserProfilePermission(route.params.userId)
     if (!hasPermission) {
@@ -1215,7 +1225,6 @@ watch(activeCollectionType, (newVal) => {
 // 卸载时清理
 onUnmounted(() => {
     window.removeEventListener('scroll', handleScroll)
-    window.removeEventListener('resize', checkScreenSize)
     if (observer.value) {
         observer.value.disconnect()
     }
