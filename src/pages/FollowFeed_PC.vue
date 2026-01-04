@@ -504,6 +504,10 @@ const handleMouseWheel = (e) => {
     else if (e.deltaY < 0 && currentIndex.value > 0) {
         switchDynamic(currentIndex.value - 1);
     }
+
+    if (!loading.value && !hasMore.value && dynamicList.value.length > 0) {
+        showToast('没有更多动态了')
+    }
 }
 
 // 切换动态
@@ -599,7 +603,7 @@ const fetchDynamicList = async (reset = false) => {
         const response = await axios.get('/feed/list', {
             params: {
                 page: page.value,
-                size: size.value,
+                pageSize: size.value,
                 sortType: sortType.value,
                 // 传递选中的关注用户ID，若为null则接口加载全部动态
                 ...(selectedTargetUserId.value && { targetUserId: selectedTargetUserId.value })
