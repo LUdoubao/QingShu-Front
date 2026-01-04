@@ -8,7 +8,7 @@
             <!-- 左侧 关注人员列表 -->
             <aside class="left-sidebar">
                 <!-- 关注列表标题 -->
-                <div class="following-title">我的关注</div>
+                <div class="following-title" @click="cancelSelectFollowingUser">我的关注</div>
 
                 <!-- 加载状态 -->
                 <div v-if="followingLoading && followingList.length === 0" class="following-loading">
@@ -543,16 +543,44 @@ const exitEditMode = () => {
     showEmojiPanel.value = false
 }
 
-// 新增：选择关注用户，加载其动态列表
+// 选择关注用户，加载其动态列表（优化版）
 const handleSelectFollowingUser = (userId) => {
-    // 记录选中的用户ID（用于接口参数和高亮显示）
+    // 1. 记录选中的用户ID（用于接口参数和高亮显示）
     selectedTargetUserId.value = userId
     activeFollowingUserId.value = userId
-    // 重置并重新加载动态列表（传入true表示重置分页和数据）
+
+    // 2. 重置核心状态（关键：避免残留上一个用户的动态数据）
+    currentIndex.value = 0; // 重置当前显示的动态索引为第一个
+    currentQuote.value = null; // 清空上一个用户的动态详情
+    isAnimating.value = false; // 重置动画状态
+    showComments.value = false; // 关闭评论栏
+    comments.value = []; // 清空上一个用户的评论列表
+    totalCommentCount.value = 0; // 重置评论总数
+    newComment.value = ''; // 清空评论输入框
+    isReplyMode.value = false; // 退出回复模式
+
+    // 3. 重置并重新加载动态列表（传入true表示重置分页和数据）
     fetchDynamicList(true)
-    // 如需同时跳转到用户主页，可保留以下代码
-    // navigateToUserProfile(userId)
 }
+
+
+// 取消选中关注用户，恢复加载全部动态
+const cancelSelectFollowingUser = () => {
+    // 重置选中状态
+    selectedTargetUserId.value = null;
+    activeFollowingUserId.value = null;
+
+    // 重置核心状态
+    currentIndex.value = 0;
+    currentQuote.value = null;
+    isAnimating.value = false;
+    showComments.value = false;
+    comments.value = [];
+    totalCommentCount.value = 0;
+
+    // 重新加载全部动态
+    fetchDynamicList(true);
+};
 
 // 获取动态列表（修改：添加targetUserId参数传递）
 const fetchDynamicList = async (reset = false) => {
@@ -592,7 +620,7 @@ const fetchDynamicList = async (reset = false) => {
             page.value++;
 
             // 首次加载第一个内容
-            if (dynamicList.value.length > 0 && !currentQuote.value) {
+            if (dynamicList.value.length > 0 && reset) {
                 await fetchQuoteDetail(dynamicList.value[0].targetId);
             }
         } else {
@@ -1254,7 +1282,7 @@ watch(currentIndex, (newIndex) => {
 
 // 初始化加载
 onMounted(() => {
-    fetchDynamicList();
+    fetchDynamicList(true);
     fetchFollowingList(); // 加载关注列表
 });
 
@@ -1318,6 +1346,7 @@ onUnmounted(() => {
     padding: 0 20px 15px;
     border-bottom: 1px solid #222;
     margin-bottom: 10px;
+    cursor: pointer;
 }
 
 /* 关注列表加载状态 */
@@ -1346,7 +1375,7 @@ onUnmounted(() => {
     margin-bottom: 5px;
 }
 
-.following-item:hover {
+.following-item:hover, .following-item.active {
     background-color: #222;
 }
 
