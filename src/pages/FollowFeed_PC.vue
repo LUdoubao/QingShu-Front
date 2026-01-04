@@ -5,29 +5,38 @@
 
         <!-- 主体内容区 -->
         <main class="doubao-main">
-            <!-- 左侧导航栏 - 抖音PC风格 -->
+            <!-- 左侧 关注人员列表 -->
             <aside class="left-sidebar">
-                <nav class="sidebar-nav">
-                    <div
-                        class="nav-item"
-                        :class="{ active: activeNav === 'home' }"
-                        @click="activeNav = 'home'"
-                    >
-                        <i class="iconfont icon-shouye"></i>
-                        <span>首页</span>
-                    </div>
-                </nav>
+                <!-- 关注列表标题 -->
+                <div class="following-title">我的关注</div>
 
-                <!-- 底部导航（PC端折叠区） -->
-                <div class="sidebar-footer">
-                    <div class="footer-item">
-                        <i class="iconfont icon-setting"></i>
-                        <span>设置</span>
+                <!-- 加载状态 -->
+                <div v-if="followingLoading && followingList.length === 0" class="following-loading">
+                    <div class="loading-spinner"></div>
+                    <p class="loading-text">加载关注列表中...</p>
+                </div>
+
+                <!-- 关注用户列表 -->
+                <div class="following-list" v-if="!followingLoading || followingList.length > 0">
+                    <div
+                        v-for="user in followingList"
+                        :key="user.id"
+                        class="following-item"
+                        @click="navigateToUserProfile(user.id)"
+                    >
+                        <img
+                            :src="user.avatarUrl"
+                            alt="用户头像"
+                            class="following-avatar"
+                        >
+                        <span class="following-nickname">{{ user.nickname || '匿名用户' }}</span>
                     </div>
-                    <div class="footer-item">
-                        <i class="iconfont icon-help"></i>
-                        <span>帮助</span>
-                    </div>
+                </div>
+
+                <!-- 空状态 -->
+                <div v-if="!followingLoading && followingList.length === 0" class="following-empty">
+                    <i class="iconfont icon-kongshuju"></i>
+                    <p class="empty-text">暂无关注用户，去关注更多精彩博主</p>
                 </div>
             </aside>
 
@@ -386,14 +395,11 @@ import NavBar from "@/components/NavBar.vue";
 // 核心状态管理
 const store = useStore()
 const router = useRouter()
-const activeNav = ref('recommend')
-const searchText = ref('')
 const dynamicList = ref([])
 const currentIndex = ref(0)
 const loading = ref(false)
 const loadingQuoteDetail = ref(false)
 const currentQuote = ref(null)
-// const hiddenNav = ref(false)
 const page = ref(1)
 const size = ref(5)
 const sortType = ref(0)
@@ -430,8 +436,15 @@ const successAddToFolder = ref(false)
 // 表情列表
 const emojiList = ref([
     '😂', '👍', '❤️', '✨', '🎉', '😊', '👏', '💯', '🔥', '🌟',
-    '😎', '🤔', '🤩', '🥰', '😘', '😉', '🙏', '💪', '加油', '666'
+    '😎', '🤔', '🤩', '🥰', '😘', '😉', '🙏', '💪'
 ])
+
+// 关注列表相关
+const followingList = ref([])
+const followingLoading = ref(false)
+const followingPage = ref(1)
+const followingSize = ref(20)
+const hasMoreFollowing = ref(true)
 
 // 计算卡片位移
 const getCardTransform = (index) => {
@@ -464,24 +477,13 @@ const toggleComments = async () => {
     showComments.value = !showComments.value
     if (showComments.value) {
         await fetchComments(true)
-        // hiddenNav.value = true
         // 强制触发DOM重绘，确保样式立即生效
         await nextTick()
     } else {
-        // hiddenNav.value = false
         exitEditMode()
         replyToReplyId.value = null
         newComment.value = ''
         showEmojiPanel.value = false
-    }
-}
-
-// 头像点击
-const handleAvatarClick = () => {
-    if (store.state.user) {
-        router.push('/user/profile/' + store.state.user.id);
-    } else {
-        router.push('/login');
     }
 }
 
@@ -508,7 +510,7 @@ const switchDynamic = async (index) => {
 
     // 预加载下一页
     if (index === dynamicList.value.length - 2 && hasMore.value) {
-        fetchDynamicList();
+        await fetchDynamicList();
     }
 
     // 加载当前动态详情
@@ -668,6 +670,57 @@ const fetchComments = async (reset = false) => {
         showToast('加载评论失败，请重试');
     } finally {
         loadingMoreComments.value = false;
+    }
+};
+
+// 获取关注列表
+const fetchFollowingList = async (reset = false) => {
+    // 未登录不加载关注列表
+    if (!store.state.user || !store.state.user.id) {
+        followingList.value = [];
+        return;
+    }
+    if (followingLoading.value) return;
+
+    if (reset) {
+        followingPage.value = 1;
+        followingList.value = [];
+        hasMoreFollowing.value = true;
+    }
+
+    if (!hasMoreFollowing.value) return;
+
+    followingLoading.value = true;
+    try {
+        const response = await axios.get('/user/relations/following', {
+            params: {
+                userId: store.state.user.id,
+                page: followingPage.value,
+                size: followingSize.value
+            }
+        });
+
+        if (response.data.code === 200) {
+            const data = response.data.data || {};
+            const records = data.list || [];
+
+            if (reset) {
+                followingList.value = records;
+            } else {
+                followingList.value.push(...records);
+            }
+
+            // 判断是否还有更多数据
+            hasMoreFollowing.value = followingList.value.length < data.total;
+            followingPage.value++;
+        } else {
+            showToast('加载关注列表失败');
+        }
+    } catch (error) {
+        console.error('加载关注列表失败:', error);
+        showToast('加载关注列表失败，请重试');
+    } finally {
+        followingLoading.value = false;
     }
 };
 
@@ -1184,6 +1237,7 @@ watch(currentIndex, (newIndex) => {
 // 初始化加载
 onMounted(() => {
     fetchDynamicList();
+    fetchFollowingList(); // 加载关注列表
 });
 
 onUnmounted(() => {
@@ -1224,7 +1278,7 @@ onUnmounted(() => {
     padding-top: 60px;
 }
 
-/* 左侧导航栏 */
+/* 左侧关注列表 */
 .left-sidebar {
     width: 240px;
     height: calc(100vh - 60px);
@@ -1235,49 +1289,77 @@ onUnmounted(() => {
     left: 0;
     z-index: 99;
     overflow-y: auto;
+    box-sizing: border-box;
+    padding: 10px 0;
 }
 
-.sidebar-nav {
+/* 关注列表标题 */
+.following-title {
+    font-size: 18px;
+    font-weight: 600;
+    padding: 0 20px 15px;
+    border-bottom: 1px solid #222;
+    margin-bottom: 10px;
+}
+
+/* 关注列表加载状态 */
+.following-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     padding: 20px 0;
 }
 
-.nav-item {
-    height: 50px;
-    display: flex;
-    align-items: center;
-    padding: 0 20px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    font-size: 16px;
+/* 关注用户列表 */
+.following-list {
+    padding: 0 10px;
 }
 
-.nav-item:hover {
+/* 关注用户项 */
+.following-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    margin-bottom: 5px;
+}
+
+.following-item:hover {
     background-color: #222;
 }
 
-.nav-item.active {
-    background-color: #222;
-    color: #258bf7;
+.following-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
 }
 
-.nav-item i {
-    font-size: 20px;
-    margin-right: 15px;
+.following-nickname {
+    font-size: 14px;
+    color: #eee;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.sidebar-footer {
-    padding: 20px;
-    border-top: 1px solid #222;
-    margin-top: 20px;
-}
-
-.footer-item {
+/* 关注列表空状态 */
+.following-empty {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 15px;
-    margin-bottom: 15px;
-    cursor: pointer;
+    justify-content: center;
+    padding: 40px 0;
     color: #999;
+}
+
+.following-empty i {
+    font-size: 40px;
+    margin-bottom: 15px;
 }
 
 /* 中间动态流区域 - 关键修改：优化宽度和过渡 */
@@ -1977,6 +2059,16 @@ onUnmounted(() => {
 @media (max-width: 1200px) {
     .left-sidebar {
         width: 80px;
+    }
+    .following-title {
+        display: none;
+    }
+    .following-nickname {
+        display: none;
+    }
+    .following-item {
+        justify-content: center;
+        padding: 10px 0;
     }
     .feed-container {
         margin-left: 80px;
