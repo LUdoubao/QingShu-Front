@@ -22,7 +22,8 @@
                         v-for="user in followingList"
                         :key="user.id"
                         class="following-item"
-                        @click="navigateToUserProfile(user.id)"
+                        :class="{ 'active': user.id === activeFollowingUserId }"
+                        @click="handleSelectFollowingUser(user.id)"
                     >
                         <img
                             :src="user.avatarUrl"
@@ -85,7 +86,7 @@
 
                                 <!-- 加载失败 -->
                                 <div v-else class="error-container">
-                                    <i class="iconfont icon-error"></i>
+                                    <i class="iconfont icon-error text-4xl"></i>
                                     <p class="error-text">无法加载内容</p>
                                     <button class="retry-btn" @click="fetchQuoteDetail(dynamic.targetId)">重试</button>
                                 </div>
@@ -175,7 +176,7 @@
                         <p class="empty-text">加载中...</p>
                     </div>
                     <div v-if="!loading && dynamicList.length === 0" class="empty-container">
-                        <i class="iconfont icon-kongshuju"></i>
+                        <i class="iconfont icon-kongshuju text-4xl"></i>
                         <p class="empty-text">暂无内容，去发现更多精彩</p>
                         <router-link to="/quotes" class="empty-btn">去发现</router-link>
                     </div>
@@ -406,6 +407,10 @@ const sortType = ref(0)
 const hasMore = ref(true)
 const isAnimating = ref(false)
 
+// 新增：选中的关注用户ID（用于加载该用户动态）和高亮ID
+const selectedTargetUserId = ref(null)
+const activeFollowingUserId = ref(null)
+
 // 评论相关
 const showComments = ref(false)
 const comments = ref([])
@@ -538,7 +543,18 @@ const exitEditMode = () => {
     showEmojiPanel.value = false
 }
 
-// 获取动态列表
+// 新增：选择关注用户，加载其动态列表
+const handleSelectFollowingUser = (userId) => {
+    // 记录选中的用户ID（用于接口参数和高亮显示）
+    selectedTargetUserId.value = userId
+    activeFollowingUserId.value = userId
+    // 重置并重新加载动态列表（传入true表示重置分页和数据）
+    fetchDynamicList(true)
+    // 如需同时跳转到用户主页，可保留以下代码
+    // navigateToUserProfile(userId)
+}
+
+// 获取动态列表（修改：添加targetUserId参数传递）
 const fetchDynamicList = async (reset = false) => {
     if (loading.value) return;
 
@@ -556,7 +572,9 @@ const fetchDynamicList = async (reset = false) => {
             params: {
                 page: page.value,
                 size: size.value,
-                sortType: sortType.value
+                sortType: sortType.value,
+                // 传递选中的关注用户ID，若为null则接口加载全部动态
+                ...(selectedTargetUserId.value && { targetUserId: selectedTargetUserId.value })
             }
         });
 
