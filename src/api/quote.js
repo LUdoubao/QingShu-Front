@@ -27,18 +27,24 @@ export const queryStatusCount = () => {
 /**
  * 获取内容数据概览
  */
-export const getContentOverview = () => {
-    return request.get('/quote/queryContentOverview');
+export const getContentOverview = (id) => {
+    return request.get('/quote/queryContentOverview', {
+        params: {
+            id: id
+        }
+    });
 };
 
 /**
  * 获取内容趋势数据
  * @param {number} days - 最近天数
  * @param {Array} metrics - 指标列表
+ * @param id
  */
-export const getContentTrend = (days, metrics) => {
+export const getContentTrend = (days, metrics, id) => {
     return request.get('/quote/queryContentTrend', {
         params: {
+            id: id,
             days,
             metrics: metrics.join(',')
         }

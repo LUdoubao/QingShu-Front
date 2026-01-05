@@ -77,6 +77,13 @@
             </button>
         </div>
     </div>
+
+    <!-- 引入数据弹窗组件 -->
+    <ContentDataModal
+        :visible="showDataModal"
+        :id="dataId"
+        @close="showDataModal = false"
+    />
 </template>
 
 <script setup>
@@ -86,11 +93,14 @@ import ArticleActionButton from './ArticleActionButton.vue';
 import {useStore} from "vuex";
 import { deleteQuote, offOrOnShelf } from '@/api/quote';
 import {showToast} from "@/utils/toast.js";
+import ContentDataModal from "@/components/ContentDataModal.vue";
 const store = useStore()
 
 // 定义事件
 const emit = defineEmits(['refresh']);
-
+const dataId = ref(null)
+// 控制弹窗显示
+const showDataModal = ref(false);
 const router = useRouter()
 const isAdmin = ref(store.state.user?.isAdmin)
 const goToCreateContent = () => {
@@ -157,8 +167,8 @@ const handleReSubmit = (articleId) => {
 };
 
 const handleAnalysis = (articleId) => {
-    console.log('查看文章数据分析:', articleId);
-    // 实际逻辑：跳转到数据分析页...
+    dataId.value = articleId
+    showDataModal.value = true
 };
 // 接收文章列表数据（严格匹配QuoteDataVo结构）
 const props = defineProps({
