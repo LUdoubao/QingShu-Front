@@ -496,17 +496,19 @@ const toggleComments = async () => {
 const handleMouseWheel = (e) => {
     if (isAnimating.value) return;
 
+    if (!loading.value && !hasMore.value && dynamicList.value.length > 0 && 
+        ((e.deltaY > 0 &&currentIndex.value === dynamicList.value.length - 1) || (e.deltaY < 0 && currentIndex.value === 0))
+    ) {
+        showToast('没有更多动态了')
+    }
     // 向下滚动（下一个）
     if (e.deltaY > 0 && currentIndex.value < dynamicList.value.length - 1) {
         switchDynamic(currentIndex.value + 1);
+        return;
     }
     // 向上滚动（上一个）
-    else if (e.deltaY < 0 && currentIndex.value > 0) {
+    if (e.deltaY < 0 && currentIndex.value > 0) {
         switchDynamic(currentIndex.value - 1);
-    }
-
-    if (!loading.value && !hasMore.value && dynamicList.value.length > 0) {
-        showToast('没有更多动态了')
     }
 }
 
