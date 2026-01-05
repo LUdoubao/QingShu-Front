@@ -1,5 +1,14 @@
 import request from '@/api'
+import router from '@/router'
 
+/**
+ * 返回首页
+ */
+export const goHome = () => {
+    return router.push('/quotes').catch(err => {
+        console.error('导航失败:', err)
+    })
+}
 /**
  * 查询引用数据列表
  * @param {Object} params - 查询参数（对应QueryDataPageDto）

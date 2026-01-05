@@ -1,5 +1,5 @@
 <template>
-    <nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+    <nav v-if="visible" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
          :class="isMobile ? 'bg-white shadow-sm' : 'bg-white shadow-md'">
         <div class="container mx-auto px-4 md:px-6">
             <!-- PC端与移动端导航高度区分 -->
@@ -466,6 +466,12 @@ import {showToast} from "@/utils/toast.js";
 
 const router = useRouter()
 
+const props = defineProps({
+    visible: {
+        type: Boolean,
+        default: true
+    }
+});
 const assistantStore = useAssistantStore();
 const notificationStore = useNotificationStore()
 const store = useStore()

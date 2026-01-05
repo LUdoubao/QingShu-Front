@@ -1,10 +1,27 @@
 <template>
     <div class="min-h-screen bg-gray-50 flex flex-col">
         <!-- 顶部导航 -->
-        <NavBar class="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-none" />
+        <NavBar :visible="!isMobile()" class="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-none" />
+
+        <!-- 1. 移动端顶部导航栏-->
+        <div v-if="isMobile()" class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-3 bg-white border-b border-gray-200">
+            <!-- 返回按钮（功能与编辑主页一致） -->
+            <button
+                class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-800 hover:bg-gray-200 transition-colors"
+                @click="goHome()"
+            >
+                <i class="iconfont icon-fanhui1 text-lg"></i>
+            </button>
+
+            <!-- 页面标题 -->
+            <h1 class="text-gray-900 text-lg font-medium">创作者中心</h1>
+
+            <!-- 右侧占位（与返回按钮对称，保持布局平衡） -->
+            <div class="w-10 h-10"></div>
+        </div>
 
         <!-- 主体内容 -->
-        <div class="flex flex-1 overflow-hidden">
+        <div class="flex flex-1 overflow-hidden" :class="isMobile() ? 'pt-16' : ''">
             <!-- 左侧导航 -->
             <Sidebar />
 
@@ -107,7 +124,8 @@ import { ref, onMounted } from 'vue';
 import NavBar from '@/components/NavBar.vue';
 import Sidebar from '@/components/layout/Sidebar.vue';
 import RightSidebar from '@/components/layout/RightSidebar.vue';
-import {getContentOverview, queryQuoteData} from '@/api/quote'; // 引入接口请求
+import {getContentOverview, goHome, queryQuoteData} from '@/api/quote';
+import {isMobile} from "@/utils/device.js";
 
 // 状态定义
 const loading = ref(false);
