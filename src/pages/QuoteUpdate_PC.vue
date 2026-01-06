@@ -231,7 +231,7 @@
                                 <div class="flex rounded-lg overflow-hidden border border-gray-200 h-12">
                                     <!-- 原创选项 -->
                                     <div
-                                        @click="form.original = '1'; handleContentChange()"
+                                        @click="form.original = '1'; saveAsDraftAndStorage()"
                                         class="flex-1 transition-all duration-200 cursor-pointer flex flex-col justify-center px-2"
                                         :class="form.original === '1'
                         ? 'bg-blue-500 text-white'
@@ -252,7 +252,7 @@
 
                                     <!-- 非原创选项 -->
                                     <div
-                                        @click="form.original = '0'; handleContentChange()"
+                                        @click="form.original = '0'; saveAsDraftAndStorage()"
                                         class="flex-1 transition-all duration-200 cursor-pointer flex flex-col justify-center px-2"
                                         :class="form.original === '0'
                         ? 'bg-blue-500 text-white'
@@ -285,18 +285,6 @@
             <!-- 右侧边栏 - 仅在大屏幕显示 -->
             <div class="hidden lg:block w-80 flex-shrink-0 p-6">
                 <div class="sticky top-20 bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-                    <h3 class="font-medium text-gray-900 mb-3">推荐分类</h3>
-                    <div class="flex flex-wrap gap-2 mb-4">
-                        <span
-                            class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm cursor-pointer hover:bg-gray-200 transition-colors"
-                            @click="form.categoryId = category.id; isCategoryOpen = false; handleContentChange()"
-                            v-for="category in categories.slice(0, 6)"
-                            :key="category.id"
-                        >
-                            {{ category.name }}
-                        </span>
-                    </div>
-
                     <h3 class="font-medium text-gray-900 mb-3 mt-6">编辑提示</h3>
                     <ul class="text-sm text-gray-600 space-y-3">
                         <li class="flex items-start">
@@ -523,7 +511,7 @@ const processTags = async (tagIdsStr) => {
 
         // 如果是草稿，触发自动保存
         if (isDraft.value) {
-            handleContentChange();
+            await saveAsDraft();
         }
     } catch (error) {
         console.error('解析标签ID失败:', error)
@@ -547,21 +535,6 @@ const handleTagsFromRoute = (tagIdsStr) => {
     debouncedProcessTags.value(tagIdsStr)
 }
 
-// 标签搜索防抖处理
-const handleTagSearch = () => {
-    clearTimeout(tagDebounceTimer)
-    tagDebounceTimer = setTimeout(() => {
-        fetchTags(tagSearch.value)
-    }, 500)
-}
-
-// 过滤标签
-const filteredTags = computed(() => {
-    return tags.value.filter(tag =>
-        tag.name.toLowerCase().includes(tagSearch.value.toLowerCase())
-    )
-})
-
 // 移除标签
 const removeTag = (tagId) => {
     if (typeof tagId === 'undefined') return
@@ -574,7 +547,7 @@ const removeTag = (tagId) => {
 
     // 如果是草稿，触发自动保存
     if (isDraft.value) {
-        handleContentChange();
+        saveAsDraft()
     }
 }
 
@@ -588,7 +561,7 @@ const selectCategory = (categoryId) => {
 
     // 如果是草稿，触发自动保存
     if (isDraft.value) {
-        handleContentChange();
+        saveAsDraft()
     }
 }
 
@@ -827,6 +800,12 @@ const handleContentChange = () => {
     saveToLocalStorage()
     throttledSaveAsDraft()
 }
+const saveAsDraftAndStorage = () => {
+    if (!isDraft.value) return
+
+    saveToLocalStorage()
+    saveAsDraft()
+}
 
 // 焦点离开时保存
 const handleBlurSave = () => {
@@ -892,7 +871,7 @@ watch([
 ], debounce(() => {
     saveToLocalStorage();
     if (isDraft.value) {
-        throttledSaveAsDraft();
+        saveAsDraft();
     }
 }, 500))
 
@@ -940,14 +919,12 @@ onMounted(async () => {
 onBeforeUnmount(() => {
     stopAutoSave()
     clearLocalStorage();
-})
-
-onUnmounted(() => {
     window.removeEventListener('resize', checkScreenSize)
     document.removeEventListener('click', handleClickOutside)
     document.removeEventListener('keydown', handleKeydown)
     window.removeEventListener('beforeunload', handleBeforeUnload)
 })
+
 </script>
 
 <style>

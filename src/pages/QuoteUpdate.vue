@@ -198,7 +198,7 @@
                         <div class="flex rounded-lg overflow-hidden border border-gray-200 h-12">
                             <!-- 原创选项 -->
                             <div
-                                @click="form.original = '1'; handleContentChange()"
+                                @click="form.original = '1'; saveAsDraftAndStorage()"
                                 class="flex-1 transition-all duration-200 cursor-pointer flex flex-col justify-center px-2"
                                 :class="form.original === '1'
                         ? 'bg-blue-500 text-white'
@@ -219,7 +219,7 @@
 
                             <!-- 非原创选项 -->
                             <div
-                                @click="form.original = '0'; handleContentChange()"
+                                @click="form.original = '0'; saveAsDraftAndStorage()"
                                 class="flex-1 transition-all duration-200 cursor-pointer flex flex-col justify-center px-2"
                                 :class="form.original === '0'
                         ? 'bg-blue-500 text-white'
@@ -339,7 +339,6 @@ const isDraft = ref(false) // 判断是否为草稿状态
 const loading = ref(true)
 const submitting = ref(false)
 const categories = ref([])
-const tags = ref([])
 const selectedTags = ref([])
 const isCategoryOpen = ref(false) // 控制分类下拉框显示/隐藏
 const lastTagIds = ref('') // 用于记录上一次的标签ID，避免重复请求
@@ -410,23 +409,6 @@ const fetchCategories = async () => {
     }
 }
 
-// 获取标签列表（带搜索功能）
-const fetchTags = async (searchText = '') => {
-    try {
-        // 构造请求参数
-        const params = {
-            tagName: searchText || undefined
-        };
-
-        const response = await axios.post('/tag/list', params);
-        if (response.data.code === 200) {
-            tags.value = response.data.data
-        }
-    } catch (error) {
-        console.error('加载标签失败:', error)
-    }
-}
-
 // 处理从路由参数返回的标签
 const processTags = async (tagIdsStr) => {
     if (isLoadingTags.value) return
@@ -460,7 +442,7 @@ const processTags = async (tagIdsStr) => {
 
         // 如果是草稿，触发自动保存
         if (isDraft.value) {
-            handleContentChange();
+            await saveAsDraft();
         }
     } catch (error) {
         console.error('解析标签ID失败:', error)
@@ -496,7 +478,7 @@ const removeTag = (tagId) => {
 
     // 如果是草稿，触发自动保存
     if (isDraft.value) {
-        handleContentChange();
+        saveAsDraft();
     }
 }
 
@@ -510,7 +492,7 @@ const selectCategory = (categoryId) => {
 
     // 如果是草稿，触发自动保存
     if (isDraft.value) {
-        handleContentChange();
+        saveAsDraft();
     }
 }
 
@@ -700,7 +682,7 @@ watch([
 ], debounce(() => {
     saveToLocalStorage();
     if (isDraft.value) {
-        throttledSaveAsDraft();
+        saveAsDraft();
     }
 }, 500))
 
@@ -738,11 +720,6 @@ onMounted(async () => {
     loading.value = false;
 })
 
-// 监听标签ID变化，确保数据同步
-watch(() => form.value.tagIds, () => {
-    // 同步已选标签
-})
-
 // 点击外部关闭下拉框
 const handleClickOutside = (e) => {
     const categoryDropdown = document.querySelector('.category-dropdown-container')
@@ -760,10 +737,6 @@ onBeforeUnmount(() => {
     document.removeEventListener('click', handleClickOutside)
     document.removeEventListener('keydown', handleKeydown)
     window.removeEventListener('beforeunload', handleBeforeUnload)
-})
-
-onUnmounted(() => {
-    // 无需额外清理，已在onBeforeUnmount中处理
 })
 
 // 草稿自动保存相关函数
@@ -825,6 +798,13 @@ const handleContentChange = () => {
 
     saveToLocalStorage()
     throttledSaveAsDraft()
+}
+
+const saveAsDraftAndStorage = () => {
+    if (!isDraft.value) return
+
+    saveToLocalStorage()
+    saveAsDraft()
 }
 
 // 焦点离开时保存
