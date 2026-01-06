@@ -183,7 +183,7 @@
                         <p class="text-xs text-gray-500">加载作品中...</p>
                     </div>
 
-                    <div v-if="!workLoading && !workpermission" class="py-16 flex flex-col items-center justify-center text-center">
+                    <div v-if="!workLoading && !workPermission" class="py-16 flex flex-col items-center justify-center text-center">
                         <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
                             <i class="iconfont icon-suo text-gray-400 text-xl"></i>
                         </div>
@@ -192,7 +192,7 @@
                     </div>
 
                     <!-- 作品网格（抖音风格：2列→3列） -->
-                    <div v-if="!workLoading && workpermission" class="grid grid-cols-3 gap-2">
+                    <div v-if="!workLoading && workPermission" class="grid grid-cols-3 gap-2">
                         <div
                             v-for="work in works"
                             :key="work.id"
@@ -213,7 +213,7 @@
                         </div>
                     </div>
 
-                    <div v-if="!workLoading && workpermission && works.length === 0" class="py-16 flex flex-col items-center justify-center text-center">
+                    <div v-if="!workLoading && workPermission && works.length === 0" class="py-16 flex flex-col items-center justify-center text-center">
                         <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
                             <i class="iconfont icon-wenzhang text-gray-400 text-xl"></i>
                         </div>
@@ -545,7 +545,7 @@ const workCount = ref(0)
 const workLoading = ref(false)
 const workCurrentPage = ref(1)
 const workPageSize = ref(20)
-const workpermission = ref(true)
+const workPermission = ref(true)
 const followingList = ref([])
 const followingTotal = ref(0)
 const followersList = ref([])
@@ -678,10 +678,10 @@ const openAvatarModal = () => {
 }
 
 // 检查个人主页权限
-const checkUserProfilePermission = async (targetUserId) => {
+const checkUserProfilePermission = (targetUserId) => {
     try {
         if (String(store.state.user.id) === String(targetUserId)) return true
-        const response = await axios.get('/user/privacy/profile', {
+        const response = axios.get('/user/privacy/profile', {
             params: { targetUserId }
         })
         return response.data.code === 200 && response.data.data
@@ -699,12 +699,15 @@ const fetchUserProfile = async () => {
         const userResponse = await axios.get(`/user/getWithSignature/${targetUserId}`)
         if (userResponse.data.code === 200) {
             user.value = userResponse.data.data
-            store.commit('updateUser',
-             {
-                nickname: user.value.nickname,
-                signature: user.value.signature
-             }  
-            )   
+            if (targetUserId === store.state.user.id) {
+                // 是本人时更新用户信息
+                store.commit('updateUser',
+                    {
+                        nickname: user.value.nickname,
+                        signature: user.value.signature
+                    }
+                )
+            }
         } else return
 
         if (!isCurrentUser.value) {
@@ -762,14 +765,14 @@ const fetchWorkList = async () => {
             original: 1
         })
         if (worksResponse.data.code === 200) {
-            workpermission.value = true
+            workPermission.value = true
             works.value = worksResponse.data.data.records || []
             workCount.value = worksResponse.data.data.total || 0
         }
         await fetchLikeStatus()
         await fetchFavoriteCounts()
     } catch (error) {
-        workpermission.value = false
+        workPermission.value = false
         console.error('获取作品列表失败:', error)
     } finally {
         workLoading.value = false
@@ -1129,36 +1132,42 @@ watch(activeTab, (newTab) => {
     else if (newTab === 'liked') fetchLikedList()
 })
 
-// 监听用户ID变化（保持不变）
-watch(() => route.params.userId, () => {
+// 监听用户ID变化
+watch(() => route.params.userId, async () => {
     loading.value = true
     works.value = []
     followingList.value = []
     followersList.value = []
-    const hasPermission = checkUserProfilePermission(route.params.userId)
+    const hasPermission = await checkUserProfilePermission(route.params.userId)
     if (!hasPermission) {
         showToast('无权限访问该用户主页')
-        router.push(`/quotes`)
+        await router.push(`/quotes`)
         return
     }
-    fetchUserProfile()
+    await fetchUserProfile()
 })
 
-// 初始化加载数据（保持不变）
-onMounted(() => {
-    window.addEventListener('scroll', handleScroll)
-    const hasPermission = checkUserProfilePermission(route.params.userId)
-    if (!hasPermission) {
-        showToast('无权限访问该用户主页')
-        router.push(`/quotes`)
-        return
+// 初始化加载数据
+onMounted(async () => {
+    try {
+        window.addEventListener('scroll', handleScroll)
+        const hasPermission = await checkUserProfilePermission(route.params.userId)
+        if (!hasPermission) {
+            showToast('无权限访问该用户主页')
+            await router.push(`/quotes`)
+            return
+        }
+        window.addEventListener('scroll', handleScroll)
+        await fetchUserProfile()
+        if (activeCollectionType.value === 'text') {
+            await nextTick(initIntersectionObserver)
+        }
+    } catch (error) {
+        window.removeEventListener('scroll', handleScroll)
+        console.error('权限检查失败:', error)
+        showToast('权限检查失败，请重试')
+        await router.push(`/quotes`)
     }
-    fetchUserProfile()
-    // 如果初始状态是文本收藏，初始化观察者
-    if (activeCollectionType.value === 'text') {
-        nextTick(initIntersectionObserver)
-    }
-
 })
 // 监听收藏分类切换
 watch(activeCollectionType, (newVal) => {

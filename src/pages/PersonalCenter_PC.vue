@@ -789,12 +789,15 @@ const fetchUserProfile = async () => {
         const userResponse = await axios.get(`/user/getWithSignature/${targetUserId}`)
         if (userResponse.data.code === 200) {
             user.value = userResponse.data.data
-            store.commit('updateUser',
-                {
-                    nickname: user.value.nickname,
-                    signature: user.value.signature
-                }
-            )
+            if (targetUserId === store.state.user.id) {
+                // 是本人时更新用户信息
+                store.commit('updateUser',
+                    {
+                        nickname: user.value.nickname,
+                        signature: user.value.signature
+                    }
+                )
+            }
         } else return
 
         if (!isCurrentUser.value) {
@@ -1204,32 +1207,38 @@ watch(activeTab, (newTab) => {
 })
 
 // 监听用户ID变化
-watch(() => route.params.userId, () => {
+watch(() => route.params.userId, async () => {
     loading.value = true
     works.value = []
     followingList.value = []
     followersList.value = []
-    const hasPermission = checkUserProfilePermission(route.params.userId)
+    const hasPermission = await checkUserProfilePermission(route.params.userId)
     if (!hasPermission) {
         showToast('无权限访问该用户主页')
-        router.push(`/quotes`)
+        await router.push(`/quotes`)
         return
     }
-    fetchUserProfile()
+    await fetchUserProfile()
 })
 
 // 初始化加载数据
-onMounted(() => {
-    window.addEventListener('scroll', handleScroll)
-    const hasPermission = checkUserProfilePermission(route.params.userId)
-    if (!hasPermission) {
-        showToast('无权限访问该用户主页')
-        router.push(`/quotes`)
-        return
-    }
-    fetchUserProfile()
-    if (activeCollectionType.value === 'text') {
-        nextTick(initIntersectionObserver)
+onMounted(async () => {
+    try {
+        const hasPermission = await checkUserProfilePermission(route.params.userId)
+        if (!hasPermission) {
+            showToast('无权限访问该用户主页')
+            await router.push(`/quotes`)
+            return
+        }
+        window.addEventListener('scroll', handleScroll)
+        await fetchUserProfile()
+        if (activeCollectionType.value === 'text') {
+            await nextTick(initIntersectionObserver)
+        }
+    } catch (error) {
+        console.error('权限检查失败:', error)
+        showToast('权限检查失败，请重试')
+        await router.push(`/quotes`)
     }
 })
 
