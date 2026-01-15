@@ -72,7 +72,7 @@
                 </div>
 
                 <!-- 重构后的PC端搜索框 -->
-                <div class="hidden md:block flex-1 max-w-xl mx-8 relative" :class="searchPanelOpen ? 'z-50' : ''"     >
+                <div class="hidden md:block flex-1 max-w-xl mx-8 relative" :class="searchPanelOpen ? 'z-50' : ''">
                     <div class="relative">
                         <input
                             v-model="keyword"
@@ -316,41 +316,65 @@
                     </div>
                 </div>
             </div>
-            <!-- 移动端中间导航标签 -->
-            <div class="md:hidden flex items-center text-gray-950">
+
+            <!-- 移动端中间导航标签（核心修改：支持横向滑动） -->
+            <div class="md:hidden flex items-center text-gray-950 relative">
+                <!-- 左侧菜单按钮 -->
                 <button
-                    class="md:hidden text-gray-800 transition-colors flex items-center justify-center"
+                    class="md:hidden text-gray-800 transition-colors flex items-center justify-center z-10"
                     :class="isMobile ? 'p-1.5 h-8 w-8' : 'p-2'"
                     @click="toggleMobileMenu"
                     v-if="isMobile"
                 >
                     <i class="iconfont icon-liebiao mobile-menu-icon text-gray-950"></i>
                 </button>
-                <div class="flex space-x-6 flex-1 justify-center">
-                    <button
-                        class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
-                        :class="['mobile-tab-text', activeTab === 'follow' ? 'border-red-500 text-red-500' : 'border-transparent']"
-                        @click="switchTab('follow')"
-                    >
-                        <span >关注</span>
-                    </button>
-                    <button
-                        class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
-                        :class="['mobile-tab-text', activeTab === 'recommend' ? 'border-red-500 text-red-500' : 'border-transparent']"
-                        @click="switchTab('recommend')"
-                    >
-                        <span >推荐</span>
-                    </button>
-                    <button
-                        class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
-                        :class="['mobile-tab-text', activeTab === 'hot' ? 'border-red-500 text-red-500' : 'border-transparent']"
-                        @click="switchTab('hot')"
-                    >
-                        <span >热门</span>
-                    </button>
+
+                <!-- 标签栏滑动容器（大厂核心设计：外层限制宽度，内层可滑动） -->
+                <div class="flex-1 overflow-x-auto scrollbar-hidden relative -ml-10 pl-10 -mr-10 pr-10">
+                    <div class="flex space-x-6 py-2 whitespace-nowrap" style="padding-bottom: 4px;">
+                        <!-- 基础标签 -->
+                        <button
+                            class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
+                            :class="['mobile-tab-text', activeTab === 'follow' ? 'border-red-500 text-red-500' : 'border-transparent']"
+                            @click="switchTab('follow')"
+                        >
+                            <span>关注</span>
+                        </button>
+                        <button
+                            class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
+                            :class="['mobile-tab-text', activeTab === 'recommend' ? 'border-red-500 text-red-500' : 'border-transparent']"
+                            @click="switchTab('recommend')"
+                        >
+                            <span>推荐</span>
+                        </button>
+                        <button
+                            class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
+                            :class="['mobile-tab-text', activeTab === 'hot' ? 'border-red-500 text-red-500' : 'border-transparent']"
+                            @click="switchTab('hot')"
+                        >
+                            <span>热门</span>
+                        </button>
+                        <!-- 扩展标签（演示多标签滑动） -->
+                        <button
+                            class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
+                            :class="['mobile-tab-text', activeTab === 'topic' ? 'border-red-500 text-red-500' : 'border-transparent']"
+                            @click="switchTab('topic')"
+                        >
+                            <span>话题</span>
+                        </button>
+                        <button
+                            class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
+                            :class="['mobile-tab-text', activeTab === 'creator' ? 'border-red-500 text-red-500' : 'border-transparent']"
+                            @click="switchTab('creator')"
+                        >
+                            <span>创作中心</span>
+                        </button>
+                    </div>
                 </div>
+
+                <!-- 右侧搜索按钮 -->
                 <button
-                    class="md:hidden text-gray-950 transition-colors flex items-center justify-center"
+                    class="md:hidden text-gray-950 transition-colors flex items-center justify-center z-10"
                     :class="isMobile ? 'p-1.5 h-8 w-8' : 'p-2'"
                     @click="goToSearch"
                 >
@@ -390,7 +414,7 @@
                         @click="toggleMobileMenu"
                     >
                         <i class="iconfont icon-guanliyuan_guanliyuanrizhi"></i>
-                        管理
+                        创作者中心
                     </router-link>
                     <router-link
                         to="/user/report/list"
@@ -858,7 +882,7 @@ const goToSearch = () => {
     router.push('/search')
 }
 
-// 移动端切换标签
+// 移动端切换标签（扩展支持新标签）
 const switchTab = (tab) => {
     activeTab.value = tab
     // 根据选择的标签跳转到相应页面
@@ -871,6 +895,12 @@ const switchTab = (tab) => {
             break
         case 'hot':
             router.push('/like/hot')
+            break
+        case 'topic': // 新增话题标签跳转
+            router.push('/topicList')
+            break
+        case 'creator': // 新增创作者标签跳转
+            router.push('/creator/center')
             break
     }
 }
@@ -1172,6 +1202,10 @@ onMounted(() => {
         activeTab.value = 'recommend'
     } else if (currentPath === '/like/hot') {
         activeTab.value = 'hot'
+    } else if (currentPath === '/topicList') { // 新增话题标签匹配
+        activeTab.value = 'topic'
+    } else if (currentPath === '/creator/center') { // 新增创作者标签匹配
+        activeTab.value = 'creator'
     }
 })
 
@@ -1258,6 +1292,10 @@ input[type="text"] {
 
 /* 移动端底部导航图标 */
 .iconfont {
+    font-family: "iconfont" !important;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     font-size: 1.2rem;
 }
 
@@ -1270,14 +1308,31 @@ input[type="text"] {
     color: #0084ff;
 }
 
-/* 调整移动端标签栏滚动 */
-.flex.overflow-x-auto {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+/* 核心：移动端标签栏滑动样式（大厂规范） */
+.scrollbar-hidden {
+    /* 隐藏滚动条但保留滑动功能 - 兼容多浏览器 */
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+    -webkit-overflow-scrolling: touch; /* iOS弹性滚动，提升手感 */
 }
 
-.flex.overflow-x-auto::-webkit-scrollbar {
-    display: none;
+.scrollbar-hidden::-webkit-scrollbar {
+    display: none; /* Chrome/Safari */
+}
+
+/* 标签栏容器优化 */
+.flex-1.overflow-x-auto {
+    /* 消除滚动容器的内边距影响，让滑动更自然 */
+    margin: 0 -8px;
+    padding: 0 8px;
+}
+
+/* 标签样式优化 */
+.mobile-tab-text {
+    font-size: 1rem;
+    /* 增加点击区域，提升移动端交互体验 */
+    padding: 0 4px;
+    min-width: max-content;
 }
 
 /* 原有动画与图标样式保持 */
@@ -1286,19 +1341,8 @@ input[type="text"] {
     100% { transform: rotate(360deg); }
 }
 
-.iconfont {
-    font-family: "iconfont" !important;
-    font-style: normal;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-}
-
 .mobile-menu-icon, .search-icon {
     font-size: 1.25rem;
-}
-
-.mobile-tab-text {
-    font-size: 1rem;
 }
 
 @keyframes slideIn {
