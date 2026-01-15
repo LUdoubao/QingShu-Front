@@ -23,7 +23,7 @@
                         type="submit"
                         form="quoteForm"
                         class="px-4 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-md transition-colors flex items-center gap-1 disabled:opacity-70 disabled:cursor-not-allowed"
-                        :disabled="!form.content || isSubmitting || !form.categoryId"
+                        :disabled="!form.content || isSubmitting"
                     >
                         <span v-if="isSubmitting" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                         <span>{{ isSubmitting ? '发布中...' : '发布' }}</span>
@@ -118,56 +118,6 @@
                 <!-- 分隔线 -->
                 <div class="border-t border-gray-100"></div>
 
-                <!-- 分类选择 -->
-                <div class="flex items-center py-3">
-                    <div class="flex items-center w-2/12">
-                        <i class="iconfont icon-fenlei text-gray-900 mr-2 text-[16px]"></i>
-                        <label class="text-sm font-medium text-gray-700">
-                            分类
-                        </label>
-                    </div>
-                    <div class="w-9/12">
-                        <!-- 自定义下拉框触发器 -->
-                        <div
-                            class="relative category-dropdown-container"
-                            @click="isCategoryOpen = !isCategoryOpen"
-                            @blur="handleBlurSave"
-                        >
-                            <div class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm bg-white cursor-pointer hover:border-gray-300 transition-all flex justify-between items-center">
-                                <span v-if="form.categoryId">
-                                    {{ categories.find(c => c.id === form.categoryId)?.name || '选择分类' }}
-                                </span>
-                                <span v-else class="text-gray-400">选择分类</span>
-                                <i class="iconfont" :class="isCategoryOpen ? 'icon-xiala-copy' : 'icon-xiala'" style="font-size: 16px; color: #9CA3AF;"></i>
-                            </div>
-
-                            <!-- 下拉选项列表 -->
-                            <div
-                                v-if="isCategoryOpen"
-                                class="absolute top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-lg border border-gray-100 z-10 max-h-60 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200"
-                            >
-                                <div
-                                    v-for="category in categories"
-                                    :key="category.id"
-                                    class="px-3 py-2.5 text-sm hover:bg-gray-50 cursor-pointer transition-colors flex items-center"
-                                    @click.stop="selectCategory(category.id)"
-                                >
-                                    <i
-                                        class="iconfont icon-duigou text-blue-500 mr-2"
-                                        v-if="form.categoryId === category.id"
-                                        style="font-size: 14px;"
-                                    ></i>
-                                    <span v-else class="w-4"></span> <!-- 占位元素，保持对齐 -->
-                                    {{ category.name }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 分隔线 -->
-                <div class="border-t border-gray-100"></div>
-
                 <!-- 是否原创选择 - 调整高度为h-12的自定义按钮 -->
                 <div class="flex items-center py-3">
                     <div class="flex items-center w-2/12">
@@ -229,7 +179,7 @@
         <div class="max-w-3xl mx-auto mt-4 px-4 text-xs text-amber-600 text-center pb-5">
             <p>发布即表示你同意遵守社区规范和内容版权相关规定</p>
         </div>
-        
+
         <!-- 保存失败重试弹窗 -->
         <div v-if="showRetryDialog" class="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50 p-4">
             <div class="bg-white rounded-xl p-6 max-w-md w-full">
@@ -253,7 +203,6 @@
         </div>
     </div>
 </template>
-
 
 <script setup>
 import { ref, onMounted, watch, shallowRef, onBeforeUnmount, onUnmounted } from 'vue'
@@ -288,20 +237,16 @@ const throttle = (func, interval = 3000) => {
 const router = useRouter()
 const route = useRoute()
 
-// 表单数据
+// 表单数据 - 移除categoryId字段
 const form = ref({
     id: '',
     content: '',
     author: '',
     source: '',
-    categoryId: '',
     tagIds: [],
     original: '0'  // 默认非原创
 })
 
-// 分类相关
-const categories = ref([])
-const isCategoryOpen = ref(false) // 控制分类下拉框显示/隐藏
 // 标签相关
 const selectedTags = ref([])
 const lastTagIds = ref('') // 用于记录上一次的标签ID，避免重复请求
@@ -317,7 +262,7 @@ const saveErrorMsg = ref('') // 保存失败信息
 // 新增：自动保存提示状态（default:默认提示, saving:保存中, success:保存成功）
 const saveStatus = ref('default')
 
-// 保存表单数据到本地存储
+// 保存表单数据到本地存储 - 移除categoryId字段
 const saveFormData = debounce((id) => {
     try {
         const dataToSave = {
@@ -325,7 +270,6 @@ const saveFormData = debounce((id) => {
             content: form.value.content,
             author: form.value.author,
             source: form.value.source,
-            categoryId: form.value.categoryId,
             tagIds: form.value.tagIds,
             original: form.value.original,
             timestamp: new Date().getTime() // 添加时间戳用于过期判断
@@ -336,7 +280,7 @@ const saveFormData = debounce((id) => {
     }
 }, 500)
 
-// 从本地存储加载表单数据
+// 从本地存储加载表单数据 - 移除categoryId字段
 const loadFormData = () => {
     try {
         const savedData = localStorage.getItem(STORAGE_KEY)
@@ -351,7 +295,6 @@ const loadFormData = () => {
                     content: parsedData.content,
                     author: parsedData.author,
                     source: parsedData.source,
-                    categoryId: parsedData.categoryId,
                     tagIds: parsedData.tagIds,
                     original: parsedData.original
                 }
@@ -364,14 +307,14 @@ const loadFormData = () => {
     return false
 }
 
-// 保存为草稿（全自动化，无需手动触发）
+// 保存为草稿（全自动化，无需手动触发）- 移除categoryId参数
 const saveAsDraft = async (isAutoSave = true) => {
     if (isSavingDraft.value) return
     isSavingDraft.value = true
     saveStatus.value = 'saving' // 切换为"保存中"状态
 
-    // 空表单无需保存
-    if (!form.value.content && !form.value.author && !form.value.source && !form.value.categoryId) {
+    // 空表单无需保存 - 移除categoryId判断
+    if (!form.value.content && !form.value.author && !form.value.source) {
         isSavingDraft.value = false
         saveStatus.value = 'default' // 恢复默认提示
         return
@@ -383,7 +326,6 @@ const saveAsDraft = async (isAutoSave = true) => {
             content: form.value.content,
             author: form.value.author,
             source: form.value.source,
-            categoryId: form.value.categoryId,
             tagIds: form.value.tagIds,
             original: form.value.original === '1' ? 1 : 0
         })
@@ -459,7 +401,7 @@ const handleBeforeUnload = () => {
     }
 }
 
-// 清除本地存储的表单数据
+// 清除本地存储的表单数据 - 移除categoryId字段
 const clearFormData = () => {
     localStorage.removeItem(STORAGE_KEY)
     // 同时重置表单数据
@@ -468,17 +410,14 @@ const clearFormData = () => {
         content: '',
         author: '',
         source: '',
-        categoryId: '',
         tagIds: [],
         original: '0'
     }
     selectedTags.value = []
 }
 
-// 初始化加载
+// 初始化加载 - 移除分类加载逻辑
 onMounted(async () => {
-    await fetchCategories()
-
     // 先尝试从本地存储加载数据
     const loadedFromStorage = loadFormData()
 
@@ -498,8 +437,7 @@ onMounted(async () => {
         handleTagsFromRoute(route.query.tags)
     }
 
-    // 注册事件监听
-    document.addEventListener('click', handleClickOutside)
+    // 注册事件监听 - 移除分类下拉的点击外部关闭事件
     document.addEventListener('keydown', handleKeydown)
     window.addEventListener('beforeunload', handleBeforeUnload)
 
@@ -517,16 +455,13 @@ onBeforeUnmount(() => {
     if (autoSaveTimer.value) {
         clearInterval(autoSaveTimer.value)
     }
-    // 移除事件监听
-    document.removeEventListener('click', handleClickOutside)
+    // 移除事件监听 - 移除分类下拉的点击外部关闭事件
     document.removeEventListener('keydown', handleKeydown)
     window.removeEventListener('beforeunload', handleBeforeUnload)
 })
 
-// 组件卸载时移除事件监听
-onUnmounted(() => {
-    document.removeEventListener('click', handleClickOutside)
-})
+// 组件卸载时移除事件监听 - 移除分类相关事件
+onUnmounted(() => {})
 
 // 处理从路由参数返回的标签 - 使用shallowRef避免不必要的响应式
 const processTags = async (tagIdsStr) => {
@@ -586,26 +521,6 @@ const handleTagsFromRoute = (tagIdsStr) => {
     debouncedProcessTags.value(tagIdsStr)
 }
 
-
-// 获取分类
-const fetchCategories = async () => {
-    try {
-        const response = await axios.get('/category/list')
-        if (response.data.code === 200) {
-            categories.value = response.data.data
-        }
-    } catch (error) {
-        console.error('加载分类失败:', error)
-    }
-}
-
-// 选择分类
-const selectCategory = (categoryId) => {
-    form.value.categoryId = categoryId
-    isCategoryOpen.value = false
-    handleContentChange() // 触发保存
-}
-
 // 跳转到标签选择页面，并携带当前已选中的标签ID
 const goToTagSelect = () => {
     const currentTagIds = selectedTags.value.map(tag => tag.id)
@@ -619,8 +534,7 @@ const goToTagSelect = () => {
     })
 }
 
-
-// 表单提交
+// 表单提交 - 移除分类相关验证和参数
 const submitForm = async () => {
     if (isSubmitting.value) return
     isSubmitting.value = true
@@ -630,23 +544,17 @@ const submitForm = async () => {
         isSubmitting.value = false
         return
     }
-    if (!form.value.categoryId) {
-        showToast('请选择分类')
-        isSubmitting.value = false
-        return
-    }
     if (!form.value.tagIds || form.value.tagIds.length === 0) {
         showToast('请添加标签')
         isSubmitting.value = false
         return
     }
     try {
-        // 提交引文
+        // 提交引文 - 移除categoryId参数
         const response = await axios.post('/quote/create', {
             content: form.value.content,
             author: form.value.author,
             source: form.value.source,
-            categoryId: form.value.categoryId,
             tagIds: form.value.tagIds,
             original: form.value.original === '1' ? 1 : 0
         })
@@ -670,25 +578,12 @@ const cancelCreate = () => {
     router.push('/quotes')
 }
 
-// 监听分类变化保存数据
-watch(() => form.value.categoryId, () => {
-    handleContentChange()
-})
-
 // 监听路由变化，仅在离开引文创建相关页面时清除缓存
 watch(() => route.path, (newPath) => {
     if (!newPath.includes('/quotes/create') && !newPath.includes('/tags')) {
         clearFormData()
     }
 })
-
-// 保存事件处理函数的引用
-const handleClickOutside = (e) => {
-    const categoryDropdown = document.querySelector('.category-dropdown-container')
-    if (categoryDropdown && !categoryDropdown.contains(e.target)) {
-        isCategoryOpen.value = false
-    }
-}
 </script>
 
 <style>

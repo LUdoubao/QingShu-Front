@@ -9,46 +9,6 @@
                 <!-- 筛选侧边栏：固定在左侧（大屏幕） -->
                 <div class="lg:col-span-1" v-if="!isMobile">
                     <div class="sticky top-20 space-y-4">
-                        <!-- 分类筛选：保持原有样式 -->
-                        <div class="bg-white/90 backdrop-blur-sm rounded-lg shadow-sm p-4 border border-amber-100">
-                            <h3 class="text-amber-800 font-serif text-base mb-3 flex items-center">
-                                <i class="iconfont icon-fenlei mr-2"></i>分类
-                            </h3>
-                            <div class="space-y-3">
-                                <div>
-                                    <input
-                                        v-model="categorySearch"
-                                        type="text"
-                                        placeholder="搜索分类..."
-                                        @input="filterCategories"
-                                        class="w-full px-3 py-1.5 rounded-md border border-amber-200 bg-amber-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-transparent transition-all text-sm"
-                                    >
-                                </div>
-                                <div class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-amber-200">
-                                    <div
-                                        v-for="category in filteredCategories"
-                                        :key="category.id"
-                                        class="px-2.5 py-1 rounded-full text-xs cursor-pointer transition-all hover:bg-amber-100/50 hover:text-amber-700 border border-amber-100"
-                                        :class="{ 'bg-amber-100 text-amber-800': selectedCategoryId === category.id }"
-                                        @click="toggleCategory(category.id)"
-                                    >
-                                        {{ category.name }}
-                                        <span v-if="selectedCategoryId === category.id" class="ml-1">✓</span>
-                                    </div>
-                                </div>
-                                <div v-if="selectedCategoryId" class="pt-2 border-t border-amber-100">
-                                    <div class="text-gray-500 text-xs">已选分类:</div>
-                                    <div class="mt-1 inline-flex items-center bg-amber-100/30 text-amber-700 px-2.5 py-1 rounded-full text-xs">
-                                        {{ getCategoryName(selectedCategoryId) }}
-                                        <span
-                                            class="ml-1.5 cursor-pointer hover:text-red-500 transition-colors"
-                                            @click.stop="removeCategory"
-                                        >×</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
                         <!-- 标签筛选：保持原有样式 -->
                         <div class="bg-white/90 backdrop-blur-sm rounded-lg shadow-sm p-4 border border-amber-100">
                             <h3 class="text-amber-800 font-serif text-base mb-3 flex items-center">
