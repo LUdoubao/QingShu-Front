@@ -25,6 +25,8 @@ import CommentNotification from '@/pages/CommentNotification.vue'
 import AuditQuoteDetail from '@/pages/AuditQuoteDetail.vue'
 import DialogDetail from '@/pages/DialogDetail.vue'
 import TagList from '@/pages/TagSelect.vue'
+import TopicDetail from '@/pages/TopicDetail.vue'
+import TopicList from '@/pages/TopicList.vue'
 import BlacklistManagement from '@/pages/BlacklistManagement.vue'
 import UserReportDetail from '@/pages/UserReportDetail.vue'
 import UserReportList from '@/pages/UserReportList.vue'
@@ -217,6 +219,22 @@ const routes = [
                 return import('@/pages/FollowFeed_PC.vue')
             }
         },
+        meta: {
+            requiresAuth: true
+        }
+    },
+    {
+        path: '/topicDetail',
+        name: 'TopicDetail',
+        component: TopicDetail,
+        meta: {
+            requiresAuth: true
+        }
+    },
+    {
+        path: '/topicList',
+        name: 'TopicList',
+        component: TopicList,
         meta: {
             requiresAuth: true
         }
