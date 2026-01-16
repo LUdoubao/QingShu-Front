@@ -61,7 +61,7 @@
                                 type="submit"
                                 form="quoteForm"
                                 class="px-4 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-md transition-colors flex items-center gap-1 disabled:opacity-70 disabled:cursor-not-allowed"
-                                :disabled="!form.content || isSubmitting"
+                                :disabled="!form.content || isSubmitting || form.tagIds.length === 0"
                             >
                                 <span v-if="isSubmitting" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                                 <span>{{ isSubmitting ? '发布中...' : '发布' }}</span>
@@ -92,7 +92,7 @@
                         <button
                             type="button"
                             class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 transition-colors mt-2 hover:bg-gray-200"
-                            @click="goToTagSelect"
+                            @click="openTagModal"
                             v-if="selectedTags.length === 0"
                         >
                             <i class="iconfont icon-biaoqian_o text-[14px] text-gray-500"></i>
@@ -106,13 +106,25 @@
                         <div class="flex flex-wrap gap-2 mt-2" v-if="selectedTags.length > 0">
                             <span
                                 class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 transition-colors hover:bg-gray-200"
-                                @click="goToTagSelect"
                                 v-for="tag in selectedTags"
                                 :key="tag.id"
                             >
                                 <i class="iconfont icon-biaoqian_o text-[14px] text-blue-600"></i>
                                 <span class="text-[13px] text-gray-700">{{ tag.name }}</span>
+                                <span
+                                    class="ml-1 cursor-pointer hover:text-red-500 transition-colors text-xs"
+                                    @click.stop="removeTag(tag.id)"
+                                >×</span>
                             </span>
+                            <!-- 添加更多标签按钮 -->
+                            <button
+                                type="button"
+                                class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 transition-colors hover:bg-gray-200 text-xs"
+                                @click="openTagModal"
+                            >
+                                <i class="iconfont icon-jiahao text-[12px] text-gray-500"></i>
+                                <span class="text-[13px] text-gray-700">添加更多</span>
+                            </button>
                         </div>
                     </div>
 
@@ -266,6 +278,15 @@
                 </div>
             </div>
         </div>
+
+        <!-- 标签选择弹窗组件 -->
+        <TagSelectModal
+            v-model:visible="showTagModal"
+            :initial-tag-ids="form.tagIds"
+            :max-select="3"
+            @confirm="handleTagConfirm"
+            @close="showTagModal = false"
+        />
     </div>
 </template>
 
@@ -275,6 +296,8 @@ import { useRoute, useRouter } from 'vue-router'
 import axios from '@/api'
 import { showToast } from '@/utils/toast'
 import NavBar from "@/components/NavBar.vue";
+// 引入标签选择弹窗组件
+import TagSelectModal from "@/components/TagSelectModal.vue";
 
 // 防抖函数
 const debounce = (func, delay = 300) => {
@@ -304,6 +327,9 @@ const router = useRouter()
 const route = useRoute()
 const isMobile = ref(false)
 
+// 控制标签弹窗显示
+const showTagModal = ref(false)
+
 // 表单数据 - 移除categoryId字段
 const form = ref({
     id: '',
@@ -316,7 +342,6 @@ const form = ref({
 
 // 标签相关
 const selectedTags = ref([])
-const lastTagIds = ref('') // 用于记录上一次的标签ID，避免重复请求
 const isLoadingTags = ref(false) // 标签加载状态
 
 // 状态管理
@@ -370,6 +395,11 @@ const loadFormData = () => {
                     tagIds: parsedData.tagIds,
                     original: parsedData.original
                 }
+
+                // 加载标签详情
+                if (form.value.tagIds.length > 0) {
+                    loadTagDetails(form.value.tagIds)
+                }
                 return true
             }
         }
@@ -377,6 +407,20 @@ const loadFormData = () => {
         console.error('加载表单数据失败:', error)
     }
     return false
+}
+
+// 加载标签详情
+const loadTagDetails = async (tagIds) => {
+    try {
+        isLoadingTags.value = true
+        const params = { ids: tagIds };
+        const response = await axios.post('/tag/list', params);
+        selectedTags.value = response.data.data
+    } catch (error) {
+        console.error('加载已选标签详情失败:', error)
+    } finally {
+        isLoadingTags.value = false
+    }
 }
 
 // 保存为草稿（全自动化，无需手动触发）- 移除categoryId参数
@@ -411,6 +455,12 @@ const saveAsDraft = async (isAutoSave = true) => {
             showRetryDialog.value = false
             // 切换为"保存成功"状态
             saveStatus.value = 'success'
+            // 3秒后恢复默认提示
+            setTimeout(() => {
+                if (saveStatus.value === 'success') {
+                    saveStatus.value = 'default'
+                }
+            }, 3000)
         }
     } catch (error) {
         saveErrorMsg.value = error.response?.data?.message || '网络异常，请检查网络连接'
@@ -444,6 +494,37 @@ const handleBlurSave = () => {
 const retrySave = () => {
     showRetryDialog.value = false
     saveAsDraft(true)
+}
+
+// 打开标签选择弹窗
+const openTagModal = () => {
+    showTagModal.value = true
+}
+
+// 处理标签选择确认
+const handleTagConfirm = (result) => {
+    // 更新选中的标签列表和表单中的tagIds
+    selectedTags.value = result.list
+    form.value.tagIds = result.ids
+
+    // 触发保存逻辑，确保自动保存草稿
+    saveFormData()
+    handleContentChange()
+
+    // 关闭弹窗
+    showTagModal.value = false
+}
+
+// 移除单个标签
+const removeTag = (tagId) => {
+    // 从选中列表中移除
+    selectedTags.value = selectedTags.value.filter(tag => tag.id !== tagId)
+    // 更新表单中的tagIds
+    form.value.tagIds = form.value.tagIds.filter(id => id !== tagId)
+
+    // 触发保存逻辑
+    saveFormData()
+    handleContentChange()
 }
 
 // 快捷键处理（Ctrl+S/Cmd+S - 触发自动保存，无手动保存按钮）
@@ -491,27 +572,12 @@ const clearFormData = () => {
 // 初始化加载
 onMounted(async () => {
     checkScreenSize()
+    window.addEventListener('resize', checkScreenSize)
 
     // 先尝试从本地存储加载数据
     const loadedFromStorage = loadFormData()
 
-    // 如果没有从本地存储加载到数据，再检查路由参数
-    if (!loadedFromStorage && route.query.tags) {
-        handleTagsFromRoute(route.query.tags)
-    } else if (loadedFromStorage && !route.query.tags && form.value.tagIds.length > 0) {
-        // 如果从本地存储加载了数据且有标签ID，获取标签详情
-        try {
-            const params = { ids: form.value.tagIds };
-            const response = await axios.post('/tag/list', params);
-            selectedTags.value = response.data.data
-        } catch (error) {
-            console.error('加载已选标签详情失败:', error)
-        }
-    } else if (route.query.tags) {
-        handleTagsFromRoute(route.query.tags)
-    }
-
-    // 注册事件监听（移除分类下拉的点击外部关闭事件）
+    // 注册事件监听
     document.addEventListener('keydown', handleKeydown)
     window.addEventListener('beforeunload', handleBeforeUnload)
 
@@ -523,13 +589,6 @@ onMounted(async () => {
     }, 7000)
 })
 
-// 监听路由参数变化，确保从标签选择页面返回时能正确更新标签
-watch(() => route.query.tags, (newTags) => {
-    if (newTags) {
-        handleTagsFromRoute(newTags)
-    }
-})
-
 // 组件卸载前清理
 onBeforeUnmount(() => {
     // 清除定时器
@@ -539,87 +598,15 @@ onBeforeUnmount(() => {
     // 移除事件监听
     document.removeEventListener('keydown', handleKeydown)
     window.removeEventListener('beforeunload', handleBeforeUnload)
+    window.removeEventListener('resize', checkScreenSize)
 
     // 组件卸载时不清除本地存储的数据，只有在提交成功或取消时才清除
 })
 
 // 组件卸载时移除事件监听
 onUnmounted(() => {
-    // 移除分类相关的点击外部事件监听（已移除）
+    window.removeEventListener('resize', checkScreenSize)
 })
-
-// 处理从路由参数返回的标签
-const processTags = async (tagIdsStr) => {
-    // 如果正在加载中，不重复请求
-    if (isLoadingTags.value) return
-
-    // 检查标签ID是否与上次相同，避免重复请求
-    if (tagIdsStr === lastTagIds.value) return
-    lastTagIds.value = tagIdsStr
-
-    try {
-        isLoadingTags.value = true
-        const tagIds = JSON.parse(tagIdsStr)
-
-        // 如果标签ID为空数组，直接清空选择
-        if (Array.isArray(tagIds) && tagIds.length === 0) {
-            selectedTags.value = []
-            form.value.tagIds = []
-            saveFormData() // 保存更新后的标签数据
-            return
-        }
-
-        if (Array.isArray(tagIds) && tagIds.length > 0) {
-            // 从接口中获取标签信息
-            const params = { ids: tagIds };
-            const response = await axios.post('/tag/list', params);
-            selectedTags.value = response.data.data
-            // 更新表单中的tagIds
-            form.value.tagIds = tagIds
-            saveFormData() // 保存更新后的标签数据
-            handleContentChange() // 触发保存
-        } else {
-            // 如果标签为空，清空选择
-            selectedTags.value = []
-            form.value.tagIds = []
-            saveFormData() // 保存更新后的标签数据
-            handleContentChange() // 触发保存
-        }
-    } catch (error) {
-        console.error('解析标签ID失败:', error)
-    } finally {
-        isLoadingTags.value = false
-    }
-}
-
-// 创建防抖版本的处理函数
-const debouncedProcessTags = shallowRef(debounce(processTags, 500))
-
-// 处理从路由参数返回的标签 - 使用防抖处理
-const handleTagsFromRoute = (tagIdsStr) => {
-    // 简单验证参数格式
-    if (typeof tagIdsStr !== 'string' || !tagIdsStr.trim()) {
-        selectedTags.value = []
-        form.value.tagIds = []
-        lastTagIds.value = ''
-        return
-    }
-
-    debouncedProcessTags.value(tagIdsStr)
-}
-
-// 跳转到标签选择页面，并携带当前已选中的标签ID
-const goToTagSelect = () => {
-    const currentTagIds = selectedTags.value.map(tag => tag.id)
-    saveFormData() // 跳转前保存表单数据
-    router.push({
-        path: '/tags',
-        query: {
-            selectedTags: JSON.stringify(currentTagIds),
-            quoteId: ''
-        }
-    })
-}
 
 // 表单提交 - 移除分类相关验证和参数
 const submitForm = async () => {
@@ -652,6 +639,7 @@ const submitForm = async () => {
             await router.push('/quotes')
         }
     } catch (error) {
+        showToast(error.response?.data?.message || '发布失败，请重试')
         throw error;
     } finally {
         isSubmitting.value = false
@@ -666,7 +654,7 @@ const cancelCreate = () => {
 
 // 监听路由变化，仅在离开引文创建相关页面时清除缓存
 watch(() => route.path, (newPath) => {
-    if (!newPath.includes('/quotes/create') && !newPath.includes('/tags')) {
+    if (!newPath.includes('/quotes/create')) {
         clearFormData()
     }
 })

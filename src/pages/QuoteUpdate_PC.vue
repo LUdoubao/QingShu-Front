@@ -91,7 +91,7 @@
                         <button
                             type="button"
                             class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 transition-colors mt-2 hover:bg-gray-200"
-                            @click="goToTagSelect"
+                            @click="openTagModal"
                             v-if="selectedTags.length === 0"
                         >
                             <i class="iconfont icon-biaoqian_o text-[14px] text-gray-500"></i>
@@ -118,7 +118,7 @@
                             <button
                                 type="button"
                                 class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 transition-colors hover:bg-gray-200 text-xs"
-                                @click="goToTagSelect"
+                                @click="openTagModal"
                             >
                                 <i class="iconfont icon-jiahao text-[12px] text-gray-500"></i>
                                 <span class="text-[13px] text-gray-700">添加更多</span>
@@ -276,6 +276,15 @@
                 </div>
             </div>
         </div>
+
+        <!-- 标签选择弹窗组件 -->
+        <TagSelectModal
+            v-model:visible="showTagModal"
+            :initial-tag-ids="form.tagIds"
+            :max-select="3"
+            @confirm="handleTagConfirm"
+            @close="showTagModal = false"
+        />
     </div>
 </template>
 
@@ -285,6 +294,8 @@ import { useRoute, useRouter } from 'vue-router'
 import axios from '@/api'
 import { showToast } from '@/utils/toast'
 import NavBar from "@/components/NavBar.vue";
+// 引入标签选择弹窗组件
+import TagSelectModal from "@/components/TagSelectModal.vue";
 
 // 防抖函数
 const debounce = (func, delay = 300) => {
@@ -314,6 +325,9 @@ const route = useRoute()
 const router = useRouter()
 const isMobile = ref(false)
 
+// 控制标签弹窗显示
+const showTagModal = ref(false)
+
 // 表单数据 - 移除categoryId字段
 const form = ref({
     id: '',
@@ -332,11 +346,7 @@ const isDraft = ref(false) // 判断是否为草稿状态
 const loading = ref(true)
 const submitting = ref(false)
 const tags = ref([])
-const tagSearch = ref('')
 const selectedTags = ref([])
-let tagDebounceTimer = null
-const lastTagIds = ref('') // 用于记录上一次的标签ID，避免重复请求
-const isLoadingTags = ref(false) // 标签加载状态
 
 // 草稿自动保存相关状态
 const isSavingDraft = ref(false)
@@ -413,61 +423,27 @@ const fetchTags = async (searchText = '') => {
     }
 }
 
-// 处理从路由参数返回的标签
-const processTags = async (tagIdsStr) => {
-    if (isLoadingTags.value) return
-    if (tagIdsStr === lastTagIds.value) return
-
-    lastTagIds.value = tagIdsStr
-
-    try {
-        isLoadingTags.value = true
-        const tagIds = JSON.parse(tagIdsStr)
-
-        if (Array.isArray(tagIds) && tagIds.length === 0) {
-            selectedTags.value = []
-            form.value.tagIds = []
-            return
-        }
-
-        if (Array.isArray(tagIds) && tagIds.length > 0) {
-            // 从接口中获取标签信息
-            const params = { ids: tagIds };
-            const response = await axios.post('/tag/list', params);
-            selectedTags.value = response.data.data
-            form.value.tagIds = tagIds
-        } else {
-            selectedTags.value = []
-            form.value.tagIds = []
-        }
-
-        // 保存到本地存储
-        saveToLocalStorage();
-
-        // 如果是草稿，触发自动保存
-        if (isDraft.value) {
-            await saveAsDraft();
-        }
-    } catch (error) {
-        console.error('解析标签ID失败:', error)
-    } finally {
-        isLoadingTags.value = false
-    }
+// 打开标签选择弹窗
+const openTagModal = () => {
+    showTagModal.value = true
 }
 
-// 创建防抖版本的处理函数
-const debouncedProcessTags = shallowRef(debounce(processTags, 500))
+// 处理标签选择确认
+const handleTagConfirm = (result) => {
+    // 更新选中的标签列表和表单中的tagIds
+    selectedTags.value = result.list
+    form.value.tagIds = result.ids
 
-// 处理从路由参数返回的标签
-const handleTagsFromRoute = (tagIdsStr) => {
-    if (typeof tagIdsStr !== 'string' || !tagIdsStr.trim()) {
-        selectedTags.value = []
-        form.value.tagIds = []
-        lastTagIds.value = ''
-        return
+    // 保存到本地存储
+    saveToLocalStorage();
+
+    // 如果是草稿状态，触发自动保存
+    if (isDraft.value) {
+        saveAsDraft()
     }
 
-    debouncedProcessTags.value(tagIdsStr)
+    // 关闭弹窗
+    showTagModal.value = false
 }
 
 // 移除标签
@@ -536,22 +512,6 @@ const restoreFromLocalStorage = () => {
 const clearLocalStorage = () => {
     localStorage.removeItem(initialStorageKey);
     localStorage.removeItem(STORAGE_KEY);
-}
-
-// 跳转到标签选择页面
-const goToTagSelect = () => {
-    // 保存当前表单数据
-    saveToLocalStorage();
-
-    const currentTagIds = selectedTags.value.map(tag => tag.id)
-    router.push({
-        path: '/tags',
-        query: {
-            selectedTags: JSON.stringify(currentTagIds),
-            from: 'update',
-            quoteId: form.value.id
-        }
-    })
 }
 
 // 构建更新前的引文对象 - 移除分类相关字段
@@ -638,6 +598,7 @@ const submitForm = async () => {
             }
         }
     } catch (error) {
+        showToast(error.response?.data?.message || '提交失败，请重试')
         throw error
     } finally {
         submitting.value = false
@@ -689,6 +650,12 @@ const saveAsDraft = async () => {
             saveToLocalStorage()
             showRetryDialog.value = false
             saveStatus.value = 'success'
+            // 3秒后恢复默认提示
+            setTimeout(() => {
+                if (saveStatus.value === 'success') {
+                    saveStatus.value = 'default'
+                }
+            }, 3000)
         }
     } catch (error) {
         saveErrorMsg.value = error.response?.data?.message || '网络异常，请检查网络连接'
@@ -794,8 +761,8 @@ onMounted(async () => {
     // 先尝试从本地存储恢复数据
     restoreFromLocalStorage();
 
-    if (!route.query.tags && form.value.tagIds.length > 0) {
-        // 如果从本地存储加载了数据且有标签ID，获取标签详情
+    // 如果从本地存储加载了数据且有标签ID，确保标签详情正确
+    if (form.value.tagIds.length > 0 && selectedTags.value.length === 0) {
         try {
             const params = { ids: form.value.tagIds };
             const response = await axios.post('/tag/list', params);
@@ -803,14 +770,13 @@ onMounted(async () => {
         } catch (error) {
             console.error('加载已选标签详情失败:', error)
         }
-
-        // 如果是草稿状态，启动自动保存
-        if (isDraft.value) {
-            startAutoSave();
-        }
-    } else if (route.query.tags) {
-        handleTagsFromRoute(route.query.tags)
     }
+
+    // 如果是草稿状态，启动自动保存
+    if (isDraft.value) {
+        startAutoSave();
+    }
+
     loading.value = false;
 })
 
