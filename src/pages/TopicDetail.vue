@@ -1,53 +1,68 @@
 <template>
     <div class="topic-page-container">
-        <!-- 顶部导航（复用现有组件） -->
+        <!-- 顶部导航 -->
         <NavBar />
 
-        <!-- 话题核心内容区 -->
-        <div class="topic-main">
-            <!-- 1. 话题头部（大厂核心设计：封面+关键信息+操作按钮） -->
-            <div class="topic-header">
+        <!-- 加载状态 -->
+        <div class="page-loading" v-if="topicLoading">
+            <p>正在加载话题详情...</p>
+        </div>
+
+        <!-- 话题核心内容区（加载完成后显示） -->
+        <div class="topic-main" v-else>
+            <!-- 1. 话题头部 -->
+            <div class="topic-header" v-if="topicInfo">
                 <!-- 话题封面图 -->
                 <div class="topic-cover">
                     <img
-                        :src="topicInfo.coverUrl"
+                        :src="getCoverUrl(topicInfo.coverKey)"
                         alt="话题封面"
                         class="cover-img"
                         @error="handleImgError"
                     >
+                    <!-- 官方推荐标签 -->
+                    <span class="recommend-tag" v-if="topicInfo.isRecommend === 1">官方推荐</span>
                 </div>
 
                 <!-- 话题基础信息 -->
                 <div class="topic-info">
                     <h1 class="topic-name">{{ topicInfo.name }}</h1>
-                    <p class="topic-desc">{{ topicInfo.description }}</p>
+                    <p class="topic-desc">{{ topicInfo.description || '暂无话题描述' }}</p>
 
-                    <!-- 话题统计数据（大厂标配：直观展示热度） -->
+                    <!-- 话题统计数据 -->
                     <div class="topic-stats">
                         <span class="stat-item">{{ formatCount(topicInfo.quoteCount) }} 篇文案</span>
                         <span class="stat-item">{{ formatCount(topicInfo.followCount) }} 人关注</span>
                         <span class="stat-item">{{ formatCount(topicInfo.viewCount) }} 次浏览</span>
                     </div>
 
-                    <!-- 关注/取消关注按钮（交互核心，样式突出） -->
+                    <!-- 关注/取消关注按钮（带加载状态） -->
                     <button
                         class="follow-btn"
-                        :class="{ 'followed': isFollowed }"
+                        :class="{ 'followed': topicInfo.followed }"
                         @click="toggleFollow"
+                        :disabled="followLoading"
                     >
-                        {{ isFollowed ? '已关注' : '+ 关注话题' }}
+                        {{ followLoading ? '处理中...' : (topicInfo.followed ? '已关注' : '+ 关注话题') }}
                     </button>
                 </div>
             </div>
 
-            <!-- 2. 内容筛选+列表区（与现有列表页风格统一） -->
-            <div class="topic-content">
-                <!-- 排序选项（大厂常用：最新/最热，默认最热） -->
+            <!-- 话题不存在兜底 -->
+            <div class="empty-tip" v-else>
+                <p>该话题不存在或已被删除</p>
+                <button class="back-btn" @click="goBack">返回话题列表</button>
+            </div>
+
+            <!-- 2. 内容筛选+列表区 -->
+            <div class="topic-content" v-if="topicInfo">
+                <!-- 排序选项 -->
                 <div class="sort-bar">
                     <button
                         class="sort-item"
                         :class="{ active: activeSort === 'hot' }"
                         @click="switchSort('hot')"
+                        :disabled="quoteLoading"
                     >
                         最热
                     </button>
@@ -55,13 +70,19 @@
                         class="sort-item"
                         :class="{ active: activeSort === 'new' }"
                         @click="switchSort('new')"
+                        :disabled="quoteLoading"
                     >
                         最新
                     </button>
                 </div>
 
-                <!-- 话题下的文案列表（复用现有内容卡片组件） -->
-                <div class="quote-list">
+                <!-- 文案列表加载状态 -->
+                <div class="loading-tip" v-if="quoteLoading && quoteList.length === 0">
+                    <p>正在加载文案列表...</p>
+                </div>
+
+                <!-- 话题下的文案列表 -->
+                <div class="quote-list" v-else>
                     <div
                         class="quote-card"
                         v-for="item in quoteList"
@@ -69,26 +90,37 @@
                         @click="goToQuoteDetail(item.id)"
                     >
                         <div class="card-header">
-                            <img :src="item.authorAvatar" alt="作者头像" class="avatar">
-                            <span class="author-name">{{ item.authorName }}</span>
+                            <img :src="getAvatarUrl(item.userInfo?.avatarUrl)" alt="作者头像" class="avatar">
+                            <span class="author-name">{{ item.userInfo?.nickname || '匿名用户' }}</span>
+                            <!-- 原创标签 -->
+                            <span class="original-tag" v-if="item.original === 1">原创</span>
                         </div>
                         <div class="card-content">{{ item.content }}</div>
                         <div class="card-footer">
-                            <span class="like-count">{{ item.likeCount }} 赞</span>
-                            <span class="topic-tag">#{{ topicInfo.shortName }}</span>
+                            <span class="source-info" v-if="item.source">来源：{{ item.source }}</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- 空数据兜底（大厂友好设计） -->
-                <div class="empty-tip" v-if="quoteList.length === 0">
+                <!-- 空数据兜底 -->
+                <div class="empty-tip" v-if="!quoteLoading && quoteList.length === 0">
                     <p>该话题下暂无文案，快来发布第一条吧～</p>
                     <button class="publish-btn" @click="goToPublish">发布文案</button>
                 </div>
+
+                <!-- 加载更多 -->
+                <div class="load-more" v-if="hasMore && !quoteLoading">
+                    <button class="load-btn" @click="loadMoreQuotes" :disabled="loadingMore">
+                        {{ loadingMore ? '加载中...' : '加载更多' }}
+                    </button>
+                </div>
+                <div class="no-more" v-if="!hasMore && quoteList.length > 0">
+                    已经到底啦～
+                </div>
             </div>
 
-            <!-- 3. 相关话题推荐（侧边栏/移动端底部，大厂扩展设计） -->
-            <div class="related-topics">
+            <!-- 3. 相关话题推荐（暂保留模拟数据，可后续对接接口） -->
+            <div class="related-topics" v-if="topicInfo">
                 <h3 class="related-title">相关话题</h3>
                 <div class="related-list">
                     <div
@@ -104,65 +136,47 @@
             </div>
         </div>
 
-        <!-- 底部移动端导航（复用现有组件） -->
+        <!-- 底部移动端导航 -->
         <MobileBottomNav />
     </div>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref, reactive, onMounted, computed } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
+import axios from '@/api';
+import { showToast } from '@/utils/toast'; // 复用项目的提示工具
 import NavBar from "@/components/NavBar.vue";
 import MobileBottomNav from "@/components/MobileBottomNav.vue";
 
 // 路由实例
 const router = useRouter();
-const defaultAvatar = '/images/default-avatar.jpg'
+const route = useRoute();
+// 默认图片地址
+const DEFAULT_AVATAR = '/images/default-avatar.jpg';
 
-// 模拟话题基础信息（对接后端topic+topic_statistics表）
-const topicInfo = reactive({
-    id: 1001,
-    name: '#治愈系文案#',
-    shortName: '治愈系文案',
-    description: '分享那些温柔治愈的文案，在疲惫的生活里给你一点甜～',
-    coverUrl: defaultAvatar, // 替换为实际封面地址
-    quoteCount: 12580, // 关联文案数
-    followCount: 89650, // 关注人数
-    viewCount: 1258960 // 浏览量
-});
+// 加载状态
+const topicLoading = ref(true); // 话题详情加载中
+const quoteLoading = ref(false); // 文案列表加载中
+const followLoading = ref(false); // 关注操作加载中
+const loadingMore = ref(false); // 加载更多中
 
-// 关注状态
-const isFollowed = ref(false);
+// 分页参数
+const page = ref(1);
+const size = ref(10);
+const total = ref(0);
+const hasMore = ref(true);
 
 // 排序状态（hot-最热，new-最新）
 const activeSort = ref('hot');
 
-// 模拟文案列表数据
-const quoteList = ref([
-    {
-        id: 10001,
-        authorAvatar: defaultAvatar,
-        authorName: '温柔贩卖机',
-        content: '慢慢来，谁还没有一个努力的过程。✨',
-        likeCount: 2580
-    },
-    {
-        id: 10002,
-        authorAvatar: defaultAvatar,
-        authorName: '文案收藏家',
-        content: '生活细碎，万物成诗，今晚的月亮分你一半。🌙',
-        likeCount: 1890
-    },
-    {
-        id: 10003,
-        authorAvatar:defaultAvatar,
-        authorName: '人间美好记录员',
-        content: '愿你遍历山河，觉得人间值得。💛',
-        likeCount: 1560
-    }
-]);
+// 话题详情数据（适配TopicVO）
+const topicInfo = ref(null);
 
-// 模拟相关话题数据
+// 文案列表数据（适配TopicQuoteVO）
+const quoteList = ref([]);
+
+// 相关话题（暂保留模拟，可后续对接 /topic/related/{id} 接口）
 const relatedTopics = ref([
     { id: 1002, name: '温柔文案', quoteCount: 8960 },
     { id: 1003, name: '生活感悟', quoteCount: 7580 },
@@ -170,47 +184,158 @@ const relatedTopics = ref([
     { id: 1005, name: '每日一句', quoteCount: 5890 }
 ]);
 
-// 格式化数字（大厂风格：1万+、10万+）
+// 格式化数字（适配大厂风格）
 const formatCount = (count) => {
+    if (!count) return 0;
     if (count >= 10000) {
         return (count / 10000).toFixed(1) + '万';
     }
     return count;
 };
 
-// 封面图加载失败兜底
-const handleImgError = (e) => {
-    e.target.src = defaultAvatar; // 默认封面
+// 拼接封面图URL（coverKey转实际地址）
+const getCoverUrl = (coverKey) => {
+    if (!coverKey) return DEFAULT_AVATAR;
+};
+
+// 拼接用户头像URL
+const getAvatarUrl = (avatarKey) => {
+    if (!avatarKey) return DEFAULT_AVATAR;
+};
+
+// 获取话题短名称（去掉#）
+const getShortTopicName = (name) => {
+    if (!name) return '';
+    return name.replace(/#/g, '');
+};
+
+// 获取话题详情
+const fetchTopicDetail = async () => {
+    try {
+        const topicId = route.params.id; // 从路由参数获取话题ID
+        const response = await axios.get(`/topic/${topicId}`);
+        if (response.data.code === 200) {
+            topicInfo.value = response.data.data;
+        } else {
+            showToast(response.data.message || '获取话题详情失败');
+        }
+    } catch (error) {
+        console.error('获取话题详情失败:', error);
+        showToast('获取话题详情失败，请重试');
+    } finally {
+        topicLoading.value = false;
+    }
+};
+
+// 构建文案查询参数
+const buildQuoteQueryParams = () => {
+    return {
+        topicId: topicInfo.value?.id,
+        page: page.value,
+        size: size.value,
+        sortType: activeSort.value, // 传给后端的排序类型
+        sortOrder: 'desc'
+    };
+};
+
+// 获取话题下的文案列表
+const fetchTopicQuotes = async (reset = false) => {
+    if (!topicInfo.value?.id) return;
+
+    if (reset) {
+        page.value = 1;
+        quoteList.value = [];
+        hasMore.value = true;
+    }
+
+    if (quoteLoading.value && !reset) return;
+    quoteLoading.value = true;
+
+    try {
+        const params = buildQuoteQueryParams();
+        // 后端是POST接口，参数放请求体
+        const response = await axios.post('/topicQuote/list', params);
+        if (response.data.code === 200) {
+            const { records, total: totalCount } = response.data.data; // 适配Page对象的字段
+            total.value = totalCount;
+            quoteList.value = reset ? records : [...quoteList.value, ...records];
+            hasMore.value = quoteList.value.length < total.value;
+        } else {
+            showToast(response.data.message || '获取文案列表失败');
+        }
+    } catch (error) {
+        console.error('获取文案列表失败:', error);
+        showToast('获取文案列表失败，请重试');
+    } finally {
+        quoteLoading.value = false;
+        loadingMore.value = false;
+    }
 };
 
 // 切换关注状态
-const toggleFollow = () => {
-    isFollowed.value = !isFollowed.value;
-    // 实际项目中对接后端接口：关注/取消关注
-    if (isFollowed.value) {
-        topicInfo.followCount += 1;
-        // 调用关注接口：post /api/topic/follow { topicId: xxx }
-    } else {
-        topicInfo.followCount -= 1;
-        // 调用取消关注接口：post /api/topic/unfollow { topicId: xxx }
+const toggleFollow = async () => {
+    if (followLoading.value || !topicInfo.value?.id) return;
+    followLoading.value = true;
+
+    try {
+        const api = topicInfo.value.followed
+            ? `/topic/unfollow/${topicInfo.value.id}`
+            : `/topic/follow/${topicInfo.value.id}`;
+
+        const response = await axios.post(api);
+        if (response.data.code === 200) {
+            // 更新本地状态和计数
+            topicInfo.value.followed = !topicInfo.value.followed;
+            if (topicInfo.value.followed) {
+                topicInfo.value.followCount += 1;
+            } else {
+                topicInfo.value.followCount = Math.max(0, topicInfo.value.followCount - 1);
+            }
+            showToast(topicInfo.value.followed ? '关注成功' : '取消关注成功');
+        } else {
+            showToast(response.data.message || '操作失败');
+        }
+    } catch (error) {
+        console.error('关注/取消关注失败:', error);
+        showToast('操作失败，请重试');
+    } finally {
+        followLoading.value = false;
     }
 };
 
 // 切换排序
 const switchSort = (sortType) => {
     activeSort.value = sortType;
-    // 实际项目中对接后端接口：获取对应排序的文案列表
-    // get /api/topic/quotes { topicId: xxx, sort: sortType }
+    fetchTopicQuotes(true); // 重置分页，重新加载
 };
 
-// 跳转到文案详情页
+// 加载更多文案
+const loadMoreQuotes = () => {
+    if (loadingMore.value || !hasMore.value) return;
+    loadingMore.value = true;
+    page.value += 1;
+    fetchTopicQuotes(false);
+};
+
+// 封面图加载失败兜底
+const handleImgError = (e) => {
+    e.target.src = DEFAULT_AVATAR;
+};
+
+// 跳转文案详情页
 const goToQuoteDetail = (quoteId) => {
-    router.push(`/quote/detail/${quoteId}`);
+    router.push(`/quotes/${quoteId}`);
 };
 
-// 跳转到发布页（自动关联当前话题）
+// 跳转到发布页（关联当前话题）
 const goToPublish = () => {
-    router.push(`/publish?topicId=${topicInfo.id}&topicName=${topicInfo.name}`);
+    router.push({
+        path: '/publish',
+        query: {
+            topicId: topicInfo.value?.id,
+            topicName: topicInfo.value?.name
+        }
+    });
 };
 
 // 跳转到其他话题详情页
@@ -218,27 +343,40 @@ const goToTopicDetail = (topicId) => {
     router.push(`/topic/detail/${topicId}`);
 };
 
-// 页面挂载时可请求实际数据
-onMounted(() => {
-    // 调用接口获取话题详情：get /api/topic/detail { topicId: xxx }
-    // 调用接口获取话题下的文案列表：get /api/topic/quotes { topicId: xxx, sort: hot }
-    // 调用接口获取用户关注状态：get /api/topic/follow/status { topicId: xxx, userId: xxx }
+// 返回上一页
+const goBack = () => {
+    router.go(-1);
+};
+
+// 页面挂载时加载数据
+onMounted(async () => {
+    await fetchTopicDetail(); // 先加载话题详情
+    if (topicInfo.value) {
+        await fetchTopicQuotes(true); // 再加载文案列表
+    }
 });
 </script>
 
 <style scoped>
-/* 全局容器 - 核心修改：适配顶部fixed导航的高度 */
+/* 全局容器 */
 .topic-page-container {
     min-height: 100vh;
     background-color: #f8f9fa;
-    /* PC端：适配NavBar的h-12（48px）+ 额外8px间距，避免内容被导航遮挡 */
     padding-top: 56px;
 }
 
-/* 适配移动端导航高度（NavBar移动端有双层布局：菜单+标签栏，总高度约80px） */
+/* 页面加载状态 */
+.page-loading, .loading-tip {
+    text-align: center;
+    padding: 40px 0;
+    color: #888;
+    font-size: 14px;
+}
+
+/* 移动端适配 */
 @media (max-width: 768px) {
     .topic-page-container {
-        padding-top: 88px; /* 80px导航高度 + 8px间距，保证不紧贴导航 */
+        padding-top: 88px;
     }
 
     .topic-cover .cover-img {
@@ -255,7 +393,7 @@ onMounted(() => {
     }
 
     .related-topics {
-        margin-bottom: 60px; /* 避开底部导航 */
+        margin-bottom: 60px;
     }
 }
 
@@ -266,7 +404,7 @@ onMounted(() => {
     padding: 0 16px;
 }
 
-/* 话题头部（大厂风格：封面+信息分层） */
+/* 话题头部 */
 .topic-header {
     background-color: #fff;
     border-radius: 12px;
@@ -275,10 +413,38 @@ onMounted(() => {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
+.topic-cover {
+    position: relative;
+}
+
 .topic-cover .cover-img {
     width: 100%;
     height: 200px;
     object-fit: cover;
+}
+
+/* 状态标签 */
+.status-tag {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background-color: #999;
+    color: #fff;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+/* 官方推荐标签 */
+.recommend-tag {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background-color: #ff4d4f;
+    color: #fff;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 4px;
 }
 
 .topic-info {
@@ -311,7 +477,7 @@ onMounted(() => {
     color: #888;
 }
 
-/* 关注按钮（大厂突出设计：主色+圆角） */
+/* 关注按钮 */
 .follow-btn {
     background-color: #ff4d4f;
     color: #fff;
@@ -329,7 +495,13 @@ onMounted(() => {
     color: #666;
 }
 
-.follow-btn:hover {
+.follow-btn:disabled {
+    background-color: #f5f5f5;
+    color: #ccc;
+    cursor: not-allowed;
+}
+
+.follow-btn:hover:not(:disabled) {
     opacity: 0.9;
 }
 
@@ -361,6 +533,11 @@ onMounted(() => {
     color: #ff4d4f;
     font-weight: 600;
     background-color: #fff0f0;
+}
+
+.sort-item:disabled {
+    color: #ccc;
+    cursor: not-allowed;
 }
 
 /* 文案列表 */
@@ -402,6 +579,16 @@ onMounted(() => {
     color: #333;
 }
 
+/* 原创标签 */
+.original-tag {
+    margin-left: 8px;
+    background-color: #ff4d4f;
+    color: #fff;
+    font-size: 12px;
+    padding: 1px 6px;
+    border-radius: 4px;
+}
+
 .card-content {
     font-size: 16px;
     color: #333;
@@ -417,6 +604,10 @@ onMounted(() => {
     color: #888;
 }
 
+.source-info {
+    color: #666;
+}
+
 .topic-tag {
     color: #ff4d4f;
     font-weight: 500;
@@ -429,14 +620,7 @@ onMounted(() => {
     color: #888;
 }
 
-.empty-icon {
-    width: 80px;
-    height: 80px;
-    margin-bottom: 16px;
-    opacity: 0.5;
-}
-
-.publish-btn {
+.back-btn, .publish-btn {
     background-color: #ff4d4f;
     color: #fff;
     border: none;
@@ -444,6 +628,31 @@ onMounted(() => {
     padding: 8px 24px;
     margin-top: 16px;
     cursor: pointer;
+}
+
+/* 加载更多 */
+.load-more, .no-more {
+    text-align: center;
+    padding: 20px 0;
+    color: #888;
+}
+
+.load-btn {
+    background-color: #f5f5f5;
+    border: none;
+    border-radius: 20px;
+    padding: 8px 24px;
+    color: #666;
+    cursor: pointer;
+}
+
+.load-btn:hover:not(:disabled) {
+    background-color: #e5e5e5;
+}
+
+.load-btn:disabled {
+    color: #ccc;
+    cursor: not-allowed;
 }
 
 /* 相关话题 */
