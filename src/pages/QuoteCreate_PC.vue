@@ -88,43 +88,93 @@
                             @blur="handleBlurSave"
                         ></textarea>
 
-                        <!-- 添加标签按钮 -->
-                        <button
-                            type="button"
-                            class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 transition-colors mt-2 hover:bg-gray-200"
-                            @click="openTagModal"
-                            v-if="selectedTags.length === 0"
-                        >
-                            <i class="iconfont icon-biaoqian_o text-[14px] text-gray-500"></i>
-                            <span class="text-[13px] text-gray-700">
-                                添加标签
-                                <span class="text-red-500">*</span>
-                            </span>
-                        </button>
+                        <!-- 标签选择区块（原有） -->
+                        <div class="mt-2">
+                            <div class="flex items-center mb-1.5">
+                                <i class="iconfont icon-biaoqian_o text-[14px] text-gray-500 mr-1.5"></i>
+                                <label class="text-sm font-medium text-gray-700">标签 <span class="text-red-500">*</span></label>
+                            </div>
 
-                        <!-- 显示已选择的标签 -->
-                        <div class="flex flex-wrap gap-2 mt-2" v-if="selectedTags.length > 0">
-                            <span
-                                class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 transition-colors hover:bg-gray-200"
-                                v-for="tag in selectedTags"
-                                :key="tag.id"
-                            >
-                                <i class="iconfont icon-biaoqian_o text-[14px] text-blue-600"></i>
-                                <span class="text-[13px] text-gray-700">{{ tag.name }}</span>
-                                <span
-                                    class="ml-1 cursor-pointer hover:text-red-500 transition-colors text-xs"
-                                    @click.stop="removeTag(tag.id)"
-                                >×</span>
-                            </span>
-                            <!-- 添加更多标签按钮 -->
+                            <!-- 添加标签按钮 -->
                             <button
                                 type="button"
-                                class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 transition-colors hover:bg-gray-200 text-xs"
+                                class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 transition-colors hover:bg-gray-200"
                                 @click="openTagModal"
+                                v-if="selectedTags.length === 0"
                             >
                                 <i class="iconfont icon-jiahao text-[12px] text-gray-500"></i>
-                                <span class="text-[13px] text-gray-700">添加更多</span>
+                                <span class="text-[13px] text-gray-700">选择标签</span>
                             </button>
+
+                            <!-- 显示已选择的标签 -->
+                            <div class="flex flex-wrap gap-2 mt-2" v-if="selectedTags.length > 0">
+                                <span
+                                    class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 transition-colors hover:bg-gray-200"
+                                    v-for="tag in selectedTags"
+                                    :key="tag.id"
+                                >
+                                    <i class="iconfont icon-biaoqian_o text-[14px] text-blue-600"></i>
+                                    <span class="text-[13px] text-gray-700">{{ tag.name }}</span>
+                                    <span
+                                        class="ml-1 cursor-pointer hover:text-red-500 transition-colors text-xs"
+                                        @click.stop="removeTag(tag.id)"
+                                    >×</span>
+                                </span>
+                                <!-- 添加更多标签按钮 -->
+                                <button
+                                    type="button"
+                                    class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 transition-colors hover:bg-gray-200 text-xs"
+                                    @click="openTagModal"
+                                >
+                                    <i class="iconfont icon-jiahao text-[12px] text-gray-500"></i>
+                                    <span class="text-[13px] text-gray-700">添加更多</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 话题选择区块（新增，参照大厂设计） -->
+                        <div class="mt-4 pt-4 border-t border-gray-100">
+                            <div class="flex items-center mb-1.5">
+                                <i class="iconfont icon-huati text-[14px] text-blue-500 mr-1.5"></i>
+                                <label class="text-sm font-medium text-gray-700">话题</label>
+                                <span class="ml-1 text-xs text-gray-400">(可选，最多选1个)</span>
+                            </div>
+
+                            <!-- 添加话题按钮 -->
+                            <button
+                                type="button"
+                                class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 transition-colors hover:bg-blue-100"
+                                @click="openTopicModal"
+                                v-if="selectedTopics.length === 0"
+                            >
+                                <i class="iconfont icon-jiahao text-[12px] text-blue-500"></i>
+                                <span class="text-[13px] text-blue-700">选择话题</span>
+                            </button>
+
+                            <!-- 显示已选择的话题 -->
+                            <div class="flex flex-wrap gap-2 mt-2" v-if="selectedTopics.length > 0">
+                                <span
+                                    class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 transition-colors hover:bg-blue-100"
+                                    v-for="topic in selectedTopics"
+                                    :key="topic.id"
+                                >
+                                    <i class="iconfont icon-huati text-[14px] text-blue-600"></i>
+                                    <span class="text-[13px] text-blue-800">#{{ topic.name }}</span>
+                                    <span
+                                        class="ml-1 cursor-pointer hover:text-red-500 transition-colors text-xs"
+                                        @click.stop="removeTopic(topic.id)"
+                                    >×</span>
+                                </span>
+                                <!-- 更换话题按钮 -->
+                                <button
+                                    type="button"
+                                    class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 transition-colors hover:bg-blue-100 text-xs"
+                                    @click="openTopicModal"
+                                >
+                                    <i class="iconfont icon-bianji text-[12px] text-blue-500"></i>
+                                    <span class="text-[13px] text-blue-700">更换话题</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -235,7 +285,7 @@
                 </div>
             </div>
 
-            <!-- 右侧边栏 - 仅在大屏幕显示（移除推荐分类） -->
+            <!-- 右侧边栏 - 仅在大屏幕显示（新增话题相关提示） -->
             <div class="hidden lg:block w-80 flex-shrink-0 p-6">
                 <div class="sticky top-20 bg-white rounded-xl shadow-sm border border-gray-200 p-5">
                     <h3 class="font-medium text-gray-900 mb-3 mt-6">发布提示</h3>
@@ -243,6 +293,10 @@
                         <li class="flex items-start">
                             <i class="iconfont icon-lightbulb text-blue-500 mt-0.5 mr-2"></i>
                             <span>添加合适的标签可获得更多曝光</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="iconfont icon-huati text-pink-500 mt-0.5 mr-2"></i>
+                            <span>选择热门话题可提升内容流量</span>
                         </li>
                         <li class="flex items-start">
                             <i class="iconfont icon-shoucang1 text-green-500 mt-0.5 mr-2"></i>
@@ -287,6 +341,15 @@
             @confirm="handleTagConfirm"
             @close="showTagModal = false"
         />
+
+        <!-- 话题选择弹窗组件 -->
+        <TopicSelectModal
+            v-model:visible="showTopicModal"
+            :initial-tag-ids="form.topicIds"
+            :max-select="1"
+            @confirm="handleTopicConfirm"
+            @close="showTopicModal = false"
+        />
     </div>
 </template>
 
@@ -296,8 +359,9 @@ import { useRoute, useRouter } from 'vue-router'
 import axios from '@/api'
 import { showToast } from '@/utils/toast'
 import NavBar from "@/components/NavBar.vue";
-// 引入标签选择弹窗组件
+// 引入标签/话题选择弹窗组件
 import TagSelectModal from "@/components/TagSelectModal.vue";
+import TopicSelectModal from "@/components/TopicSelectModal.vue";
 
 // 防抖函数
 const debounce = (func, delay = 300) => {
@@ -327,22 +391,25 @@ const router = useRouter()
 const route = useRoute()
 const isMobile = ref(false)
 
-// 控制标签弹窗显示
+// 控制弹窗显示
 const showTagModal = ref(false)
+const showTopicModal = ref(false) // 新增：话题弹窗控制
 
-// 表单数据 - 移除categoryId字段
+// 表单数据 - 新增话题相关字段
 const form = ref({
     id: '',
     content: '',
     author: '',
     source: '',
     tagIds: [],
+    topicIds: [], // 新增：话题ID列表
     original: '0'  // 默认非原创
 })
 
-// 标签相关
+// 标签/话题相关
 const selectedTags = ref([])
-const isLoadingTags = ref(false) // 标签加载状态
+const selectedTopics = ref([]) // 新增：选中的话题列表
+const isLoadingTags = ref(false) // 标签/话题加载状态
 
 // 状态管理
 const isSubmitting = ref(false)
@@ -359,7 +426,7 @@ const checkScreenSize = () => {
     isMobile.value = window.innerWidth < 768
 }
 
-// 保存表单数据到本地存储（防抖）- 移除categoryId
+// 保存表单数据到本地存储（防抖）- 新增话题字段
 const saveFormData = debounce((id) => {
     try {
         const dataToSave = {
@@ -368,6 +435,7 @@ const saveFormData = debounce((id) => {
             author: form.value.author,
             source: form.value.source,
             tagIds: form.value.tagIds,
+            topicIds: form.value.topicIds, // 新增：保存话题ID
             original: form.value.original,
             timestamp: new Date().getTime() // 添加时间戳用于过期判断
         }
@@ -377,7 +445,7 @@ const saveFormData = debounce((id) => {
     }
 }, 500)
 
-// 从本地存储加载表单数据 - 移除categoryId
+// 从本地存储加载表单数据 - 新增话题字段处理
 const loadFormData = () => {
     try {
         const savedData = localStorage.getItem(STORAGE_KEY)
@@ -392,13 +460,18 @@ const loadFormData = () => {
                     content: parsedData.content,
                     author: parsedData.author,
                     source: parsedData.source,
-                    tagIds: parsedData.tagIds,
-                    original: parsedData.original
+                    tagIds: parsedData.tagIds || [],
+                    topicIds: parsedData.topicIds || [], // 新增：加载话题ID
+                    original: parsedData.original || '0'
                 }
 
                 // 加载标签详情
                 if (form.value.tagIds.length > 0) {
-                    loadTagDetails(form.value.tagIds)
+                    loadTagDetails(form.value.tagIds, 'tag')
+                }
+                // 加载话题详情
+                if (form.value.topicIds.length > 0) {
+                    loadTagDetails(form.value.topicIds, 'topic')
                 }
                 return true
             }
@@ -409,21 +482,28 @@ const loadFormData = () => {
     return false
 }
 
-// 加载标签详情
-const loadTagDetails = async (tagIds) => {
+// 加载标签/话题详情（通用函数，区分类型）
+const loadTagDetails = async (ids, type = 'tag') => {
     try {
         isLoadingTags.value = true
-        const params = { ids: tagIds };
-        const response = await axios.post('/tag/list', params);
-        selectedTags.value = response.data.data
+        const params = { ids: ids };
+        // 区分标签/话题接口（如果接口不同，可在此调整）
+        const apiUrl = type === 'topic' ? '/topic/selectList' : '/tag/list'
+        const response = await axios.post(apiUrl, params);
+
+        if (type === 'tag') {
+            selectedTags.value = response.data.data
+        } else {
+            selectedTopics.value = response.data.data
+        }
     } catch (error) {
-        console.error('加载已选标签详情失败:', error)
+        console.error(`加载已选${type}详情失败:`, error)
     } finally {
         isLoadingTags.value = false
     }
 }
 
-// 保存为草稿（全自动化，无需手动触发）- 移除categoryId参数
+// 保存为草稿（全自动化，无需手动触发）- 新增话题参数
 const saveAsDraft = async (isAutoSave = true) => {
     if (isSavingDraft.value) return
     isSavingDraft.value = true
@@ -443,6 +523,7 @@ const saveAsDraft = async (isAutoSave = true) => {
             author: form.value.author,
             source: form.value.source,
             tagIds: form.value.tagIds,
+            topicIds: form.value.topicIds, // 新增：提交话题ID
             original: form.value.original === '1' ? 1 : 0
         })
 
@@ -496,6 +577,7 @@ const retrySave = () => {
     saveAsDraft(true)
 }
 
+// ========== 标签相关交互（原有） ==========
 // 打开标签选择弹窗
 const openTagModal = () => {
     showTagModal.value = true
@@ -521,6 +603,38 @@ const removeTag = (tagId) => {
     selectedTags.value = selectedTags.value.filter(tag => tag.id !== tagId)
     // 更新表单中的tagIds
     form.value.tagIds = form.value.tagIds.filter(id => id !== tagId)
+
+    // 触发保存逻辑
+    saveFormData()
+    handleContentChange()
+}
+
+// ========== 话题相关交互（新增） ==========
+// 打开话题选择弹窗
+const openTopicModal = () => {
+    showTopicModal.value = true
+}
+
+// 处理话题选择确认
+const handleTopicConfirm = (result) => {
+    // 更新选中的话题列表和表单中的topicIds
+    selectedTopics.value = result.list
+    form.value.topicIds = result.ids
+
+    // 触发保存逻辑，确保自动保存草稿
+    saveFormData()
+    handleContentChange()
+
+    // 关闭弹窗
+    showTopicModal.value = false
+}
+
+// 移除单个话题
+const removeTopic = (topicId) => {
+    // 从选中列表中移除
+    selectedTopics.value = selectedTopics.value.filter(topic => topic.id !== topicId)
+    // 更新表单中的topicIds
+    form.value.topicIds = form.value.topicIds.filter(id => id !== topicId)
 
     // 触发保存逻辑
     saveFormData()
@@ -554,7 +668,7 @@ const handleBeforeUnload = () => {
     }
 }
 
-// 清除本地存储的表单数据 - 移除categoryId
+// 清除本地存储的表单数据 - 新增话题字段
 const clearFormData = () => {
     localStorage.removeItem(STORAGE_KEY)
     // 同时重置表单数据
@@ -564,9 +678,11 @@ const clearFormData = () => {
         author: '',
         source: '',
         tagIds: [],
+        topicIds: [], // 新增：重置话题ID
         original: '0'
     }
     selectedTags.value = []
+    selectedTopics.value = [] // 新增：重置选中的话题
 }
 
 // 初始化加载
@@ -608,7 +724,7 @@ onUnmounted(() => {
     window.removeEventListener('resize', checkScreenSize)
 })
 
-// 表单提交 - 移除分类相关验证和参数
+// 表单提交 - 新增话题参数
 const submitForm = async () => {
     if (isSubmitting.value) return
     isSubmitting.value = true
@@ -624,12 +740,13 @@ const submitForm = async () => {
         return
     }
     try {
-        // 提交引文 - 移除categoryId参数
+        // 提交引文 - 新增话题参数
         const response = await axios.post('/quote/create', {
             content: form.value.content,
             author: form.value.author,
             source: form.value.source,
             tagIds: form.value.tagIds,
+            topicIds: form.value.topicIds, // 新增：提交话题ID
             original: form.value.original === '1' ? 1 : 0
         })
 
@@ -711,5 +828,30 @@ watch(() => route.path, (newPath) => {
         opacity: 1;
         transform: translateY(0);
     }
+}
+
+/* 话题区块专属样式（大厂风格） */
+.bg-blue-50 {
+    background-color: #eff6ff;
+}
+
+.bg-blue-100 {
+    background-color: #dbeafe;
+}
+
+.text-blue-500 {
+    color: #3b82f6;
+}
+
+.text-blue-700 {
+    color: #1d4ed8;
+}
+
+.text-blue-800 {
+    color: #1e40af;
+}
+
+.text-pink-500 {
+    color: #ec4899;
 }
 </style>
