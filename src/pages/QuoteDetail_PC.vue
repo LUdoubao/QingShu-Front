@@ -36,9 +36,9 @@
                             @click.stop="toggleFollow(quote)"
                             :disabled="followLoading[quote?.createdId]"
                         >
-                                <span v-if="followLoading[quote?.createdId]">
-                                    <i class="iconfont icon-jiazai animate-spin mr-0.5 text-xs"></i>
-                                </span>
+                            <span v-if="followLoading[quote?.createdId]">
+                                <i class="iconfont icon-jiazai animate-spin mr-0.5 text-xs"></i>
+                            </span>
                             <span v-else>{{ quote?.follow ? '已关注' : '关注' }}</span>
                         </button>
                     </div>
@@ -72,9 +72,31 @@
                             class="inline-flex items-center text-gray-600 text-xs px-2 py-1 rounded-full bg-gray-100"
                             @click="showRelatedByTag(tag.id)"
                         >
-                                <span class="text-gray-500 mr-0.5">#</span>
-                                {{ tag.name }}
-                            </span>
+                            <span class="text-gray-500 mr-0.5">#</span>
+                            {{ tag.name }}
+                        </span>
+                    </div>
+
+                    <!-- 话题展示区域（大厂风格） -->
+                    <div v-if="quote?.topics && quote.topics.length > 0" class="mt-3">
+                        <div class="flex items-center gap-2 mb-1.5">
+                            <span class="text-xs text-gray-500">话题：</span>
+                            <!-- PC端横向滚动容器，避免换行 -->
+                            <div class="flex-1 overflow-x-auto pb-1 scrollbar-hide">
+                                <div class="flex gap-2 whitespace-nowrap">
+                                    <span
+                                        v-for="topic in quote.topics"
+                                        :key="topic.id"
+                                        class="inline-flex items-center text-blue-600 text-sm px-3 py-1 rounded-full bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer"
+                                        @click="showRelatedByTopic(topic.id)"
+                                    >
+                                        <span class="font-medium">#</span>
+                                        {{ topic.name }}
+                                        <span class="font-medium">#</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- 操作按钮 -->
@@ -173,14 +195,14 @@
                             class="w-8 h-8 rounded-full object-cover flex-shrink-0"
                         >
                         <div class="flex-1">
-                                <textarea
-                                    v-model="newComment"
-                                    placeholder="分享你的看法吧～"
-                                    rows="2"
-                                    class="w-full border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400 resize-none"
-                                    @click.stop="enterCommentEditMode(false)"
-                                    ref="commentInput"
-                                ></textarea>
+                            <textarea
+                                v-model="newComment"
+                                placeholder="分享你的看法吧～"
+                                rows="2"
+                                class="w-full border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400 resize-none"
+                                @click.stop="enterCommentEditMode(false)"
+                                ref="commentInput"
+                            ></textarea>
                             <div class="flex justify-between items-center mt-2">
                                 <div class="text-xs text-gray-500">{{ newComment.length }}/1000</div>
                                 <button
@@ -276,9 +298,9 @@
                                                         <span class="text-xs text-gray-500">{{ formatDateTime(reply.createdTime) }}</span>
                                                     </div>
                                                     <div class="text-xs text-gray-800 mt-1">
-                                                            <span v-if="reply.repliedNickname" class="text-blue-600">
-                                                                @{{ reply.repliedNickname }}：
-                                                            </span>
+                                                        <span v-if="reply.repliedNickname" class="text-blue-600">
+                                                            @{{ reply.repliedNickname }}：
+                                                        </span>
                                                         {{ reply.content }}
                                                     </div>
                                                     <div class="flex items-center gap-4 mt-1.5">
@@ -439,8 +461,8 @@
     <FavoritePanel
         :triggerFavorite="showFavoritePanel"
         :currentItem="selectedQuote"
-        :favoriteFolders = "favoriteFolders"
-        :successAddToFolder = "successAddToFolder"
+        :favoriteFolders="favoriteFolders"
+        :successAddToFolder="successAddToFolder"
         @close="closeFavoritePanel"
         @addToFolder="handleAddToFolder"
         @createFolder="handleCreateFolder"
@@ -536,19 +558,29 @@ button {
 ::-webkit-scrollbar-thumb {
     @apply bg-gray-300 rounded-full hover:bg-gray-400;
 }
+
+/* 话题区域样式（大厂风格） */
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
 </style>
+
 <script setup>
 import NavBar from '@/components/NavBar.vue'
 import FavoritePanel from '@/components/FavoritePanel.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import ViewCount from '@/components/ViewCount.vue'
 import ShareLink from '@/components/ShareLink.vue'
-import {computed, nextTick, onMounted, onUnmounted, ref} from 'vue'
-import {useRoute, useRouter} from 'vue-router'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import axios from '@/api'
-import {showToast} from '@/utils/toast'
-import {useStore} from 'vuex'
-import {marked} from 'marked'
+import { showToast } from '@/utils/toast'
+import { useStore } from 'vuex'
+import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 
 // 新增评论排序状态
@@ -574,6 +606,7 @@ const relatedRecommendations = ref([
         commentCount: 217
     }
 ])
+
 
 // 基础状态
 const isMobile = ref(false)
@@ -654,7 +687,7 @@ const handleFavoriteClick = async () => {
         await cancelFavorite()
     } else {
         await fetchFavoriteFolders();
-        await handleAddToFolder(quote,defaultFolderId.value, true)
+        await handleAddToFolder(quote, defaultFolderId.value, true)
     }
 }
 
@@ -753,10 +786,10 @@ const handleAddToFolder = async (currentItem, folderId, isDefault = false) => {
     }
 }
 
-const handleCreateFolder = async (currentItem,folderName) => {
+const handleCreateFolder = async (currentItem, folderName) => {
     folderLoading.value = true
     try {
-        const response = await axios.post('/favorite/folder/create', null,{
+        const response = await axios.post('/favorite/folder/create', null, {
             params: {
                 userId: Number(store.state.user.id),
                 folderName: folderName
@@ -765,7 +798,7 @@ const handleCreateFolder = async (currentItem,folderName) => {
 
         if (response.data.code === 200) {
             const folderId = response.data.data.id
-            await handleAddToFolder(currentItem,folderId)
+            await handleAddToFolder(currentItem, folderId)
             successAddToFolder.value = true
             await fetchFavoriteFolders()
         } else {
@@ -813,7 +846,8 @@ const goToFavorites = (folderId) => {
         path: `/folder/manage/${folderId}`,
     })
 }
-// ---------------------- 滚动监听核心方法（新增） ----------------------
+
+// 滚动监听核心方法
 const handleScroll = () => {
     if (!userInfoRef.value || !quote.value) return
 
@@ -1002,9 +1036,10 @@ const fetchQuoteDetail = async () => {
         if (response.data.code === 200) {
             quote.value = {
                 ...response.data.data,
-                tags: Array.isArray(response.data.data.tags) ? response.data.data.tags : []
+                tags: Array.isArray(response.data.data.tags) ? response.data.data.tags : [],
+                topics: Array.of(response.data.data.topic || {})
             }
-            console.log("11",quote.value)
+
             if (store.state.user) {
                 await Promise.all([
                     fetchFavoriteStatus(),
@@ -1024,6 +1059,10 @@ const fetchQuoteDetail = async () => {
     }
 }
 
+// 新增：话题点击跳转方法
+const showRelatedByTopic = (topicId) => {
+    router.push({ path: '/topicDetail', query: { topicId } })
+}
 
 const fetchAIAnalysis = async () => {
     if (!quote.value) return
@@ -1317,7 +1356,6 @@ const toggleLike = async () => {
     }
 }
 
-
 const confirmDelete = async () => {
     const { type, commentId, replyId } = deleteTarget.value
     if (!type || (!commentId && !replyId)) return
@@ -1385,7 +1423,7 @@ const fetchLikeStatus = async () => {
     }
 }
 
-// 生命周期（新增滚动监听）
+// 生命周期
 onMounted(() => {
     checkScreenSize()
     window.addEventListener('resize', checkScreenSize)
