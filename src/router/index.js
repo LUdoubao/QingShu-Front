@@ -224,7 +224,7 @@ const routes = [
         }
     },
     {
-        path: '/topicDetail',
+        path: '/topic/detail/:id',
         name: 'TopicDetail',
         component: TopicDetail,
         meta: {
