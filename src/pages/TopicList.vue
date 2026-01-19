@@ -5,46 +5,21 @@
 
         <!-- 话题列表主内容区 -->
         <div class="topic-list-main">
-            <!-- 1. 左侧筛选栏（大厂分类筛选逻辑） -->
+            <!-- 1. 左侧筛选栏（仅保留搜索、排序、推荐筛选、热榜） -->
             <div class="topic-filter-sidebar">
-                <!-- 话题分类（多级，参考小红书分类筛选） -->
-                <div class="filter-category">
-                    <h3 class="filter-title">话题分类</h3>
-                    <div class="category-list">
-                        <div
-                            class="category-item"
-                            v-for="category in categoryList"
-                            :key="category.id"
-                            :class="{ active: selectedCategoryId === category.id }"
-                            @click="switchCategory(category.id)"
-                        >
-                            <!-- 一级分类 -->
-                            <span class="category-name">{{ category.name }}</span>
-                            <!-- 二级分类（展开/收起，大厂多级筛选） -->
-                            <div class="sub-category-list" v-if="category.subCategories.length && expandSubId === category.id">
-                                <div
-                                    class="sub-category-item"
-                                    v-for="sub in category.subCategories"
-                                    :key="sub.id"
-                                    :class="{ active: selectedSubId === sub.id }"
-                                    @click.stop="switchSubCategory(sub.id)"
-                                >
-                                    {{ sub.name }}
-                                </div>
-                            </div>
-                            <!-- 展开/收起箭头 -->
-                            <i
-                                class="expand-icon"
-                                v-if="category.subCategories.length"
-                                @click.stop="toggleSubCategory(category.id)"
-                            >
-                                {{ expandSubId === category.id ? '▲' : '▼' }}
-                            </i>
-                        </div>
-                    </div>
+                <!-- 关键词搜索 -->
+                <div class="filter-search">
+                    <input
+                        v-model="keyword"
+                        type="text"
+                        placeholder="搜索话题名称/描述"
+                        class="search-input"
+                        @keyup.enter="fetchTopicList(true)"
+                    >
+                    <button class="search-btn" @click="fetchTopicList(true)">搜索</button>
                 </div>
 
-                <!-- 排序筛选（大厂常用：热门/最新/推荐） -->
+                <!-- 排序筛选 -->
                 <div class="filter-sort">
                     <h3 class="filter-title">排序方式</h3>
                     <div class="sort-list">
@@ -62,30 +37,46 @@
                         >
                             最新创建
                         </div>
+                    </div>
+                </div>
+
+                <!-- 筛选：是否官方推荐 -->
+                <div class="filter-recommend">
+                    <h3 class="filter-title">推荐筛选</h3>
+                    <div class="recommend-list">
                         <div
-                            class="sort-item"
-                            :class="{ active: activeSort === 'recommend' }"
-                            @click="switchSort('recommend')"
+                            class="recommend-item"
+                            :class="{ active: selectedRecommend === -1 }"
+                            @click="switchRecommend(-1)"
                         >
-                            官方推荐
+                            全部
+                        </div>
+                        <div
+                            class="recommend-item"
+                            :class="{ active: selectedRecommend === 1 }"
+                            @click="switchRecommend(1)"
+                        >
+                            仅看官方推荐
                         </div>
                     </div>
                 </div>
 
-                <!-- 热门榜单（大厂引流设计） -->
+                <!-- 热门榜单 -->
                 <div class="hot-ranking">
                     <h3 class="filter-title">话题热榜</h3>
-                    <div class="ranking-list">
+                    <div class="ranking-list" v-if="hotRankingLoading">
+                        <div class="loading-tip">加载中...</div>
+                    </div>
+                    <div class="ranking-list" v-else>
                         <div
                             class="ranking-item"
                             v-for="(item, index) in hotRankingList"
                             :key="item.id"
                             @click="goToTopicDetail(item.id)"
                         >
-                            <!-- 排名标识（Top3特殊样式） -->
                             <span class="rank-num" :class="{ top3: index < 3 }">
-                {{ index + 1 }}
-              </span>
+                                {{ index + 1 }}
+                            </span>
                             <span class="rank-name">#{{ item.name }}</span>
                             <span class="rank-hot">{{ formatCount(item.quoteCount) }}篇</span>
                         </div>
@@ -93,22 +84,26 @@
                 </div>
             </div>
 
-            <!-- 2. 右侧话题列表（卡片式，大厂主流布局） -->
+            <!-- 2. 右侧话题列表 -->
             <div class="topic-card-container">
                 <!-- 列表顶部操作栏 -->
                 <div class="list-header">
                     <h2 class="list-title">
-                        {{ getCategoryName }}话题
-                        <span class="count-tip">共{{ formatCount(topicList.length) }}个</span>
+                        全部话题
+                        <span class="count-tip">共{{ formatCount(totalCount) }}个</span>
                     </h2>
-                    <!-- 发布话题按钮（管理员/普通用户区分） -->
                     <button class="create-topic-btn" @click="goToCreateTopic">
                         + 创建话题
                     </button>
                 </div>
 
-                <!-- 话题卡片列表（栅格布局，适配PC/移动端） -->
-                <div class="topic-card-list">
+                <!-- 加载状态 -->
+                <div class="loading-tip" v-if="topicListLoading && topicList.length === 0">
+                    正在加载话题列表...
+                </div>
+
+                <!-- 话题卡片列表 -->
+                <div class="topic-card-list" v-else>
                     <div
                         class="topic-card"
                         v-for="topic in topicList"
@@ -118,49 +113,53 @@
                         <!-- 话题封面 -->
                         <div class="card-cover">
                             <img
-                                :src="topic.coverUrl"
+                                :src="getCoverUrl(topic.coverKey)"
                                 alt="话题封面"
                                 class="cover-img"
                                 @error="handleImgError($event)"
                             >
-                            <!-- 官方推荐标识（大厂运营设计） -->
-                            <span class="recommend-tag" v-if="topic.isRecommend">官方推荐</span>
+                            <span class="recommend-tag" v-if="topic.isRecommend === 1">官方推荐</span>
                         </div>
 
                         <!-- 话题信息 -->
                         <div class="card-info">
                             <h4 class="card-name">#{{ topic.name }}</h4>
                             <p class="card-desc" :title="topic.description">
-                                {{ topic.description.length > 60 ? topic.description.slice(0, 60) + '...' : topic.description }}
+                                {{ topic.description?.length > 60 ? topic.description.slice(0, 60) + '...' : topic.description || '暂无描述' }}
                             </p>
 
                             <!-- 话题数据统计 -->
                             <div class="card-stats">
                                 <span class="stat-item">{{ formatCount(topic.quoteCount) }} 文案</span>
                                 <span class="stat-item">{{ formatCount(topic.followCount) }} 关注</span>
+                                <span class="stat-item">{{ formatCount(topic.viewCount) }} 浏览</span>
                             </div>
 
-                            <!-- 操作按钮（关注/已关注） -->
+                            <!-- 关注按钮 -->
                             <button
                                 class="card-follow-btn"
-                                :class="{ followed: topic.isFollowed }"
+                                :class="{ followed: topic.followed }"
                                 @click.stop="toggleFollow(topic)"
+                                :disabled="followLoading[topic.id]"
                             >
-                                {{ topic.isFollowed ? '已关注' : '+ 关注' }}
+                                <span v-if="followLoading[topic.id]">处理中...</span>
+                                <span v-else>{{ topic.followed ? '已关注' : '+ 关注' }}</span>
                             </button>
                         </div>
                     </div>
                 </div>
 
                 <!-- 空数据兜底 -->
-                <div class="empty-tip" v-if="topicList.length === 0">
-                    <p>该分类下暂无话题，快来创建第一个吧～</p>
+                <div class="empty-tip" v-if="!topicListLoading && topicList.length === 0">
+                    <p>该条件下暂无话题，快来创建第一个吧～</p>
                     <button class="create-btn" @click="goToCreateTopic">创建话题</button>
                 </div>
 
-                <!-- 加载更多（大厂分页设计） -->
-                <div class="load-more" v-if="hasMore">
-                    <button class="load-btn" @click="loadMoreTopics">加载更多</button>
+                <!-- 加载更多 -->
+                <div class="load-more" v-if="hasMore && !topicListLoading">
+                    <button class="load-btn" @click="loadMoreTopics" :disabled="loadingMore">
+                        {{ loadingMore ? '加载中...' : '加载更多' }}
+                    </button>
                 </div>
                 <div class="no-more" v-if="!hasMore && topicList.length > 0">
                     已经到底啦～
@@ -174,232 +173,178 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import axios from '@/api';
+import { showToast } from '@/utils/toast';
 import NavBar from "@/components/NavBar.vue";
 import MobileBottomNav from "@/components/MobileBottomNav.vue";
 
 // 路由实例
 const router = useRouter();
-const defaultAvatar = '/images/default-avatar.jpg'
+// 默认封面图
+const DEFAULT_COVER = '/images/default-avatar.jpg';
 
-// 话题分类列表（对接topic_category表）
-const categoryList = reactive([
-    {
-        id: 0,
-        name: '全部话题',
-        subCategories: []
-    },
-    {
-        id: 1,
-        name: '情感文案',
-        subCategories: [
-            { id: 101, name: '治愈' },
-            { id: 102, name: '伤感' },
-            { id: 103, name: '浪漫' }
-        ]
-    },
-    {
-        id: 2,
-        name: '生活感悟',
-        subCategories: [
-            { id: 201, name: '日常' },
-            { id: 202, name: '成长' },
-            { id: 203, name: '职场' }
-        ]
-    },
-    {
-        id: 3,
-        name: '文艺创作',
-        subCategories: [
-            { id: 301, name: '诗歌' },
-            { id: 302, name: '短句' },
-            { id: 303, name: '故事' }
-        ]
-    }
-]);
-
-// 筛选状态
-const selectedCategoryId = ref(0); // 选中的一级分类
-const selectedSubId = ref(0); // 选中的二级分类
-const expandSubId = ref(-1); // 展开的二级分类ID
+// 筛选状态（移除分类相关后仅保留以下）
+const keyword = ref(''); // 关键词
 const activeSort = ref('hot'); // 排序类型：hot-热门 new-最新 recommend-推荐
-
-// 话题列表数据（对接topic+topic_statistics表）
-const topicList = ref([
-    {
-        id: 1001,
-        name: '治愈系文案',
-        description: '分享那些温柔治愈的文案，在疲惫的生活里给你一点甜～',
-        coverUrl: defaultAvatar,
-        quoteCount: 12580,
-        followCount: 89650,
-        isRecommend: true,
-        isFollowed: false
-    },
-    {
-        id: 1002,
-        name: '浪漫告白文案',
-        description: '适合表白、纪念日、情人节的浪漫文案，甜度超标～',
-        coverUrl: defaultAvatar,
-        quoteCount: 8960,
-        followCount: 65420,
-        isRecommend: false,
-        isFollowed: true
-    },
-    {
-        id: 1003,
-        name: '职场感悟',
-        description: '记录职场中的成长与思考，愿你乘风破浪，前程似锦。',
-        coverUrl: defaultAvatar,
-        quoteCount: 7580,
-        followCount: 45210,
-        isRecommend: true,
-        isFollowed: false
-    },
-    {
-        id: 1004,
-        name: '每日一句短句',
-        description: '每日更新一句走心短句，治愈你的每一天。',
-        coverUrl: defaultAvatar,
-        quoteCount: 6320,
-        followCount: 38900,
-        isRecommend: false,
-        isFollowed: false
-    },
-    {
-        id: 1005,
-        name: '成长语录',
-        description: '关于成长、关于独立、关于成为更好的自己。',
-        coverUrl:defaultAvatar,
-        quoteCount: 5890,
-        followCount: 32150,
-        isRecommend: false,
-        isFollowed: false
-    },
-    {
-        id: 1006,
-        name: '伤感文案',
-        description: '那些说不出口的难过，都藏在这些文案里。',
-        coverUrl: defaultAvatar,
-        quoteCount: 4560,
-        followCount: 28790,
-        isRecommend: false,
-        isFollowed: false
-    }
-]);
-
-// 热榜数据
-const hotRankingList = ref([
-    { id: 1001, name: '治愈系文案', quoteCount: 12580 },
-    { id: 1002, name: '浪漫告白文案', quoteCount: 8960 },
-    { id: 1003, name: '职场感悟', quoteCount: 7580 },
-    { id: 1004, name: '每日一句短句', quoteCount: 6320 },
-    { id: 1005, name: '成长语录', quoteCount: 5890 }
-]);
+const selectedRecommend = ref(-1); // 是否推荐：-1=全部 0=否 1=是
+const status = ref(1); // 状态：默认只看已发布（1）
 
 // 分页状态
-const hasMore = ref(true);
 const pageNum = ref(1);
 const pageSize = ref(6);
+const totalCount = ref(0); // 总数量
+const hasMore = ref(true);
+const loadingMore = ref(false); // 加载更多中
 
-// 格式化数字（统一大厂风格）
+// 加载状态
+const topicListLoading = ref(false);
+const hotRankingLoading = ref(false);
+const followLoading = ref({}); // 关注操作加载状态
+
+// 话题列表数据
+const topicList = ref([]);
+// 热榜数据
+const hotRankingList = ref([]);
+
+// 格式化数字
 const formatCount = (count) => {
+    if (!count) return 0;
     if (count >= 10000) {
         return (count / 10000).toFixed(1) + '万';
     }
     return count;
 };
 
-// 获取选中分类名称（用于标题展示）
-const getCategoryName = computed(() => {
-    if (selectedSubId.value !== 0) {
-        // 找到二级分类名称
-        const parent = categoryList.find(item => item.subCategories.some(sub => sub.id === selectedSubId.value));
-        const sub = parent?.subCategories.find(sub => sub.id === selectedSubId.value);
-        return sub?.name || '';
+// 拼接封面图URL
+const getCoverUrl = (coverKey) => {
+    if (!coverKey) return DEFAULT_COVER;
+};
+
+// 构建查询参数（移除分类ID相关逻辑）
+const buildQueryParams = () => {
+    // 是否推荐：-1=全部则不传
+    let isRecommend = selectedRecommend.value === -1 ? undefined : selectedRecommend.value;
+
+    return {
+        keyword: keyword.value.trim() || undefined,
+        status: status.value,
+        isRecommend,
+        page: pageNum.value,
+        size: pageSize.value
+    };
+};
+
+// 获取排序参数
+const getSortParams = () => {
+    return {
+        sortType: activeSort.value
+    };
+};
+
+// 调用话题列表接口
+const fetchTopicList = async (reset = false) => {
+    if (reset) {
+        pageNum.value = 1;
+        topicList.value = [];
+        hasMore.value = true;
     }
-    const category = categoryList.find(item => item.id === selectedCategoryId.value);
-    return category?.name || '全部';
-});
 
-// 切换一级分类
-const switchCategory = (id) => {
-    selectedCategoryId.value = id;
-    selectedSubId.value = 0; // 切换一级分类时重置二级分类
-    // 实际项目中调用接口：get /api/topic/list { categoryId: id, subId: 0, sort: activeSort }
-    // 清空现有列表，重新加载
-    // topicList.value = [];
-    // pageNum.value = 1;
-    // loadMoreTopics();
+    if (topicListLoading.value && !reset) return;
+    topicListLoading.value = true;
+
+    try {
+        const params = {
+            ...buildQueryParams(),
+            ...getSortParams()
+        };
+
+        const response = await axios.post('/topic/list', { ...params });
+        if (response.data.code === 200) {
+            const { records, total } = response.data.data;
+            totalCount.value = total || 0;
+
+            topicList.value = reset ? records : [...topicList.value, ...records];
+            hasMore.value = topicList.value.length < totalCount.value;
+        } else {
+            showToast(response.data.message || '加载话题列表失败');
+        }
+    } catch (error) {
+        console.error('获取话题列表失败:', error);
+        showToast('加载话题列表失败，请重试');
+    } finally {
+        topicListLoading.value = false;
+        loadingMore.value = false;
+    }
 };
 
-// 展开/收起二级分类
-const toggleSubCategory = (id) => {
-    expandSubId.value = expandSubId.value === id ? -1 : id;
-};
-
-// 切换二级分类
-const switchSubCategory = (id) => {
-    selectedSubId.value = id;
-    // 实际项目中调用接口：get /api/topic/list { categoryId: selectedCategoryId, subId: id, sort: activeSort }
-    // topicList.value = [];
-    // pageNum.value = 1;
-    // loadMoreTopics();
+// 获取热榜数据
+const fetchHotRanking = async () => {
+    hotRankingLoading.value = true;
+    try {
+        // const response = await axios.get('/topic/hot-ranking');
+        // if (response.data.code === 200) {
+        //     hotRankingList.value = response.data.data || [];
+        // }
+        hotRankingList.value = [];
+    } catch (error) {
+        console.error('获取热榜失败:', error);
+        hotRankingList.value = [];
+    } finally {
+        hotRankingLoading.value = false;
+    }
 };
 
 // 切换排序方式
 const switchSort = (sortType) => {
     activeSort.value = sortType;
-    // 实际项目中调用接口：get /api/topic/list { categoryId: selectedCategoryId, subId: selectedSubId, sort: sortType }
-    // topicList.value = [];
-    // pageNum.value = 1;
-    // loadMoreTopics();
+    fetchTopicList(true);
+};
+
+// 切换推荐筛选
+const switchRecommend = (value) => {
+    selectedRecommend.value = value;
+    fetchTopicList(true);
 };
 
 // 关注/取消关注话题
-const toggleFollow = (topic) => {
-    topic.isFollowed = !topic.isFollowed;
-    // 实际项目中调用接口：
-    // if (topic.isFollowed) {
-    //   post /api/topic/follow { topicId: topic.id }
-    //   topic.followCount += 1;
-    // } else {
-    //   post /api/topic/unfollow { topicId: topic.id }
-    //   topic.followCount -= 1;
-    // }
+const toggleFollow = async (topic) => {
+    if (followLoading.value[topic.id]) return;
+    followLoading.value = { ...followLoading.value, [topic.id]: true };
+
+    try {
+        const api = topic.followed ? `/topic/unfollow/${topic.id}` : `/topic/follow/${topic.id}`;
+        const response = await axios.post(api, null);
+
+        if (response.data.code === 200) {
+            topic.followed = !topic.followed;
+            topic.followCount = topic.followed
+                ? (topic.followCount || 0) + 1
+                : Math.max(0, (topic.followCount || 0) - 1);
+            showToast(topic.followed ? '关注成功' : '取消关注成功');
+        } else {
+            showToast(response.data.message || '操作失败');
+        }
+    } catch (error) {
+        console.error('关注/取消关注失败:', error);
+        showToast('操作失败，请重试');
+    } finally {
+        followLoading.value = { ...followLoading.value, [topic.id]: false };
+    }
 };
 
 // 加载更多话题
 const loadMoreTopics = () => {
+    if (loadingMore.value || !hasMore.value) return;
+    loadingMore.value = true;
     pageNum.value += 1;
-    // 实际项目中调用分页接口：get /api/topic/list { pageNum, pageSize, ...筛选条件 }
-    // 模拟加载更多（仅演示）
-    setTimeout(() => {
-        if (pageNum.value > 2) {
-            hasMore.value = false;
-            return;
-        }
-        // 模拟新增数据
-        const newTopics = [
-            {
-                id: 1007 + pageNum.value,
-                name: `新话题${pageNum.value}`,
-                description: `这是分页加载的新话题${pageNum.value}，测试加载更多功能～`,
-                coverUrl: defaultAvatar,
-                quoteCount: 1200 + pageNum.value * 100,
-                followCount: 8000 + pageNum.value * 500,
-                isRecommend: false,
-                isFollowed: false
-            }
-        ];
-        topicList.value.push(...newTopics);
-    }, 500);
+    fetchTopicList(false);
 };
 
 // 封面图加载失败兜底
 const handleImgError = (e) => {
-    e.target.src = 'https://p3-flow-imagex-sign.byteimg.com/default-topic-cover.jpg'; // 默认封面
+    e.target.src = DEFAULT_COVER;
 };
 
 // 跳转话题详情页
@@ -414,31 +359,28 @@ const goToCreateTopic = () => {
 
 // 页面挂载时加载初始数据
 onMounted(() => {
-    // 实际项目中调用接口加载分类、话题列表、热榜数据
-    // get /api/topic/category
-    // get /api/topic/list { pageNum: 1, pageSize: 6, sort: 'hot' }
-    // get /api/topic/hot-ranking
+    Promise.all([
+        fetchTopicList(true),
+        fetchHotRanking()
+    ]);
 });
 </script>
 
 <style scoped>
-/* 全局容器 - 核心修改：适配顶部fixed导航的高度 */
+/* 全局容器 */
 .topic-list-page-container {
     min-height: 100vh;
     background-color: #f8f9fa;
-    /* PC端：适配NavBar的h-12（48px）+ 额外8px间距 */
     padding-top: 56px;
-    /* 移动端适配：NavBar移动端总高度约80px，这里用媒体查询覆盖 */
 }
 
-/* 适配移动端导航高度（NavBar移动端有双层布局） */
 @media (max-width: 768px) {
     .topic-list-page-container {
-        padding-top: 88px; /* 适配移动端导航高度 + 8px间距 */
+        padding-top: 88px;
     }
 }
 
-/* 主内容区（左侧筛选+右侧列表） */
+/* 主内容区 */
 .topic-list-main {
     max-width: 1200px;
     margin: 0 auto;
@@ -453,6 +395,39 @@ onMounted(() => {
     flex-shrink: 0;
 }
 
+/* 搜索框样式 */
+.filter-search {
+    background-color: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    display: flex;
+    gap: 8px;
+}
+
+.search-input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+.search-input:focus {
+    border-color: #ff4d4f;
+}
+
+.search-btn {
+    background-color: #ff4d4f;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0 16px;
+    cursor: pointer;
+}
+
 .filter-title {
     font-size: 16px;
     font-weight: 600;
@@ -462,64 +437,13 @@ onMounted(() => {
     border-bottom: 1px solid #eee;
 }
 
-/* 分类筛选 */
-.filter-category, .filter-sort, .hot-ranking {
+/* 排序筛选、推荐筛选、热榜通用样式 */
+.filter-sort, .filter-recommend, .hot-ranking {
     background-color: #fff;
     border-radius: 12px;
     padding: 20px;
     margin-bottom: 16px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.category-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.category-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 12px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.category-item.active {
-    background-color: #fff0f0;
-    color: #ff4d4f;
-    font-weight: 500;
-}
-
-.category-item:hover {
-    background-color: #f5f5f5;
-}
-
-.sub-category-list {
-    margin-top: 8px;
-    margin-left: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.sub-category-item {
-    padding: 6px 8px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-}
-
-.sub-category-item.active {
-    background-color: #fff0f0;
-    color: #ff4d4f;
-}
-
-.expand-icon {
-    font-size: 12px;
-    color: #999;
 }
 
 /* 排序筛选 */
@@ -546,11 +470,42 @@ onMounted(() => {
     background-color: #f5f5f5;
 }
 
+/* 推荐筛选 */
+.recommend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.recommend-item {
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.recommend-item.active {
+    background-color: #fff0f0;
+    color: #ff4d4f;
+    font-weight: 500;
+}
+
+.recommend-item:hover {
+    background-color: #f5f5f5;
+}
+
 /* 热榜 */
 .ranking-list {
     display: flex;
     flex-direction: column;
     gap: 10px;
+}
+
+.loading-tip {
+    text-align: center;
+    padding: 10px 0;
+    color: #888;
+    font-size: 14px;
 }
 
 .ranking-item {
@@ -600,7 +555,6 @@ onMounted(() => {
     margin-bottom: 16px;
 }
 
-/* 适配移动端的列表头部布局 */
 @media (max-width: 768px) {
     .list-header {
         flex-direction: column;
@@ -618,7 +572,7 @@ onMounted(() => {
         grid-template-columns: 1fr;
     }
     .topic-card-container {
-        margin-bottom: 60px; /* 避开底部导航 */
+        margin-bottom: 60px;
     }
 }
 
@@ -651,7 +605,7 @@ onMounted(() => {
     opacity: 0.9;
 }
 
-/* 话题卡片列表（栅格布局） */
+/* 话题卡片列表 */
 .topic-card-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -690,6 +644,18 @@ onMounted(() => {
     top: 10px;
     left: 10px;
     background-color: #ff4d4f;
+    color: #fff;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+/* 状态标签样式 */
+.status-tag {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background-color: #999;
     color: #fff;
     font-size: 12px;
     padding: 2px 8px;
@@ -751,18 +717,18 @@ onMounted(() => {
     background-color: #fff0f0;
 }
 
+.card-follow-btn:disabled {
+    background-color: #f5f5f5;
+    border-color: #e5e5e5;
+    color: #ccc;
+    cursor: not-allowed;
+}
+
 /* 空数据提示 */
 .empty-tip {
     text-align: center;
     padding: 60px 0;
     color: #888;
-}
-
-.empty-icon {
-    width: 100px;
-    height: 100px;
-    margin-bottom: 16px;
-    opacity: 0.5;
 }
 
 .create-btn {
@@ -791,7 +757,12 @@ onMounted(() => {
     cursor: pointer;
 }
 
-.load-btn:hover {
+.load-btn:hover:not(:disabled) {
     background-color: #e5e5e5;
+}
+
+.load-btn:disabled {
+    color: #ccc;
+    cursor: not-allowed;
 }
 </style>
