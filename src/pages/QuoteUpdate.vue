@@ -57,11 +57,11 @@
                 <button
                     type="button"
                     class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 transition-colors mt-2 hover:bg-gray-200"
-                    @click="goToTagSelect"
-                    v-if="selectedTags.length === 0"
+                    @click="openTagModal"
+                v-if="selectedTags.length === 0"
                 >
-                    <i class="iconfont icon-biaoqian_o text-[14px] text-gray-500"></i>
-                    <span class="text-[13px] text-gray-700">
+                <i class="iconfont icon-biaoqian_o text-[14px] text-gray-500"></i>
+                <span class="text-[13px] text-gray-700">
                         添加标签
                         <span class="text-red-500">*</span>
                     </span>
@@ -84,11 +84,56 @@
                     <button
                         type="button"
                         class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 transition-colors hover:bg-gray-200 text-xs"
-                        @click="goToTagSelect"
+                        @click="openTagModal"
                     >
-                        <i class="iconfont icon-jiahao text-[12px] text-gray-500"></i>
-                        <span class="text-[13px] text-gray-700">添加更多</span>
+                    <i class="iconfont icon-jiahao text-[12px] text-gray-500"></i>
+                    <span class="text-[13px] text-gray-700">添加更多</span>
                     </button>
+                </div>
+
+                <!-- 话题选择区块 -->
+                <div class="mt-4 pt-4 border-t border-gray-100">
+                    <div class="flex items-center mb-1.5">
+                        <i class="iconfont icon-huati text-[14px] text-blue-500 mr-1.5"></i>
+                        <label class="text-sm font-medium text-gray-700">话题</label>
+                        <span class="ml-1 text-xs text-gray-400">(可选，最多选1个)</span>
+                    </div>
+
+                    <!-- 添加话题按钮 -->
+                    <button
+                        type="button"
+                        class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 transition-colors hover:bg-blue-100"
+                        @click="openTopicModal"
+                        v-if="selectedTopics.length === 0"
+                    >
+                        <i class="iconfont icon-jiahao text-[12px] text-blue-500"></i>
+                        <span class="text-[13px] text-blue-700">选择话题</span>
+                    </button>
+
+                    <!-- 显示已选择的话题 -->
+                    <div class="flex flex-wrap gap-2 mt-2" v-if="selectedTopics.length > 0">
+                        <span
+                            class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 transition-colors hover:bg-blue-100"
+                            v-for="topic in selectedTopics"
+                            :key="topic.id"
+                        >
+                            <i class="iconfont icon-huati text-[14px] text-blue-600"></i>
+                            <span class="text-[13px] text-blue-800">#{{ topic.name }}</span>
+                            <span
+                                class="ml-1 cursor-pointer hover:text-red-500 transition-colors text-xs"
+                                @click.stop="removeTopic(topic.id)"
+                            >×</span>
+                        </span>
+                        <!-- 更换话题按钮 -->
+                        <button
+                            type="button"
+                            class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 transition-colors hover:bg-blue-100 text-xs"
+                            @click="openTopicModal"
+                        >
+                            <i class="iconfont icon-bianji text-[12px] text-blue-500"></i>
+                            <span class="text-[13px] text-blue-700">更换话题</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -228,14 +273,35 @@
                 </div>
             </div>
         </div>
+
+        <!-- 话题选择弹窗组件 -->
+        <TopicSelectModal
+            v-model:visible="showTopicModal"
+            :initial-tag-ids="form.topicIds"
+            :max-select="1"
+            @confirm="handleTopicConfirm"
+            @close="showTopicModal = false"
+        />
+
+        <!-- 标签选择弹窗组件（新增） -->
+        <TagSelectModal
+            v-model:visible="showTagModal"
+            :initial-tag-ids="form.tagIds"
+            :max-select="3"
+        @confirm="handleTagConfirm"
+        @close="showTagModal = false"
+        />
     </div>
 </template>
 
 <script setup>
-import { ref, onBeforeUnmount, onMounted, watch, shallowRef, onUnmounted } from 'vue'
+import { ref, onBeforeUnmount, onMounted, watch, shallowRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '@/api'
 import { showToast } from '@/utils/toast'
+// 引入弹窗组件
+import TopicSelectModal from "@/components/TopicSelectModal.vue";
+import TagSelectModal from "@/components/TagSelectModal.vue"; // 新增：标签选择弹窗组件
 
 // 节流函数（用于控制保存频率）
 const throttle = (func, interval = 3000) => {
@@ -270,13 +336,14 @@ const toast = ref({
     type: 'success' // or 'error'
 })
 
-// 表单数据 - 移除categoryId字段
+// 表单数据
 const form = ref({
     id: '',
     content: '',
     author: '',
     source: '',
     tagIds: [],
+    topicIds: [], // 话题ID列表
     original: '0',  // 默认非原创
     createdId: ''
 })
@@ -284,14 +351,13 @@ const form = ref({
 const originalQuote = ref(null) // 保存原始引文数据
 const isDraft = ref(false) // 判断是否为草稿状态
 
-// 状态数据 - 移除分类相关变量
+// 状态数据
 const loading = ref(true)
 const submitting = ref(false)
 const selectedTags = ref([])
-const lastTagIds = ref('') // 用于记录上一次的标签ID，避免重复请求
-const isLoadingTags = ref(false) // 标签加载状态
-
-// 草稿自动保存相关状态
+const selectedTopics = ref([])
+const showTopicModal = ref(false) // 话题弹窗控制
+const showTagModal = ref(false) // 新增：标签弹窗控制
 const isSavingDraft = ref(false)
 const saveStatus = ref('default') // default:默认提示, saving:保存中, success:保存成功
 const showRetryDialog = ref(false)
@@ -302,7 +368,7 @@ const autoSaveTimer = ref(null)
 const initialStorageKey = `quote_edit_${route.params.id || 'temp'}`;
 let STORAGE_KEY = initialStorageKey; // 使用let以便在ID变化时更新
 
-// 获取引文详情 - 移除分类相关字段赋值
+// 获取引文详情
 const fetchQuoteDetail = async (id) => {
     try {
         const response = await axios.get(`/quote/updateDetail/${id}`)
@@ -318,10 +384,12 @@ const fetchQuoteDetail = async (id) => {
                 author: quote.author || '',
                 source: quote.source || '',
                 tagIds: quote.tags ? quote.tags.map(tag => tag.id) : [],
+                topicIds: quote.topic ? [quote.topic] : [],
                 original: quote.original ? '1' : '0',
                 createdId: quote.createdId
             }
             selectedTags.value = quote.tags || []
+            selectedTopics.value = quote.topic ? [quote.topic] : []
 
             // 保存到本地存储，防止数据丢失
             saveToLocalStorage();
@@ -343,63 +411,6 @@ const fetchQuoteDetail = async (id) => {
     }
 }
 
-// 处理从路由参数返回的标签
-const processTags = async (tagIdsStr) => {
-    if (isLoadingTags.value) return
-    if (tagIdsStr === lastTagIds.value) return
-
-    lastTagIds.value = tagIdsStr
-
-    try {
-        isLoadingTags.value = true
-        const tagIds = JSON.parse(tagIdsStr)
-
-        if (Array.isArray(tagIds) && tagIds.length === 0) {
-            selectedTags.value = []
-            form.value.tagIds = []
-            return
-        }
-
-        if (Array.isArray(tagIds) && tagIds.length > 0) {
-            // 从接口中获取标签信息
-            const params = { ids: tagIds };
-            const response = await axios.post('/tag/list', params);
-            selectedTags.value = response.data.data
-            form.value.tagIds = tagIds
-        } else {
-            selectedTags.value = []
-            form.value.tagIds = []
-        }
-
-        // 保存到本地存储
-        saveToLocalStorage();
-
-        // 如果是草稿，触发自动保存
-        if (isDraft.value) {
-            await saveAsDraft();
-        }
-    } catch (error) {
-        console.error('解析标签ID失败:', error)
-    } finally {
-        isLoadingTags.value = false
-    }
-}
-
-// 创建防抖版本的处理函数
-const debouncedProcessTags = shallowRef(debounce(processTags, 500))
-
-// 处理从路由参数返回的标签
-const handleTagsFromRoute = (tagIdsStr) => {
-    if (typeof tagIdsStr !== 'string' || !tagIdsStr.trim()) {
-        selectedTags.value = []
-        form.value.tagIds = []
-        lastTagIds.value = ''
-        return
-    }
-
-    debouncedProcessTags.value(tagIdsStr)
-}
-
 // 移除标签
 const removeTag = (tagId) => {
     if (typeof tagId === 'undefined') return
@@ -416,12 +427,77 @@ const removeTag = (tagId) => {
     }
 }
 
-// 保存数据到本地存储 - 移除categoryId字段
+// ========== 标签相关交互（改造） ==========
+// 打开标签选择弹窗（替代原goToTagSelect）
+const openTagModal = () => {
+    showTagModal.value = true
+}
+
+// 处理标签选择确认
+const handleTagConfirm = (result) => {
+    // 更新选中的标签列表和表单中的tagIds
+    selectedTags.value = result.list
+    form.value.tagIds = result.ids
+
+    // 保存到本地存储
+    saveToLocalStorage();
+
+    // 如果是草稿状态，触发自动保存
+    if (isDraft.value) {
+        saveAsDraft()
+    }
+
+    // 关闭弹窗
+    showTagModal.value = false
+}
+
+// ========== 话题相关交互 ==========
+// 打开话题选择弹窗
+const openTopicModal = () => {
+    showTopicModal.value = true
+}
+
+// 处理话题选择确认
+const handleTopicConfirm = (result) => {
+    // 更新选中的话题列表和表单中的topicIds
+    selectedTopics.value = result.list
+    form.value.topicIds = result.ids
+
+    // 保存到本地存储
+    saveToLocalStorage();
+
+    // 如果是草稿状态，触发自动保存
+    if (isDraft.value) {
+        saveAsDraft()
+    }
+
+    // 关闭弹窗
+    showTopicModal.value = false
+}
+
+// 移除单个话题
+const removeTopic = (topicId) => {
+    // 从选中列表中移除
+    selectedTopics.value = selectedTopics.value.filter(topic => topic.id !== topicId)
+    // 更新表单中的topicIds
+    form.value.topicIds = form.value.topicIds.filter(id => id !== topicId)
+
+    // 保存到本地存储
+    saveToLocalStorage();
+
+    // 如果是草稿，触发自动保存
+    if (isDraft.value) {
+        saveAsDraft()
+    }
+}
+
+// 保存数据到本地存储
 const saveToLocalStorage = () => {
     try {
         const dataToSave = {
             form: form.value,
             selectedTags: selectedTags.value,
+            selectedTopics: selectedTopics.value,
             isDraft: isDraft.value,
             timestamp: new Date().getTime()
         };
@@ -431,7 +507,7 @@ const saveToLocalStorage = () => {
     }
 }
 
-// 从本地存储恢复数据 - 兼容旧数据，移除categoryId字段
+// 从本地存储恢复数据
 const restoreFromLocalStorage = () => {
     try {
         const savedData = localStorage.getItem(STORAGE_KEY);
@@ -446,6 +522,7 @@ const restoreFromLocalStorage = () => {
                 }
                 form.value = parsedData.form;
                 selectedTags.value = parsedData.selectedTags;
+                selectedTopics.value = parsedData.selectedTopics || [];
                 isDraft.value = parsedData.isDraft || false;
             } else {
                 // 数据过期，清除
@@ -468,23 +545,7 @@ const clearLocalStorage = () => {
     localStorage.removeItem(STORAGE_KEY);
 }
 
-// 跳转到标签选择页面
-const goToTagSelect = () => {
-    // 保存当前表单数据
-    saveToLocalStorage();
-
-    const currentTagIds = selectedTags.value.map(tag => tag.id)
-    router.push({
-        path: '/tags',
-        query: {
-            selectedTags: JSON.stringify(currentTagIds),
-            from: 'update',
-            quoteId: form.value.id
-        }
-    })
-}
-
-// 构建更新前的引文对象 - 移除分类相关字段
+// 构建更新前的引文对象
 const buildBeforeQuoteVo = () => {
     if (!originalQuote.value) return null
 
@@ -495,11 +556,12 @@ const buildBeforeQuoteVo = () => {
         source: originalQuote.value.source || '',
         original: originalQuote.value.original || 0,
         tags: originalQuote.value.tags || [],
+        topics: originalQuote.value.topics || [],
         status: originalQuote.value.status || 4,
     }
 }
 
-// 构建更新后的引文对象 - 移除分类相关字段
+// 构建更新后的引文对象
 const buildAfterQuoteVo = () => {
     return {
         id: form.value.id,
@@ -508,12 +570,13 @@ const buildAfterQuoteVo = () => {
         source: form.value.source || '',
         original: form.value.original === '1' ? 1 : 0,
         tags: selectedTags.value.filter(tag => form.value.tagIds.includes(tag.id)),
+        topics: selectedTopics.value.filter(topic => form.value.topicIds.includes(topic.id)),
         createdId: form.value.createdId,
         status: 0
     }
 }
 
-// 表单提交 - 移除分类相关验证和参数
+// 表单提交
 const submitForm = async () => {
     if (!form.value.content.trim()) {
         showToast('内容不能为空')
@@ -536,13 +599,14 @@ const submitForm = async () => {
                 author: form.value.author,
                 source: form.value.source,
                 tagIds: form.value.tagIds,
+                topicIds: form.value.topicIds,
                 original: form.value.original === '1' ? 1 : 0
             };
 
             const response = await axios.post('/quote/create', quoteDto);
             if (response.data.code === 200) {
                 showToast('引文创建成功，请耐心等待审核');
-                // 提交成功后清除本地存储（包括初始键和当前键）
+                // 提交成功后清除本地存储
                 clearLocalStorage();
                 goBack();
             } else {
@@ -560,7 +624,7 @@ const submitForm = async () => {
             const response = await axios.post('/quote/update', updateDto)
             if (response.data.code === 200) {
                 showToast('提交更新成功，请耐心等待审核')
-                // 提交成功后清除本地存储（包括初始键和当前键）
+                // 提交成功后清除本地存储
                 clearLocalStorage();
                 goBack()
             } else {
@@ -576,19 +640,20 @@ const submitForm = async () => {
 
 // 返回列表
 const goBack = () => {
-    // 返回时清除本地存储（包括初始键和当前键）
+    // 返回时清除本地存储
     localStorage.removeItem(initialStorageKey);
     clearLocalStorage();
     router.push('/creator/articles')
 }
 
-// 监听表单数据变化，自动保存（仅草稿状态）- 移除categoryId监听
+// 监听表单数据变化，自动保存（仅草稿状态）
 watch([
     () => form.value.content,
     () => form.value.author,
     () => form.value.source,
     () => form.value.original,
-    () => form.value.tagIds
+    () => form.value.tagIds,
+    () => form.value.topicIds
 ], debounce(() => {
     saveToLocalStorage();
     if (isDraft.value) {
@@ -596,15 +661,15 @@ watch([
     }
 }, 500))
 
-// 初始化数据 - 移除分类相关逻辑
+// 初始化数据
 onMounted(async () => {
     document.addEventListener('keydown', handleKeydown)
     window.addEventListener('beforeunload', handleBeforeUnload)
     // 先尝试从本地存储恢复数据
     restoreFromLocalStorage();
 
-    if (!route.query.tags && form.value.tagIds.length > 0) {
-        // 如果从本地存储加载了数据且有标签ID，获取标签详情
+    // 加载已选标签详情（如果有）
+    if (form.value.tagIds.length > 0 && selectedTags.value.length === 0) {
         try {
             const params = { ids: form.value.tagIds };
             const response = await axios.post('/tag/list', params);
@@ -612,39 +677,43 @@ onMounted(async () => {
         } catch (error) {
             console.error('加载已选标签详情失败:', error)
         }
-
-        // 如果是草稿状态，启动自动保存
-        if (isDraft.value) {
-            startAutoSave();
-        }
-    } else if (route.query.tags) {
-        handleTagsFromRoute(route.query.tags)
     }
 
-    // 仅保留快捷键和页面离开监听
-    document.addEventListener('keydown', handleKeydown)
-    window.addEventListener('beforeunload', handleBeforeUnload)
+    // 加载已选话题详情
+    if (form.value.topicIds.length > 0 && selectedTopics.value.length === 0) {
+        try {
+            const topicId = form.value.topicIds[0];
+            const response = await axios.get(`/topic/getName/${topicId}`);
+            selectedTopics.value = response.data.data ? [response.data.data] : [];
+        } catch (error) {
+            console.error('加载已选话题详情失败:', error)
+        }
+    }
+
+    // 如果是草稿状态，启动自动保存
+    if (isDraft.value) {
+        startAutoSave();
+    }
 
     loading.value = false;
 })
 
-// 组件卸载前清理 - 移除分类相关事件监听
+// 组件卸载前清理
 onBeforeUnmount(() => {
     stopAutoSave()
     clearLocalStorage();
 
-    // 仅保留必要的事件移除
     document.removeEventListener('keydown', handleKeydown)
     window.removeEventListener('beforeunload', handleBeforeUnload)
 })
 
-// 草稿自动保存相关函数 - 移除categoryId参数和判断
+// 草稿自动保存相关函数
 const saveAsDraft = async () => {
     if (!isDraft.value || isSavingDraft.value || submitting.value) return
     isSavingDraft.value = true
     saveStatus.value = 'saving'
 
-    // 空表单无需保存 - 移除categoryId判断
+    // 空表单无需保存
     if (!form.value.content && !form.value.author && !form.value.source) {
         isSavingDraft.value = false
         saveStatus.value = 'default'
@@ -658,19 +727,17 @@ const saveAsDraft = async () => {
             author: form.value.author,
             source: form.value.source,
             tagIds: form.value.tagIds,
+            topicIds: form.value.topicIds,
             original: form.value.original === '1' ? 1 : 0
         })
 
         if (response.data.code === 200) {
             const id = response.data.data
-            // 如果ID发生变化，更新STORAGE_KEY以确保后续操作使用正确的键
+            // 如果ID发生变化，更新STORAGE_KEY
             if (form.value.id !== id) {
-                // 先保存当前的STORAGE_KEY作为旧键
                 const oldStorageKey = STORAGE_KEY;
                 form.value.id = id
-                // 更新STORAGE_KEY，这样goBack时能清除正确的缓存
                 STORAGE_KEY = `quote_edit_${id}`
-                // 移除旧的本地存储键
                 localStorage.removeItem(oldStorageKey);
             }
             saveToLocalStorage()
@@ -787,5 +854,30 @@ const handleBeforeUnload = () => {
     to {
         transform: rotate(360deg);
     }
+}
+
+/* 话题区块样式 */
+.bg-blue-50 {
+    background-color: #eff6ff;
+}
+
+.bg-blue-100 {
+    background-color: #dbeafe;
+}
+
+.text-blue-500 {
+    color: #3b82f6;
+}
+
+.text-blue-700 {
+    color: #1d4ed8;
+}
+
+.text-blue-800 {
+    color: #1e40af;
+}
+
+.text-pink-500 {
+    color: #ec4899;
 }
 </style>
