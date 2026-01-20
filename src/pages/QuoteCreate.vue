@@ -552,6 +552,7 @@ const submitForm = async () => {
     try {
         // 提交引文 - 移除categoryId参数
         const response = await axios.post('/quote/create', {
+            id: form.value.id || null,
             content: form.value.content,
             author: form.value.author,
             source: form.value.source,
