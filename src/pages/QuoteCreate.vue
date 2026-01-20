@@ -277,7 +277,7 @@
         <!-- 话题选择弹窗组件（新增） -->
         <TopicSelectModal
             v-model:visible="showTopicModal"
-            :initial-tag-ids="form.topicIds"
+            :initial-topic-ids="form.topicIds"
             :max-select="1"
             @confirm="handleTopicConfirm"
             @close="showTopicModal = false"
