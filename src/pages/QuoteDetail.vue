@@ -108,16 +108,72 @@
                 </div>
             </div>
 
-            <!-- 引文内容区（保持不变） -->
+            <!-- 引文内容区（核心优化：适配多类型文本+PC端排版逻辑） -->
             <div class="py-4 sm:py-6 lg:py-10 border-b border-gray-100">
-                <div class="text-lg sm:text-xl md:text-2xl font-serif text-gray-800 italic text-center whitespace-pre-wrap leading-relaxed">
-                    {{ quote?.content }}
+                <!-- 核心文案内容区（大厂级排版优化：适配诗句/散文/长文本） -->
+                <div class="mb-8">
+                    <!-- 引文主体：左对齐+左侧标识，诗句自动居中 -->
+                    <div class="relative pl-4 border-l-2 border-gray-200 mb-5"
+                         :class="{ 'pl-0': isPoetry(quote?.content) }">
+                        <div class="text-lg sm:text-xl md:text-2xl font-serif text-gray-800 leading-normal md:leading-relaxed lg:leading-[1.8]
+                                    whitespace-pre-wrap font-normal prose prose-sm max-w-none"
+                             :class="{
+                                 'space-y-2 md:space-y-3 text-center': isPoetry(quote?.content), // 诗句居中+行间距
+                                 'max-w-3xl text-left': !isPoetry(quote?.content) // 散文左对齐+限宽
+                             }">
+                            {{ quote?.content }}
+                        </div>
+                    </div>
+
+                    <!-- 作者/来源信息：右对齐+视觉层级优化 -->
+                    <div class="text-sm text-gray-500 flex items-center flex-wrap gap-1.5 justify-end">
+                        <span>——</span>
+                        <span v-if="quote?.author" class="font-medium text-gray-600">{{ quote?.author }}</span>
+                        <span v-if="quote?.author && quote?.source" class="text-gray-400 mx-0.5">|</span>
+                        <span v-if="quote?.source" class="italic text-gray-500">《{{ quote?.source }}》</span>
+                    </div>
                 </div>
-                <div class="mt-4 sm:mt-6 text-center text-xs sm:text-sm text-gray-500">
-                    ——
-                    <span v-if="quote?.author">{{ quote?.author + ' ' }}</span>
-                    <span v-if="quote?.source && quote?.source">·</span>
-                    <span v-if="quote?.source">《{{ quote?.source }}》</span>
+
+                <!-- 标签和话题统一容器（新增：PC端卡片式布局） -->
+                <div v-if="(quote?.tags && quote.tags.length > 0) || (quote?.topics && quote.topics.length > 0)" class="bg-gray-50 rounded-lg p-4 mb-6 border border-gray-100">
+                    <!-- 标签区域 -->
+                    <div v-if="quote?.tags && quote.tags.length > 0" class="mb-4">
+                        <div class="flex items-center text-xs text-gray-500 mb-2">
+                            <i class="iconfont icon-biaoqian_o mr-1.5"></i>
+                            <span class="font-medium">标签</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span
+                                v-for="tag in quote?.tags || []"
+                                :key="tag.id"
+                                class="inline-flex items-center gap-1 text-gray-700 text-xs px-3 py-1.5 rounded-full bg-white border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors cursor-pointer"
+                            >
+                                <i class="iconfont icon-biaoqian_o text-xs text-gray-500"></i>
+                                {{ tag.name }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 话题区域（新增） -->
+                    <div v-if="quote?.topics && quote.topics.length > 0">
+                        <div class="flex items-center text-xs text-blue-600 mb-2">
+                            <i class="iconfont icon-huati mr-1.5"></i>
+                            <span class="font-medium">话题</span>
+                        </div>
+                        <div class="overflow-x-auto pb-1 scrollbar-hide">
+                            <div class="flex gap-2.5 whitespace-nowrap">
+                                <span
+                                    v-for="topic in quote.topics"
+                                    :key="topic.id"
+                                    class="inline-flex items-center gap-1.5 text-blue-700 text-sm px-4 py-2 rounded-full bg-white border border-blue-100 hover:border-blue-200 hover:bg-blue-50 transition-all cursor-pointer"
+                                    @click="showRelatedByTopic(topic.id)"
+                                >
+                                    <i class="iconfont icon-huati text-xs text-blue-500"></i>
+                                    {{ topic.name }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -147,37 +203,10 @@
                 </div>
             </div>
 
-            <!-- 标签内容区（保持不变） -->
+            <!-- 标签内容区（保持不变，仅移除原标签展示，已整合到上方卡片） -->
             <div class="py-4 sm:py-6">
                 <!-- 简介区 -->
                 <div v-show="activeTab === 'intro'">
-                    <div class="mb-6 sm:mb-8">
-                        <h4 class="text-xs sm:text-sm font-medium text-gray-500 mb-2 sm:mb-3">分类</h4>
-                        <div class="flex flex-wrap gap-2">
-                            <div
-                                v-if="quote?.categoryName"
-                                class="inline-flex items-center text-gray-800 text-xs font-medium px-2 py-0.5 rounded-full transition-colors cursor-pointer"
-                                @click.stop
-                            >
-                                <span class="text-amber-500 mr-0.5">#</span>
-                                {{ quote.categoryName }}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="mb-6 sm:mb-8">
-                        <h4 class="text-xs sm:text-sm font-medium text-gray-500 mb-2 sm:mb-3">标签</h4>
-                        <div class="flex flex-wrap gap-2">
-                            <span
-                                v-for="tag in quote?.tags || []"
-                                :key="tag.id"
-                                class="inline-flex items-center text-gray-700 text-xs  px-2 py-0.5 rounded-full transition-colors cursor-pointer"
-                                @click="showRelatedByTag(tag.id)"
-                            >
-                                <span class="text-amber-500 mr-0.5">#</span>
-                                {{ tag.name }}
-                            </span>
-                        </div>
-                    </div>
                     <div>
                         <h4 class="flex items-center text-xs sm:text-sm font-medium text-gray-500 mb-2 sm:mb-3">
                             AI解读
@@ -218,7 +247,7 @@
                     </div>
                 </div>
 
-                <!-- 评论区 -->
+                <!-- 评论区（保持不变） -->
                 <div v-show="activeTab === 'comments'">
                     <div v-if="comments.length > 0" class="space-y-4 sm:space-y-6 mb-6 sm:mb-8">
                         <div
@@ -381,12 +410,12 @@
                     >
                         <i v-if="!quote?.isLiked" class="iconfont icon-dianzan text-[22px] transition-all duration-300"></i>
                         <i v-else class="iconfont icon-dianzan1 text-[22px] fill-red transition-all duration-300"
-                            :class="{ 'like-animation': quote.justLiked }"
-                                                @animationend="quote.justLiked = false"
+                           :class="{ 'like-animation': quote.justLiked }"
+                           @animationend="quote.justLiked = false"
                         ></i>
                         <span class="text-[12px] transition-all duration-300"
-                             :class="{ 'text-red-600': quote.isLiked }"
-                         v-if="quote?.likeCount && quote?.likeCount > 0" >{{ quote?.likeCount }}</span>
+                              :class="{ 'text-red-600': quote.isLiked }"
+                              v-if="quote?.likeCount && quote?.likeCount > 0" >{{ quote?.likeCount }}</span>
                         <span class="text-[12px]" v-else>点赞</span>
                     </button>
 
@@ -425,7 +454,6 @@
             </div>
         </div>
 
-       
         <!-- 评论组件调用 -->
         <CommentEditor
             :visible="isCommentEditing"
@@ -542,6 +570,20 @@ const deleteDialogContent = ref('')
 const deleteTarget = ref({ type: '', commentId: null, replyId: null })
 const followLoading = ref({})
 
+// ===== 新增：诗句判断方法（适配PC端逻辑） =====
+const isPoetry = (content) => {
+    if (!content) return false;
+    // 分割换行符，过滤空行
+    const lines = content.split('\n').filter(line => line.trim());
+    // 判定条件：行数≥2 且 单行字符数≤20（符合诗句特征）
+    return lines.length >= 2 && lines.every(line => line.trim().length <= 20);
+}
+
+// ===== 新增：话题点击跳转方法 =====
+const showRelatedByTopic = (topicId) => {
+    router.push({ path: '/topicDetail', query: { topicId } })
+}
+
 // 收藏相关
 const resetShowFavoritePanel = () => {
     showFavoritePanel.value = false
@@ -564,7 +606,7 @@ const fetchFavoriteFolders = async () => {
     folderLoading.value = true
     try {
         const response = await axios.get(`/favorite/folder/list`, {
-            params: { 
+            params: {
                 userId: store.state.user.id,
                 type: 0  // 引文
             }
@@ -629,7 +671,7 @@ const handleAddToFolder = async (currentItem, folderId, isDefault = false) => {
                 quoteId: quote.value.id,
             }
         });
-        
+
         if (response.data.code === 200) {
             // 显示收藏面板
             selectedQuote.value = quote.value
@@ -664,7 +706,7 @@ const handleCreateFolder = async (currentItem,folderName) => {
                 folderName: folderName
             }
         })
-        
+
         if (response.data.code === 200) {
             const folderId = response.data.data.id
             await handleAddToFolder(currentItem,folderId)
@@ -908,7 +950,8 @@ const fetchQuoteDetail = async () => {
         if (response.data.code === 200) {
             quote.value = {
                 ...response.data.data,
-                tags: Array.isArray(response.data.data.tags) ? response.data.data.tags : []
+                tags: Array.isArray(response.data.data.tags) ? response.data.data.tags : [],
+                topics: response.data.data.topic ? Array.of(response.data.data.topic) : null // 兼容话题数据
             }
             console.log("11",quote.value)
             if (store.state.user) {
@@ -937,7 +980,7 @@ const fetchAIAnalysis = async () => {
     aiError.value = false
     aiContent.value = ''
 
-    const isPoetry = quote.value.tags?.some(tag => tag.id === 31 || tag.id === 33) ? 'true' : 'false'
+    const isPoetryFlag = quote.value.tags?.some(tag => tag.id === 31 || tag.id === 33) ? 'true' : 'false'
 
     try {
         const response = await axios.post('/ai/appreciation', {
@@ -946,7 +989,7 @@ const fetchAIAnalysis = async () => {
             source: quote.value.source || '',
             author: quote.value.author || '',
             id: quote.value.id,
-            isPoetry
+            isPoetry: isPoetryFlag
         })
 
         if (response.data?.data) {
@@ -1188,7 +1231,7 @@ const toggleLike = async () => {
     if (!quote.value) return
 
     const wasLiked = quote.value.isLiked
-    if (!wasLiked) { 
+    if (!wasLiked) {
         // 点赞时添加动画标记
         quote.value.justLiked = true;
     }
@@ -1386,6 +1429,67 @@ button:has(.iconfont) {
     @apply bg-gray-300 rounded-full;
 }
 
+/* ===== 新增：诗句/文本排版样式 ===== */
+/* 诗句类文本特殊排版 */
+.space-y-2 > br {
+    display: block;
+    content: "";
+    margin-bottom: 0.5rem;
+}
+.space-y-3 > br {
+    display: block;
+    content: "";
+    margin-bottom: 0.75rem;
+}
+
+/* 长文本行宽限制（阅读友好） */
+.max-w-3xl {
+    max-width: 48rem;
+}
+
+/* 响应式行高适配 */
+.leading-normal {
+    line-height: 1.5;
+}
+.leading-relaxed {
+    line-height: 1.625;
+}
+
+/* 兼容不同文本的基线对齐 */
+.prose {
+    color: inherit;
+}
+.prose p {
+    margin: 0;
+    padding: 0;
+}
+
+/* ===== 新增：标签/话题样式优化 ===== */
+/* 滚动条隐藏 */
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* 标签/话题图标样式 */
+.icon-biaoqian_o, .icon-huati {
+    font-size: 11px;
+}
+
+/* 话题hover微动效 */
+.bg-white.border-blue-100:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.08);
+}
+
+/* 标签hover效果 */
+.bg-white.border-gray-200:hover {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
 /* 适配移动端 */
 @media (max-width: 767px) {
     .max-w-5xl {
@@ -1422,6 +1526,14 @@ button:has(.iconfont) {
     /* 移动端顶部迷你用户信息适配 */
     .flex.items-center.gap-2.flex-1.max-w-md {
         @apply gap-1;
+    }
+
+    /* 移动端标签/话题适配 */
+    .px-3.py-1 {
+        padding: 0.375rem 0.75rem !important;
+    }
+    .px-4.py-2 {
+        padding: 0.5rem 1rem !important;
     }
 }
 
