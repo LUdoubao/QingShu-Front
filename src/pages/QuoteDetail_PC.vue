@@ -1125,7 +1125,7 @@ const fetchQuoteDetail = async () => {
             quote.value = {
                 ...response.data.data,
                 tags: Array.isArray(response.data.data.tags) ? response.data.data.tags : [],
-                topics: Array.of(response.data.data.topic || {})
+                topics: response.data.data.topic ? Array.of(response.data.data.topic) : null
             }
 
             if (store.state.user) {
