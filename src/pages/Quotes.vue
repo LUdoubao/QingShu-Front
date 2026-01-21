@@ -1159,7 +1159,7 @@ const formatDateTime = (dateString) => {
     if (isYesterday) {
         const h = targetTime.getHours().toString().padStart(2, '0');
         const m = targetTime.getMinutes().toString().padStart(2, '0');
-        return `昨天 ${h}:${m}`;
+        return `昨天 `;
     }
 
     // 本周内（非昨天）
@@ -1170,7 +1170,7 @@ const formatDateTime = (dateString) => {
         const weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
         const h = targetTime.getHours().toString().padStart(2, '0');
         const m = targetTime.getMinutes().toString().padStart(2, '0');
-        return `${weekNames[targetTime.getDay()]} ${h}:${m}`;
+        return `${weekNames[targetTime.getDay()]}`;
     }
 
     // 今年内（非本周）
@@ -1181,7 +1181,7 @@ const formatDateTime = (dateString) => {
         const targetDay = targetTime.getDate().toString().padStart(2, '0');
         const h = targetTime.getHours().toString().padStart(2, '0');
         const m = targetTime.getMinutes().toString().padStart(2, '0');
-        return `${targetMonth}月${targetDay}日 ${h}:${m}`;
+        return `${targetMonth}月${targetDay}日 `;
     }
 
     // 非今年
@@ -1191,6 +1191,6 @@ const formatDateTime = (dateString) => {
     const targetDay = targetTime.getDate().toString().padStart(2, '0');
     const h = targetTime.getHours().toString().padStart(2, '0');
     const m = targetTime.getMinutes().toString().padStart(2, '0');
-    return `${targetYear}年${targetMonth}月${targetDay}日 ${h}:${m}`;
+    return `${targetYear}年${targetMonth}月${targetDay}日`;
 }
 </script>
