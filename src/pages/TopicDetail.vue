@@ -118,22 +118,6 @@
                     已经到底啦～
                 </div>
             </div>
-
-            <!-- 3. 相关话题推荐（暂保留模拟数据，可后续对接接口） -->
-            <div class="related-topics" v-if="topicInfo">
-                <h3 class="related-title">相关话题</h3>
-                <div class="related-list">
-                    <div
-                        class="related-item"
-                        v-for="topic in relatedTopics"
-                        :key="topic.id"
-                        @click="goToTopicDetail(topic.id)"
-                    >
-                        <span class="related-name">#{{ topic.name }}</span>
-                        <span class="related-count">{{ formatCount(topic.quoteCount) }}篇</span>
-                    </div>
-                </div>
-            </div>
         </div>
 
         <!-- 底部移动端导航 -->
