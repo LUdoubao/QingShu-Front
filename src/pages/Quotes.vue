@@ -159,47 +159,42 @@
                                     </div>
                                 </div>
 
-                                <!-- 标签和话题统一容器：参照详情页优化 -->
-                                <div v-if="(quote.tags && quote.tags.length > 0) || (quote.topics && quote.topics.length > 0)" class="bg-gray-50 rounded-lg p-3 mb-4 border border-gray-100">
-                                    <!-- 标签区域 -->
-                                    <div v-if="quote.tags && quote.tags.length > 0" class="mb-3">
-                                        <div class="flex items-center text-xs text-gray-500 mb-2">
-                                            <i class="iconfont icon-biaoqian_o mr-1.5"></i>
-                                            <span class="font-medium">标签</span>
-                                        </div>
-                                        <div class="flex flex-wrap gap-2">
-                                            <span
-                                                v-for="tag in quote.tags"
-                                                :key="tag.id"
-                                                class="inline-flex items-center gap-1 text-gray-700 text-xs px-3 py-1.5 rounded-full bg-white border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors cursor-pointer"
-                                                @click.stop
-                                            >
-                                                <i class="iconfont icon-biaoqian_o text-xs text-gray-500"></i>
-                                                {{ tag.name }}
-                                            </span>
-                                        </div>
-                                    </div>
+                                <!-- 标签和话题统一容器：弱化视觉样式，紧凑布局 -->
+                                <div v-if="(quote.tags && quote.tags.length > 0) || (quote.topics && quote.topics.length > 0)" class="mb-4">
+                                    <!-- 标签+话题合并行布局 -->
+                                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                                        <!-- 标签区域：弱化样式 -->
+                                        <template v-if="quote.tags && quote.tags.length > 0">
+                                            <span class="text-gray-400">标签：</span>
+                                            <div class="flex flex-wrap gap-1.5">
+                                                <span
+                                                    v-for="tag in quote.tags"
+                                                    :key="tag.id"
+                                                    class="inline-flex items-center gap-0.5 text-gray-600 px-2 py-0.5 rounded-full bg-gray-50 border border-gray-100 hover:bg-gray-100 transition-colors cursor-pointer"
+                                                    @click.stop
+                                                >
+                                                    <i class="iconfont icon-biaoqian_o text-[10px] text-gray-400"></i>
+                                                    {{ tag.name }}
+                                                </span>
+                                            </div>
+                                        </template>
 
-                                    <!-- 话题区域：新增 -->
-                                    <div v-if="quote.topics && quote.topics.length > 0">
-                                        <div class="flex items-center text-xs text-blue-600 mb-2">
-                                            <i class="iconfont icon-huati mr-1.5"></i>
-                                            <span class="font-medium">话题</span>
-                                        </div>
-                                        <!-- PC端横向滚动容器 -->
-                                        <div class="overflow-x-auto pb-1 scrollbar-hide">
-                                            <div class="flex gap-2.5 whitespace-nowrap">
+                                        <!-- 话题区域：弱化样式，与标签同层级展示 -->
+                                        <template v-if="quote.topics && quote.topics.length > 0">
+                                            <span v-if="quote.tags && quote.tags.length > 0" class="text-gray-300">|</span>
+                                            <span class="text-gray-400">话题：</span>
+                                            <div class="flex flex-wrap gap-1.5">
                                                 <span
                                                     v-for="topic in quote.topics"
                                                     :key="topic.id"
-                                                    class="inline-flex items-center gap-1.5 text-blue-700 text-sm px-4 py-2 rounded-full bg-white border border-blue-100 hover:border-blue-200 hover:bg-blue-50 transition-all cursor-pointer hover:translate-y(-1px) hover:shadow-[0_2px_8px_rgba(59,130,246,0.08)]"
+                                                    class="inline-flex items-center gap-0.5 text-gray-600 px-2 py-0.5 rounded-full bg-gray-50 border border-gray-100 hover:bg-gray-100 transition-all cursor-pointer"
                                                     @click.stop="showRelatedByTopic(topic.id)"
                                                 >
-                                                    <i class="iconfont icon-huati text-xs text-blue-500"></i>
+                                                    <i class="iconfont icon-huati text-[10px] text-gray-400"></i>
                                                     {{ topic.name }}
                                                 </span>
                                             </div>
-                                        </div>
+                                        </template>
                                     </div>
                                 </div>
 
@@ -275,6 +270,134 @@
     <!-- 提示窗口 -->
     <Tips />
 </template>
+<style scoped>
+/* 全局滚动优化（知乎式流畅滚动） */
+:deep(html) {
+    scroll-behavior: smooth; /* 平滑滚动 */
+}
+
+:deep(body) {
+    overflow-x: hidden;
+    background-color: #fffbeb; /* 统一背景色 */
+}
+
+/* 滚动条美化（知乎风格） */
+:deep(::-webkit-scrollbar) {
+    width: 8px;
+    height: 8px;
+}
+
+:deep(::-webkit-scrollbar-track) {
+    background: #f9fafb;
+    border-radius: 4px;
+}
+
+:deep(::-webkit-scrollbar-thumb) {
+    background: #e5e7eb;
+    border-radius: 4px;
+    transition: background 0.2s ease;
+}
+
+:deep(::-webkit-scrollbar-thumb:hover) {
+    background: #d1d5db; /*  hover时加深 */
+}
+
+/* 移动端适配：底部导航遮挡问题 */
+@screen md {
+    .pb-16 {
+        padding-bottom: 4rem; /* 适配移动端底部导航高度 */
+    }
+}
+
+/* 筛选侧边栏固定优化 */
+@screen lg {
+    .sticky.top-20 {
+        top: 5rem; /* 适配大屏幕导航栏高度 */
+    }
+}
+
+/* 加载更多提示样式优化 */
+.text-center.py-4 {
+    color: #6b7280;
+    font-size: 0.875rem;
+    border-top: 1px solid #fef3c7;
+    margin-top: 1rem;
+}
+
+/* 空状态样式优化 */
+.py-20 {
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 点赞动画效果 */
+.like-animation {
+    animation: likeEffect 0.6s cubic-bezier(0.17, 0.89, 0.32, 1.49);
+}
+
+@keyframes likeEffect {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.5); /* 中间放大到1.5倍 */
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* 新增：诗句类文本特殊排版（参照详情页） */
+:deep(.space-y-2 > br) {
+    display: block;
+    content: "";
+    margin-bottom: 0.5rem;
+}
+:deep(.space-y-3 > br) {
+    display: block;
+    content: "";
+    margin-bottom: 0.75rem;
+}
+
+/* 新增：长文本行宽限制（符合阅读心理学） */
+:deep(.max-w-3xl) {
+    max-width: 48rem;
+}
+
+/* 新增：响应式行高适配 */
+:deep(.leading-normal) {
+    line-height: 1.5;
+}
+:deep(.leading-relaxed) {
+    line-height: 1.625;
+}
+
+/* 移除话题横向滚动的特殊样式（已改为紧凑行布局） */
+
+/* 标签/话题图标样式优化（更小更低调） */
+:deep(.icon-biaoqian_o), :deep(.icon-huati) {
+    font-size: 10px;
+}
+
+/* 响应式调整：适配移动端 */
+@media (max-width: 1023px) {
+    :deep(.p-4) {
+        padding: 1rem !important;
+    }
+    :deep(.gap-3) {
+        gap: 1rem !important;
+    }
+    :deep(.text-lg) {
+        font-size: 1rem !important;
+    }
+    /* 移动端标签/话题进一步紧凑 */
+    :deep(.gap-1) {
+        gap: 0.25rem !important;
+    }
+}
+</style>
 
 <script setup>
 import NavBar from '@/components/NavBar.vue'
@@ -970,135 +1093,3 @@ const formatDateTime = (dateString) => {
     return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
 }
 </script>
-
-<style scoped>
-/* 全局滚动优化（知乎式流畅滚动） */
-:deep(html) {
-    scroll-behavior: smooth; /* 平滑滚动 */
-}
-
-:deep(body) {
-    overflow-x: hidden;
-    background-color: #fffbeb; /* 统一背景色 */
-}
-
-/* 滚动条美化（知乎风格） */
-:deep(::-webkit-scrollbar) {
-    width: 8px;
-    height: 8px;
-}
-
-:deep(::-webkit-scrollbar-track) {
-    background: #f9fafb;
-    border-radius: 4px;
-}
-
-:deep(::-webkit-scrollbar-thumb) {
-    background: #e5e7eb;
-    border-radius: 4px;
-    transition: background 0.2s ease;
-}
-
-:deep(::-webkit-scrollbar-thumb:hover) {
-    background: #d1d5db; /*  hover时加深 */
-}
-
-/* 移动端适配：底部导航遮挡问题 */
-@screen md {
-    .pb-16 {
-        padding-bottom: 4rem; /* 适配移动端底部导航高度 */
-    }
-}
-
-/* 筛选侧边栏固定优化 */
-@screen lg {
-    .sticky.top-20 {
-        top: 5rem; /* 适配大屏幕导航栏高度 */
-    }
-}
-
-/* 加载更多提示样式优化 */
-.text-center.py-4 {
-    color: #6b7280;
-    font-size: 0.875rem;
-    border-top: 1px solid #fef3c7;
-    margin-top: 1rem;
-}
-
-/* 空状态样式优化 */
-.py-20 {
-    min-height: 300px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* 点赞动画效果 */
-.like-animation {
-    animation: likeEffect 0.6s cubic-bezier(0.17, 0.89, 0.32, 1.49);
-}
-
-@keyframes likeEffect {
-    0% {
-        transform: scale(1);
-    }
-    50% {
-        transform: scale(1.5); /* 中间放大到1.5倍 */
-    }
-    100% {
-        transform: scale(1);
-    }
-}
-
-/* 新增：诗句类文本特殊排版（参照详情页） */
-:deep(.space-y-2 > br) {
-    display: block;
-    content: "";
-    margin-bottom: 0.5rem;
-}
-:deep(.space-y-3 > br) {
-    display: block;
-    content: "";
-    margin-bottom: 0.75rem;
-}
-
-/* 新增：长文本行宽限制（符合阅读心理学） */
-:deep(.max-w-3xl) {
-    max-width: 48rem;
-}
-
-/* 新增：响应式行高适配 */
-:deep(.leading-normal) {
-    line-height: 1.5;
-}
-:deep(.leading-relaxed) {
-    line-height: 1.625;
-}
-
-/* 新增：滚动条隐藏优化（话题横向滚动） */
-:deep(.scrollbar-hide::-webkit-scrollbar) {
-    display: none;
-}
-:deep(.scrollbar-hide) {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-}
-
-/* 新增：标签/话题图标样式优化 */
-:deep(.icon-biaoqian_o), :deep(.icon-huati) {
-    font-size: 11px;
-}
-
-/* 响应式调整：适配移动端 */
-@media (max-width: 1023px) {
-    :deep(.p-4) {
-        padding: 1rem !important;
-    }
-    :deep(.gap-3) {
-        gap: 1rem !important;
-    }
-    :deep(.text-lg) {
-        font-size: 1rem !important;
-    }
-}
-</style>
