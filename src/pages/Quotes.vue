@@ -122,36 +122,85 @@
                                 </div>
 
                                 <!-- 时间 -->
-                                <div class="flex flex-wrap gap-2 mb-2">
+                                <div class="flex flex-wrap gap-2 mb-3">
                                     <div class="text-gray-500 text-xs ml-auto">
                                         {{ formatDateTime(quote.createdTime) }}
                                     </div>
                                 </div>
 
-                                <!-- 引文内容 -->
-                                <div class="text-gray-800 text-base md:text-lg italic mb-2 leading-tight font-serif whitespace-pre-wrap"
-                                     @click="viewQuoteDetail(quote.id)"
+                                <!-- 引文内容：优化排版，区分诗句/普通文本 -->
+                                <div
+                                    class="mb-4"
+                                    @click="viewQuoteDetail(quote.id)"
                                 >
-                                    {{ quote.content }}
-                                </div>
-
-                                <!-- 作者和来源 -->
-                                <div class="text-blue-700 mb-3 font-medium text-sm">
-                                    - {{ quote.author || '佚名' }}
-                                    <span v-if="quote.source" class="text-pink-600 italic ml-1.5">《{{ quote.source }}》</span>
-                                </div>
-
-                                <!-- 标签展示优化：#标签名 样式 -->
-                                <div class="flex flex-wrap gap-1.5 mb-3">
-                                    <span
-                                        v-for="tag in quote.tags"
-                                        :key="tag.id"
-                                        class="inline-flex items-center text-gray-700 text-xs  px-2 py-0.5 rounded-full transition-colors cursor-pointer"
-                                        @click.stop
+                                    <!-- 核心文案内容区：参照详情页优化排版 -->
+                                    <div
+                                        class="relative pl-4 md:pl-6 border-l-2 border-gray-300 mb-3"
+                                        :class="{ 'pl-0': isPoetry(quote.content) }"
                                     >
-                                        <span class="text-amber-500 mr-0.5">#</span>
-                                        {{ tag.name }}
-                                    </span>
+                                        <div
+                                            class="text-gray-800 text-lg md:text-xl leading-normal md:leading-relaxed lg:leading-[1.8]
+                                                    whitespace-pre-wrap font-normal prose prose-sm max-w-none font-serif"
+                                            :class="{
+                                                'space-y-2 md:space-y-3 text-center': isPoetry(quote.content), // 诗句居中
+                                                'max-w-3xl text-left': !isPoetry(quote.content) // 散文左对齐+限宽
+                                            }"
+                                        >
+                                            {{ quote.content }}
+                                        </div>
+                                    </div>
+
+                                    <!-- 作者/来源信息：参照详情页优化（右对齐+视觉层级） -->
+                                    <div class="text-sm flex items-center flex-wrap gap-1.5 justify-end">
+                                        <span>——</span>
+                                        <span v-if="quote.author" class="font-medium text-gray-600">{{ quote.author || '佚名' }}</span>
+                                        <span v-if="quote.author && quote.source" class="text-gray-400 mx-0.5">|</span>
+                                        <span v-if="quote.source" class="italic text-gray-500">《{{ quote.source }}》</span>
+                                    </div>
+                                </div>
+
+                                <!-- 标签和话题统一容器：参照详情页优化 -->
+                                <div v-if="(quote.tags && quote.tags.length > 0) || (quote.topics && quote.topics.length > 0)" class="bg-gray-50 rounded-lg p-3 mb-4 border border-gray-100">
+                                    <!-- 标签区域 -->
+                                    <div v-if="quote.tags && quote.tags.length > 0" class="mb-3">
+                                        <div class="flex items-center text-xs text-gray-500 mb-2">
+                                            <i class="iconfont icon-biaoqian_o mr-1.5"></i>
+                                            <span class="font-medium">标签</span>
+                                        </div>
+                                        <div class="flex flex-wrap gap-2">
+                                            <span
+                                                v-for="tag in quote.tags"
+                                                :key="tag.id"
+                                                class="inline-flex items-center gap-1 text-gray-700 text-xs px-3 py-1.5 rounded-full bg-white border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors cursor-pointer"
+                                                @click.stop
+                                            >
+                                                <i class="iconfont icon-biaoqian_o text-xs text-gray-500"></i>
+                                                {{ tag.name }}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <!-- 话题区域：新增 -->
+                                    <div v-if="quote.topics && quote.topics.length > 0">
+                                        <div class="flex items-center text-xs text-blue-600 mb-2">
+                                            <i class="iconfont icon-huati mr-1.5"></i>
+                                            <span class="font-medium">话题</span>
+                                        </div>
+                                        <!-- PC端横向滚动容器 -->
+                                        <div class="overflow-x-auto pb-1 scrollbar-hide">
+                                            <div class="flex gap-2.5 whitespace-nowrap">
+                                                <span
+                                                    v-for="topic in quote.topics"
+                                                    :key="topic.id"
+                                                    class="inline-flex items-center gap-1.5 text-blue-700 text-sm px-4 py-2 rounded-full bg-white border border-blue-100 hover:border-blue-200 hover:bg-blue-50 transition-all cursor-pointer hover:translate-y(-1px) hover:shadow-[0_2px_8px_rgba(59,130,246,0.08)]"
+                                                    @click.stop="showRelatedByTopic(topic.id)"
+                                                >
+                                                    <i class="iconfont icon-huati text-xs text-blue-500"></i>
+                                                    {{ topic.name }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <!-- 操作按钮 -->
@@ -162,16 +211,16 @@
                                             class="flex items-center gap-1.5 text-gray-500 hover:text-red-600 transition-colors text-[15px]"
                                             @click.stop="toggleLike(quote)"
                                         >
-                                            <i v-if="!quote.isLiked" 
-                                                class="iconfont icon-dianzan text-[15px] transition-all duration-300"></i>
-                                            <i v-else 
-                                                class="iconfont icon-dianzan1 text-[15px] text-red-600 transition-all duration-300"
-                                                :class="{ 'like-animation': quote.justLiked }"
-                                                @animationend="quote.justLiked = false">
+                                            <i v-if="!quote.isLiked"
+                                               class="iconfont icon-dianzan text-[15px] transition-all duration-300"></i>
+                                            <i v-else
+                                               class="iconfont icon-dianzan1 text-[15px] text-red-600 transition-all duration-300"
+                                               :class="{ 'like-animation': quote.justLiked }"
+                                               @animationend="quote.justLiked = false">
                                             </i>
                                             <span class="transition-all duration-300 text-[15px]"
-                                                :class="{ 'text-red-600': quote.isLiked }"
-                                                >{{ quote.likeCount || 0 }}</span>
+                                                  :class="{ 'text-red-600': quote.isLiked }"
+                                            >{{ quote.likeCount || 0 }}</span>
                                         </button>
 
                                         <!-- 收藏按钮 -->
@@ -237,7 +286,6 @@ import axios from '@/api'
 import {useRouter} from 'vue-router'
 import {useStore} from 'vuex'
 import {showToast} from '@/utils/toast'
-import { useNotificationStore } from '@/store/notification'
 
 const router = useRouter()
 const store = useStore()
@@ -442,6 +490,23 @@ const goToFavorites = (folderId) => {
         path: `/folder/manage/${folderId}`,
     })
 }
+
+// 新增：话题点击跳转方法（参照详情页）
+const showRelatedByTopic = (topicId) => {
+    router.push({ path: '/topicDetail', query: { topicId } })
+}
+
+// 新增：判断是否为诗句（参照详情页核心逻辑）
+const isPoetry = (content) => {
+    if (!content) return false;
+    // 分割换行符，过滤空行
+    const lines = content.split('\n').filter(line => line.trim());
+    // 判定条件：
+    // 1. 行数≥2 且 单行字符数≤20（符合诗句特征）
+    // 2. 存在明显的分行（排除普通长文本的偶然换行）
+    return lines.length >= 2 && lines.every(line => line.trim().length <= 20);
+}
+
 // 检测屏幕尺寸
 const checkScreenSize = () => {
     isMobile.value = window.innerWidth < 768
@@ -573,11 +638,11 @@ const fetchFavoriteCounts = async () => {
 // 点赞操作
 const toggleLike = async (quote) => {
     const wasLiked = quote.isLiked
-    if (!wasLiked) { 
+    if (!wasLiked) {
         // 点赞时添加动画标记
         quote.justLiked = true;
     }
-    
+
     try {
         quote.isLiked = !wasLiked
         quote.likeCount = wasLiked ? Math.max(0, (quote.likeCount || 0) - 1) : quote.likeCount + 1
@@ -601,7 +666,7 @@ const toggleLike = async (quote) => {
             ? (quote.likeCount || 0) + 1
             : Math.max(0, (quote.likeCount || 0) - 1)
         throw error
-    } 
+    }
 }
 
 // 获取点赞状态
@@ -673,6 +738,8 @@ const fetchQuotes = async (isLoadMore = false) => {
                 favoriteCount: 0,
                 category: quote.categoryName || '',
                 tags: Array.isArray(quote.tags) ? quote.tags : Object.values(quote.tags || {}),
+                // 新增：处理话题数据（和详情页保持一致）
+                topics: quote.topic ? Array.of(quote.topic) : null,
                 justLiked: false
             }))
 
@@ -936,7 +1003,6 @@ const formatDateTime = (dateString) => {
     background: #d1d5db; /*  hover时加深 */
 }
 
-
 /* 移动端适配：底部导航遮挡问题 */
 @screen md {
     .pb-16 {
@@ -966,6 +1032,7 @@ const formatDateTime = (dateString) => {
     align-items: center;
     justify-content: center;
 }
+
 /* 点赞动画效果 */
 .like-animation {
     animation: likeEffect 0.6s cubic-bezier(0.17, 0.89, 0.32, 1.49);
@@ -980,6 +1047,58 @@ const formatDateTime = (dateString) => {
     }
     100% {
         transform: scale(1);
+    }
+}
+
+/* 新增：诗句类文本特殊排版（参照详情页） */
+:deep(.space-y-2 > br) {
+    display: block;
+    content: "";
+    margin-bottom: 0.5rem;
+}
+:deep(.space-y-3 > br) {
+    display: block;
+    content: "";
+    margin-bottom: 0.75rem;
+}
+
+/* 新增：长文本行宽限制（符合阅读心理学） */
+:deep(.max-w-3xl) {
+    max-width: 48rem;
+}
+
+/* 新增：响应式行高适配 */
+:deep(.leading-normal) {
+    line-height: 1.5;
+}
+:deep(.leading-relaxed) {
+    line-height: 1.625;
+}
+
+/* 新增：滚动条隐藏优化（话题横向滚动） */
+:deep(.scrollbar-hide::-webkit-scrollbar) {
+    display: none;
+}
+:deep(.scrollbar-hide) {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* 新增：标签/话题图标样式优化 */
+:deep(.icon-biaoqian_o), :deep(.icon-huati) {
+    font-size: 11px;
+}
+
+/* 响应式调整：适配移动端 */
+@media (max-width: 1023px) {
+    :deep(.p-4) {
+        padding: 1rem !important;
+    }
+    :deep(.gap-3) {
+        gap: 1rem !important;
+    }
+    :deep(.text-lg) {
+        font-size: 1rem !important;
     }
 }
 </style>
