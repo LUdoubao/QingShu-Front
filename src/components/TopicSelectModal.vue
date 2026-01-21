@@ -95,51 +95,15 @@
                         </div>
                     </div>
 
-                    <!-- 空状态提示 -->
+                    <!-- 空状态提示（移除新增按钮） -->
                     <div v-else class="flex flex-col items-center justify-center py-16 text-center">
                         <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-3">
                             <i class="iconfont icon-kongshuju text-gray-400 text-2xl"></i>
                         </div>
-                        <p class="text-gray-500 mb-4">
+                        <p class="text-gray-500">
                             {{ searchQuery ? '没有找到相关话题' : '暂无话题数据' }}
                         </p>
-                        <button
-                            class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
-                            @click="clickCreateTopicModal"
-                        >
-                            <i class="iconfont icon-add"></i>
-                            <span>新增话题</span>
-                        </button>
                     </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 新增话题子弹窗 -->
-        <div v-if="showCreateTopicModal" class="fixed inset-0 bg-black/50 z-60 flex items-center justify-center p-4">
-            <div class="bg-white rounded-xl w-full max-w-md p-6 shadow-xl animate-fadeIn">
-                <h3 class="text-lg font-medium text-gray-900 mb-4">新增话题</h3>
-                <input
-                    v-model="newTopicName"
-                    type="text"
-                    placeholder="请输入话题名称"
-                    class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm mb-4"
-                    @keyup.enter="saveNewTopic"
-                >
-                <div class="flex justify-end gap-3">
-                    <button
-                        class="px-4 py-2 border border-gray-200 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
-                        @click="showCreateTopicModal = false"
-                    >
-                        取消
-                    </button>
-                    <button
-                        class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                        @click="saveNewTopic"
-                        :disabled="!newTopicName.trim()"
-                    >
-                        保存
-                    </button>
                 </div>
             </div>
         </div>
@@ -147,11 +111,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch, nextTick, onUnmounted, watchEffect } from 'vue'
+import { ref, watchEffect, onUnmounted } from 'vue'
 import axios from '@/api'
 import { showToast } from '@/utils/toast'
 
-// 组件Props - 定义外部传入的参数（适配话题）
+// 组件Props - 定义外部传入的参数
 const props = defineProps({
     // 控制弹窗显示/隐藏
     visible: {
@@ -173,17 +137,13 @@ const props = defineProps({
 // 组件Emits - 定义向外触发的事件
 const emit = defineEmits(['close', 'confirm'])
 
-// 话题相关状态（全量替换标签为话题）
+// 话题相关状态
 const topics = ref([])
 const searchQuery = ref('')
 const filteredTopics = ref([])
 const selectedTopics = ref([])
 const originalTopics = ref([])
 const isLoading = ref(true)
-
-// 新增话题相关状态
-const showCreateTopicModal = ref(false)
-const newTopicName = ref('')
 
 // 防抖函数（带取消功能）
 const debounce = (func, delay = 300) => {
@@ -206,7 +166,7 @@ const debounce = (func, delay = 300) => {
     return debounced
 }
 
-// 加载话题列表（替换接口为话题接口）
+// 加载话题列表
 const fetchTopics = async (searchText = '') => {
     try {
         isLoading.value = true
@@ -295,15 +255,12 @@ const isTopicSelected = (topicId) => {
 }
 
 // 切换话题选择状态
-const toggleTopicSelection = async (topic) => {
+const toggleTopicSelection = (topic) => {
     const isSelected = isTopicSelected(topic.id)
 
     if (isSelected) {
         // 取消选择
-        const newSelected = selectedTopics.value.filter(t => t.id !== topic.id)
-        selectedTopics.value = []
-        await nextTick()
-        selectedTopics.value = newSelected
+        selectedTopics.value = selectedTopics.value.filter(t => t.id !== topic.id)
     } else {
         // 限制最多选择数量（话题默认最多选1个）
         if (selectedTopics.value.length >= props.maxSelect) {
@@ -311,55 +268,7 @@ const toggleTopicSelection = async (topic) => {
             return
         }
         // 添加选择
-        const newSelected = [...selectedTopics.value, topic]
-        selectedTopics.value = []
-        await nextTick()
-        selectedTopics.value = newSelected
-    }
-}
-
-// 打开新增话题弹窗
-const clickCreateTopicModal = () => {
-    showCreateTopicModal.value = true
-    newTopicName.value = searchQuery.value ? searchQuery.value : ''
-}
-
-// 保存新话题（替换接口为话题创建接口）
-const saveNewTopic = async () => {
-    const topicName = newTopicName.value.trim()
-    if (!topicName) {
-        showToast('请输入话题名称')
-        return
-    }
-
-    try {
-        isLoading.value = true
-        const response = await axios.post('/topic/create', { name: topicName })
-
-        if (response.data.code === 200) {
-            showToast('话题创建成功')
-            const newTopic = response.data.data
-
-            // 关闭弹窗并清空输入
-            showCreateTopicModal.value = false
-            newTopicName.value = ''
-
-            // 更新话题列表
-            topics.value = [newTopic, ...topics.value]
-            filteredTopics.value = [newTopic, ...filteredTopics.value]
-
-            // 自动选中新话题（未达上限时）
-            if (selectedTopics.value.length < props.maxSelect) {
-                selectedTopics.value = [...selectedTopics.value, newTopic]
-            }
-        } else {
-            showToast(response.data.message || '创建话题失败')
-        }
-    } catch (error) {
-        console.error('创建话题失败:', error)
-        showToast(error.response?.data?.message || '创建话题失败，请重试')
-    } finally {
-        isLoading.value = false
+        selectedTopics.value = [...selectedTopics.value, topic]
     }
 }
 
@@ -395,8 +304,6 @@ watchEffect(() => {
     } else {
         // 弹窗隐藏时重置状态
         searchQuery.value = ''
-        showCreateTopicModal.value = false
-        newTopicName.value = ''
     }
 })
 

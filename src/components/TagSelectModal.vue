@@ -95,51 +95,15 @@
                         </div>
                     </div>
 
-                    <!-- 空状态提示 -->
+                    <!-- 空状态提示（移除新增按钮） -->
                     <div v-else class="flex flex-col items-center justify-center py-16 text-center">
                         <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-3">
                             <i class="iconfont icon-kongshuju text-gray-400 text-2xl"></i>
                         </div>
-                        <p class="text-gray-500 mb-4">
+                        <p class="text-gray-500">
                             {{ searchQuery ? '没有找到相关标签' : '暂无标签数据' }}
                         </p>
-                        <button
-                            class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
-                            @click="clickCreateTagModal"
-                        >
-                            <i class="iconfont icon-add"></i>
-                            <span>新增标签</span>
-                        </button>
                     </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 新增标签子弹窗 -->
-        <div v-if="showCreateTagModal" class="fixed inset-0 bg-black/50 z-60 flex items-center justify-center p-4">
-            <div class="bg-white rounded-xl w-full max-w-md p-6 shadow-xl animate-fadeIn">
-                <h3 class="text-lg font-medium text-gray-900 mb-4">新增标签</h3>
-                <input
-                    v-model="newTagName"
-                    type="text"
-                    placeholder="请输入标签名称"
-                    class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm mb-4"
-                    @keyup.enter="saveNewTag"
-                >
-                <div class="flex justify-end gap-3">
-                    <button
-                        class="px-4 py-2 border border-gray-200 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
-                        @click="showCreateTagModal = false"
-                    >
-                        取消
-                    </button>
-                    <button
-                        class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                        @click="saveNewTag"
-                        :disabled="!newTagName.trim()"
-                    >
-                        保存
-                    </button>
                 </div>
             </div>
         </div>
@@ -147,7 +111,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch, nextTick, onUnmounted, watchEffect } from 'vue'
+import { ref, onUnmounted, watchEffect } from 'vue'
 import axios from '@/api'
 import { showToast } from '@/utils/toast'
 
@@ -180,10 +144,6 @@ const filteredTags = ref([])
 const selectedTags = ref([])
 const originalTags = ref([])
 const isLoading = ref(true)
-
-// 新增标签相关状态
-const showCreateTagModal = ref(false)
-const newTagName = ref('')
 
 // 防抖函数（带取消功能）
 const debounce = (func, delay = 300) => {
@@ -294,16 +254,13 @@ const isTagSelected = (tagId) => {
     return selectedTags.value.some(t => t.id === tagId)
 }
 
-// 切换标签选择状态
-const toggleTagSelection = async (tag) => {
+// 切换标签选择状态（简化，移除不必要的异步操作）
+const toggleTagSelection = (tag) => {
     const isSelected = isTagSelected(tag.id)
 
     if (isSelected) {
         // 取消选择
-        const newSelected = selectedTags.value.filter(t => t.id !== tag.id)
-        selectedTags.value = []
-        await nextTick()
-        selectedTags.value = newSelected
+        selectedTags.value = selectedTags.value.filter(t => t.id !== tag.id)
     } else {
         // 限制最多选择数量
         if (selectedTags.value.length >= props.maxSelect) {
@@ -311,55 +268,7 @@ const toggleTagSelection = async (tag) => {
             return
         }
         // 添加选择
-        const newSelected = [...selectedTags.value, tag]
-        selectedTags.value = []
-        await nextTick()
-        selectedTags.value = newSelected
-    }
-}
-
-// 打开新增标签弹窗
-const clickCreateTagModal = () => {
-    showCreateTagModal.value = true
-    newTagName.value = searchQuery.value ? searchQuery.value : ''
-}
-
-// 保存新标签
-const saveNewTag = async () => {
-    const tagName = newTagName.value.trim()
-    if (!tagName) {
-        showToast('请输入标签名称')
-        return
-    }
-
-    try {
-        isLoading.value = true
-        const response = await axios.post('/tag/create', { name: tagName })
-
-        if (response.data.code === 200) {
-            showToast('标签创建成功')
-            const newTag = response.data.data
-
-            // 关闭弹窗并清空输入
-            showCreateTagModal.value = false
-            newTagName.value = ''
-
-            // 更新标签列表
-            tags.value = [newTag, ...tags.value]
-            filteredTags.value = [newTag, ...filteredTags.value]
-
-            // 自动选中新标签（未达上限时）
-            if (selectedTags.value.length < props.maxSelect) {
-                selectedTags.value = [...selectedTags.value, newTag]
-            }
-        } else {
-            showToast(response.data.message || '创建标签失败')
-        }
-    } catch (error) {
-        console.error('创建标签失败:', error)
-        showToast(error.response?.data?.message || '创建标签失败，请重试')
-    } finally {
-        isLoading.value = false
+        selectedTags.value = [...selectedTags.value, tag]
     }
 }
 
@@ -395,8 +304,6 @@ watchEffect(() => {
     } else {
         // 弹窗隐藏时重置状态
         searchQuery.value = ''
-        showCreateTagModal.value = false
-        newTagName.value = ''
     }
 })
 
