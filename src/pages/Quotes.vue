@@ -121,18 +121,8 @@
                                     </button>
                                 </div>
 
-                                <!-- 分类和时间 -->
+                                <!-- 时间 -->
                                 <div class="flex flex-wrap gap-2 mb-2">
-                                    <!-- 分类展示优化：#分类名 样式 -->
-                                    <div
-                                        v-if="quote.category"
-                                        class="inline-flex items-center text-gray-800 text-xs font-medium px-2 py-0.5 rounded-full transition-colors cursor-pointer"
-                                        @click.stop
-                                    >
-                                        <span class="text-amber-500 mr-0.5">#</span>
-                                        {{ quote.category }}
-                                    </div>
-
                                     <div class="text-gray-500 text-xs ml-auto">
                                         {{ formatDateTime(quote.createdTime) }}
                                     </div>
