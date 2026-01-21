@@ -159,42 +159,41 @@
                                     </div>
                                 </div>
 
-                                <!-- 标签和话题统一容器：弱化视觉样式，紧凑布局 -->
+                                <!-- 标签和话题统一容器：修复单行截断不生效问题 -->
                                 <div v-if="(quote.tags && quote.tags.length > 0) || (quote.topics && quote.topics.length > 0)" class="mb-4">
-                                    <!-- 标签+话题合并行布局 -->
-                                    <div class="flex flex-wrap items-center gap-2 text-xs">
-                                        <!-- 标签区域：弱化样式 -->
-                                        <template v-if="quote.tags && quote.tags.length > 0">
-                                            <span class="text-gray-400">标签：</span>
-                                            <div class="flex flex-wrap gap-1.5">
+                                    <!-- 核心修复：确保单行截断生效的容器 -->
+                                    <div class="w-full overflow-hidden text-ellipsis whitespace-nowrap text-xs leading-6">
+                                        <!-- 移除flex-wrap: wrap，确保内容不换行 -->
+                                        <span class="inline-flex items-center">
+                                            <!-- 标签区域 -->
+                                            <template v-if="quote.tags && quote.tags.length > 0">
                                                 <span
-                                                    v-for="tag in quote.tags"
+                                                    v-for="(tag, index) in quote.tags"
                                                     :key="tag.id"
-                                                    class="inline-flex items-center gap-0.5 text-gray-600 px-2 py-0.5 rounded-full bg-gray-50 border border-gray-100 hover:bg-gray-100 transition-colors cursor-pointer"
+                                                    class="inline-flex items-center gap-0.5 text-gray-600 px-2 py-0.5 rounded-full bg-gray-50 border border-gray-100 hover:bg-gray-100 transition-colors cursor-pointer mr-1"
                                                     @click.stop
                                                 >
                                                     <i class="iconfont icon-biaoqian_o text-[10px] text-gray-400"></i>
                                                     {{ tag.name }}
                                                 </span>
-                                            </div>
-                                        </template>
+                                            </template>
 
-                                        <!-- 话题区域：弱化样式，与标签同层级展示 -->
-                                        <template v-if="quote.topics && quote.topics.length > 0">
-                                            <span v-if="quote.tags && quote.tags.length > 0" class="text-gray-300">|</span>
-                                            <span class="text-gray-400">话题：</span>
-                                            <div class="flex flex-wrap gap-1.5">
+                                            <!-- 话题区域 -->
+                                            <template v-if="quote.topics && quote.topics.length > 0">
+                                                <span v-if="quote.tags && quote.tags.length > 0" class="text-gray-300 mx-1">|</span>
                                                 <span
-                                                    v-for="topic in quote.topics"
+                                                    v-for="(topic, index) in quote.topics"
                                                     :key="topic.id"
-                                                    class="inline-flex items-center gap-0.5 text-gray-600 px-2 py-0.5 rounded-full bg-gray-50 border border-gray-100 hover:bg-gray-100 transition-all cursor-pointer"
+                                                    class="inline-flex items-center gap-0.5 text-gray-600 px-2 py-0.5 rounded-full bg-gray-50 border border-gray-100 hover:bg-gray-100 transition-all cursor-pointer mr-1"
                                                     @click.stop="showRelatedByTopic(topic.id)"
                                                 >
                                                     <i class="iconfont icon-huati text-[10px] text-gray-400"></i>
                                                     {{ topic.name }}
                                                 </span>
-                                            </div>
-                                        </template>
+                                            </template>
+                                        </span>
+                                        <!-- 原生title提示，确保完整内容可见 -->
+                                        <span class="absolute invisible" :title="getTagsTopicsText(quote)">{{ getTagsTopicsText(quote) }}</span>
                                     </div>
                                 </div>
 
@@ -342,7 +341,7 @@
         transform: scale(1);
     }
     50% {
-        transform: scale(1.5); /* 中间放大到1.5倍 */
+        transform: scale(1.5);
     }
     100% {
         transform: scale(1);
@@ -374,8 +373,6 @@
     line-height: 1.625;
 }
 
-/* 移除话题横向滚动的特殊样式（已改为紧凑行布局） */
-
 /* 标签/话题图标样式优化（更小更低调） */
 :deep(.icon-biaoqian_o), :deep(.icon-huati) {
     font-size: 10px;
@@ -392,10 +389,18 @@
     :deep(.text-lg) {
         font-size: 1rem !important;
     }
-    /* 移动端标签/话题进一步紧凑 */
-    :deep(.gap-1) {
-        gap: 0.25rem !important;
+    /* 移动端标签/话题间距优化 */
+    :deep(.mr-1) {
+        margin-right: 0.2rem !important;
     }
+}
+
+/* 确保单行截断生效的关键样式 */
+.overflow-hidden.text-ellipsis.whitespace-nowrap {
+    display: block !important; /* 强制块级元素 */
+    white-space: nowrap !important; /* 强制单行 */
+    overflow: hidden !important; /* 隐藏溢出 */
+    text-overflow: ellipsis !important; /* 显示省略号 */
 }
 </style>
 
@@ -444,6 +449,18 @@ let tagDebounceTimer = null
 // 收藏相关
 const resetShowFavoritePanel = () => {
     showFavoritePanel.value = false
+}
+const getTagsTopicsText = (quote) => {
+    let text = '';
+    // 拼接标签
+    if (quote.tags && quote.tags.length > 0) {
+        text += `标签：${quote.tags.map(tag => tag.name).join('、')}`;
+    }
+    // 拼接话题
+    if (quote.topics && quote.topics.length > 0) {
+        text += `${text ? ' | ' : ''}话题：${quote.topics.map(topic => topic.name).join('、')}`;
+    }
+    return text;
 }
 const handleFavoriteClick = async (quote) => {
     if (!store.state.user) {
