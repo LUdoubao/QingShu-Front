@@ -549,6 +549,10 @@ const clearLocalStorage = () => {
 const buildBeforeQuoteVo = () => {
     if (!originalQuote.value) return null
 
+    let topic = {}
+    if (originalQuote.value.topics && originalQuote.value.topics.length > 0) {
+        topic = originalQuote.value.topics[0]
+    }
     return {
         id: originalQuote.value.id,
         content: originalQuote.value.content,
@@ -556,13 +560,18 @@ const buildBeforeQuoteVo = () => {
         source: originalQuote.value.source || '',
         original: originalQuote.value.original || 0,
         tags: originalQuote.value.tags || [],
-        topics: originalQuote.value.topics || [],
+        topic,
         status: originalQuote.value.status || 4,
     }
 }
 
 // 构建更新后的引文对象
 const buildAfterQuoteVo = () => {
+    let topic = {}
+    if (selectedTopics.value && selectedTopics.value.length > 0 && form.value.topicIds && form.value.topicIds.length > 0) {
+        const filter = selectedTopics.value.filter(topic => form.value.topicIds.includes(topic.id));
+        topic = filter.length > 0 ? filter[0] : {}
+    }
     return {
         id: form.value.id,
         content: form.value.content,
@@ -570,7 +579,7 @@ const buildAfterQuoteVo = () => {
         source: form.value.source || '',
         original: form.value.original === '1' ? 1 : 0,
         tags: selectedTags.value.filter(tag => form.value.tagIds.includes(tag.id)),
-        topics: selectedTopics.value.filter(topic => form.value.topicIds.includes(topic.id)),
+        topic,
         createdId: form.value.createdId,
         status: 0
     }
