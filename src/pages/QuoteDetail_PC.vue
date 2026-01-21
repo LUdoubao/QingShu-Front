@@ -7,21 +7,21 @@
         <!-- 左侧主内容区 -->
         <div class="w-full lg:w-2/3">
             <!-- 用户信息和内容区 -->
-            <div class="bg-white rounded-lg border border-gray-200 mb-6 overflow-hidden">
+            <div class="bg-white rounded-lg border border-gray-200 mb-6 overflow-hidden shadow-sm">
                 <!-- 用户信息 -->
-                <div ref="userInfoRef" class="p-4 border-b border-gray-100">
-                    <div class="flex items-start gap-3">
+                <div ref="userInfoRef" class="p-5 border-b border-gray-100">
+                    <div class="flex items-start gap-4">
                         <img
                             :src="quote?.userInfo?.avatarUrl || defaultAvatar"
                             alt="作者头像"
-                            class="w-10 h-10 rounded-full object-cover"
+                            class="w-11 h-11 rounded-full object-cover"
                         >
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-2">
                                 <div class="text-base font-medium text-gray-900 truncate">{{ quote?.userInfo?.nickname || '未知用户' }}</div>
                                 <span v-if="isAuthor" class="text-xs bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded">作者</span>
                             </div>
-                            <div class="text-xs text-gray-500 mt-1">
+                            <div class="text-xs text-gray-500 mt-1.5">
                                 {{ formatDateTime(quote?.createdTime) }}
                                 <span class="mx-2">·</span>
                                 <ViewCount v-if="quote" :contentId="quote.id" :fromList="false" :author="isAuthor" />
@@ -45,71 +45,95 @@
                 </div>
 
                 <!-- 引文内容 -->
-                <div class="p-4">
-                    <div class="text-lg md:text-xl text-gray-800 leading-relaxed whitespace-pre-wrap">
-                        {{ quote?.content }}
-                    </div>
-                    <div class="mt-4 text-sm text-gray-500">
-                        ——
-                        <span v-if="quote?.author" class="ml-1">{{ quote?.author + ' ' }}</span>
-                        <span v-if="quote?.source && quote?.source">·</span>
-                        <span v-if="quote?.source">《{{ quote?.source }}》</span>
-                    </div>
-
-                    <!-- 分类和标签 -->
-                    <div class="mt-4 flex flex-wrap gap-2">
-                        <div
-                            v-if="quote?.categoryName"
-                            class="inline-flex items-center text-gray-600 text-xs px-2 py-1 rounded-full bg-gray-100"
-                            @click.stop
-                        >
-                            <span class="text-gray-500 mr-0.5">#</span>
-                            {{ quote.categoryName }}
+                <div class="p-5">
+                    <!-- 核心文案内容区（大厂级排版优化：符合阅读习惯+主流设计） -->
+                    <div class="mb-8">
+                        <!-- 引文主体：左对齐（符合中文阅读习惯）+ 引文视觉标识（大厂常用） -->
+                        <div class="relative pl-4 md:pl-6 border-l-2 border-gray-200 mb-5"
+                             :class="{ 'pl-0': isPoetry(quote?.content) }">
+                            <div class="text-lg md:text-xl lg:text-[1.25rem] text-gray-800 leading-normal md:leading-relaxed lg:leading-[1.8]
+                                        whitespace-pre-wrap font-normal prose prose-sm max-w-none"
+                                                         :class="{
+                                     'space-y-2 md:space-y-3 text-center': isPoetry(quote?.content), // 诗句居中
+                                     'max-w-3xl text-left': !isPoetry(quote?.content) // 散文左对齐+限宽
+                                 }">
+                                {{ quote?.content }}
+                            </div>
                         </div>
-                        <span
-                            v-for="tag in quote?.tags || []"
-                            :key="tag.id"
-                            class="inline-flex items-center text-gray-600 text-xs px-2 py-1 rounded-full bg-gray-100"
-                            @click="showRelatedByTag(tag.id)"
-                        >
-                            <span class="text-gray-500 mr-0.5">#</span>
-                            {{ tag.name }}
-                        </span>
+
+                        <!-- 作者/来源信息：右对齐（引文类内容大厂主流排版）+ 视觉层级优化 -->
+                        <div class="text-sm text-gray-500 flex items-center flex-wrap gap-1.5 justify-end">
+                            <!-- 破折号：优化视觉节奏 -->
+                            <span>——</span>
+
+                            <!-- 作者名：加粗突出核心信息 -->
+                            <span v-if="quote?.author" class="font-medium text-gray-600">{{ quote?.author }}</span>
+
+                            <!-- 分隔符：仅双信息存在时显示，更精致 -->
+                            <span v-if="quote?.author && quote?.source" class="text-gray-400 mx-0.5">|</span>
+
+                            <!-- 来源：斜体+统一视觉风格 -->
+                            <span v-if="quote?.source" class="italic text-gray-500">《{{ quote?.source }}》</span>
+                        </div>
                     </div>
 
-                    <!-- 话题展示区域（大厂风格） -->
-                    <div v-if="quote?.topics && quote.topics.length > 0" class="mt-3">
-                        <div class="flex items-center gap-2 mb-1.5">
-                            <span class="text-xs text-gray-500">话题：</span>
-                            <!-- PC端横向滚动容器，避免换行 -->
-                            <div class="flex-1 overflow-x-auto pb-1 scrollbar-hide">
-                                <div class="flex gap-2 whitespace-nowrap">
+                    <!-- 标签和话题统一容器（大厂风格：卡片式布局） -->
+                    <div v-if="(quote?.tags && quote.tags.length > 0) || (quote?.topics && quote.topics.length > 0)" class="bg-gray-50 rounded-lg p-4 mb-6 border border-gray-100">
+                        <!-- 标签区域 -->
+                        <div v-if="quote?.tags && quote.tags.length > 0" class="mb-4">
+                            <!-- 标签分组标题 -->
+                            <div class="flex items-center text-xs text-gray-500 mb-2">
+                                <i class="iconfont icon-biaoqian_o mr-1.5"></i>
+                                <span class="font-medium">标签</span>
+                            </div>
+                            <!-- 标签列表（优化间距和尺寸） -->
+                            <div class="flex flex-wrap gap-2">
+                                <span
+                                    v-for="tag in quote?.tags || []"
+                                    :key="tag.id"
+                                    class="inline-flex items-center gap-1 text-gray-700 text-xs px-3 py-1.5 rounded-full bg-white border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors cursor-pointer"
+                                >
+                                    <i class="iconfont icon-biaoqian_o text-xs text-gray-500"></i>
+                                    {{ tag.name }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- 话题区域 -->
+                        <div v-if="quote?.topics && quote.topics.length > 0">
+                            <!-- 话题分组标题 -->
+                            <div class="flex items-center text-xs text-blue-600 mb-2">
+                                <i class="iconfont icon-huati mr-1.5"></i>
+                                <span class="font-medium">话题</span>
+                            </div>
+                            <!-- PC端横向滚动容器（优化样式和间距） -->
+                            <div class="overflow-x-auto pb-1 scrollbar-hide">
+                                <div class="flex gap-2.5 whitespace-nowrap">
                                     <span
                                         v-for="topic in quote.topics"
                                         :key="topic.id"
-                                        class="inline-flex items-center text-blue-600 text-sm px-3 py-1 rounded-full bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer"
+                                        class="inline-flex items-center gap-1.5 text-blue-700 text-sm px-4 py-2 rounded-full bg-white border border-blue-100 hover:border-blue-200 hover:bg-blue-50 transition-all cursor-pointer"
                                         @click="showRelatedByTopic(topic.id)"
                                     >
-                                        <span class="font-medium">#</span>
+                                        <i class="iconfont icon-huati text-xs text-blue-500"></i>
                                         {{ topic.name }}
-                                        <span class="font-medium">#</span>
                                     </span>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 操作按钮 -->
-                    <div class="mt-5 flex items-center gap-6">
+                    <!-- 操作按钮（大厂风格：更舒展的间距和样式） -->
+                    <div class="flex items-center gap-8 pt-2 border-t border-gray-100">
                         <button
                             class="flex items-center gap-1.5 text-sm transition-colors"
                             :class="{ 'text-red-500': quote?.isLiked }"
                             @click.stop="toggleLike"
                             title="点赞"
                         >
-                            <i v-if="!quote?.isLiked" class="iconfont icon-dianzan"></i>
-                            <i v-else class="iconfont icon-dianzan1 fill-red"></i>
-                            <span>{{ quote?.likeCount || 0 }}</span>
+                            <i v-if="!quote?.isLiked" class="iconfont icon-dianzan text-lg"></i>
+                            <i v-else class="iconfont icon-dianzan1 fill-red text-lg"></i>
+                            <span class="mt-0.5">{{ quote?.likeCount || 0 }}</span>
                         </button>
 
                         <button
@@ -118,9 +142,9 @@
                             @click.stop.prevent="handleFavoriteClick"
                             title="收藏"
                         >
-                            <i v-if="!quote?.isFavorited" class="iconfont icon-shoucang"></i>
-                            <i v-else class="iconfont icon-shoucang1"></i>
-                            <span>{{ quote?.favoriteCount || 0 }}</span>
+                            <i v-if="!quote?.isFavorited" class="iconfont icon-shoucang text-lg"></i>
+                            <i v-else class="iconfont icon-shoucang1 text-lg"></i>
+                            <span class="mt-0.5">{{ quote?.favoriteCount || 0 }}</span>
                         </button>
 
                         <button
@@ -128,8 +152,8 @@
                             @click.stop="switchToComments; enterCommentEditMode(false)"
                             title="评论"
                         >
-                            <i class="iconfont icon-pinglun"></i>
-                            <span>{{ totalCommentCount || 0 }}</span>
+                            <i class="iconfont icon-pinglun text-lg"></i>
+                            <span class="mt-0.5">{{ totalCommentCount || 0 }}</span>
                         </button>
 
                         <button
@@ -137,16 +161,16 @@
                             @click.stop="showShareModal = true"
                             title="分享"
                         >
-                            <i class="iconfont icon-a-xianxingfenxiang"></i>
-                            <span>分享</span>
+                            <i class="iconfont icon-a-xianxingfenxiang text-lg"></i>
+                            <span class="mt-0.5">分享</span>
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- AI解读区域 -->
-            <div class="bg-white rounded-lg border border-gray-200 mb-6 overflow-hidden">
-                <div class="p-4 border-b border-gray-100">
+            <!-- AI解读区域（优化间距和样式） -->
+            <div class="bg-white rounded-lg border border-gray-200 mb-6 overflow-hidden shadow-sm">
+                <div class="p-5 border-b border-gray-100">
                     <h4 class="flex items-center text-base font-medium text-gray-900">
                         AI解读
                         <button
@@ -159,7 +183,7 @@
                     </h4>
                 </div>
 
-                <div v-if="isAiExpanded" class="p-4">
+                <div v-if="isAiExpanded" class="p-5">
                     <div v-if="aiLoading" class="flex flex-col items-center justify-center py-8">
                         <div class="w-6 h-6 border-4 border-gray-200 border-t-blue-500 rounded-full animate-spin mb-2"></div>
                         <p class="text-sm text-gray-500">AI正在分析引文，请稍候...</p>
@@ -180,33 +204,33 @@
                 </div>
             </div>
 
-            <!-- 评论区 -->
-            <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
-                <div class="p-4 border-b border-gray-100">
+            <!-- 评论区（优化间距） -->
+            <div class="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm">
+                <div class="p-5 border-b border-gray-100">
                     <h3 class="text-base font-medium text-gray-900">评论 ({{ totalCommentCount || 0 }})</h3>
                 </div>
 
                 <!-- 评论输入框（顶部总评论框） -->
-                <div class="p-4 border-b border-gray-100">
-                    <div class="flex gap-3">
+                <div class="p-5 border-b border-gray-100">
+                    <div class="flex gap-4">
                         <img
                             :src="store.state.user?.avatarUrl || defaultAvatar"
                             alt="用户头像"
-                            class="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                            class="w-9 h-9 rounded-full object-cover flex-shrink-0"
                         >
                         <div class="flex-1">
                             <textarea
                                 v-model="newComment"
                                 placeholder="分享你的看法吧～"
                                 rows="2"
-                                class="w-full border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400 resize-none"
+                                class="w-full border border-gray-200 rounded-md px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-50 focus:border-blue-500 resize-none"
                                 @click.stop="enterCommentEditMode(false)"
                                 ref="commentInput"
                             ></textarea>
-                            <div class="flex justify-between items-center mt-2">
+                            <div class="flex justify-between items-center mt-2.5">
                                 <div class="text-xs text-gray-500">{{ newComment.length }}/1000</div>
                                 <button
-                                    class="text-sm px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                                    class="text-sm px-4 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
                                     @click.stop="submitCommentOrReply({content: newComment})"
                                     :disabled="!newComment.trim()"
                                 >
@@ -218,7 +242,7 @@
                 </div>
 
                 <!-- 评论排序 -->
-                <div class="px-4 py-2 border-b border-gray-100 flex items-center gap-4">
+                <div class="px-5 py-3 border-b border-gray-100 flex items-center gap-6">
                     <button
                         class="text-sm py-1.5 border-b-2 transition-colors"
                         :class="{ 'text-blue-600 border-blue-600': activeSort === 'hot' }"
@@ -241,13 +265,13 @@
                         <div
                             v-for="comment in comments"
                             :key="comment.commentId"
-                            class="p-4"
+                            class="p-5"
                         >
-                            <div class="flex gap-3">
+                            <div class="flex gap-4">
                                 <img
                                     :src="comment.user.avatarUrl || defaultAvatar"
                                     alt="用户头像"
-                                    class="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                                    class="w-9 h-9 rounded-full object-cover flex-shrink-0"
                                 >
                                 <div class="flex-1 min-w-0">
                                     <div class="flex flex-wrap items-center gap-2">
@@ -257,11 +281,11 @@
                                         <span class="text-xs text-gray-500">{{ formatDateTime(comment.createdTime) }}</span>
                                     </div>
 
-                                    <div class="text-sm text-gray-800 mt-1.5">
+                                    <div class="text-sm text-gray-800 mt-2">
                                         {{ comment.content }}
                                     </div>
 
-                                    <div class="flex items-center gap-4 mt-2">
+                                    <div class="flex items-center gap-6 mt-3">
                                         <button
                                             class="flex items-center gap-1 text-xs transition-colors hover:text-red-500"
                                             :class="{ 'text-red-500': comment.like }"
@@ -280,16 +304,16 @@
                                     </div>
 
                                     <!-- 回复列表 -->
-                                    <div class="mt-3 ml-1 pl-3 border-l-2 border-gray-100 space-y-3">
+                                    <div class="mt-4 ml-1 pl-4 border-l-2 border-gray-100 space-y-4">
                                         <div
                                             v-for="reply in comment.replyList"
                                             :key="reply.replyId"
                                         >
-                                            <div class="flex gap-2">
+                                            <div class="flex gap-3">
                                                 <img
                                                     :src="reply.user.avatarUrl || defaultAvatar"
                                                     alt="用户头像"
-                                                    class="w-6 h-6 rounded-full object-cover flex-shrink-0"
+                                                    class="w-7 h-7 rounded-full object-cover flex-shrink-0"
                                                 >
                                                 <div class="flex-1 min-w-0">
                                                     <div class="flex flex-wrap items-center gap-2">
@@ -297,13 +321,13 @@
                                                         <span v-if="reply.userId === quote?.createdId" class="text-xs bg-blue-50 text-blue-600 px-1 py-0.5 rounded">作者</span>
                                                         <span class="text-xs text-gray-500">{{ formatDateTime(reply.createdTime) }}</span>
                                                     </div>
-                                                    <div class="text-xs text-gray-800 mt-1">
+                                                    <div class="text-xs text-gray-800 mt-1.5">
                                                         <span v-if="reply.repliedNickname" class="text-blue-600">
                                                             @{{ reply.repliedNickname }}：
                                                         </span>
                                                         {{ reply.content }}
                                                     </div>
-                                                    <div class="flex items-center gap-4 mt-1.5">
+                                                    <div class="flex items-center gap-6 mt-2">
                                                         <button
                                                             class="flex items-center gap-1 text-xs transition-colors hover:text-red-500"
                                                             :class="{ 'text-red-500': reply.liked }"
@@ -326,32 +350,32 @@
                                             <!-- 回复该回复的输入框 -->
                                             <div
                                                 v-if="isReplyMode && replyToCommentId === reply.replyId && replyToUser.userId === reply.userId"
-                                                class="mt-2 flex gap-2"
+                                                class="mt-3 flex gap-3"
                                             >
                                                 <img
                                                     :src="store.state.user?.avatarUrl || defaultAvatar"
                                                     alt="用户头像"
-                                                    class="w-6 h-6 rounded-full object-cover flex-shrink-0 mt-1"
+                                                    class="w-7 h-7 rounded-full object-cover flex-shrink-0 mt-1"
                                                 >
                                                 <div class="flex-1">
                                                     <textarea
                                                         v-model="newReplyReply"
                                                         :placeholder="`回复 @${reply.user.nickname}...`"
                                                         rows="2"
-                                                        class="w-full border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400 resize-none"
+                                                        class="w-full border border-gray-200 rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-50 focus:border-blue-500 resize-none"
                                                         ref="commentInput"
                                                     ></textarea>
-                                                    <div class="flex justify-between items-center mt-2">
+                                                    <div class="flex justify-between items-center mt-2.5">
                                                         <div class="text-xs text-gray-500">{{ newReplyReply.length }}/1000</div>
-                                                        <div class="flex gap-2">
+                                                        <div class="flex gap-2.5">
                                                             <button
-                                                                class="text-sm px-3 py-1 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition-colors"
+                                                                class="text-sm px-4 py-1.5 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition-colors"
                                                                 @click.stop="exitEditMode"
                                                             >
                                                                 取消
                                                             </button>
                                                             <button
-                                                                class="text-sm px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                                                                class="text-sm px-4 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
                                                                 @click.stop="submitCommentOrReply({content: newReplyReply})"
                                                                 :disabled="!newReplyReply.trim()"
                                                             >
@@ -378,32 +402,32 @@
                             <!-- 回复该评论的输入框 -->
                             <div
                                 v-if="isReplyMode && replyToCommentId === comment.commentId && (!replyToUser.userId || replyToUser.userId === comment.userId)"
-                                class="mt-3 flex gap-3"
+                                class="mt-4 flex gap-4"
                             >
                                 <img
                                     :src="store.state.user?.avatarUrl || defaultAvatar"
                                     alt="用户头像"
-                                    class="w-8 h-8 rounded-full object-cover flex-shrink-0 mt-1"
+                                    class="w-9 h-9 rounded-full object-cover flex-shrink-0 mt-1"
                                 >
                                 <div class="flex-1">
                                     <textarea
                                         v-model="newReplyComment"
                                         :placeholder="`回复 @${comment.user.nickname}...`"
                                         rows="2"
-                                        class="w-full border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400 resize-none"
+                                        class="w-full border border-gray-200 rounded-md px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-50 focus:border-blue-500 resize-none"
                                         ref="commentInput"
                                     ></textarea>
-                                    <div class="flex justify-between items-center mt-2">
+                                    <div class="flex justify-between items-center mt-2.5">
                                         <div class="text-xs text-gray-500">{{ newReplyComment.length }}/1000</div>
-                                        <div class="flex gap-2">
+                                        <div class="flex gap-2.5">
                                             <button
-                                                class="text-sm px-3 py-1 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition-colors"
+                                                class="text-sm px-4 py-1.5 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition-colors"
                                                 @click.stop="exitEditMode"
                                             >
                                                 取消
                                             </button>
                                             <button
-                                                class="text-sm px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                                                class="text-sm px-4 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
                                                 @click.stop="submitCommentOrReply({content: newReplyComment})"
                                                 :disabled="!newReplyComment.trim()"
                                             >
@@ -416,15 +440,15 @@
                         </div>
                     </div>
 
-                    <div v-else class="py-12 flex flex-col items-center justify-center text-gray-500">
-                        <i class="iconfont icon-kongshuju text-3xl mb-3 text-gray-300"></i>
+                    <div v-else class="py-16 flex flex-col items-center justify-center text-gray-500">
+                        <i class="iconfont icon-kongshuju text-3xl mb-4 text-gray-300"></i>
                         <p class="text-sm">暂无评论，快来抢沙发吧～</p>
                     </div>
 
                     <!-- 加载更多评论 -->
-                    <div v-if="hasMoreComments" class="p-4 text-center">
+                    <div v-if="hasMoreComments" class="p-5 text-center">
                         <button
-                            class="px-4 py-1.5 border border-gray-200 text-gray-700 rounded hover:bg-gray-50 transition-colors text-sm"
+                            class="px-5 py-2 border border-gray-200 text-gray-700 rounded hover:bg-gray-50 transition-colors text-sm"
                             @click="loadMoreComments"
                             :disabled="loadingMoreComments"
                         >
@@ -435,19 +459,19 @@
             </div>
         </div>
 
-        <!-- 右侧推荐栏 -->
+        <!-- 右侧推荐栏（优化样式） -->
         <div class="w-full lg:w-1/3 lg:sticky lg:top-24 self-start">
-            <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
-                <div class="p-4 border-b border-gray-100">
+            <div class="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm">
+                <div class="p-5 border-b border-gray-100">
                     <h3 class="text-base font-medium text-gray-900">相关推荐</h3>
                 </div>
                 <div class="divide-y divide-gray-100">
                     <!-- 推荐内容项 -->
-                    <div v-for="item in relatedRecommendations" :key="item.id" class="p-4 hover:bg-gray-50 transition-colors cursor-pointer">
+                    <div v-for="item in relatedRecommendations" :key="item.id" class="p-5 hover:bg-gray-50 transition-colors cursor-pointer">
                         <div class="text-sm text-gray-800 line-clamp-2">
                             {{ item.content }}
                         </div>
-                        <div class="flex items-center gap-3 mt-2 text-xs text-gray-500">
+                        <div class="flex items-center gap-4 mt-3 text-xs text-gray-500">
                             <span>{{ item.likeCount }} 赞</span>
                             <span>{{ item.commentCount }} 评论</span>
                         </div>
@@ -485,7 +509,41 @@
 </template>
 
 <style scoped>
-/* 基础样式 */
+/* 诗句类文本特殊排版（大厂诗词展示规范） */
+.space-y-2 > br {
+    display: block;
+    content: "";
+    margin-bottom: 0.5rem;
+}
+.space-y-3 > br {
+    display: block;
+    content: "";
+    margin-bottom: 0.75rem;
+}
+
+/* 长文本行宽限制（符合阅读心理学：单行60-80字符最佳） */
+.max-w-3xl {
+    max-width: 48rem;
+}
+
+/* 响应式行高适配 */
+.leading-normal {
+    line-height: 1.5;
+}
+.leading-relaxed {
+    line-height: 1.625;
+}
+
+/* 兼容不同文本的基线对齐 */
+.prose {
+    color: inherit;
+}
+.prose p {
+    margin: 0;
+    padding: 0;
+}
+
+/* 基础样式优化 */
 .animate-spin {
     animation: spin 1s linear infinite;
 }
@@ -499,22 +557,47 @@
     fill: #ef4444;
 }
 
-/* 评论区样式优化 */
+/* 滚动条隐藏优化（大厂风格） */
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* 标签/话题交互优化（更精致的样式） */
+.icon-biaoqian_o, .icon-huati {
+    font-size: 11px;
+}
+
+/* 话题hover效果（大厂级微动效） */
+.bg-white.border-blue-100:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.08);
+}
+
+/* 标签hover效果 */
+.bg-white.border-gray-200:hover {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+/* Markdown内容样式优化 */
 .markdown-content {
     @apply prose prose-sm max-w-none;
 }
 
 .markdown-content p {
-    @apply mb-2 text-gray-700;
+    @apply mb-3 text-gray-700 leading-relaxed;
 }
 
 .markdown-content h2,
 .markdown-content h3 {
-    @apply font-medium text-gray-800 mt-4 mb-2;
+    @apply font-medium text-gray-800 mt-5 mb-3;
 }
 
 .markdown-content h2 {
-    @apply text-lg border-b border-gray-200 pb-1;
+    @apply text-lg border-b border-gray-200 pb-1.5;
 }
 
 .markdown-content h3 {
@@ -523,49 +606,54 @@
 
 .markdown-content ul,
 .markdown-content ol {
-    @apply pl-5 mb-2 list-disc text-gray-700;
+    @apply pl-6 mb-3 list-disc text-gray-700;
 }
 
 .markdown-content blockquote {
-    @apply border-l-4 border-blue-200 pl-4 italic text-gray-600 my-4;
+    @apply border-l-4 border-blue-200 pl-4 italic text-gray-600 my-4 bg-gray-50 py-2;
 }
 
 .markdown-content a {
     @apply text-blue-600 hover:underline;
 }
 
-/* 响应式调整 */
+/* 响应式调整（大厂适配标准） */
 @media (max-width: 1023px) {
     .lg\:sticky {
         position: static !important;
     }
+
+    /* 移动端优化间距 */
+    .p-5 {
+        padding: 1rem !important;
+    }
+
+    .gap-8 {
+        gap: 1.5rem !important;
+    }
 }
 
-/* 按钮和交互元素样式 */
+/* 按钮和交互元素样式（大厂风格） */
 button {
-    @apply focus:outline-none focus:ring-1 focus:ring-blue-400 focus:ring-offset-1 rounded-sm;
+    @apply focus:outline-none focus:ring-2 focus:ring-blue-50 focus:ring-offset-0 rounded-sm;
 }
 
-/* 滚动条优化 */
+/* 滚动条优化（统一风格） */
 ::-webkit-scrollbar {
     @apply w-2 h-2;
 }
 
 ::-webkit-scrollbar-track {
-    @apply bg-gray-100 rounded-full;
+    @apply bg-gray-50 rounded-full;
 }
 
 ::-webkit-scrollbar-thumb {
     @apply bg-gray-300 rounded-full hover:bg-gray-400;
 }
 
-/* 话题区域样式（大厂风格） */
-.scrollbar-hide::-webkit-scrollbar {
-    display: none;
-}
-.scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+/* 卡片阴影优化（大厂层级） */
+.shadow-sm {
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
 }
 </style>
 
@@ -1063,7 +1151,16 @@ const fetchQuoteDetail = async () => {
 const showRelatedByTopic = (topicId) => {
     router.push({ path: '/topicDetail', query: { topicId } })
 }
-
+// 判断是否为诗句（核心逻辑：根据换行符/行数/每行字符数判断）
+const isPoetry = (content) => {
+    if (!content) return false;
+    // 分割换行符，过滤空行
+    const lines = content.split('\n').filter(line => line.trim());
+    // 判定条件：
+    // 1. 行数≥2 且 单行字符数≤20（符合诗句特征）
+    // 2. 存在明显的分行（排除普通长文本的偶然换行）
+    return lines.length >= 2 && lines.every(line => line.trim().length <= 20);
+}
 const fetchAIAnalysis = async () => {
     if (!quote.value) return
     aiLoading.value = true
