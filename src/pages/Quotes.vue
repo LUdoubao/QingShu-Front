@@ -88,19 +88,25 @@
                             transition-all duration-300 transform hover:-translate-y-0.5"
                         >
                             <div class="p-4">
-                                <!-- 创建者信息 -->
-                                <div class="flex items-center justify-between mb-2">
-                                    <div class="flex items-center gap-2" @click.stop="navigateToUserProfile(quote.createdId)">
+                                <!-- 创建者信息 + 时间 布局优化【关键修改1】 -->
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="flex items-center gap-2">
                                         <img
                                             :src="quote.userInfo?.avatarUrl || '/images/default-avatar.jpg'"
                                             :alt="quote.userInfo?.nickname"
                                             class="w-8 h-8 rounded-full object-cover border border-amber-100"
                                         >
-                                        <div>
-                                            <span class="text-gray-800 font-medium text-sm">{{ quote.userInfo?.nickname || '未知用户' }}</span>
-                                            <div v-if="quote.original == 1" class="inline-flex items-center ml-1.5">
-                                                <span class="bg-green-100 text-green-700 text-[10px] px-1.5 py-0.25 rounded-full">原创</span>
+                                        <div class="flex flex-col">
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="text-gray-800 font-medium text-sm">{{ quote.userInfo?.nickname || '未知用户' }}</span>
+                                                <div v-if="quote.original == 1" class="inline-flex items-center">
+                                                    <span class="bg-green-100 text-green-700 text-[10px] px-1.5 py-0.25 rounded-full">原创</span>
+                                                </div>
                                             </div>
+                                            <!-- 时间移至用户名下方，样式优化【关键修改2】 -->
+                                            <span class="text-gray-400 text-xs leading-tight">
+                                                {{ formatDateTime(quote.createdTime) }}
+                                            </span>
                                         </div>
                                     </div>
 
@@ -121,12 +127,7 @@
                                     </button>
                                 </div>
 
-                                <!-- 时间 -->
-                                <div class="flex flex-wrap gap-2 mb-3">
-                                    <div class="text-gray-500 text-xs ml-auto">
-                                        {{ formatDateTime(quote.createdTime) }}
-                                    </div>
-                                </div>
+                                <!-- 移除原独立的时间容器【关键修改3】 -->
 
                                 <!-- 引文内容：优化排版，区分诗句/普通文本 -->
                                 <div
@@ -269,6 +270,8 @@
     <!-- 提示窗口 -->
     <Tips />
 </template>
+
+
 <style scoped>
 /* 全局滚动优化（知乎式流畅滚动） */
 :deep(html) {
@@ -401,6 +404,18 @@
     white-space: nowrap !important; /* 强制单行 */
     overflow: hidden !important; /* 隐藏溢出 */
     text-overflow: ellipsis !important; /* 显示省略号 */
+}
+
+/* 【关键修改5】时间显示样式优化（大厂规范） */
+.text-gray-400.text-xs {
+    font-size: 11px !important; /* 更精细的字号 */
+    color: #9ca3af !important; /* 大厂常用浅灰色，不刺眼 */
+    letter-spacing: 0.2px; /* 增加细微字间距，提升可读性 */
+}
+
+/* 用户名+时间区域间距优化 */
+:deep(.flex-col) {
+    gap: 1px !important; /* 缩小间距，排版更紧凑 */
 }
 </style>
 
@@ -1098,15 +1113,84 @@ onBeforeUnmount(() => {
 
 // 日期格式化
 const formatDateTime = (dateString) => {
-    const options = {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
+    // 兼容时间戳/字符串格式
+    const targetTime = new Date(dateString);
+    // 校验日期合法性（新增：避免无效日期导致的逻辑错误）
+    if (isNaN(targetTime.getTime())) {
+        return '未知时间';
     }
-    return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
+
+    const now = new Date();
+
+    // 时间戳（毫秒）
+    const targetStamp = targetTime.getTime();
+    const nowStamp = now.getTime();
+    const diff = nowStamp - targetStamp;
+
+    // 时间单位换算（变量名加unit前缀，避免和后续日期变量重名【关键修改1】）
+    const unitMinute = 60 * 1000;
+    const unitHour = 60 * unitMinute;
+    const unitDay = 24 * unitHour;
+    const unitWeek = 7 * unitDay;
+    const unitYear = 365 * unitDay;
+
+    // 1分钟内
+    if (diff < unitMinute) {
+        return '刚刚';
+    }
+
+    // 1小时内
+    if (diff < unitHour) {
+        const minutes = Math.floor(diff / unitMinute);
+        return `${minutes}分钟前`;
+    }
+
+    // 1天内（当天）
+    if (diff < unitDay) {
+        const hours = Math.floor(diff / unitHour);
+        return `${hours}小时前`;
+    }
+
+    // 昨天
+    const yesterday = new Date(nowStamp - unitDay);
+    const isYesterday = targetTime.getDate() === yesterday.getDate() &&
+        targetTime.getMonth() === yesterday.getMonth() &&
+        targetTime.getFullYear() === yesterday.getFullYear();
+    if (isYesterday) {
+        const h = targetTime.getHours().toString().padStart(2, '0');
+        const m = targetTime.getMinutes().toString().padStart(2, '0');
+        return `昨天 ${h}:${m}`;
+    }
+
+    // 本周内（非昨天）
+    const targetWeekDay = targetTime.getDay() || 7; // 周日转7
+    const nowWeekDay = now.getDay() || 7;
+    const weekDiff = nowWeekDay - targetWeekDay;
+    if (diff < unitWeek && weekDiff > 0) {
+        const weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        const h = targetTime.getHours().toString().padStart(2, '0');
+        const m = targetTime.getMinutes().toString().padStart(2, '0');
+        return `${weekNames[targetTime.getDay()]} ${h}:${m}`;
+    }
+
+    // 今年内（非本周）
+    const isThisYear = targetTime.getFullYear() === now.getFullYear();
+    if (isThisYear) {
+        // 变量名改为targetMonth/targetDay，避免和unitDay重名【关键修改2】
+        const targetMonth = (targetTime.getMonth() + 1).toString().padStart(2, '0');
+        const targetDay = targetTime.getDate().toString().padStart(2, '0');
+        const h = targetTime.getHours().toString().padStart(2, '0');
+        const m = targetTime.getMinutes().toString().padStart(2, '0');
+        return `${targetMonth}月${targetDay}日 ${h}:${m}`;
+    }
+
+    // 非今年
+    // 变量名改为targetYear/targetMonth/targetDay，避免重名【关键修改3】
+    const targetYear = targetTime.getFullYear();
+    const targetMonth = (targetTime.getMonth() + 1).toString().padStart(2, '0');
+    const targetDay = targetTime.getDate().toString().padStart(2, '0');
+    const h = targetTime.getHours().toString().padStart(2, '0');
+    const m = targetTime.getMinutes().toString().padStart(2, '0');
+    return `${targetYear}年${targetMonth}月${targetDay}日 ${h}:${m}`;
 }
 </script>
