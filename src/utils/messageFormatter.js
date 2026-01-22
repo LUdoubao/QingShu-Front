@@ -42,27 +42,3 @@ const getLastMessage = (dialog) => {
   // 默认文本
   return '新对话';
 };
-
-/**
- * 格式化时间显示
- * @param {string} timestamp - ISO格式的时间字符串
- * @param {boolean} full - 是否显示完整时间
- * @returns {string} - 格式化后的时间字符串
- */
-export const formatTimeDisplay = (timestamp, full = false) => {
-  const date = new Date(timestamp);
-  const now = new Date();
-  
-  // 今天的消息
-  if (date.toDateString() === now.toDateString()) {
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  }
-  
-  // 今年的消息
-  if (date.getFullYear() === now.getFullYear()) {
-    return `${date.getMonth() + 1}月${date.getDate()}日 ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-  }
-  
-  // 其他年份
-  return `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')} ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-};

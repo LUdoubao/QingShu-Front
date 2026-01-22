@@ -37,7 +37,7 @@
 
                             <!-- 数据统计 -->
                             <div class="flex items-center gap-4 mt-3 text-sm text-gray-500 flex-wrap">
-                                <span>{{ formatTime(article.createdTime) }}</span>
+                                <span>{{ $formatDateTime(article.createdTime) }}</span>
                                 <span>{{ article.viewCount }} 浏览</span> ·
                                 <span>{{ article.likeCount }} 点赞</span> ·
                                 <span>{{ article.commentCount }} 评论</span>
@@ -203,20 +203,4 @@ const statusLabelClass = (status) => {
     return map[status] || 'bg-gray-100 text-gray-800';
 };
 
-// 时间格式化（适配LocalDateTime转换的字符串）
-const formatTime = (time) => {
-    if (!time) return '未知时间';
-    try {
-        const date = new Date(time);
-        return date.toLocaleString('zh-CN', {
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit'
-        }).replace(',', ' '); // 将逗号替换为空格，优化显示
-    } catch (err) {
-        return time; // 格式化失败时直接显示原始值
-    }
-};
 </script>
