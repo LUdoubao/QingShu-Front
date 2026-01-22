@@ -105,7 +105,7 @@
                                             </div>
                                             <!-- 时间移至用户名下方，样式优化【关键修改2】 -->
                                             <span class="text-gray-400 text-xs leading-tight">
-                                                {{ formatDateTime(quote.createdTime) }}
+                                                {{ $formatDateTime(quote.createdTime) }}
                                             </span>
                                         </div>
                                     </div>
@@ -1110,87 +1110,4 @@ onBeforeUnmount(() => {
     clearTimeout(categoryDebounceTimer)
     clearTimeout(tagDebounceTimer)
 })
-
-// 日期格式化
-const formatDateTime = (dateString) => {
-    // 兼容时间戳/字符串格式
-    const targetTime = new Date(dateString);
-    // 校验日期合法性（新增：避免无效日期导致的逻辑错误）
-    if (isNaN(targetTime.getTime())) {
-        return '未知时间';
-    }
-
-    const now = new Date();
-
-    // 时间戳（毫秒）
-    const targetStamp = targetTime.getTime();
-    const nowStamp = now.getTime();
-    const diff = nowStamp - targetStamp;
-
-    // 时间单位换算（变量名加unit前缀，避免和后续日期变量重名【关键修改1】）
-    const unitMinute = 60 * 1000;
-    const unitHour = 60 * unitMinute;
-    const unitDay = 24 * unitHour;
-    const unitWeek = 7 * unitDay;
-    const unitYear = 365 * unitDay;
-
-    // 1分钟内
-    if (diff < unitMinute) {
-        return '刚刚';
-    }
-
-    // 1小时内
-    if (diff < unitHour) {
-        const minutes = Math.floor(diff / unitMinute);
-        return `${minutes}分钟前`;
-    }
-
-    // 1天内（当天）
-    if (diff < unitDay) {
-        const hours = Math.floor(diff / unitHour);
-        return `${hours}小时前`;
-    }
-
-    // 昨天
-    const yesterday = new Date(nowStamp - unitDay);
-    const isYesterday = targetTime.getDate() === yesterday.getDate() &&
-        targetTime.getMonth() === yesterday.getMonth() &&
-        targetTime.getFullYear() === yesterday.getFullYear();
-    if (isYesterday) {
-        const h = targetTime.getHours().toString().padStart(2, '0');
-        const m = targetTime.getMinutes().toString().padStart(2, '0');
-        return `昨天 `;
-    }
-
-    // 本周内（非昨天）
-    const targetWeekDay = targetTime.getDay() || 7; // 周日转7
-    const nowWeekDay = now.getDay() || 7;
-    const weekDiff = nowWeekDay - targetWeekDay;
-    if (diff < unitWeek && weekDiff > 0) {
-        const weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-        const h = targetTime.getHours().toString().padStart(2, '0');
-        const m = targetTime.getMinutes().toString().padStart(2, '0');
-        return `${weekNames[targetTime.getDay()]}`;
-    }
-
-    // 今年内（非本周）
-    const isThisYear = targetTime.getFullYear() === now.getFullYear();
-    if (isThisYear) {
-        // 变量名改为targetMonth/targetDay，避免和unitDay重名【关键修改2】
-        const targetMonth = (targetTime.getMonth() + 1).toString().padStart(2, '0');
-        const targetDay = targetTime.getDate().toString().padStart(2, '0');
-        const h = targetTime.getHours().toString().padStart(2, '0');
-        const m = targetTime.getMinutes().toString().padStart(2, '0');
-        return `${targetMonth}月${targetDay}日 `;
-    }
-
-    // 非今年
-    // 变量名改为targetYear/targetMonth/targetDay，避免重名【关键修改3】
-    const targetYear = targetTime.getFullYear();
-    const targetMonth = (targetTime.getMonth() + 1).toString().padStart(2, '0');
-    const targetDay = targetTime.getDate().toString().padStart(2, '0');
-    const h = targetTime.getHours().toString().padStart(2, '0');
-    const m = targetTime.getMinutes().toString().padStart(2, '0');
-    return `${targetYear}年${targetMonth}月${targetDay}日`;
-}
 </script>

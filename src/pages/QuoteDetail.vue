@@ -83,7 +83,7 @@
                             <div v-if="!isUserInfoScrolled" class="text-sm sm:text-base font-medium text-gray-900 truncate">{{ quote?.userInfo?.nickname|| '未知用户' }}</div>
                             <!-- 时间和浏览量（始终显示） -->
                             <div class="flex items-center gap-1.5 sm:gap-4 mt-0.5 text-xs sm:text-sm text-gray-500">
-                                <span class="truncate">{{ formatDateTime(quote?.createdTime) }}</span>
+                                <span class="truncate">{{ $formatDateTime(quote?.createdTime) }}</span>
                                 <span class="flex items-center gap-1">
                                     <ViewCount v-if="quote"  :contentId="quote.id" :fromList="false" :author="isAuthor" />
                                 </span>
@@ -264,7 +264,7 @@
                                     >
                                     <div>
                                         <div class="text-xs sm:text-sm font-medium text-gray-800">{{ comment.user.nickname || '匿名用户' }}</div>
-                                        <div class="text-[10px] sm:text-xs text-gray-500">{{ formatDateTime(comment.createdTime) }}</div>
+                                        <div class="text-[10px] sm:text-xs text-gray-500">{{ $formatDateTime(comment.createdTime) }}</div>
                                     </div>
                                 </div>
                             </div>
@@ -315,7 +315,7 @@
                                         <div class="flex-1">
                                             <div class="flex flex-wrap gap-1.5 sm:gap-2 items-center mb-1">
                                                 <span class="text-[10px] sm:text-xs font-medium text-gray-800">{{ reply.user.nickname || '匿名用户' }}</span>
-                                                <span class="text-[10px] sm:text-xs text-gray-500">{{ formatDateTime(reply.createdTime) }}</span>
+                                                <span class="text-[10px] sm:text-xs text-gray-500">{{ $formatDateTime(reply.createdTime) }}</span>
                                             </div>
                                             <div class="text-[10px] sm:text-xs text-gray-700 mb-1.5 sm:mb-2">
                                                 <span v-if="reply.repliedNickname" class="text-blue-600">
@@ -931,18 +931,6 @@ const switchToComments = () => {
     }, 100)
 }
 
-const formatDateTime = (dateString) => {
-    if (!dateString) return ''
-    const options = {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false
-    }
-    return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
-}
 
 const fetchQuoteDetail = async () => {
     try {
