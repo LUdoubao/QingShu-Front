@@ -395,37 +395,64 @@ onMounted(() => {
     flex-shrink: 0;
 }
 
-/* 搜索框样式 */
+/* 搜索框样式：核心优化 - 解决PC端按钮溢出+移动端兼容 + 按钮文字居中 */
 .filter-search {
     background-color: #fff;
     border-radius: 12px;
-    padding: 16px;
+    padding: 0; /* 移除原有padding，避免子元素溢出 */
     margin-bottom: 16px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    display: flex;
-    gap: 8px;
+    display: flex; /* flex布局让输入框和按钮高度一致 */
+    align-items: stretch; /* 拉伸子元素高度 */
+    overflow: hidden; /* 防止子元素溢出容器 */
+    width: 100%;
 }
 
 .search-input {
-    flex: 1;
-    padding: 8px 12px;
-    border: 1px solid #eee;
-    border-radius: 8px;
+    flex: 1; /* 自适应剩余宽度，核心解决溢出 */
+    padding: 12px 16px;
+    border: none; /* 取消独立边框 */
+    border-radius: 0; /* 取消圆角，由外层容器统一控制 */
     font-size: 14px;
     outline: none;
+    background-color: transparent; /* 透明背景 */
+    line-height: 1.5; /* 统一输入框行高，保证和按钮对齐 */
+    /* 新增：确保输入框高度和按钮一致 */
+    height: 44px;
+    box-sizing: border-box;
 }
 
 .search-input:focus {
-    border-color: #ff4d4f;
+    color: #333; /* 聚焦仅改文字色，避免边框冲突 */
+    box-shadow: none;
 }
 
 .search-btn {
     background-color: #ff4d4f;
     color: #fff;
     border: none;
-    border-radius: 8px;
-    padding: 0 16px;
+    border-radius: 0; /* 取消圆角 */
+    padding: 0 10px;
     cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+    /* 核心居中样式：确保文字绝对居中 */
+    display: flex;
+    justify-content: center; /* 水平居中 */
+    align-items: center; /* 垂直居中 */
+    /* 关键修复：明确高度和盒模型，和输入框高度一致 */
+    height: 44px;
+    box-sizing: border-box;
+    /* 移除可能干扰的样式 */
+    line-height: normal; /* 恢复默认行高，避免垂直偏移 */
+    text-align: center; /* 兜底：文本水平居中 */
+    white-space: nowrap; /* 防止文字换行导致偏移 */
+    margin: 0;
+}
+
+.search-btn:hover {
+    background-color: #e64343; /* hover加深色，提升交互 */
 }
 
 .filter-title {
@@ -556,6 +583,7 @@ onMounted(() => {
 }
 
 @media (max-width: 768px) {
+    /* 移动端整体适配 */
     .list-header {
         flex-direction: column;
         align-items: flex-start;
@@ -573,6 +601,32 @@ onMounted(() => {
     }
     .topic-card-container {
         margin-bottom: 60px;
+    }
+
+    /* 搜索框移动端适配 */
+    .filter-search {
+        border-radius: 8px; /* 移动端圆角稍小 */
+    }
+    .search-input {
+        padding: 10px 12px; /* 内边距更紧凑 */
+        font-size: 13px;
+        line-height: 1.5; /* 同步行高 */
+        height: 40px; /* 移动端输入框高度适配 */
+    }
+    .search-btn {
+        min-width: 70px; /* 按钮稍窄 */
+        padding: 0 16px;
+        font-size: 13px;
+        /* 移动端按钮高度和输入框一致 */
+        height: 40px;
+        /* 保持全套居中样式 */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        line-height: normal;
+        white-space: nowrap;
+        margin: 0;
     }
 }
 
