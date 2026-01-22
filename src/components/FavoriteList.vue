@@ -94,7 +94,7 @@
 
                     <div class="quote-meta flex flex-col sm:flex-row justify-between items-start sm:items-center pt-4 border-t border-amber-50 text-sm text-gray-500">
                         <div class="created-time mb-3 sm:mb-0">
-                            收藏于 {{ formatDateTime(favorite.createdTime) }}
+                            收藏于 {{ $formatDateTime(favorite.createdTime) }}
                         </div>
                         <button
                             class="remove-btn flex items-center gap-2 px-4 py-2 bg-red-50 text-red-600 border border-red-100 rounded-lg hover:bg-red-100 transition-colors self-end"
@@ -473,19 +473,6 @@ const saveFolderName = async (folder) => {
     }
 }
 
-// 格式化时间
-const formatDateTime = (dateString) => {
-    const options = {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-    }
-    return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
-}
 
 // 监听点击外部关闭收藏夹列表
 onMounted(() => {

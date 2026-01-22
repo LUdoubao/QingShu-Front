@@ -159,7 +159,7 @@
                                             {{ quote.category }}
                                         </div>
                                         <div class="text-gray-500 text-sm">
-                                            {{ formatDateTime(quote.createdTime) }}
+                                            {{ $formatDateTime(quote.createdTime) }}
                                         </div>
                                     </div>
 
@@ -523,18 +523,6 @@ const handleTagSearch = () => {
     }, 500)
 }
 
-const formatDateTime = (dateString) => {
-    const options = {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-    }
-    return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
-}
 
 // 监听器
 watch(categorySearch, handleCategorySearch)

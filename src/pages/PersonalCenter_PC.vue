@@ -354,7 +354,7 @@
 
                                         <!-- 收藏时间和来源 -->
                                         <div class="flex justify-between items-center text-xs text-gray-500">
-                                            <span>收藏于 {{ formatDateTime(item.createdTime) }}</span>
+                                            <span>收藏于 {{ $formatDateTime(item.createdTime) }}</span>
                                             <span @click="handleWorkClick(item.quote?.id)" class="text-red-500 cursor-pointer">查看原文</span>
                                         </div>
                                     </div>
@@ -687,19 +687,6 @@ const viewChatDetail = async (chat) => {
     })
 }
 
-// 格式化日期时间
-const formatDateTime = (dateString) => {
-    const options = {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-    }
-    return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
-}
 
 // 格式化日期（仅年月日）
 const formatDate = (dateString) => {
