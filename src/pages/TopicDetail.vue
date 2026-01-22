@@ -4,9 +4,9 @@
         <NavBar />
 
         <!-- 主容器：采用页面自然滚动布局 -->
-        <div class="min-h-screen flex flex-col">
+        <div class="min-h-screen flex flex-col bg-neutral-50">
             <!-- 内容容器：居中布局，统一视觉风格 -->
-            <div class="container bg-gray-700 mx-auto px-1.5 py-6 flex-1">
+            <div class="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 py-6">
                 <!-- 加载状态 -->
                 <div class="page-loading" v-if="topicLoading">
                     <p>正在加载话题详情...</p>
@@ -17,51 +17,72 @@
                     <!-- 1. 话题头部 -->
                     <div class="topic-header" v-if="topicInfo">
                         <!-- 话题封面图 -->
-                        <div class="topic-cover">
+                        <div class="topic-cover relative overflow-hidden rounded-t-2xl">
                             <img
                                 :src="getCoverUrl(topicInfo.coverUrl)"
                                 alt="话题封面"
-                                class="cover-img"
+                                class="cover-img w-full object-cover transition-all duration-500 hover:scale-105"
                                 @error="handleImgError"
                             >
                             <!-- 官方推荐标签 -->
-                            <span class="recommend-tag" v-if="topicInfo.isRecommend === 1">官方推荐</span>
+                            <span class="recommend-tag absolute top-4 left-4" v-if="topicInfo.isRecommend === 1">官方推荐</span>
                         </div>
 
                         <!-- 话题基础信息 -->
-                        <div class="topic-info">
-                            <h1 class="topic-name">{{ topicInfo.name }}</h1>
-                            <p class="topic-desc">{{ topicInfo.description || '暂无话题描述' }}</p>
+                        <div class="topic-info bg-white p-6 sm:p-8 rounded-b-2xl">
+                            <h1 class="topic-name text-[clamp(1.5rem,3vw,2rem)] font-bold text-neutral-900 mb-4">
+                                {{ topicInfo.name }}
+                            </h1>
+                            <p class="topic-desc text-neutral-600 text-base leading-relaxed mb-6">
+                                {{ topicInfo.description || '暂无话题描述' }}
+                            </p>
 
                             <!-- 话题统计数据 -->
-                            <div class="topic-stats">
-                                <span class="stat-item">{{ formatCount(topicInfo.quoteCount) }} 篇文案</span>
-                                <span class="stat-item">{{ formatCount(topicInfo.followCount) }} 人关注</span>
-                                <span class="stat-item">{{ formatCount(topicInfo.viewCount) }} 次浏览</span>
+                            <div class="topic-stats flex flex-wrap gap-x-8 gap-y-3 mb-6">
+                                <span class="stat-item flex items-center text-neutral-500">
+                                    <i class="iconfont icon-wenzhang mr-2"></i>
+                                    {{ formatCount(topicInfo.quoteCount) }} 篇文案
+                                </span>
+                                <span class="stat-item flex items-center text-neutral-500">
+                                    <i class="iconfont icon-guanzhu mr-2"></i>
+                                    {{ formatCount(topicInfo.followCount) }} 人关注
+                                </span>
+                                <span class="stat-item flex items-center text-neutral-500">
+                                    <i class="iconfont icon-liulan mr-2"></i>
+                                    {{ formatCount(topicInfo.viewCount) }} 次浏览
+                                </span>
                             </div>
 
                             <!-- 关注/取消关注按钮（带加载状态） -->
                             <button
-                                class="follow-btn"
-                                :class="{ 'followed': topicInfo.followed }"
+                                class="follow-btn inline-flex items-center justify-center transition-all duration-200 ease-in-out"
+                                :class="{
+                                    'followed': topicInfo.followed,
+                                    'opacity-70 cursor-not-allowed': followLoading
+                                }"
                                 @click="toggleFollow"
                                 :disabled="followLoading"
                             >
+                                <i class="iconfont icon-guanzhu mr-2" v-if="!topicInfo.followed"></i>
+                                <i class="iconfont icon-yiguanzhu mr-2" v-else></i>
                                 {{ followLoading ? '处理中...' : (topicInfo.followed ? '已关注' : '+ 关注话题') }}
                             </button>
                         </div>
                     </div>
 
                     <!-- 话题不存在兜底 -->
-                    <div class="empty-tip" v-else>
-                        <p>该话题不存在或已被删除</p>
+                    <div class="empty-tip bg-white rounded-2xl p-8 text-center mb-6 shadow-sm" v-else>
+                        <div class="mb-4 text-neutral-400">
+                            <i class="iconfont icon-error text-4xl"></i>
+                        </div>
+                        <p class="text-neutral-700 text-lg mb-6">该话题不存在或已被删除</p>
                         <button class="back-btn" @click="goBack">返回话题列表</button>
                     </div>
 
                     <!-- 2. 内容列表区 -->
                     <div class="topic-content" v-if="topicInfo">
                         <!-- 文案列表加载状态 -->
-                        <div class="loading-tip" v-if="quoteLoading && quoteList.length === 0">
+                        <div class="loading-tip bg-white rounded-2xl p-8 text-center mb-6 shadow-sm" v-if="quoteLoading && quoteList.length === 0">
                             <p>正在加载文案列表...</p>
                         </div>
 
@@ -223,8 +244,11 @@
                         </div>
 
                         <!-- 空数据兜底 -->
-                        <div class="empty-tip" v-if="!quoteLoading && quoteList.length === 0">
-                            <p>该话题下暂无文案，快来发布第一条吧～</p>
+                        <div class="empty-tip bg-white rounded-2xl p-8 text-center shadow-sm" v-if="!quoteLoading && quoteList.length === 0">
+                            <div class="mb-4 text-neutral-400">
+                                <i class="iconfont icon-empty text-4xl"></i>
+                            </div>
+                            <p class="text-neutral-700 text-lg mb-6">该话题下暂无文案，快来发布第一条吧～</p>
                             <button class="publish-btn" @click="goToPublish">发布文案</button>
                         </div>
                     </div>
@@ -882,8 +906,7 @@ onBeforeUnmount(() => {
 /* 全局容器 */
 .topic-page-container {
     min-height: 100vh;
-    background-color: #fffbeb;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
 }
 
 /* 页面滚动优化 */
@@ -893,7 +916,7 @@ onBeforeUnmount(() => {
 
 :deep(body) {
     overflow-x: hidden;
-    background-color: #fffbeb;
+    background-color: #f9fafb;
 }
 
 /* 滚动条美化 */
@@ -903,45 +926,48 @@ onBeforeUnmount(() => {
 }
 
 :deep(::-webkit-scrollbar-track) {
-    background: #f9fafb;
+    background: #f1f5f9;
     border-radius: 4px;
 }
 
 :deep(::-webkit-scrollbar-thumb) {
-    background: #e5e7eb;
+    background: #cbd5e1;
     border-radius: 4px;
     transition: background 0.2s ease;
 }
 
 :deep(::-webkit-scrollbar-thumb:hover) {
-    background: #d1d5db;
+    background: #94a3b8;
 }
 
 /* 页面加载状态 */
 .page-loading, .loading-tip {
     text-align: center;
     padding: 40px 0;
-    color: #888;
+    color: #64748b;
     font-size: 14px;
+    background-color: white;
+    border-radius: 16px;
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
 }
 
 /* 移动端适配 */
-@media (max-width: 768px) {
+@media (max-width: 640px) { /* sm */
     .topic-page-container {
         padding-top: 88px;
     }
 
     .topic-cover .cover-img {
-        height: 120px;
+        height: 160px !important;
     }
 
     .topic-name {
-        font-size: 20px;
+        font-size: 20px !important;
     }
 
     .topic-stats {
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 12px !important;
     }
 
     /* 移动端文案卡片优化 */
@@ -960,6 +986,18 @@ onBeforeUnmount(() => {
     }
 }
 
+@media (max-width: 768px) { /* md */
+    .topic-main {
+        padding: 0 8px !important;
+    }
+}
+
+@media (min-width: 1280px) { /* xl */
+    .topic-main {
+        max-width: 900px !important;
+    }
+}
+
 /* 话题主内容区 */
 .topic-main {
     max-width: 800px;
@@ -970,10 +1008,15 @@ onBeforeUnmount(() => {
 /* 话题头部 */
 .topic-header {
     background-color: #fff;
-    border-radius: 16px;
+    border-radius: 20px;
     overflow: hidden;
     margin: 16px 0 24px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    transition: box-shadow 0.2s ease;
+}
+
+.topic-header:hover {
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 }
 
 .topic-cover {
@@ -982,82 +1025,81 @@ onBeforeUnmount(() => {
 
 .topic-cover .cover-img {
     width: 100%;
-    height: 200px;
+    height: 240px;
     object-fit: cover;
 }
 
 /* 官方推荐标签 */
 .recommend-tag {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    background-color: #ff4d4f;
+    background-color: #ef4444;
     color: #fff;
     font-size: 12px;
-    padding: 4px 10px;
-    border-radius: 12px;
+    padding: 4px 12px;
+    border-radius: 16px;
     font-weight: 500;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    z-index: 10;
 }
 
 .topic-info {
-    padding: 24px;
+    padding: 28px;
 }
 
 .topic-name {
-    font-size: 24px;
-    font-weight: 600;
-    color: #1d1d1f;
-    margin: 0 0 12px 0;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 16px 0;
+    line-height: 1.2;
 }
 
 .topic-desc {
-    font-size: 15px;
-    color: #6e6e73;
-    line-height: 1.6;
-    margin: 0 0 20px 0;
+    color: #4b5563;
+    line-height: 1.7;
+    margin: 0 0 24px 0;
 }
 
 /* 统计数据 */
 .topic-stats {
     display: flex;
-    gap: 24px;
-    margin-bottom: 20px;
+    gap: 28px;
+    margin-bottom: 24px;
 }
 
 .stat-item {
     font-size: 14px;
-    color: #86868b;
+    color: #64748b;
     display: flex;
     align-items: center;
+    transition: color 0.2s ease;
+}
+
+.stat-item:hover {
+    color: #334155;
 }
 
 /* 关注按钮 */
 .follow-btn {
-    background-color: #ff4d4f;
+    background-color: #ef4444;
     color: #fff;
     border: none;
-    border-radius: 24px;
-    padding: 10px 32px;
+    border-radius: 28px;
+    padding: 12px 36px;
     font-size: 15px;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s ease;
+    box-shadow: 0 4px 6px -1px rgb(239 68 68 / 0.2);
 }
 
 .follow-btn.followed {
-    background-color: #f5f5f7;
-    color: #6e6e73;
+    background-color: #f3f4f6;
+    color: #64748b;
+    box-shadow: none;
 }
 
-.follow-btn:disabled {
-    background-color: #f5f5f7;
-    color: #ccc;
-    cursor: not-allowed;
-}
-
-.follow-btn:hover:not(:disabled) {
-    opacity: 0.9;
-    transform: translateY(-1px);
+.follow-btn:not(.followed):hover {
+    background-color: #dc2626;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px -1px rgb(239 68 68 / 0.3);
 }
 
 /* 内容列表区 */
@@ -1072,7 +1114,7 @@ onBeforeUnmount(() => {
     gap: 16px;
 }
 
-/* 文案卡片 */
+/* 文案卡片 - 保持原有样式不变 */
 .quote-card {
     background-color: #fff;
     border-radius: 16px;
@@ -1092,50 +1134,57 @@ onBeforeUnmount(() => {
 .empty-tip {
     text-align: center;
     padding: 60px 0;
-    color: #86868b;
+    color: #64748b;
+    background-color: white;
+    border-radius: 16px;
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
 }
 
 .back-btn, .publish-btn {
-    background-color: #ff4d4f;
+    background-color: #ef4444;
     color: #fff;
     border: none;
-    border-radius: 24px;
-    padding: 10px 32px;
+    border-radius: 28px;
+    padding: 12px 36px;
     margin-top: 20px;
     cursor: pointer;
     font-size: 15px;
+    font-weight: 600;
     transition: all 0.2s ease;
+    box-shadow: 0 4px 6px -1px rgb(239 68 68 / 0.2);
 }
 
 .back-btn:hover, .publish-btn:hover {
-    opacity: 0.9;
-    transform: translateY(-1px);
+    background-color: #dc2626;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px -1px rgb(239 68 68 / 0.3);
 }
 
 /* 加载更多 */
 .load-more, .no-more {
     text-align: center;
     padding: 24px 0;
-    color: #86868b;
+    color: #64748b;
 }
 
 .load-btn {
-    background-color: #f5f5f7;
+    background-color: #f3f4f6;
     border: none;
-    border-radius: 24px;
-    padding: 10px 32px;
-    color: #6e6e73;
+    border-radius: 28px;
+    padding: 12px 36px;
+    color: #64748b;
     cursor: pointer;
     font-size: 15px;
+    font-weight: 500;
     transition: all 0.2s ease;
 }
 
 .load-btn:hover:not(:disabled) {
-    background-color: #e8e8ed;
+    background-color: #e5e7eb;
 }
 
 .load-btn:disabled {
-    color: #ccc;
+    color: #94a3b8;
     cursor: not-allowed;
 }
 
