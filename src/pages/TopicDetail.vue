@@ -828,7 +828,7 @@ const goToQuoteDetail = (quoteId) => {
 // 跳转到发布页
 const goToPublish = () => {
     router.push({
-        path: '/publish',
+        path: '/quotes/create',
         query: {
             topicId: topicInfo.value?.id,
             topicName: topicInfo.value?.name
