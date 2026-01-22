@@ -112,7 +112,7 @@
                             </div>
                             <!-- 时间信息 -->
                             <p class="text-xs text-gray-300">
-                                {{ formatDateTime(dynamic.eventTime) }}
+                                {{ $formatDateTime(dynamic.eventTime) }}
                             </p>
                         </div>
                     </div>
@@ -255,7 +255,7 @@
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-baseline gap-2">
                                         <span class="font-medium text-sm">{{ comment.user.nickname || '匿名用户' }}</span>
-                                        <span class="text-gray-400 text-xs">{{ formatDateTime(comment.createdTime) }}</span>
+                                        <span class="text-gray-400 text-xs">{{ $formatDateTime(comment.createdTime) }}</span>
                                     </div>
                                     <p class="text-sm mt-1 whitespace-pre-wrap">{{ comment.content }}</p>
                                     
@@ -297,7 +297,7 @@
                                                         <span v-if="reply.repliedNickname" class="text-xs text-gray-400">
                                                             回复 <span class="text-blue-400">@{{ reply.repliedNickname }}</span>
                                                         </span>
-                                                        <span class="text-[10px] sm:text-xs text-gray-500">{{ formatDateTime(reply.createdTime) }}</span>
+                                                        <span class="text-[10px] sm:text-xs text-gray-500">{{ $formatDateTime(reply.createdTime) }}</span>
                                                     </div>
                                                     <p class="text-xs mt-1 whitespace-pre-wrap">{{ reply.content }}</p>
                                                     
@@ -505,16 +505,7 @@ const handleMoreClick = () => {
 const handleQuoteClick = (quoteId) => { 
     router.push(`/quotes/${quoteId}`)
 };
-// 格式化时间
-const formatDateTime = (dateString) => {
-    const options = {
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
-    }
-    return new Date(dateString).toLocaleString('zh-CN', options).replace(/\//g, '-')
-}
+
 
 // 自动调整文本框高度
 const autoResize = () => {

@@ -112,7 +112,7 @@
                         #{{ tag.name }}
                       </span>
                                         </div>
-                                        <p class="publish-time">{{ formatDateTime(dynamic.eventTime) }}</p>
+                                        <p class="publish-time">{{ $formatDateTime(dynamic.eventTime) }}</p>
                                     </div>
                                 </div>
                             </div>
@@ -211,7 +211,7 @@
                             <div class="comment-content">
                                 <div class="comment-header">
                                     <span class="comment-username">{{ comment.user.nickname || '匿名用户' }}</span>
-                                    <span class="comment-time">{{ formatDateTime(comment.createdTime) }}</span>
+                                    <span class="comment-time">{{ $formatDateTime(comment.createdTime) }}</span>
                                 </div>
                                 <p class="comment-text">{{ comment.content }}</p>
                                 <div class="comment-actions">
@@ -250,7 +250,7 @@
                                                 <span v-if="reply.repliedNickname" class="reply-to">
                           回复 @{{ reply.repliedNickname }}
                         </span>
-                                                <span class="reply-time">{{ formatDateTime(reply.createdTime) }}</span>
+                                                <span class="reply-time">{{ $formatDateTime(reply.createdTime) }}</span>
                                             </div>
                                             <p class="reply-text">{{ reply.content }}</p>
                                             <div class="reply-actions">
@@ -456,25 +456,6 @@ const getCardTransform = (index) => {
     if (index === currentIndex.value) return 'translateY(0)';
     if (index < currentIndex.value) return 'translateY(-100%)';
     return 'translateY(100%)';
-}
-
-// 格式化时间
-const formatDateTime = (dateString) => {
-    if (!dateString) return ''
-    const date = new Date(dateString)
-    const now = new Date()
-    const diff = now - date
-    const minutes = Math.floor(diff / 60000)
-    const hours = Math.floor(diff / 3600000)
-    const days = Math.floor(diff / 86400000)
-
-    if (minutes < 1) return '刚刚'
-    if (minutes < 60) return `${minutes}分钟前`
-    if (hours < 24) return `${hours}小时前`
-    if (days < 30) return `${days}天前`
-
-    const options = { month: '2-digit', day: '2-digit' }
-    return date.toLocaleString('zh-CN', options).replace(/\//g, '-')
 }
 
 // 切换评论栏显示/隐藏 - 关键修改：添加nextTick确保DOM重绘
