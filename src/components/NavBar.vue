@@ -32,7 +32,7 @@
                             class="nav-link text-gray-800 hover:text-blue-600 transition-colors duration-300 flex items-center gap-1.5"
                             exact-active-class="active"
                         >
-                            <i class="iconfont icon-faxian"></i>
+                            <i class="iconfont icon-huati"></i>
                             话题
                         </router-link>
                         <router-link
