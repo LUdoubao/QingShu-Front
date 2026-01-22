@@ -503,6 +503,34 @@ const loadTagDetails = async (ids, type = 'tag') => {
     }
 }
 
+// ========== 新增：加载单个话题详情（用于路由参数回填） ==========
+const loadTopicById = async (topicId, topicName) => {
+    if (!topicId) return
+
+    try {
+        isLoadingTags.value = true
+
+        // 优先使用路由中的topicName，避免二次请求
+        if (topicName) {
+            const topic = { id: topicId, name: topicName }
+            selectedTopics.value = [topic]
+            form.value.topicIds = [topicId]
+            return
+        }
+
+        // 如果没有topicName，通过接口获取
+        const response = await axios.post('/topic/selectList', { ids: [topicId] })
+        if (response.data.code === 200 && response.data.data.length > 0) {
+            selectedTopics.value = response.data.data
+            form.value.topicIds = [topicId]
+        }
+    } catch (error) {
+        console.error('加载话题详情失败:', error)
+    } finally {
+        isLoadingTags.value = false
+    }
+}
+
 // 保存为草稿（全自动化，无需手动触发）- 新增话题参数
 const saveAsDraft = async (isAutoSave = true) => {
     if (isSavingDraft.value) return
@@ -692,6 +720,15 @@ onMounted(async () => {
 
     // 先尝试从本地存储加载数据
     const loadedFromStorage = loadFormData()
+
+    // ========== 核心修改：读取路由参数并回填话题 ==========
+    const { topicId, topicName } = route.query
+    // 如果本地存储没有加载到数据，且路由有话题参数，则回填
+    if (!loadedFromStorage && topicId) {
+        await loadTopicById(topicId, topicName)
+        // 回填后触发保存逻辑，更新本地存储
+        saveFormData()
+    }
 
     // 注册事件监听
     document.addEventListener('keydown', handleKeydown)
