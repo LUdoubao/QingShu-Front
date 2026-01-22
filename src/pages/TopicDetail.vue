@@ -15,7 +15,7 @@
                 <!-- 话题封面图 -->
                 <div class="topic-cover">
                     <img
-                        :src="getCoverUrl(topicInfo.coverKey)"
+                        :src="getCoverUrl(topicInfo.coverUrl)"
                         alt="话题封面"
                         class="cover-img"
                         @error="handleImgError"
@@ -54,28 +54,8 @@
                 <button class="back-btn" @click="goBack">返回话题列表</button>
             </div>
 
-            <!-- 2. 内容筛选+列表区 -->
+            <!-- 2. 内容列表区 -->
             <div class="topic-content" v-if="topicInfo">
-                <!-- 排序选项 -->
-                <div class="sort-bar">
-                    <button
-                        class="sort-item"
-                        :class="{ active: activeSort === 'hot' }"
-                        @click="switchSort('hot')"
-                        :disabled="quoteLoading"
-                    >
-                        最热
-                    </button>
-                    <button
-                        class="sort-item"
-                        :class="{ active: activeSort === 'new' }"
-                        @click="switchSort('new')"
-                        :disabled="quoteLoading"
-                    >
-                        最新
-                    </button>
-                </div>
-
                 <!-- 文案列表加载状态 -->
                 <div class="loading-tip" v-if="quoteLoading && quoteList.length === 0">
                     <p>正在加载文案列表...</p>
@@ -151,9 +131,6 @@ const size = ref(10);
 const total = ref(0);
 const hasMore = ref(true);
 
-// 排序状态（hot-最热，new-最新）
-const activeSort = ref('hot');
-
 // 话题详情数据（适配TopicVO）
 const topicInfo = ref(null);
 
@@ -178,8 +155,9 @@ const formatCount = (count) => {
 };
 
 // 拼接封面图URL（coverKey转实际地址）
-const getCoverUrl = (coverKey) => {
-    if (!coverKey) return DEFAULT_AVATAR;
+const getCoverUrl = (coverUrl) => {
+    if (!coverUrl) return DEFAULT_AVATAR;
+    return coverUrl
 };
 
 // 拼接用户头像URL
@@ -216,9 +194,8 @@ const buildQuoteQueryParams = () => {
     return {
         topicId: topicInfo.value?.id,
         page: page.value,
-        size: size.value,
-        sortType: activeSort.value, // 传给后端的排序类型
-        sortOrder: 'desc'
+        size: size.value
+        // 移除排序相关参数
     };
 };
 
@@ -285,12 +262,6 @@ const toggleFollow = async () => {
     } finally {
         followLoading.value = false;
     }
-};
-
-// 切换排序
-const switchSort = (sortType) => {
-    activeSort.value = sortType;
-    fetchTopicQuotes(true); // 重置分页，重新加载
 };
 
 // 加载更多文案
@@ -489,39 +460,9 @@ onMounted(async () => {
     opacity: 0.9;
 }
 
-/* 内容筛选区 */
+/* 内容列表区 */
 .topic-content {
     margin-bottom: 20px;
-}
-
-.sort-bar {
-    background-color: #fff;
-    border-radius: 8px;
-    padding: 12px;
-    display: flex;
-    gap: 20px;
-    margin-bottom: 16px;
-}
-
-.sort-item {
-    border: none;
-    background: none;
-    font-size: 16px;
-    color: #666;
-    cursor: pointer;
-    padding: 4px 8px;
-    border-radius: 4px;
-}
-
-.sort-item.active {
-    color: #ff4d4f;
-    font-weight: 600;
-    background-color: #fff0f0;
-}
-
-.sort-item:disabled {
-    color: #ccc;
-    cursor: not-allowed;
 }
 
 /* 文案列表 */
