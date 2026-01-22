@@ -5,7 +5,7 @@
 
         <!-- 话题列表主内容区 -->
         <div class="topic-list-main">
-            <!-- 1. 左侧筛选栏（仅保留搜索、排序、推荐筛选、热榜） -->
+            <!-- 1. 左侧筛选栏（仅保留搜索、推荐筛选） -->
             <div class="topic-filter-sidebar">
                 <!-- 关键词搜索 -->
                 <div class="filter-search">
@@ -17,27 +17,6 @@
                         @keyup.enter="fetchTopicList(true)"
                     >
                     <button class="search-btn" @click="fetchTopicList(true)">搜索</button>
-                </div>
-
-                <!-- 排序筛选 -->
-                <div class="filter-sort">
-                    <h3 class="filter-title">排序方式</h3>
-                    <div class="sort-list">
-                        <div
-                            class="sort-item"
-                            :class="{ active: activeSort === 'hot' }"
-                            @click="switchSort('hot')"
-                        >
-                            热门（默认）
-                        </div>
-                        <div
-                            class="sort-item"
-                            :class="{ active: activeSort === 'new' }"
-                            @click="switchSort('new')"
-                        >
-                            最新创建
-                        </div>
-                    </div>
                 </div>
 
                 <!-- 筛选：是否官方推荐 -->
@@ -60,41 +39,16 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- 热门榜单 -->
-                <div class="hot-ranking">
-                    <h3 class="filter-title">话题热榜</h3>
-                    <div class="ranking-list" v-if="hotRankingLoading">
-                        <div class="loading-tip">加载中...</div>
-                    </div>
-                    <div class="ranking-list" v-else>
-                        <div
-                            class="ranking-item"
-                            v-for="(item, index) in hotRankingList"
-                            :key="item.id"
-                            @click="goToTopicDetail(item.id)"
-                        >
-                            <span class="rank-num" :class="{ top3: index < 3 }">
-                                {{ index + 1 }}
-                            </span>
-                            <span class="rank-name">#{{ item.name }}</span>
-                            <span class="rank-hot">{{ formatCount(item.quoteCount) }}篇</span>
-                        </div>
-                    </div>
-                </div>
             </div>
 
             <!-- 2. 右侧话题列表 -->
             <div class="topic-card-container">
-                <!-- 列表顶部操作栏 -->
+                <!-- 列表顶部操作栏（删除创建话题按钮） -->
                 <div class="list-header">
                     <h2 class="list-title">
                         全部话题
                         <span class="count-tip">共{{ formatCount(totalCount) }}个</span>
                     </h2>
-                    <button class="create-topic-btn" @click="goToCreateTopic">
-                        + 创建话题
-                    </button>
                 </div>
 
                 <!-- 加载状态 -->
@@ -113,7 +67,7 @@
                         <!-- 话题封面 -->
                         <div class="card-cover">
                             <img
-                                :src="getCoverUrl(topic.coverKey)"
+                                :src="getCoverUrl(topic.coverUrl)"
                                 alt="话题封面"
                                 class="cover-img"
                                 @error="handleImgError($event)"
@@ -149,10 +103,9 @@
                     </div>
                 </div>
 
-                <!-- 空数据兜底 -->
+                <!-- 空数据兜底（删除创建话题按钮） -->
                 <div class="empty-tip" v-if="!topicListLoading && topicList.length === 0">
-                    <p>该条件下暂无话题，快来创建第一个吧～</p>
-                    <button class="create-btn" @click="goToCreateTopic">创建话题</button>
+                    <p>该条件下暂无话题～</p>
                 </div>
 
                 <!-- 加载更多 -->
@@ -173,7 +126,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import axios from '@/api';
 import { showToast } from '@/utils/toast';
@@ -185,9 +138,8 @@ const router = useRouter();
 // 默认封面图
 const DEFAULT_COVER = '/images/default-avatar.jpg';
 
-// 筛选状态（移除分类相关后仅保留以下）
+// 筛选状态（移除排序、热榜相关）
 const keyword = ref(''); // 关键词
-const activeSort = ref('hot'); // 排序类型：hot-热门 new-最新 recommend-推荐
 const selectedRecommend = ref(-1); // 是否推荐：-1=全部 0=否 1=是
 const status = ref(1); // 状态：默认只看已发布（1）
 
@@ -198,15 +150,12 @@ const totalCount = ref(0); // 总数量
 const hasMore = ref(true);
 const loadingMore = ref(false); // 加载更多中
 
-// 加载状态
+// 加载状态（移除热榜加载状态）
 const topicListLoading = ref(false);
-const hotRankingLoading = ref(false);
 const followLoading = ref({}); // 关注操作加载状态
 
-// 话题列表数据
+// 话题列表数据（移除热榜数据）
 const topicList = ref([]);
-// 热榜数据
-const hotRankingList = ref([]);
 
 // 格式化数字
 const formatCount = (count) => {
@@ -218,11 +167,12 @@ const formatCount = (count) => {
 };
 
 // 拼接封面图URL
-const getCoverUrl = (coverKey) => {
-    if (!coverKey) return DEFAULT_COVER;
+const getCoverUrl = (coverUrl) => {
+    if (!coverUrl) return DEFAULT_COVER;
+    return coverUrl
 };
 
-// 构建查询参数（移除分类ID相关逻辑）
+// 构建查询参数（移除排序相关）
 const buildQueryParams = () => {
     // 是否推荐：-1=全部则不传
     let isRecommend = selectedRecommend.value === -1 ? undefined : selectedRecommend.value;
@@ -236,14 +186,7 @@ const buildQueryParams = () => {
     };
 };
 
-// 获取排序参数
-const getSortParams = () => {
-    return {
-        sortType: activeSort.value
-    };
-};
-
-// 调用话题列表接口
+// 调用话题列表接口（移除排序参数）
 const fetchTopicList = async (reset = false) => {
     if (reset) {
         pageNum.value = 1;
@@ -255,10 +198,7 @@ const fetchTopicList = async (reset = false) => {
     topicListLoading.value = true;
 
     try {
-        const params = {
-            ...buildQueryParams(),
-            ...getSortParams()
-        };
+        const params = buildQueryParams();
 
         const response = await axios.post('/topic/list', { ...params });
         if (response.data.code === 200) {
@@ -277,29 +217,6 @@ const fetchTopicList = async (reset = false) => {
         topicListLoading.value = false;
         loadingMore.value = false;
     }
-};
-
-// 获取热榜数据
-const fetchHotRanking = async () => {
-    hotRankingLoading.value = true;
-    try {
-        // const response = await axios.get('/topic/hot-ranking');
-        // if (response.data.code === 200) {
-        //     hotRankingList.value = response.data.data || [];
-        // }
-        hotRankingList.value = [];
-    } catch (error) {
-        console.error('获取热榜失败:', error);
-        hotRankingList.value = [];
-    } finally {
-        hotRankingLoading.value = false;
-    }
-};
-
-// 切换排序方式
-const switchSort = (sortType) => {
-    activeSort.value = sortType;
-    fetchTopicList(true);
 };
 
 // 切换推荐筛选
@@ -352,17 +269,9 @@ const goToTopicDetail = (topicId) => {
     router.push(`/topic/detail/${topicId}`);
 };
 
-// 跳转创建话题页
-const goToCreateTopic = () => {
-    router.push('/topic/create');
-};
-
-// 页面挂载时加载初始数据
+// 页面挂载时加载初始数据（移除热榜加载）
 onMounted(() => {
-    Promise.all([
-        fetchTopicList(true),
-        fetchHotRanking()
-    ]);
+    fetchTopicList(true);
 });
 </script>
 
@@ -464,8 +373,8 @@ onMounted(() => {
     border-bottom: 1px solid #eee;
 }
 
-/* 排序筛选、推荐筛选、热榜通用样式 */
-.filter-sort, .filter-recommend, .hot-ranking {
+/* 推荐筛选样式 */
+.filter-recommend {
     background-color: #fff;
     border-radius: 12px;
     padding: 20px;
@@ -473,31 +382,6 @@ onMounted(() => {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-/* 排序筛选 */
-.sort-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.sort-item {
-    padding: 8px 12px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.sort-item.active {
-    background-color: #fff0f0;
-    color: #ff4d4f;
-    font-weight: 500;
-}
-
-.sort-item:hover {
-    background-color: #f5f5f5;
-}
-
-/* 推荐筛选 */
 .recommend-list {
     display: flex;
     flex-direction: column;
@@ -519,55 +403,6 @@ onMounted(() => {
 
 .recommend-item:hover {
     background-color: #f5f5f5;
-}
-
-/* 热榜 */
-.ranking-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.loading-tip {
-    text-align: center;
-    padding: 10px 0;
-    color: #888;
-    font-size: 14px;
-}
-
-.ranking-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 0;
-    cursor: pointer;
-}
-
-.rank-num {
-    width: 20px;
-    height: 20px;
-    line-height: 20px;
-    text-align: center;
-    background-color: #f5f5f5;
-    color: #888;
-    border-radius: 4px;
-    font-size: 12px;
-}
-
-.rank-num.top3 {
-    background-color: #ff4d4f;
-    color: #fff;
-}
-
-.rank-name {
-    flex: 1;
-    font-size: 14px;
-    color: #333;
-}
-
-.rank-hot {
-    font-size: 12px;
-    color: #888;
 }
 
 /* 右侧话题列表 */
@@ -644,21 +479,6 @@ onMounted(() => {
     margin-left: 8px;
 }
 
-.create-topic-btn {
-    background-color: #ff4d4f;
-    color: #fff;
-    border: none;
-    border-radius: 20px;
-    padding: 8px 20px;
-    font-size: 14px;
-    cursor: pointer;
-    transition: opacity 0.2s;
-}
-
-.create-topic-btn:hover {
-    opacity: 0.9;
-}
-
 /* 话题卡片列表 */
 .topic-card-list {
     display: grid;
@@ -704,7 +524,7 @@ onMounted(() => {
     border-radius: 4px;
 }
 
-/* 状态标签样式 */
+/* 状态标签样式（保留但无实际使用） */
 .status-tag {
     position: absolute;
     top: 10px;
@@ -783,16 +603,6 @@ onMounted(() => {
     text-align: center;
     padding: 60px 0;
     color: #888;
-}
-
-.create-btn {
-    background-color: #ff4d4f;
-    color: #fff;
-    border: none;
-    border-radius: 20px;
-    padding: 8px 24px;
-    margin-top: 16px;
-    cursor: pointer;
 }
 
 /* 加载更多 */
