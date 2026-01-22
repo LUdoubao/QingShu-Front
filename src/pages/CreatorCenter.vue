@@ -86,7 +86,7 @@
                                             <p class="line-clamp-2">{{ article.content || '无内容' }}</p>
                                         </div>
                                         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-sm text-gray-500">
-                                            <span>{{ formatTime(article.createdTime) }}</span>
+                                            <span>{{ $formatDateTime(article.createdTime) }}</span>
                                             <span>{{ article.viewCount }} 浏览</span>
                                             <span>{{ article.likeCount }} 点赞</span>
                                             <span>{{ article.commentCount }} 评论</span>
@@ -164,17 +164,7 @@ const statusLabelClass = (status) => {
     return map[status] || 'bg-gray-100 text-gray-800'; // 未知状态：灰色
 };
 
-// 时间格式化
-const formatTime = (time) => {
-    const date = new Date(time);
-    return date.toLocaleString('zh-CN', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
-    }).replace(',', '');
-};
+
 
 // 获取用户文章列表及统计数据
 const fetchUserArticles = async () => {

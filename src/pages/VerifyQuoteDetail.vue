@@ -42,7 +42,7 @@
                                     : 'bg-green-100 text-green-700'">
             {{ status  === 0 ?  '待审核' : '已审核'  }}
         </span>
-                <span class="ml-2 text-xs text-gray-500">{{ formatTime(quoteData.createdTime) }}</span>
+                <span class="ml-2 text-xs text-gray-500">{{ $formatDateTime(quoteData.createdTime) }}</span>
             </div>
 
             <!-- 卡片主体：引文内容展示 -->
@@ -290,32 +290,6 @@ const goBack = () => {
     router.back()
 }
 
-// 5. 工具函数
-// 格式化时间（与通知列表页保持一致）
-const formatTime = (timeString) => {
-    const now = new Date()
-    const createTime = new Date(timeString)
-    const timeDiff = now - createTime
-
-    // 今天：今天 HH:MM
-    if (now.toDateString() === createTime.toDateString()) {
-        return `今天 ${createTime.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
-    }
-    // 昨天：昨天 HH:MM
-    else if (timeDiff < 24 * 60 * 60 * 1000) {
-        return `昨天 ${createTime.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
-    }
-    // 更早：YYYY-MM-DD HH:MM
-    else {
-        return createTime.toLocaleString('zh-CN', {
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit'
-        })
-    }
-}
 
 // 格式化数据类型（sourceType）
 const formatSourceType = (type) => {

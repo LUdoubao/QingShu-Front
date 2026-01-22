@@ -86,7 +86,7 @@
                         </p>
                         <!-- 时间显示（与点赞页面一致） -->
                         <p class="text-xs text-gray-500 mt-0.5 h-4">
-                            {{ formatTime(notify.createdTime) || ' ' }}
+                            {{ $formatDateTime(notify.createdTime) || ' ' }}
                         </p>
                     </div>
 
@@ -338,19 +338,7 @@ const gotoQuoteDetail = (quoteId) => {
     console.log(`跳转到引文详情页：quoteId=${quoteId}`)
 }
 
-// 工具函数：时间格式化（与点赞页面完全一致）
-const formatTime = (timeString) => {
-    if (!timeString) return ''
-    const now = new Date()
-    const createTime = new Date(timeString)
-    const timeDiff = now - createTime
 
-    if (timeDiff < 60 * 1000) return '刚刚'
-    else if (timeDiff < 60 * 60 * 1000) return `${Math.floor(timeDiff / 60000)}分钟前`
-    else if (timeDiff < 24 * 60 * 60 * 1000) return `${Math.floor(timeDiff / 3600000)}小时前`
-    else if (timeDiff < 30 * 24 * 60 * 60 * 1000) return `${Math.floor(timeDiff / 86400000)}天前`
-    else return createTime.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' })
-}
 
 // 返回上一页（与点赞页面完全一致）
 const goBack = () => {

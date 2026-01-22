@@ -43,7 +43,7 @@
           </span>
         </div>
         <p class="text-xs text-gray-500 mt-1 text-right">
-          {{ formatTime(message.sendTime) }}
+          {{ $formatDateTime(message.sendTime) }}
         </p>
       </div>
       
@@ -109,12 +109,6 @@ watch(
     scrollToBottom();
   }
 );
-
-// 格式化时间显示
-const formatTime = (timestamp) => {
-  const date = new Date(timestamp);
-  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-};
 
 // 滚动到消息底部
 const scrollToBottom = () => {

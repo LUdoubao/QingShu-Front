@@ -80,7 +80,7 @@
                         class="w-2 h-2 bg-red-500 rounded-full ml-2 align-self-center"
                         title="未读通知"
                     ></span>
-                        <span class="text-xs text-gray-400">{{ formatTime(notify.createdTime) }}</span>
+                        <span class="text-xs text-gray-400">{{ $formatDateTime(notify.createdTime) }}</span>
 
                         <button
                             @click.stop="handleDeleteNotify(notify.id, idx)"
@@ -307,23 +307,6 @@ const handleMessageManage = () => {
     router.push('/notifications/settings')
 }
 
-const formatTime = (timeString) => {
-    const now = new Date()
-    const createTime = new Date(timeString)
-    const timeDiff = now - createTime
-
-    if (timeDiff < 60 * 1000) {
-        return '刚刚'
-    } else if (timeDiff < 60 * 60 * 1000) {
-        return `${Math.floor(timeDiff / (60 * 1000))}分钟前`
-    } else if (timeDiff < 24 * 60 * 60 * 1000) {
-        return `${Math.floor(timeDiff / (60 * 60 * 1000))}小时前`
-    } else if (timeDiff < 48 * 60 * 60 * 1000) {
-        return `昨天 ${createTime.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
-    } else {
-        return createTime.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' })
-    }
-}
 
 const getIconBgClass = (type) => {
     switch (type) {

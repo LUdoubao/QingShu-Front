@@ -34,7 +34,7 @@
       >
         <div class="flex justify-between items-start">
           <p class="font-medium text-sm truncate">{{ dialog.title || '新对话' }}</p>
-          <span class="text-xs text-gray-500">{{ formatTime(dialog.lastMessage.sendTime) }}</span>
+          <span class="text-xs text-gray-500">{{ $formatDateTime(dialog.lastMessage.sendTime) }}</span>
         </div>
         <div class="mt-1 flex items-center">
           <span v-if="dialog.status === 0" class="inline-block w-2 h-2 rounded-full bg-green-500 mr-1"></span>
@@ -91,26 +91,6 @@ const filteredDialogs = computed(() => {
     dialog.title?.includes(keyword)
   );
 });
-
-// 格式化时间
-const formatTime = (timeStr) => {
-  if (!timeStr) return '';
-  const date = new Date(timeStr);
-  const now = new Date();
-  
-  // 今天的消息显示时间
-  if (date.toDateString() === now.toDateString()) {
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  }
-  
-  // 今年的消息显示月日
-  if (date.getFullYear() === now.getFullYear()) {
-    return `${date.getMonth() + 1}月${date.getDate()}日`;
-  }
-  
-  // 其他显示年月日
-  return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
-};
 
 // 获取状态文本
 const getStatusText = (status) => {

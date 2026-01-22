@@ -181,7 +181,7 @@
                             <div class="flex-1">
                                 <h3 class="font-medium text-gray-900 text-base">{{ item.userInfo?.nickname || '未知用户' }}</h3>
                                 <p class="text-xs text-gray-500 mt-1">
-                                    {{ formatTime(item.createdTime) }}
+                                    {{ $formatDateTime(item.createdTime) }}
                                 </p>
                             </div>
 
@@ -718,26 +718,4 @@ const toggleFollow = async (quote) => {
     }
 }
 
-
-// 格式化时间
-const formatTime = (timeString) => {
-    if (!timeString) return ''
-
-    const date = new Date(timeString)
-    const now = new Date()
-    const diffMs = now - date
-    const diffMinutes = Math.floor(diffMs / (1000 * 60))
-    const diffHours = Math.floor(diffMinutes / 60)
-    const diffDays = Math.floor(diffHours / 24)
-
-    if (diffMinutes < 60) {
-        return `${diffMinutes}分钟前`
-    } else if (diffHours < 24) {
-        return `${diffHours}小时前`
-    } else if (diffDays < 30) {
-        return `${diffDays}天前`
-    } else {
-        return `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}`
-    }
-}
 </script>

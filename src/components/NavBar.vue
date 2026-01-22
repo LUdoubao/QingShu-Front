@@ -247,7 +247,7 @@
                                         </div>
                                         <div class="flex-1 min-w-0">
                                             <div class="text-gray-800 text-sm font-medium truncate">{{ notification?.title || '无标题' }}</div>
-                                            <div class="text-gray-500 text-xs mt-1">{{ formatTimeAgo(notification?.createdTime) }}</div>
+                                            <div class="text-gray-500 text-xs mt-1">{{ $formatDateTime(notification?.createdTime) }}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -865,17 +865,7 @@ const viewNotification = (notification) => {
     }
 }
 
-// 格式化时间差
-const formatTimeAgo = (dateString) => {
-    const date = new Date(dateString)
-    const now = new Date()
-    const diffSeconds = Math.floor((now - date) / 1000)
 
-    if (diffSeconds < 60) return '刚刚'
-    if (diffSeconds < 3600) return `${Math.floor(diffSeconds / 60)}分钟前`
-    if (diffSeconds < 86400) return `${Math.floor(diffSeconds / 3600)}小时前`
-    return `${Math.floor(diffSeconds / 86400)}天前`
-}
 
 // 移动端搜索跳转
 const goToSearch = () => {

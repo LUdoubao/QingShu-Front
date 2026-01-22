@@ -120,7 +120,7 @@
             >
             <div class="ml-3">
               <p class="text-slate-700 font-medium">{{ shareUserName }}</p>
-              <p class="text-slate-500 text-sm">{{ formatShareTime(shareTime) }}</p>
+              <p class="text-slate-500 text-sm">{{ $formatDateTime(shareTime) }}</p>
             </div>
           </div>
           
@@ -223,19 +223,6 @@ const formattedPoemContent = computed(() => {
     // 处理连续两个非句号标点换行（排除句号前的情况）
     .replace(/([，？！])([^，？！\n]*[，？！])(?![。])/g, '$1$2<br>');
 });
-// 格式化分享时间
-const formatShareTime = (time) => {
-  if (!time) return '';
-  
-  const date = new Date(time);
-  return date.toLocaleString('zh-CN', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-};
 
 // 构建分享链接
 const getShareUrl = () => {

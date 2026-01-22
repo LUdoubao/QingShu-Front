@@ -41,7 +41,7 @@
               :class="auditResult === 'APPROVED' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'">
           {{ formatAuditResult(auditResult) }}
         </span>
-                <span class="ml-2 text-xs text-gray-500">{{ formatTime(auditData.createdTime) }}</span>
+                <span class="ml-2 text-xs text-gray-500">{{ $formatDateTime(auditData.createdTime) }}</span>
             </div>
 
             <!-- 卡片主体：分区域展示核心数据 -->
@@ -234,26 +234,6 @@ const formatAuditResult = (result) => {
     return resultMap[result] || '未知结果'
 }
 
-// 格式化时间（与通知列表、待审核页保持完全一致）
-const formatTime = (timeString) => {
-    const now = new Date()
-    const createTime = new Date(timeString)
-    const timeDiff = now - createTime
-
-    if (now.toDateString() === createTime.toDateString()) {
-        return `今天 ${createTime.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
-    } else if (timeDiff < 24 * 60 * 60 * 1000) {
-        return `昨天 ${createTime.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
-    } else {
-        return createTime.toLocaleString('zh-CN', {
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit'
-        })
-    }
-}
 
 // 格式化数据类型（复用待审核页逻辑，保持统一）
 const formatSourceType = (type) => {

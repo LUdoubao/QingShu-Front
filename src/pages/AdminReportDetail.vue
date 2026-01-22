@@ -38,7 +38,7 @@
                       :class="getStatusLabelClass(reportData.status)">
                     {{ reportData.statusDesc }}
                 </span>
-                <span class="ml-2 text-xs text-gray-500">{{ formatTime(reportData.createdTime) }}</span>
+                <span class="ml-2 text-xs text-gray-500">{{ $formatDateTime(reportData.createdTime) }}</span>
             </div>
 
             <!-- 卡片主体 -->
@@ -129,7 +129,7 @@
                             <p class="text-gray-800 text-sm">{{ reportData.processRemark || '无处理说明' }}</p>
                         </div>
                         <div class="mt-2 text-xs text-gray-500">
-                            处理时间: {{ formatTime(reportData.handleTime) || '未记录' }}
+                            处理时间: {{ $formatDateTime(reportData.handleTime) || '未记录' }}
                         </div>
                     </div>
                 </div>
@@ -142,7 +142,7 @@
                     </div>
                     <div class="flex justify-between">
                         <span class="text-gray-500">提交时间</span>
-                        <span class="text-gray-800 font-medium">{{ formatTime(reportData.createdTime) }}</span>
+                        <span class="text-gray-800 font-medium">{{ $formatDateTime(reportData.createdTime) }}</span>
                     </div>
                 </div>
             </div>
@@ -324,32 +324,7 @@ const previewEvidence = (url) => {
     previewUrl.value = url
 }
 
-// 格式化时间
-const formatTime = (timeString) => {
-    if (!timeString) return ''
 
-    const now = new Date()
-    const targetTime = new Date(timeString)
-    const timeDiff = now - targetTime
-
-    if (timeDiff < 60 * 1000) {
-        return '刚刚'
-    } else if (timeDiff < 60 * 60 * 1000) {
-        return `${Math.floor(timeDiff / (60 * 1000))}分钟前`
-    } else if (timeDiff < 24 * 60 * 60 * 1000) {
-        return `${Math.floor(timeDiff / (60 * 60 * 1000))}小时前`
-    } else if (timeDiff < 48 * 60 * 60 * 1000) {
-        return `昨天 ${targetTime.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
-    } else {
-        return targetTime.toLocaleString('zh-CN', {
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit'
-        })
-    }
-}
 
 // 组合分类文本
 const getCategoryText = () => {

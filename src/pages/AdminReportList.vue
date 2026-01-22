@@ -85,7 +85,7 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <span v-if="report.status === 0" class="w-2 h-2 bg-yellow-500 rounded-full ml-2 align-self-center" title="待审核"></span>
-                        <span class="text-xs text-gray-400">{{ formatTime(report.createdTime) }}</span>
+                        <span class="text-xs text-gray-400">{{ $formatDateTime(report.createdTime) }}</span>
                     </div>
                 </div>
 
@@ -255,24 +255,7 @@ const goToDetail = (id) => {
     router.push(`/admin/reports/${id}`)
 }
 
-// 格式化时间
-const formatTime = (timeString) => {
-    const now = new Date()
-    const createTime = new Date(timeString)
-    const timeDiff = now - createTime
 
-    if (timeDiff < 60 * 1000) {
-        return '刚刚'
-    } else if (timeDiff < 60 * 60 * 1000) {
-        return `${Math.floor(timeDiff / (60 * 1000))}分钟前`
-    } else if (timeDiff < 24 * 60 * 60 * 1000) {
-        return `${Math.floor(timeDiff / (60 * 60 * 1000))}小时前`
-    } else if (timeDiff < 48 * 60 * 60 * 1000) {
-        return `昨天 ${createTime.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
-    } else {
-        return createTime.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' })
-    }
-}
 
 // 获取状态背景样式（根据后端状态码）
 const getStatusBgClass = (status) => {
