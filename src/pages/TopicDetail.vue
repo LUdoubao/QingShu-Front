@@ -53,20 +53,32 @@
                                 </span>
                             </div>
 
-                            <!-- 关注/取消关注按钮（带加载状态） -->
-                            <button
-                                class="follow-btn inline-flex items-center justify-center transition-all duration-200 ease-in-out"
-                                :class="{
-                                    'followed': topicInfo.followed,
-                                    'opacity-70 cursor-not-allowed': followLoading
-                                }"
-                                @click="toggleFollow"
-                                :disabled="followLoading"
-                            >
-                                <i class="iconfont icon-guanzhu mr-2" v-if="!topicInfo.followed"></i>
-                                <i class="iconfont icon-yiguanzhu mr-2" v-else></i>
-                                {{ followLoading ? '处理中...' : (topicInfo.followed ? '已关注' : '+ 关注话题') }}
-                            </button>
+                            <!-- 按钮组：关注按钮 + 发布按钮（核心修改：新增按钮组布局） -->
+                            <div class="btn-group flex flex-wrap gap-3 sm:gap-4">
+                                <!-- 关注/取消关注按钮（带加载状态） -->
+                                <button
+                                    class="follow-btn inline-flex items-center justify-center transition-all duration-200 ease-in-out flex-1 sm:flex-none min-w-[120px]"
+                                    :class="{
+                                        'followed': topicInfo.followed,
+                                        'opacity-70 cursor-not-allowed': followLoading
+                                    }"
+                                    @click="toggleFollow"
+                                    :disabled="followLoading"
+                                >
+                                    <i class="iconfont icon-guanzhu mr-2" v-if="!topicInfo.followed"></i>
+                                    <i class="iconfont icon-yiguanzhu mr-2" v-else></i>
+                                    {{ followLoading ? '处理中...' : (topicInfo.followed ? '已关注' : '+ 关注话题') }}
+                                </button>
+
+                                <!-- 新增：发布按钮 -->
+                                <button
+                                    class="publish-btn inline-flex items-center justify-center transition-all duration-200 ease-in-out flex-1 sm:flex-none min-w-[120px]"
+                                    @click="goToPublish"
+                                >
+                                    <i class="iconfont icon-fabu mr-2"></i>
+                                    发布文案
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -119,7 +131,7 @@
 
                                     <!-- 关注按钮 -->
                                     <button
-                                        v-if="store.state.user && store.state.user.id !== item.createdId"
+                                        v-if="store.state.user && store.state.user.id !== item.userInfo?.id"
                                         class="text-xs px-2.5 py-1 rounded-full transition-all text-white font-medium"
                                         :class="item.follow
                                             ? 'bg-gray-400 hover:bg-gray-500'
@@ -984,6 +996,17 @@ onBeforeUnmount(() => {
     :deep(.mr-1) {
         margin-right: 0.2rem !important;
     }
+
+    /* 移动端按钮组适配 */
+    .btn-group {
+        flex-direction: column;
+        gap: 12px !important;
+    }
+
+    .follow-btn, .publish-btn {
+        width: 100% !important;
+        min-width: unset !important;
+    }
 }
 
 @media (max-width: 768px) { /* md */
@@ -1077,6 +1100,15 @@ onBeforeUnmount(() => {
     color: #334155;
 }
 
+/* 按钮组样式（核心新增） */
+.btn-group {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
 /* 关注按钮 */
 .follow-btn {
     background-color: #ef4444;
@@ -1100,6 +1132,26 @@ onBeforeUnmount(() => {
     background-color: #dc2626;
     transform: translateY(-2px);
     box-shadow: 0 6px 8px -1px rgb(239 68 68 / 0.3);
+}
+
+/* 发布按钮样式（核心新增） */
+.publish-btn {
+    background-color: #3b82f6; /* 蓝色系，与关注按钮的红色形成区分 */
+    color: #fff;
+    border: none;
+    border-radius: 28px;
+    padding: 12px 36px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 6px -1px rgb(59 130 246 / 0.2);
+    transition: all 0.2s ease;
+}
+
+.publish-btn:hover {
+    background-color: #2563eb;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px -1px rgb(59 130 246 / 0.3);
 }
 
 /* 内容列表区 */
@@ -1140,7 +1192,7 @@ onBeforeUnmount(() => {
     box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
 }
 
-.back-btn, .publish-btn {
+.back-btn {
     background-color: #ef4444;
     color: #fff;
     border: none;
@@ -1154,10 +1206,15 @@ onBeforeUnmount(() => {
     box-shadow: 0 4px 6px -1px rgb(239 68 68 / 0.2);
 }
 
-.back-btn:hover, .publish-btn:hover {
+.back-btn:hover, .empty-tip .publish-btn:hover {
     background-color: #dc2626;
     transform: translateY(-2px);
     box-shadow: 0 6px 8px -1px rgb(239 68 68 / 0.3);
+}
+
+/* 空数据区的发布按钮样式调整 */
+.empty-tip .publish-btn {
+    background-color: #ef4444;
 }
 
 /* 加载更多 */
