@@ -83,3 +83,35 @@ export const offOrOnShelf = (quoteId, status) => {
         }
     });
 };
+
+// 获取引文分页列表
+export const getQuotePage = (params) => {
+    return request.post('/quote/page', params)
+}
+
+// 获取分类列表
+export const getCategoryList = (searchText = '') => {
+    return request.get('/category/list', {
+        params: { categoryName: searchText || undefined }
+    })
+}
+
+// 获取标签列表
+export const getTagList = (searchText = '') => {
+    return request.post('/tag/list', { tagName: searchText || undefined })
+}
+
+// 切换点赞状态
+export const toggleLike = (data) => {
+    return request.post('/like/toggle', data)
+}
+
+// 获取点赞状态
+export const getLikeStatus = (data) => {
+    return request.post('/like/status', data)
+}
+
+// 批量获取收藏数量
+export const getFavoriteCount = (quoteIds) => {
+    return request.post('/favorite/quote/count', quoteIds)
+}

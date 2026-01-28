@@ -13,7 +13,8 @@ import AssistantIcon from './components/assistant/AssistantIcon.vue'
 import ChatWindow from './components/assistant/ChatWindow.vue'
 // 导入样式
 import './styles/assistant.css'
-
+// 引入全局通用样式
+import '@/styles/global.scss'
 // 创建app实例
 const app = createApp(App)
 

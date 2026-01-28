@@ -1,0 +1,15 @@
+// 引文列表空状态最小高度
+.py-20 {
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// 移动端底部间距（避免被导航遮挡）
+.mobile-bottom-gap {
+  padding-bottom: 4rem;
+  @screen lg {
+    padding-bottom: 2rem;
+  }
+}

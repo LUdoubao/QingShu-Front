@@ -4,7 +4,7 @@ import { isMobile } from '@/utils/device';
 import HomePage from '@/pages/HomePage.vue'
 import Login from '@/pages/Login.vue'
 import Register from '@/pages/Register.vue'
-import Quotes from '@/pages/Quotes.vue'
+import Quotes from '@/views/QuoteListPage.vue'
 import QuoteManager from '@/pages/QuoteManager.vue'
 import QuoteVerify from '@/pages/QuoteVerify.vue'
 import NotificationDetail from '@/pages/NotificationDetail.vue'
