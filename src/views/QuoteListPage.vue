@@ -43,7 +43,7 @@
                             @like="handleLike"
                             @favorite="handleFavorite"
                             @follow="handleFollow"
-                            @viewDetail="viewQuoteDetail"
+                            @viewDetail="viewDetail"
                             @showRelatedByTopic="showRelatedByTopic"
                         />
 
@@ -80,12 +80,13 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onMounted, onBeforeUnmount, ref, defineOptions } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import { showToast } from '@/utils/toast'
 import { debounce, checkScreenSize } from '@/utils/common'
 import '@/styles/quote.scss'
+
 // 布局组件
 import NavBar from '@/components/NavBar.vue'
 import MobileBottomNav from '@/components/MobileBottomNav.vue'
@@ -105,11 +106,19 @@ import Tips from '@/components/Tips.vue'
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll'
 import { useQuoteFilter } from '@/composables/useQuoteFilter'
 import { useQuoteInteract } from '@/composables/useQuoteInteract'
+import { useScrollPosition } from '@/composables/useScrollPosition' // 新增导入
 
 // API请求
 import * as quoteApi from '@/api/quote'
 import * as favoriteApi from '@/api/favorite'
 import * as userApi from '@/api/user'
+import { useNavigation } from '@/composables/useNavigation'
+
+const { viewQuoteDetail } = useNavigation()
+// 设置组件名称，用于 keep-alive 缓存
+defineOptions({
+    name: 'QuoteList'
+})
 
 // 全局实例
 const router = useRouter()
@@ -129,6 +138,28 @@ const totalQuotes = ref(0)
 const quotes = ref([])
 const tags = ref([])
 const categories = ref([])
+
+// 标记是否正在恢复数据（防止恢复过程中触发无限滚动）
+const isRestoring = ref(false)
+
+// 使用滚动位置记忆功能
+const {
+    checkAndPrepareRestore,
+    restoreScrollPosition,
+    savedState
+} = useScrollPosition({
+    detailRouteName: 'QuoteDetail', // 指定详情页路由名称
+    delay: 500, // 延迟 500ms 确保数据渲染完成
+    onBeforeSave: () => ({
+        // 保存当前页码，用于恢复时加载数据
+        pageNo: pageNo.value,
+        totalQuotes: totalQuotes.value
+    }),
+    onAfterRestore: () => {
+        // 恢复完成后，重新启用无限滚动
+        isRestoring.value = false
+    }
+})
 
 // 筛选逻辑（复用Hooks）
 const {
@@ -161,11 +192,14 @@ const totalPages = computed(() => {
     return Math.ceil(totalQuotes.value / pageSize.value)
 })
 
-// 无限滚动（复用Hooks）
+// 无限滚动（复用Hooks）- 修改触发条件
 useInfiniteScroll({
     triggerDistance: 200,
     onLoad: async () => {
+        // 如果正在恢复数据，不触发加载更多
+        if (isRestoring.value) return
         if (pageNo.value >= totalPages.value) return
+
         isLoadingMore.value = true
         pageNo.value += 1
         await fetchQuotes(true)
@@ -174,6 +208,57 @@ useInfiniteScroll({
 })
 
 // ********** 核心业务方法 **********
+
+// 恢复数据到指定页码（用于返回时恢复状态）
+const restoreDataToPage = async (targetPage) => {
+    isRestoring.value = true
+    const allQuotes = []
+
+    try {
+        // 逐页加载数据直到目标页码
+        for (let currentPage = 1; currentPage <= targetPage; currentPage++) {
+            const requestData = {
+                page: currentPage,
+                size: pageSize.value
+            }
+            if (selectedCategoryId.value) requestData.categoryId = selectedCategoryId.value
+            if (selectedTags.value.size > 0) requestData.tagIds = Array.from(selectedTags.value)
+
+            const res = await quoteApi.getQuotePage(requestData)
+            if (res.data.code === 200) {
+                const newQuotes = res.data.data.records.map(item => ({
+                    ...item,
+                    isLiked: false,
+                    likeCount: 0,
+                    isFavorited: false,
+                    favoriteCount: 0,
+                    tags: Array.isArray(item.tags) ? item.tags : Object.values(item.tags || {}),
+                    topics: item.topic ? Array.of(item.topic) : null,
+                    justLiked: false
+                }))
+                allQuotes.push(...newQuotes)
+            }
+        }
+
+        // 更新状态
+        quotes.value = allQuotes
+        pageNo.value = targetPage
+
+        // 获取互动状态
+        await Promise.all([
+            fetchLikeStatus(),
+            fetchFavoriteStatus(),
+            fetchFavoriteCounts()
+        ])
+
+    } catch (error) {
+        console.error('恢复数据失败:', error)
+        showToast('恢复阅读位置失败，请手动刷新')
+    } finally {
+        loading.value = false
+    }
+}
+
 // 获取引文列表（初始加载/加载更多）
 const fetchQuotes = async (isLoadMore = false) => {
     try {
@@ -206,6 +291,7 @@ const fetchQuotes = async (isLoadMore = false) => {
             }
 
             totalQuotes.value = res.data.data.total
+
             // 并行获取状态数据
             await Promise.all([
                 fetchLikeStatus(),
@@ -309,6 +395,7 @@ const fetchFavoriteFolders = async () => {
 }
 
 // ********** 事件处理方法 **********
+
 // 筛选标签事件
 const handleToggleTag = (tagId) => {
     selectedTags.value.has(tagId) ? selectedTags.value.delete(tagId) : selectedTags.value.add(tagId)
@@ -474,8 +561,8 @@ const handleCreateFolder = async (quote, folderName) => {
 }
 
 // 其他页面跳转事件
-const viewQuoteDetail = (quoteId) => {
-    router.push(`/quotes/${quoteId}`)
+const viewDetail = (quoteId) => {
+    viewQuoteDetail(quoteId, { newTab: true })  // 新标签页
 }
 
 const showRelatedByTopic = (topicId) => {
@@ -496,9 +583,13 @@ const resetShowFavoritePanel = () => {
 
 // ********** 生命周期 **********
 onMounted(async () => {
+    // 检查是否需要恢复滚动位置
+    const needRestore = checkAndPrepareRestore()
+
     // 初始化屏幕状态
     const screenState = checkScreenSize()
     isMobile.value = screenState.isMobile
+
     // 监听窗口大小变化
     resizeListener = debounce(() => {
         const state = checkScreenSize()
@@ -506,19 +597,37 @@ onMounted(async () => {
     }, 300)
     window.addEventListener('resize', resizeListener)
 
-    // 初始化数据
-    await Promise.all([
-        fetchQuotes(),
-        quoteApi.getCategoryList().then(res => {
-            if (res.data.code === 200) categories.value = res.data.data
-        }),
-        quoteApi.getTagList().then(res => {
-            if (res.data.code === 200) tags.value = res.data.data
-        }),
-        fetchFavoriteFolders()
-    ])
+    // 加载基础数据（分类、标签、收藏夹）
+    const loadBasicData = async () => {
+        await Promise.all([
+            quoteApi.getCategoryList().then(res => {
+                if (res.data.code === 200) categories.value = res.data.data
+            }),
+            quoteApi.getTagList().then(res => {
+                if (res.data.code === 200) tags.value = res.data.data
+            }),
+            fetchFavoriteFolders()
+        ])
+    }
 
-    // 确保DOM渲染完成
+    if (needRestore && savedState.value?.pageNo > 1) {
+        // 需要恢复且页码大于1，恢复数据到之前的状态
+        await loadBasicData()
+        await restoreDataToPage(savedState.value.pageNo)
+        // 数据恢复完成后，恢复滚动位置
+        await restoreScrollPosition()
+    } else {
+        // 正常初始化或只需要恢复第一页
+        await Promise.all([
+            fetchQuotes(),
+            loadBasicData()
+        ])
+
+        if (needRestore) {
+            await restoreScrollPosition()
+        }
+    }
+
     await nextTick()
 })
 

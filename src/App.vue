@@ -1,19 +1,21 @@
 <template>
-  <router-view />
-  <!-- 智能助手组件 -->
-<!--  <AssistantIcon />-->
-<!--  <ChatWindow />-->
+    <router-view v-slot="{ Component, route }">
+        <keep-alive :include="cachedViews">
+            <component :is="Component" :key="route.fullPath" />
+        </keep-alive>
+    </router-view>
 </template>
 <script setup>
-import { onMounted,onUnmounted } from 'vue';
+import {onMounted, onUnmounted, ref} from 'vue';
 import { useStore } from 'vuex';
-import { useAssistantStore } from './store/assistantStore';
 import { isMobile } from '@/utils/device';
 import {useRouter} from "vue-router";
 // 在根组件中获取Vuex信息并传递给Pinia
 const router = useRouter();
 let lastIsMobile = isMobile();
-
+// 需要缓存的页面组件名称列表
+// 注意：这里的名称是组件的 name 选项，需要在 QuoteListPage.vue 中定义
+const cachedViews = ref(['QuoteList'])
 const handleResize = () => {
     const currentIsMobile = isMobile();
     // 设备类型变化且当前在个人中心路由时，重定向刷新组件

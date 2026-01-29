@@ -56,7 +56,13 @@ const routes = [
     {
         path: '/quotes', // 动态路由参数
         component: Quotes,
-        meta: { requiresAuth: true }
+        name: 'QuoteList', // 添加 name，用于 keep-alive
+        meta: {
+            requiresAuth: true,
+            keepAlive: true,  // 标记需要缓存
+            title: '引文列表',
+            saveScrollPosition: true // 标记需要保存滚动位置
+        }
     },
     {
         path: '/quotes',
@@ -194,7 +200,8 @@ const routes = [
         },
         props: true, // 将路由参数传递为组件的props
         meta: {
-            requiresAuth: true
+            requiresAuth: true,
+            isDetailPage: true // 标记这是详情页
         }
     },
     {
@@ -514,8 +521,19 @@ const routes = [
 const router = createRouter({
     history: createWebHistory(),
     routes,
-    scrollBehavior() {
-        return { top: 0 }
+    scrollBehavior(to, from, savedPosition) {
+        // 如果目标路由需要保存滚动位置，且是从详情页返回
+        if (to.meta?.saveScrollPosition && from.meta?.isDetailPage) {
+            // 返回 savedPosition（配合 keep-alive 使用）
+            if (savedPosition) {
+                return savedPosition
+            }
+            // 如果没有 savedPosition，保持当前位置（不滚动）
+            return false
+        }
+
+        // 默认行为：返回顶部
+        return { top: 0, behavior: 'smooth' }
     }
 })
 
