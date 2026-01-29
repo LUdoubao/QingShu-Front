@@ -1136,7 +1136,7 @@ const fetchQuoteDetail = async () => {
 
 // 新增：话题点击跳转方法
 const showRelatedByTopic = (topicId) => {
-    router.push({ path: '/topicDetail', query: { topicId } })
+    router.push(`/topic/detail/${topicId}`)
 }
 // 判断是否为诗句（核心逻辑：根据换行符/行数/每行字符数判断）
 const isPoetry = (content) => {

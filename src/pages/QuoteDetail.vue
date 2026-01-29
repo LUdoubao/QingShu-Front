@@ -581,7 +581,7 @@ const isPoetry = (content) => {
 
 // ===== 新增：话题点击跳转方法 =====
 const showRelatedByTopic = (topicId) => {
-    router.push({ path: '/topicDetail', query: { topicId } })
+    router.push(`/topic/detail/${topicId}`)
 }
 
 // 收藏相关

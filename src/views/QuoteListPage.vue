@@ -566,7 +566,7 @@ const viewDetail = (quoteId) => {
 }
 
 const showRelatedByTopic = (topicId) => {
-    router.push({ path: '/topicDetail', query: { topicId } })
+    router.push(`/topic/detail/${topicId}`)
 }
 
 const goToFavorites = (folderId) => {
