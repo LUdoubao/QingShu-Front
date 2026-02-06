@@ -667,14 +667,13 @@ const toggleLike = async (quote) => {
         if (response.data.code !== 200) {
             quote.isLiked = wasLiked;
             quote.likeCount = wasLiked ? quote.likeCount + 1 : quote.likeCount - 1;
-            showToast(response.data.message || '操作失败');
         } else {
             quote.likeCount = response.data.data.currentCount;
         }
     } catch (error) {
         quote.isLiked = wasLiked;
         quote.likeCount = wasLiked ? (quote.likeCount || 0) + 1 : Math.max(0, (quote.likeCount || 0) - 1);
-        showToast('点赞失败，请重试');
+        throw error
     }
 };
 

@@ -430,12 +430,10 @@ const handleLike = async (quote) => {
             quote.likeCount = res.data.data.currentCount
         } else {
             quote.isLiked = wasLiked
-            showToast(res.data.message || '点赞失败')
         }
     } catch (error) {
         quote.isLiked = wasLiked
-        console.error('点赞失败:', error)
-        showToast('点赞失败，请重试')
+        throw error
     }
 }
 

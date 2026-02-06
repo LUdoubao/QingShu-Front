@@ -1429,14 +1429,13 @@ const toggleLike = async () => {
             quote.value.likeCount = wasLiked
                 ? (quote.value.likeCount || 0) + 1
                 : Math.max(0, (quote.value.likeCount || 0) - 1)
-            showToast('操作失败')
         }
     } catch (error) {
         quote.value.isLiked = wasLiked
         quote.value.likeCount = wasLiked
             ? (quote.value.likeCount || 0) + 1
             : Math.max(0, (quote.value.likeCount || 0) - 1)
-        showToast(error.response.data.message || '操作失败')
+        throw error
     }
 }
 
