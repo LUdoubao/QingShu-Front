@@ -215,7 +215,13 @@ const login = async () => {
       })
       // assistantStore.setUserInfo(result.data);
       console.log('登录成功',JSON.stringify(result.data))
-       await store.dispatch('initWebSocket')
+      
+      // 初始化websocket连接，失败不影响登录流程
+      store.dispatch('initWebSocket')
+        .catch(error => {
+          console.warn('WebSocket初始化失败:', error.message)
+          // 不抛出错误，仅在控制台记录警告
+        })
 
       // 保存到本地存储
       localStorage.setItem('token', result.data.token)
