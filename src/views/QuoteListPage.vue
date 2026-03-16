@@ -75,8 +75,6 @@
         @goToFavorites="goToFavorites"
         @updateTriggerFavorite="resetShowFavoritePanel"
     />
-    <!-- 提示窗口 -->
-    <Tips />
 </template>
 
 <script setup>
@@ -100,7 +98,6 @@ import FilterSidebar from '@/components/quote/FilterSidebar.vue'
 import QuoteCard from '@/components/quote/QuoteCard.vue'
 // 收藏组件
 import FavoritePanel from '@/components/FavoritePanel.vue'
-import Tips from '@/components/Tips.vue'
 
 // 可复用Hooks
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll'

@@ -267,8 +267,6 @@
         @goToFavorites="goToFavorites"
         @updateTriggerFavorite="resetShowFavoritePanel"
     />
-    <!-- 提示窗口 -->
-    <Tips />
 </template>
 
 
@@ -423,7 +421,6 @@
 import NavBar from '@/components/NavBar.vue'
 import MobileBottomNav from '@/components/MobileBottomNav.vue'
 import FavoritePanel from '@/components/FavoritePanel.vue'
-import Tips from '@/components/Tips.vue'
 import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue'
 import axios from '@/api'
 import {useRouter} from 'vue-router'

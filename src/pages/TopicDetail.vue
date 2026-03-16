@@ -287,8 +287,6 @@
             @updateTriggerFavorite="resetShowFavoritePanel"
         />
 
-        <!-- 提示窗口 -->
-        <Tips />
     </div>
 </template>
 
@@ -301,7 +299,7 @@ import { showToast } from '@/utils/toast';
 import NavBar from "@/components/NavBar.vue";
 import MobileBottomNav from "@/components/MobileBottomNav.vue";
 import FavoritePanel from '@/components/FavoritePanel.vue';
-import Tips from '@/components/Tips.vue';
+
 
 // 路由和状态管理
 const router = useRouter();
