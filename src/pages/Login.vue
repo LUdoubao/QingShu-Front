@@ -182,73 +182,72 @@ const handleBackdropClick = (e) => {
 
 // 执行登录
 const login = async () => {
-  errorMessage.value = ''
-  
-  if (loginMode.value === 'password') {
-    if (!username.value || !password.value) {
-      errorMessage.value = '请填写用户名和密码'
-      return
+    errorMessage.value = ''
+
+    if (loginMode.value === 'password') {
+        if (!username.value || !password.value) {
+            errorMessage.value = '请填写用户名和密码'
+            return
+        }
     }
-  }
-  
-  isLoggingIn.value = true
-  
-  try {
-    delete axios.defaults.headers.common['Authorization']
-    const response = await axios.post('/user/login', {
-      username: username.value,
-      password: password.value
-    })
 
-    const result = response.data
+    isLoggingIn.value = true
 
-    if (result.code === 200) {
-      // const assistantStore = useAssistantStore();
-      // 保存用户信息到store
-      await store.dispatch('login', {
-          id: result.data.id,
-          username: result.data.username,
-          isAdmin: result.data.id === 1,
-          nickname: result.data.nickname,
-          avatarUrl: result.data.avatarUrl,
-          token: result.data.token
-      })
-      // assistantStore.setUserInfo(result.data);
-      console.log('登录成功',JSON.stringify(result.data))
-      
-      // 初始化websocket连接，失败不影响登录流程
-      store.dispatch('initWebSocket')
-        .catch(error => {
-          console.warn('WebSocket初始化失败:', error.message)
-          // 不抛出错误，仅在控制台记录警告
+    try {
+        delete axios.defaults.headers.common['Authorization']
+        const response = await axios.post('/user/login', {
+            username: username.value,
+            password: password.value
         })
 
-      // 保存到本地存储
-      localStorage.setItem('token', result.data.token)
-      localStorage.setItem('user', JSON.stringify(result.data))
-      
-      // 设置请求头
-      axios.defaults.headers.common['Authorization'] = 'Bearer ' + result.data.token
-      axios.defaults.headers.common['X-User-Id'] = result.data.id
-      axios.defaults.headers.common['X-User-Role'] = result.data.role
-      
-      // 关闭弹窗并跳转
-      closeModal()
-      const redirectPath = route.query.redirect || '/quotes';
-      await router.push(redirectPath)
-    } else {
-      errorMessage.value = result.msg || '登录失败'
+        const result = response.data
+
+        if (result.code === 200) {
+            // 保存到本地存储
+            localStorage.setItem('token', result.data.token)
+            localStorage.setItem('user', JSON.stringify(result.data))
+
+            // 设置请求头
+            axios.defaults.headers.common['Authorization'] = 'Bearer ' + result.data.token
+            axios.defaults.headers.common['X-User-Id'] = result.data.id
+            axios.defaults.headers.common['X-User-Role'] = result.data.role
+
+            // 保存用户信息到store
+            await store.dispatch('login', {
+                id: result.data.id,
+                username: result.data.username,
+                isAdmin: result.data.id === 1,
+                nickname: result.data.nickname,
+                avatarUrl: result.data.avatarUrl,
+                token: result.data.token
+            })
+            // assistantStore.setUserInfo(result.data);
+            console.log('登录成功',JSON.stringify(result.data))
+
+            // 初始化websocket连接，失败不影响登录流程
+            store.dispatch('initWebSocket')
+                .catch(error => {
+                    console.warn('WebSocket初始化失败:', error.message)
+                    // 不抛出错误，仅在控制台记录警告
+                })
+
+            // 关闭弹窗并跳转
+            closeModal()
+            const redirectPath = route.query.redirect || '/quotes';
+            await router.push(redirectPath)
+        } else {
+            errorMessage.value = result.msg || '登录失败'
+        }
+    } catch (err) {
+        console.error('登录错误详情:', err)
+        if(err.response?.data?.errorCode) {
+            errorMessage.value = err.response.data.message
+        } else {
+            errorMessage.value = '服务器异常，请稍后重试'
+        }
+    } finally {
+        isLoggingIn.value = false
     }
-  } catch (err) {
-    console.error('登录错误详情:', err)
-    if(err.response?.data?.errorCode) {
-      errorMessage.value = err.response.data.message
-    } else {
-      errorMessage.value = '服务器异常，请稍后重试'
-    }
-  } finally {
-    isLoggingIn.value = false
-  }
 }
 
 // 清除错误信息
@@ -557,4 +556,4 @@ defineExpose({
     margin-bottom: 8px; /* 增加底部间距 */
   }
 }
-</style> 
+</style>
