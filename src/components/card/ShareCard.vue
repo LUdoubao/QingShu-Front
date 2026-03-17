@@ -131,7 +131,9 @@
                 <!-- 底部标识 -->
                 <div class="text-center mt-12 pt-4 border-t border-[#E8E4DE]">
                     <p class="text-[#AAAAAA] text-xs font-light" style="font-family: 'Ma Shan Zheng', cursive;">
-                        <i class="fa fa-star-o text-[#C8553D] text-xs mr-1"></i> 青书
+                        <a href="https://gin.hk.cn/" class="hover:text-[#C8553D] transition-colors duration-300">
+                            <i class="fa fa-star-o text-[#C8553D] text-xs mr-1"></i> 青书
+                        </a>
                     </p>
                 </div>
             </div>
