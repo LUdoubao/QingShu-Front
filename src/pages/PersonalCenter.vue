@@ -666,10 +666,10 @@ const openAvatarModal = () => {
 }
 
 // 检查个人主页权限
-const checkUserProfilePermission = (targetUserId) => {
+const checkUserProfilePermission = async (targetUserId) => {
     try {
         if (String(store.state.user.id) === String(targetUserId)) return true
-        const response = axios.get('/user/privacy/profile', {
+        const response = await axios.get('/user/privacy/profile', {
             params: { targetUserId }
         })
         return response.data.code === 200 && response.data.data
