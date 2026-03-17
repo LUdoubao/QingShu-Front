@@ -860,9 +860,11 @@ const fetchLikedList = async () => {
     likedLoading.value = true
     try {
         const userId = route.params.userId
-        const response = await axios.get(`/like/list`, {
-            params: { userId, page: 1, size: 20 }
-        })
+        const params = { page: 1, size: 20 }
+        if (userId) {
+            params.userId = userId  // 有效时才加入参数
+        }
+        const response = await axios.get(`/like/list`, { params })
         if (response.data.code === 200) {
             likedList.value = response.data.data.records || []
         }
