@@ -1154,7 +1154,9 @@ const fetchAIAnalysis = async () => {
     aiError.value = false
     aiContent.value = ''
 
-    const isPoetry = quote.value.tags?.some(tag => tag.id === 31 || tag.id === 33) ? 'true' : 'false'
+    const isPoetry = quote.value.tags?.some(tag =>
+        tag.id >= 10000 && tag.id <= 10003
+    ) ? 'true' : 'false';
 
     try {
         const response = await axios.post('/ai/appreciation', {
