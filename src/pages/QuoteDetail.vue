@@ -465,10 +465,10 @@
         />
         <!-- 收藏组件 - 适配重构后的组件 -->
         <FavoritePanel
+            ref="favoriteRef"
             :triggerFavorite="showFavoritePanel"
             :currentItem="selectedQuote"
             :favoriteFolders = "favoriteFolders"
-            :successAddToFolder = "successAddToFolder"
             @close="closeFavoritePanel"
             @addToFolder="handleAddToFolder"
             @createFolder="handleCreateFolder"
@@ -562,13 +562,13 @@ const favoriteFolders = ref([])
 const selectedQuote = ref(null)
 const folderLoading = ref(false)
 const defaultFolderId = ref('')
-const successAddToFolder = ref(false)
 // 删除相关
 const showDeleteConfirm = ref(false)
 const deleteDialogTitle = ref('')
 const deleteDialogContent = ref('')
 const deleteTarget = ref({ type: '', commentId: null, replyId: null })
 const followLoading = ref({})
+const favoriteRef = ref(null)  // 用于调用子组件方法
 
 // ===== 新增：诗句判断方法（适配PC端逻辑） =====
 const isPoetry = (content) => {
@@ -710,7 +710,7 @@ const handleCreateFolder = async (currentItem,folderName) => {
         if (response.data.code === 200) {
             const folderId = response.data.data.id
             await handleAddToFolder(currentItem,folderId)
-            successAddToFolder.value = true
+            favoriteRef.value.onFolderCreated(folderId, folderName)
             await fetchFavoriteFolders()
         } else {
             showToast(response.data.message || '创建收藏夹失败')
