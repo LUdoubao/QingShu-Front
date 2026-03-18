@@ -4,7 +4,6 @@ import path from 'path'
 
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd())
-    console.log(env.VITE_APP_PORT)
     return {
         plugins: [vue()],
         resolve: {
@@ -16,6 +15,11 @@ export default defineConfig(({ mode }) => {
             host: env.VITE_APP_HOST,
             port: Number(env.VITE_APP_PORT),
             strictPort: true,
+            // 添加跨域头
+            cors: {
+                origin: '*',
+                credentials: true
+            },
             proxy: {
                 [env.VITE_API_BASE]: {
                     target: env.VITE_API_TARGET,
@@ -23,6 +27,7 @@ export default defineConfig(({ mode }) => {
                     rewrite: (path) =>
                         path.replace(new RegExp(`^${env.VITE_API_BASE}`), ''),
                     ws: true, // 启用WebSocket代理
+                    secure: false, // 如果你的 API 服务器不是 HTTPS
                     upgrade: true, // 支持协议升级
                 }
             }
