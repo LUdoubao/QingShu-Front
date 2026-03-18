@@ -65,10 +65,10 @@
     <MobileBottomNav />
     <!-- 收藏组件 - 适配重构后的组件 -->
     <FavoritePanel
+        ref="favoriteRef"
         :triggerFavorite="showFavoritePanel"
         :currentItem="selectedQuote"
         :favoriteFolders="favoriteFolders"
-        :successAddToFolder="successAddToFolder"
         @close="closeFavoritePanel"
         @addToFolder="handleAddToFolder"
         @createFolder="handleCreateFolder"
@@ -110,6 +110,7 @@ import * as quoteApi from '@/api/quote'
 import * as favoriteApi from '@/api/favorite'
 import * as userApi from '@/api/user'
 import { useNavigation } from '@/composables/useNavigation'
+const favoriteRef = ref(null)  // 用于调用子组件方法
 
 const { viewQuoteDetail } = useNavigation()
 // 设置组件名称，用于 keep-alive 缓存
@@ -176,7 +177,6 @@ const selectedQuote = ref(null)
 const favoriteFolders = ref([])
 const folderLoading = ref(false)
 const defaultFolderId = ref('')
-const successAddToFolder = ref(false)
 const followLoading = ref({})
 
 // 计算属性
@@ -542,7 +542,7 @@ const handleCreateFolder = async (quote, folderName) => {
         })
         if (res.data.code === 200) {
             await handleAddToFolder(quote, res.data.data.id)
-            successAddToFolder.value = true
+            favoriteRef.value.onFolderCreated(res.data.data.id, folderName)
             await fetchFavoriteFolders()
         } else {
             showToast(res.data.message || '创建收藏夹失败')

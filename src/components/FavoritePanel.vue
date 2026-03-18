@@ -138,10 +138,6 @@ const props = defineProps({
         type: Array,
         default: () => []
     },
-    successAddToFolder: {
-        type: Boolean,
-        default: false
-    },
     currentItem: {
         type: Object,
         default: () => ({})
@@ -150,30 +146,28 @@ const props = defineProps({
 
 // 事件发射
 const emit = defineEmits([
-    'close',          // 关闭所有弹窗
-    'addToFolder',    // 添加到收藏夹
-    'createFolder',   // 创建新收藏夹
-    'goToFavorites',   // 前往收藏夹页面
+    'close',
+    'addToFolder',
+    'createFolder',
+    'goToFavorites',
     'updateTriggerFavorite'
 ])
 
 // 状态管理
-const showSuccessToast = ref(false)      // 显示初始收藏成功提示
-const showFinalToast = ref(false)        // 显示最终成功提示
-const showFolderSelector = ref(false)    // 显示选择收藏夹弹窗
-const showCreateFolder = ref(false)      // 显示新建收藏夹弹窗
-const selectedFolderId = ref(null)       // 选中的收藏夹ID
-const selectedFolderName = ref('')       // 选中的收藏夹名称
-const newFolderName = ref('')            // 新收藏夹名称
-const folderInput = ref(null)            // 新收藏夹输入框引用
-const jumpFolderId = ref('')
-// 监听收藏触发
-watch(() => props.triggerFavorite,  (newVal) => {
-    if (newVal) {
-        // 显示初始收藏成功提示
-        showSuccessToast.value = true
+const showSuccessToast = ref(false)
+const showFinalToast = ref(false)
+const showFolderSelector = ref(false)
+const showCreateFolder = ref(false)
+const selectedFolderId = ref(null)
+const selectedFolderName = ref('')
+const newFolderName = ref('')
+const folderInput = ref(null)
+const jumpFolderId = ref(null)  // 初始化为 null
 
-        console.log('newVal', newVal)
+// 监听收藏触发
+watch(() => props.triggerFavorite, (newVal) => {
+    if (newVal) {
+        showSuccessToast.value = true
         setTimeout(() => {
             closeAll()
         }, 3000)
@@ -184,7 +178,7 @@ watch(() => props.triggerFavorite,  (newVal) => {
 watch(showCreateFolder, (newVal) => {
     if (newVal) {
         nextTick(() => {
-            folderInput.value.focus()
+            folderInput.value?.focus()
         })
     } else {
         newFolderName.value = ''
@@ -195,13 +189,14 @@ watch(showCreateFolder, (newVal) => {
 const selectFolder = (folder) => {
     selectedFolderId.value = folder.id
     selectedFolderName.value = folder.name
+    jumpFolderId.value = folder.id  // 设置跳转ID
     addToSelectedFolder(folder)
 }
 
 // 添加到选中的收藏夹
 const addToSelectedFolder = (folder, isDefault = false) => {
     emit('addToFolder', props.currentItem, folder.id)
-    jumpFolderId.value = folder.id
+
     if (isDefault) {
         showSuccessToast.value = true
         showFinalToast.value = false
@@ -209,14 +204,17 @@ const addToSelectedFolder = (folder, isDefault = false) => {
         showSuccessToast.value = false
         showFinalToast.value = true
     }
+
     showFolderSelector.value = false
-    selectedFolderName.value = folder.name
+
     // 3秒后关闭最终提示
     setTimeout(() => {
         showFinalToast.value = false
         emit('close')
+        // 重置状态
+        selectedFolderId.value = null
+        jumpFolderId.value = null
     }, 3000)
-    selectedFolderId.value = null
 }
 
 // 确认创建新收藏夹
@@ -231,16 +229,25 @@ const confirmCreateFolder = () => {
         return
     }
 
-    emit('createFolder', props.currentItem, newFolderName.value)
+    // 关闭创建弹窗，触发父组件创建
     showCreateFolder.value = false
+    emit('createFolder', props.currentItem, newFolderName.value)
+}
 
+// 创建成功后的回调（由父组件调用）
+const onFolderCreated = (folderId, folderName) => {
+    jumpFolderId.value = folderId
+    selectedFolderName.value = folderName
     showFinalToast.value = true
-    selectedFolderName.value = newFolderName.value
     newFolderName.value = ''
+
     setTimeout(() => {
         showFinalToast.value = false
         selectedFolderName.value = ''
+        jumpFolderId.value = null
+        emit('close')
     }, 3000)
+
     emit('updateTriggerFavorite', false)
 }
 
@@ -260,19 +267,24 @@ const closeCreateFolder = () => {
 // 关闭所有弹窗和提示
 const closeAll = () => {
     showSuccessToast.value = false
+    selectedFolderId.value = null
     emit('updateTriggerFavorite', false)
 }
 
 // 前往收藏夹页面
 const goToFavorites = () => {
     showFinalToast.value = false
-    console.log(jumpFolderId.value);
     emit('goToFavorites', jumpFolderId.value)
 }
+
+// 暴露方法给父组件
+defineExpose({
+    onFolderCreated
+})
 </script>
 
 <style scoped>
-/* 收藏提示框样式 - 完全重构 */
+/* 样式保持不变 */
 .toast-box {
     position: fixed;
     bottom: 70px;
@@ -289,32 +301,31 @@ const goToFavorites = () => {
     align-items: center;
     background: white;
     border-radius: 20px;
-    padding: 10px 24px; /* 增加内边距，加宽提示框 */
-    min-width: 320px; /* 设置最小宽度 */
+    padding: 10px 24px;
+    min-width: 320px;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
 }
 
 .success-icon {
-    color: #4cd964; /* 成功绿色 */
+    color: #4cd964;
     font-size: 18px;
-    margin-right: 8px; /* 增加图标与文字间距 */
+    margin-right: 8px;
 }
 
 .toast-text {
     font-size: 15px;
     color: #333;
-    margin-right: 16px; /* 增加文字与按钮间距 */
-    flex: 1; /* 让文字部分占据剩余空间 */
+    margin-right: 16px;
+    flex: 1;
 }
 
 .action-btn {
-    color: #007aff; /* 按钮蓝色 */
+    color: #007aff;
     font-size: 14px;
     cursor: pointer;
-    white-space: nowrap; /* 防止按钮文字换行 */
+    white-space: nowrap;
 }
 
-/* 提示框动画 */
 .toast-anim-enter-from,
 .toast-anim-leave-to {
     opacity: 0;
@@ -326,7 +337,6 @@ const goToFavorites = () => {
     transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-/* 收藏夹选择弹窗 */
 .folder-overlay {
     position: fixed;
     top: 0;
@@ -391,7 +401,6 @@ const goToFavorites = () => {
     color: #FF3B30;
 }
 
-/* 收藏夹列表 */
 .folder-list {
     max-height: 40vh;
     overflow-y: auto;
@@ -445,7 +454,6 @@ const goToFavorites = () => {
     color: #333;
 }
 
-/* 新建收藏夹输入框 */
 .input-wrap {
     display: flex;
     align-items: center;
@@ -475,7 +483,6 @@ const goToFavorites = () => {
     margin-top: 8px;
 }
 
-/* 滑动动画 */
 .slide-up-enter-from,
 .slide-up-leave-to {
     transform: translateY(100%);
@@ -486,7 +493,6 @@ const goToFavorites = () => {
     transition: transform 0.3s ease;
 }
 
-/* 点击反馈 */
 .action-btn:active,
 .folder-item:active,
 .new-folder:active,

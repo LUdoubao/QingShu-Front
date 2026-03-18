@@ -257,10 +257,10 @@
     <MobileBottomNav />
     <!-- 收藏组件 - 适配重构后的组件 -->
     <FavoritePanel
+        ref="favoriteRef"
         :triggerFavorite="showFavoritePanel"
         :currentItem="selectedQuote"
         :favoriteFolders = "favoriteFolders"
-        :successAddToFolder = "successAddToFolder"
         @close="closeFavoritePanel"
         @addToFolder="handleAddToFolder"
         @createFolder="handleCreateFolder"
@@ -453,11 +453,10 @@ const pageNo = ref(1)
 const pageSize = ref(10)
 const totalQuotes = ref(0)
 const defaultFolderId = ref('')
-const successAddToFolder = ref(false)
 // 防抖计时器
 let categoryDebounceTimer = null
 let tagDebounceTimer = null
-
+const favoriteRef = ref(null)  // 用于调用子组件方法
 // 收藏相关
 const resetShowFavoritePanel = () => {
     showFavoritePanel.value = false
@@ -595,7 +594,8 @@ const handleCreateFolder = async (quote,folderName) => {
         if (response.data.code === 200) {
             const folderId = response.data.data.id
             await handleAddToFolder(quote,folderId)
-            successAddToFolder.value = true
+            // ✅ 关键：调用子组件方法，传入新ID和名称
+            favoriteRef.value.onFolderCreated(folderId, folderName)
             await fetchFavoriteFolders()
         } else {
             showToast(response.data.message || '创建收藏夹失败')
