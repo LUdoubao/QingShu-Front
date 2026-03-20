@@ -222,6 +222,27 @@
                         <!-- 分隔线 -->
                         <div class="border-t border-gray-100"></div>
 
+                        <!-- 标题 -->
+                        <div class="flex items-center py-3 flex-col sm:flex-row">
+                            <div class="flex items-center w-full sm:w-1/6 mb-2 sm:mb-0">
+                                <i class="iconfont icon-book text-gray-900 mr-2 text-[16px]"></i>
+                                <label class="text-sm font-medium text-gray-700">标题</label>
+                            </div>
+                            <div class="w-full sm:w-5/6">
+                                <input
+                                    v-model="form.title"
+                                    type="text"
+                                    placeholder="例如：蜀道难"
+                                    class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm"
+                                    @input="handleContentChange"
+                                    @blur="handleBlurSave"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- 分隔线 -->
+                        <div class="border-t border-gray-100"></div>
+
                         <!-- 是否原创选择 -->
                         <div class="flex items-center py-3 flex-col sm:flex-row">
                             <div class="flex items-center w-full sm:w-2/12 mb-2 sm:mb-0">
@@ -401,6 +422,7 @@ const form = ref({
     content: '',
     author: '',
     source: '',
+    title: '',
     tagIds: [],
     topicIds: [], // 新增：话题ID列表
     original: '0'  // 默认非原创
@@ -434,6 +456,7 @@ const saveFormData = debounce((id) => {
             content: form.value.content,
             author: form.value.author,
             source: form.value.source,
+            title: form.value.title,
             tagIds: form.value.tagIds,
             topicIds: form.value.topicIds, // 新增：保存话题ID
             original: form.value.original,
@@ -460,6 +483,7 @@ const loadFormData = () => {
                     content: parsedData.content,
                     author: parsedData.author,
                     source: parsedData.source,
+                    title: parsedData.title,
                     tagIds: parsedData.tagIds || [],
                     topicIds: parsedData.topicIds || [], // 新增：加载话题ID
                     original: parsedData.original || '0'
@@ -538,7 +562,7 @@ const saveAsDraft = async (isAutoSave = true) => {
     saveStatus.value = 'saving' // 切换为"保存中"状态
 
     // 空表单无需保存
-    if (!form.value.content && !form.value.author && !form.value.source) {
+    if (!form.value.content && !form.value.author && !form.value.source && !form.value.title) {
         isSavingDraft.value = false
         saveStatus.value = 'default' // 恢复默认提示
         return
@@ -550,6 +574,7 @@ const saveAsDraft = async (isAutoSave = true) => {
             content: form.value.content,
             author: form.value.author,
             source: form.value.source,
+            title: form.value.title,
             tagIds: form.value.tagIds,
             topicIds: form.value.topicIds, // 新增：提交话题ID
             original: form.value.original === '1' ? 1 : 0
@@ -705,6 +730,7 @@ const clearFormData = () => {
         content: '',
         author: '',
         source: '',
+        title: '',
         tagIds: [],
         topicIds: [], // 新增：重置话题ID
         original: '0'
@@ -783,6 +809,7 @@ const submitForm = async () => {
             content: form.value.content,
             author: form.value.author,
             source: form.value.source,
+            title: form.value.title,
             tagIds: form.value.tagIds,
             topicIds: form.value.topicIds, // 新增：提交话题ID
             original: form.value.original === '1' ? 1 : 0

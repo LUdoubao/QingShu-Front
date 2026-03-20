@@ -181,6 +181,27 @@
                 <!-- 分隔线 -->
                 <div class="border-t border-gray-100"></div>
 
+                <!-- 标题 -->
+                <div class="flex items-center py-3">
+                    <div class="flex items-center w-1/6">
+                        <i class="iconfont icon-book text-gray-900 mr-2 text-[16px]"></i>
+                        <label class="text-sm font-medium text-gray-700">标题</label>
+                    </div>
+                    <div class="w-5/6">
+                        <input
+                            v-model="form.title"
+                            type="text"
+                            placeholder="例如：蜀道难"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm"
+                            @input="handleContentChange"
+                            @blur="handleBlurSave"
+                        >
+                    </div>
+                </div>
+
+                <!-- 分隔线 -->
+                <div class="border-t border-gray-100"></div>
+
                 <!-- 是否原创选择 -->
                 <div class="flex items-center py-3">
                     <div class="flex items-center w-2/12">
@@ -342,6 +363,7 @@ const form = ref({
     content: '',
     author: '',
     source: '',
+    title: '',
     tagIds: [],
     topicIds: [], // 话题ID列表
     original: '0',  // 默认非原创
@@ -383,6 +405,7 @@ const fetchQuoteDetail = async (id) => {
                 content: quote.content,
                 author: quote.author || '',
                 source: quote.source || '',
+                title: quote.title || '',
                 tagIds: quote.tags ? quote.tags.map(tag => tag.id) : [],
                 topicIds: quote.topic ? [quote.topic.id] : [],
                 original: quote.original ? '1' : '0',
@@ -558,6 +581,7 @@ const buildBeforeQuoteVo = () => {
         content: originalQuote.value.content,
         author: originalQuote.value.author || '',
         source: originalQuote.value.source || '',
+        title: originalQuote.value.title || '',
         original: originalQuote.value.original || 0,
         tags: originalQuote.value.tags || [],
         topic,
@@ -577,6 +601,7 @@ const buildAfterQuoteVo = () => {
         content: form.value.content,
         author: form.value.author || '',
         source: form.value.source || '',
+        title: form.value.title || '',
         original: form.value.original === '1' ? 1 : 0,
         tags: selectedTags.value.filter(tag => form.value.tagIds.includes(tag.id)),
         topic,
@@ -607,6 +632,7 @@ const submitForm = async () => {
                 content: form.value.content,
                 author: form.value.author,
                 source: form.value.source,
+                title: form.value.title,
                 tagIds: form.value.tagIds,
                 topicIds: form.value.topicIds,
                 original: form.value.original === '1' ? 1 : 0
@@ -660,6 +686,7 @@ watch([
     () => form.value.content,
     () => form.value.author,
     () => form.value.source,
+    () => form.value.title,
     () => form.value.original,
     () => form.value.tagIds,
     () => form.value.topicIds
@@ -723,7 +750,7 @@ const saveAsDraft = async () => {
     saveStatus.value = 'saving'
 
     // 空表单无需保存
-    if (!form.value.content && !form.value.author && !form.value.source) {
+    if (!form.value.content && !form.value.author && !form.value.source && !form.value.title) {
         isSavingDraft.value = false
         saveStatus.value = 'default'
         return
@@ -735,6 +762,7 @@ const saveAsDraft = async () => {
             content: form.value.content,
             author: form.value.author,
             source: form.value.source,
+            title: form.value.title,
             tagIds: form.value.tagIds,
             topicIds: form.value.topicIds,
             original: form.value.original === '1' ? 1 : 0

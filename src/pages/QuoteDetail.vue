@@ -129,8 +129,8 @@
                     <div class="text-sm text-gray-500 flex items-center flex-wrap gap-1.5 justify-end">
                         <span>——</span>
                         <span v-if="quote?.author" class="font-medium text-gray-600">{{ quote?.author }}</span>
-                        <span v-if="quote?.author && quote?.source" class="text-gray-400 mx-0.5">|</span>
-                        <span v-if="quote?.source" class="italic text-gray-500">《{{ quote?.source }}》</span>
+                        <span v-if="quote?.author && quote?.title" class="text-gray-400 mx-0.5">|</span>
+                        <span v-if="quote?.title" class="italic text-gray-500">《{{ quote?.title }}》</span>
                     </div>
                 </div>
 
@@ -976,7 +976,7 @@ const fetchAIAnalysis = async () => {
         const response = await axios.post('/ai/appreciation', {
             userId: store.state.user?.id || '',
             content: quote.value.content,
-            source: quote.value.source || '',
+            title: quote.value.title || '',
             author: quote.value.author || '',
             id: quote.value.id,
             isPoetry

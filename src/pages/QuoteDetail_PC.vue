@@ -70,10 +70,10 @@
                             <span v-if="quote?.author" class="font-medium text-gray-600">{{ quote?.author }}</span>
 
                             <!-- 分隔符：仅双信息存在时显示，更精致 -->
-                            <span v-if="quote?.author && quote?.source" class="text-gray-400 mx-0.5">|</span>
+                            <span v-if="quote?.author && quote?.title" class="text-gray-400 mx-0.5">|</span>
 
                             <!-- 来源：斜体+统一视觉风格 -->
-                            <span v-if="quote?.source" class="italic text-gray-500">《{{ quote?.source }}》</span>
+                            <span v-if="quote?.title" class="italic text-gray-500">《{{ quote?.title }}》</span>
                         </div>
                     </div>
 
@@ -1162,7 +1162,7 @@ const fetchAIAnalysis = async () => {
         const response = await axios.post('/ai/appreciation', {
             userId: store.state.user?.id || '',
             content: quote.value.content,
-            source: quote.value.source || '',
+            title: quote.value.title || '',
             author: quote.value.author || '',
             id: quote.value.id,
             isPoetry
