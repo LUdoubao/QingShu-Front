@@ -40,8 +40,8 @@
                         <!-- 通用加载更多 -->
                         <LoadMore v-if="isLoadingMore" />
 
-                        <!-- 通用到底提示 -->
-                        <NoMore v-if="pageNo >= totalPages && totalQuotes > 0" />
+                        <!-- 通用到底提示：通过实际加载数据量判断 -->
+                        <NoMore v-if="quotes.length > 0 && quotes.length % pageSize !== 0" />
                     </div>
                 </div>
             </div>
@@ -123,6 +123,7 @@ const pageNo = ref(1)
 const pageSize = ref(20) // 推荐接口默认 20
 const totalQuotes = ref(0)
 const quotes = ref([])
+const hasMoreData = ref(true) // 标记是否还有更多数据
 
 // 标记是否正在恢复数据（防止恢复过程中触发无限滚动）
 const isRestoring = ref(false)
@@ -160,17 +161,48 @@ const totalPages = computed(() => {
 })
 
 // 无限滚动（复用Hooks）- 修改触发条件
-useInfiniteScroll({
+const { disableScroll } = useInfiniteScroll({
     triggerDistance: 200,
     onLoad: async () => {
         // 如果正在恢复数据，不触发加载更多
         if (isRestoring.value) return
-        if (pageNo.value >= totalPages.value) return
+        
+        // 如果没有更多数据，直接返回
+        if (!hasMoreData.value) {
+            console.log('已无更多数据，停止加载')
+            return
+        }
+        
+        // 检查是否已加载完所有数据：通过上次加载的数据量判断
+        const lastLoadedCount = quotes.value.length % pageSize.value
+        const isLastPage = lastLoadedCount !== 0 && lastLoadedCount < pageSize.value
+        
+        if (isLastPage) {
+            console.log('已加载到最后一页，停止加载')
+            hasMoreData.value = false
+            disableScroll.value = true // 禁用滚动监听
+            return
+        }
 
         isLoadingMore.value = true
         pageNo.value += 1
-        await fetchRecommendations(true)
-        isLoadingMore.value = false
+        try {
+            const hasMore = await fetchRecommendations(true)
+            isLoadingMore.value = false
+            
+            // 如果没有更多数据，回退页码并标记
+            if (!hasMore) {
+                pageNo.value = Math.max(1, pageNo.value - 1)
+                hasMoreData.value = false
+                disableScroll.value = true // 禁用滚动监听
+            }
+            
+            return hasMore
+        } catch (error) {
+            isLoadingMore.value = false
+            pageNo.value = Math.max(1, pageNo.value - 1)
+            throw error
+        }
     }
 })
 
@@ -189,6 +221,7 @@ const restoreDataToPage = async (targetPage) => {
                 pageSize: pageSize.value
             }
             if (store.state.user?.id) requestData.userId = store.state.user.id
+            if (store.state.user?.username) requestData.userIdentity = store.state.user.username
 
             const res = await recommendApi.getRecommendHome(requestData)
             if (res.data.code === 200) {
@@ -254,15 +287,24 @@ const fetchRecommendations = async (isLoadMore = false) => {
             pageSize: pageSize.value
         }
         if (store.state.user?.id) requestData.userId = store.state.user.id
+        if (store.state.user?.username) requestData.userIdentity = store.state.user.username
 
         const res = await recommendApi.getRecommendHome(requestData)
         if (res.data.code === 200) {
             const responseData = res.data.data
             
             // 判断返回数据结构：如果是数组直接处理，如果是对象则取 list 属性
-            const newRecommendItems = Array.isArray(responseData) 
-                ? responseData.map(item => convertRecommendToQuote(item))
-                : (responseData.list || []).map(item => convertRecommendToQuote(item))
+            const newData = Array.isArray(responseData) ? responseData : (responseData.list || responseData)
+            const newRecommendItems = (newData || []).map(item => convertRecommendToQuote(item))
+            
+            // 关键修复：如果返回数据为空，说明没有更多数据了
+            if (newRecommendItems.length === 0) {
+                console.log('后端返回空数据，已无更多内容')
+                loading.value = false
+                isLoadingMore.value = false
+                hasMoreData.value = false
+                return false
+            }
             
             // 处理数据拼接（去重）
             if (isLoadMore) {
@@ -272,10 +314,12 @@ const fetchRecommendations = async (isLoadMore = false) => {
                 quotes.value = newRecommendItems
             }
 
-            // 获取总数：数组返回时使用后端计算的总数，或根据分页计算
-            totalQuotes.value = responseData.total || (responseData.list?.length || responseData.length)
+            // 关键修复：通过实际加载的数据量判断是否还有更多
+            // 后端使用内存分页，如果返回数量等于 pageSize，说明可能还有下一页
+            const hasMore = newRecommendItems.length === pageSize.value
+            totalQuotes.value = responseData.total || quotes.value.length
 
-            console.log('获取推荐列表成功，总数：', totalQuotes.value)
+            console.log('获取推荐列表成功，总数：', totalQuotes.value, '当前页数量：', newRecommendItems.length, '是否有更多：', hasMore)
             console.log('获取推荐列表', quotes)
             // 并行获取状态数据
             await Promise.all([
@@ -283,11 +327,15 @@ const fetchRecommendations = async (isLoadMore = false) => {
                 fetchFavoriteStatus(),
                 fetchFavoriteCounts()
             ])
+            
+            // 返回是否有更多数据，供无限滚动使用
+            return hasMore
         }
     } catch (error) {
         console.error('加载推荐失败:', error)
         if (isLoadMore) pageNo.value = Math.max(1, pageNo.value - 1)
         showToast('推荐加载失败，请稍后重试')
+        throw error
     } finally {
         loading.value = false
         isLoadingMore.value = false
