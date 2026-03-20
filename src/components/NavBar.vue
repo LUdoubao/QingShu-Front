@@ -17,7 +17,7 @@
                             exact-active-class="active"
                         >
                             <i class="iconfont icon-faxian1"></i>
-                            发现
+                            全部
                         </router-link>
                         <router-link
                             to="/quoteRecommend"
@@ -347,6 +347,13 @@
                             @click="switchTab('follow')"
                         >
                             <span>关注</span>
+                        </button>
+                        <button
+                            class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
+                            :class="['mobile-tab-text', activeTab === 'all' ? 'border-red-500 text-red-500' : 'border-transparent']"
+                            @click="switchTab('all')"
+                        >
+                            <span>全部</span>
                         </button>
                         <button
                             class="whitespace-nowrap text-gray-800 font-medium py-2 border-b-2 flex items-center"
@@ -888,8 +895,11 @@ const switchTab = (tab) => {
         case 'follow':
             router.push('/followFeed')
             break
-        case 'recommend':
+        case 'all':
             router.push('/quotes')
+            break
+        case 'recommend':
+            router.push('/quoteRecommend')
             break
         case 'hot':
             router.push('/like/hot')
@@ -1189,22 +1199,34 @@ const clearSearchHistory = async () => {
     }
 }
 
-// 初始化
-onMounted(() => {
-    startPolling()
-    // 根据当前路由设置激活的标签
+// 根据路由更新激活标签
+const updateActiveTab = () => {
     const currentPath = router.currentRoute.value.path
     if (currentPath === '/followFeed') {
         activeTab.value = 'follow'
     } else if (currentPath === '/quotes') {
+        activeTab.value = 'all'
+    } else if (currentPath === '/quoteRecommend') {
         activeTab.value = 'recommend'
     } else if (currentPath === '/like/hot') {
         activeTab.value = 'hot'
-    } else if (currentPath === '/topicList') { // 新增话题标签匹配
+    } else if (currentPath === '/topicList') {
         activeTab.value = 'topic'
-    } else if (currentPath === '/creator/center') { // 新增创作者标签匹配
+    } else if (currentPath === '/creator/center') {
         activeTab.value = 'creator'
     }
+}
+
+// 初始化
+onMounted(() => {
+    startPolling()
+    // 根据当前路由设置激活的标签
+    updateActiveTab()
+})
+
+// 监听路由变化，更新激活标签
+watch(() => router.currentRoute.value.path, () => {
+    updateActiveTab()
 })
 
 // 清理
