@@ -12,9 +12,13 @@ export const useInfiniteScroll = (options = {}) => {
     // 滚动状态
     const isScrollEnabled = ref(true) // 滚动加载开关
     const scrollDebounceTimer = ref(null) // 防抖计时器
+    const disableScroll = ref(false) // 禁用滚动（用于外部控制）
 
     // 滚动处理函数
     const handleScroll = () => {
+        // 如果禁用了滚动，直接返回
+        if (disableScroll.value) return
+        
         if (scrollDebounceTimer.value) clearTimeout(scrollDebounceTimer.value)
 
         scrollDebounceTimer.value = setTimeout(() => {
@@ -61,6 +65,7 @@ export const useInfiniteScroll = (options = {}) => {
     // 暴露状态和方法
     return {
         isScrollEnabled,
+        disableScroll,
         setupScroll,
         removeScroll
     }
