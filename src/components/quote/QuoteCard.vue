@@ -64,8 +64,10 @@
                 <!-- 作者/来源信息 -->
                 <div class="text-sm flex items-center flex-wrap gap-1.5 justify-end">
                     <span>——</span>
+                    <span v-if="quote.dynasty" class="font-medium text-gray-600">{{ quote.dynasty }}</span>
+                    <span v-if="quote.dynasty && quote.author" class="text-gray-400 mx-0.5">·</span>
                     <span v-if="quote.author" class="font-medium text-gray-600">{{ quote.author || '佚名' }}</span>
-                    <span v-if="quote.author && quote.title" class="text-gray-400 mx-0.5">|</span>
+                    <span v-if="(quote.dynasty || quote.author) && quote.title" class="text-gray-400 mx-0.5">|</span>
                     <span v-if="quote.title" class="italic text-gray-500">《{{ quote.title }}》</span>
                 </div>
             </div>
