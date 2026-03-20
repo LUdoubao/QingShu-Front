@@ -6,8 +6,9 @@
         <div class="container mx-auto px-1.5 py-6 flex-1">
             <!-- 主内容区：推荐列表 -->
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 pt-12">
+                <div class="lg:col-span-1"></div>
                 <!-- 推荐列表区：页面滚动加载核心区域 -->
-                <div class="lg:col-span-4">
+                <div class="lg:col-span-2">
                     <!-- 通用加载状态 -->
                     <LoadingState v-if="loading" />
 
@@ -225,14 +226,12 @@ const convertRecommendToQuote = (item) => {
         source: item.source,
         dynasty: item.dynasty,
         poetryCategory: item.poetryCategory,
-        createdId: item.authorId,
-        userInfo: {
-            avatarUrl: '/images/default-avatar.jpg', // 推荐接口可能不包含头像，使用默认
-            nickname: item.author || '佚名'
-        },
+        createdId: item.userInfo?.id,
+        userInfo: item.userInfo,
         tags: (item.tagVos || []).filter(t => t), // 过滤 null 值
         topics: (item.topicNameVos || []).filter(t => t), // 过滤 null 值
-        original: 0, // 推荐内容默认为非原创
+        original: item.original || false,
+        createdTime: item.createdTime,
         isLiked: false,
         likeCount: 0,
         isFavorited: false,
