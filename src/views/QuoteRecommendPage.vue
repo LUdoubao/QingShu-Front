@@ -4,31 +4,20 @@
     <div class="min-h-screen flex flex-col">
         <!-- 内容容器：居中布局，不设置固定高度 -->
         <div class="container mx-auto px-1.5 py-6 flex-1">
-            <!-- 主内容区：保持网格布局 -->
+            <!-- 主内容区：推荐列表 -->
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 pt-12">
-                <!-- 筛选侧边栏：复用通用组件 -->
-                <FilterSidebar
-                    :filtered-tags="filteredTags"
-                    :selected-tags="selectedTags"
-                    :all-tags="tags"
-                    :is-mobile="isMobile"
-                    @toggleTag="handleToggleTag"
-                    @removeTag="handleRemoveTag"
-                    @filterTags="handleFilterTags"
-                />
-
-                <!-- 引文列表区：页面滚动加载核心区域 -->
-                <div class="lg:col-span-2">
+                <!-- 推荐列表区：页面滚动加载核心区域 -->
+                <div class="lg:col-span-4">
                     <!-- 通用加载状态 -->
                     <LoadingState v-if="loading" />
 
                     <!-- 通用空状态 -->
                     <EmptyState
                         v-else-if="quotes.length === 0"
-                        title="未找到匹配的引文"
-                        desc="请尝试其他分类或标签筛选条件"
-                        btn-text="重置筛选条件"
-                        @btnClick="resetFilters"
+                        title="暂无推荐内容"
+                        desc="系统正在为您准备个性化推荐"
+                        btn-text="刷新推荐"
+                        @btnClick="resetRecommendations"
                     />
 
                     <!-- 引文列表：自然流布局，随页面滚动 -->
@@ -94,20 +83,19 @@ import EmptyState from '@/components/common/EmptyState.vue'
 import LoadMore from '@/components/common/LoadMore.vue'
 import NoMore from '@/components/common/NoMore.vue'
 // 引文业务组件
-import FilterSidebar from '@/components/quote/FilterSidebar.vue'
 import QuoteCard from '@/components/quote/QuoteCard.vue'
 // 收藏组件
 import FavoritePanel from '@/components/FavoritePanel.vue'
 
 // 可复用Hooks
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll'
-import { useQuoteFilter } from '@/composables/useQuoteFilter'
 import { useQuoteInteract } from '@/composables/useQuoteInteract'
 import { useScrollPosition } from '@/composables/useScrollPosition' // 新增导入
 
 // API请求
-import * as quoteApi from '@/api/quote'
+import * as recommendApi from '@/api/recommend'
 import * as favoriteApi from '@/api/favorite'
+import * as quoteApi from '@/api/quote'
 import * as userApi from '@/api/user'
 import { useNavigation } from '@/composables/useNavigation'
 const favoriteRef = ref(null)  // 用于调用子组件方法
@@ -131,11 +119,9 @@ let resizeListener = null
 const loading = ref(true)
 const isLoadingMore = ref(false)
 const pageNo = ref(1)
-const pageSize = ref(10)
+const pageSize = ref(20) // 推荐接口默认 20
 const totalQuotes = ref(0)
 const quotes = ref([])
-const tags = ref([])
-const categories = ref([])
 
 // 标记是否正在恢复数据（防止恢复过程中触发无限滚动）
 const isRestoring = ref(false)
@@ -159,18 +145,6 @@ const {
     }
 })
 
-// 筛选逻辑（复用Hooks）
-const {
-    selectedCategoryId,
-    selectedTags,
-    categorySearch,
-    tagSearch,
-    resetFilters,
-    refreshQuotes
-} = useQuoteFilter({
-    onRefresh: () => fetchQuotes()
-})
-
 // 收藏相关状态
 const showFavoritePanel = ref(false)
 const selectedQuote = ref(null)
@@ -180,11 +154,6 @@ const defaultFolderId = ref('')
 const followLoading = ref({})
 
 // 计算属性
-const filteredTags = computed(() => {
-    return tags.value.filter(tag =>
-        tag.name.toLowerCase().includes(tagSearch.value.toLowerCase())
-    )
-})
 const totalPages = computed(() => {
     return Math.ceil(totalQuotes.value / pageSize.value)
 })
@@ -199,7 +168,7 @@ useInfiniteScroll({
 
         isLoadingMore.value = true
         pageNo.value += 1
-        await fetchQuotes(true)
+        await fetchRecommendations(true)
         isLoadingMore.value = false
     }
 })
@@ -216,24 +185,14 @@ const restoreDataToPage = async (targetPage) => {
         for (let currentPage = 1; currentPage <= targetPage; currentPage++) {
             const requestData = {
                 page: currentPage,
-                size: pageSize.value
+                pageSize: pageSize.value
             }
-            if (selectedCategoryId.value) requestData.categoryId = selectedCategoryId.value
-            if (selectedTags.value.size > 0) requestData.tagIds = Array.from(selectedTags.value)
+            if (store.state.user?.id) requestData.userId = store.state.user.id
 
-            const res = await quoteApi.getQuotePage(requestData)
+            const res = await recommendApi.getRecommendHome(requestData)
             if (res.data.code === 200) {
-                const newQuotes = res.data.data.records.map(item => ({
-                    ...item,
-                    isLiked: false,
-                    likeCount: 0,
-                    isFavorited: false,
-                    favoriteCount: 0,
-                    tags: Array.isArray(item.tags) ? item.tags : Object.values(item.tags || {}),
-                    topics: item.topic ? Array.of(item.topic) : null,
-                    justLiked: false
-                }))
-                allQuotes.push(...newQuotes)
+                const newRecommendItems = res.data.data.map(item => convertRecommendToQuote(item))
+                allQuotes.push(...newRecommendItems)
             }
         }
 
@@ -256,39 +215,69 @@ const restoreDataToPage = async (targetPage) => {
     }
 }
 
-// 获取引文列表（初始加载/加载更多）
-const fetchQuotes = async (isLoadMore = false) => {
+// 转换推荐数据为 QuoteCard 兼容格式
+const convertRecommendToQuote = (item) => {
+    return {
+        id: item.contentId,
+        content: item.content,
+        title: item.title,
+        author: item.author,
+        source: item.source,
+        dynasty: item.dynasty,
+        poetryCategory: item.poetryCategory,
+        createdId: item.authorId,
+        userInfo: {
+            avatarUrl: '/images/default-avatar.jpg', // 推荐接口可能不包含头像，使用默认
+            nickname: item.author || '佚名'
+        },
+        tags: (item.tagVos || []).filter(t => t), // 过滤 null 值
+        topics: (item.topicNameVos || []).filter(t => t), // 过滤 null 值
+        original: 0, // 推荐内容默认为非原创
+        isLiked: false,
+        likeCount: 0,
+        isFavorited: false,
+        favoriteCount: 0,
+        justLiked: false,
+        // 推荐特有字段
+        score: item.score,
+        hotScore: item.hotScore,
+        qualityScore: item.qualityScore,
+        freshnessScore: item.freshnessScore,
+        recallSource: item.recallSource
+    }
+}
+
+// 获取推荐列表（初始加载/加载更多）
+const fetchRecommendations = async (isLoadMore = false) => {
     try {
         const requestData = {
             page: pageNo.value,
-            size: pageSize.value
+            pageSize: pageSize.value
         }
-        if (selectedCategoryId.value) requestData.categoryId = selectedCategoryId.value
-        if (selectedTags.value.size > 0) requestData.tagIds = Array.from(selectedTags.value)
+        if (store.state.user?.id) requestData.userId = store.state.user.id
 
-        const res = await quoteApi.getQuotePage(requestData)
+        const res = await recommendApi.getRecommendHome(requestData)
         if (res.data.code === 200) {
-            const newQuotes = res.data.data.records.map(item => ({
-                ...item,
-                isLiked: false,
-                likeCount: 0,
-                isFavorited: false,
-                favoriteCount: 0,
-                tags: Array.isArray(item.tags) ? item.tags : Object.values(item.tags || {}),
-                topics: item.topic ? Array.of(item.topic) : null,
-                justLiked: false
-            }))
-
+            const responseData = res.data.data
+            
+            // 判断返回数据结构：如果是数组直接处理，如果是对象则取 list 属性
+            const newRecommendItems = Array.isArray(responseData) 
+                ? responseData.map(item => convertRecommendToQuote(item))
+                : (responseData.list || []).map(item => convertRecommendToQuote(item))
+            
             // 处理数据拼接（去重）
             if (isLoadMore) {
                 const existingIds = new Set(quotes.value.map(q => q.id))
-                quotes.value = quotes.value.concat(newQuotes.filter(q => !existingIds.has(q.id)))
+                quotes.value = quotes.value.concat(newRecommendItems.filter(q => !existingIds.has(q.id)))
             } else {
-                quotes.value = newQuotes
+                quotes.value = newRecommendItems
             }
 
-            totalQuotes.value = res.data.data.total
+            // 获取总数：数组返回时使用后端计算的总数，或根据分页计算
+            totalQuotes.value = responseData.total || (responseData.list?.length || responseData.length)
 
+            console.log('获取推荐列表成功，总数：', totalQuotes.value)
+            console.log('获取推荐列表', quotes)
             // 并行获取状态数据
             await Promise.all([
                 fetchLikeStatus(),
@@ -297,9 +286,9 @@ const fetchQuotes = async (isLoadMore = false) => {
             ])
         }
     } catch (error) {
-        console.error('加载引文失败:', error)
+        console.error('加载推荐失败:', error)
         if (isLoadMore) pageNo.value = Math.max(1, pageNo.value - 1)
-        showToast('数据加载失败，请稍后重试')
+        showToast('推荐加载失败，请稍后重试')
     } finally {
         loading.value = false
         isLoadingMore.value = false
@@ -392,23 +381,6 @@ const fetchFavoriteFolders = async () => {
 }
 
 // ********** 事件处理方法 **********
-
-// 筛选标签事件
-const handleToggleTag = (tagId) => {
-    selectedTags.value.has(tagId) ? selectedTags.value.delete(tagId) : selectedTags.value.add(tagId)
-    pageNo.value = 1
-    refreshQuotes()
-}
-const handleRemoveTag = (tagId) => {
-    selectedTags.value.delete(tagId)
-    pageNo.value = 1
-    refreshQuotes()
-}
-const handleFilterTags = debounce(async (searchText) => {
-    const res = await quoteApi.getTagList(searchText)
-    if (res.data.code === 200) tags.value = res.data.data
-}, 500)
-
 // 引文互动事件
 const handleLike = async (quote) => {
     if (!beforeLike()) return
@@ -576,6 +548,12 @@ const resetShowFavoritePanel = () => {
     showFavoritePanel.value = false
 }
 
+// 推荐页面专属方法：重置推荐
+const resetRecommendations = () => {
+    pageNo.value = 1
+    fetchRecommendations()
+}
+
 // ********** 生命周期 **********
 onMounted(async () => {
     // 检查是否需要恢复滚动位置
@@ -592,21 +570,13 @@ onMounted(async () => {
     }, 300)
     window.addEventListener('resize', resizeListener)
 
-    // 加载基础数据（分类、标签、收藏夹）
+    // 加载基础数据（推荐页面不需要分类和标签）
     const loadBasicData = async () => {
-        await Promise.all([
-            quoteApi.getCategoryList().then(res => {
-                if (res.data.code === 200) categories.value = res.data.data
-            }),
-            quoteApi.getTagList().then(res => {
-                if (res.data.code === 200) tags.value = res.data.data
-            }),
-            fetchFavoriteFolders()
-        ])
+        await fetchFavoriteFolders()
     }
-
+    
     if (needRestore && savedState.value?.pageNo > 1) {
-        // 需要恢复且页码大于1，恢复数据到之前的状态
+        // 需要恢复且页码大于 1，恢复数据到之前的状态
         await loadBasicData()
         await restoreDataToPage(savedState.value.pageNo)
         // 数据恢复完成后，恢复滚动位置
@@ -614,10 +584,10 @@ onMounted(async () => {
     } else {
         // 正常初始化或只需要恢复第一页
         await Promise.all([
-            fetchQuotes(),
+            fetchRecommendations(),
             loadBasicData()
         ])
-
+    
         if (needRestore) {
             await restoreScrollPosition()
         }

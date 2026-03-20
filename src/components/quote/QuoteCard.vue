@@ -91,13 +91,13 @@
             <template v-if="quote.topics && quote.topics.length > 0">
               <span v-if="quote.tags && quote.tags.length > 0" class="text-gray-300 mx-1">|</span>
               <span
-                  v-for="(topic, index) in quote.topics"
-                  :key="topic.id"
+                  v-for="(topic, index) in quote.topics.filter(t => t)"
+                  :key="topic?.id || index"
                   class="inline-flex items-center gap-0.5 text-gray-600 px-2 py-0.5 rounded-full bg-gray-50 border border-gray-100 hover:bg-gray-100 transition-all cursor-pointer mr-1"
-                  @click.stop="handleShowRelatedByTopic(topic.id)"
+                  @click.stop="handleShowRelatedByTopic(topic?.id)"
               >
                 <i class="iconfont icon-huati text-[10px] text-gray-400"></i>
-                {{ topic.name }}
+                {{ topic?.name }}
               </span>
             </template>
           </span>
