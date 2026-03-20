@@ -40,8 +40,8 @@
                         <!-- 通用加载更多 -->
                         <LoadMore v-if="isLoadingMore" />
 
-                        <!-- 通用到底提示：通过实际加载数据量判断 -->
-                        <NoMore v-if="quotes.length > 0 && quotes.length % pageSize !== 0" />
+                        <!-- 通用到底提示：通过 hasMoreData 标记判断 -->
+                        <NoMore v-if="!hasMoreData && quotes.length > 0" />
                     </div>
                 </div>
             </div>
