@@ -20,6 +20,14 @@
                             发现
                         </router-link>
                         <router-link
+                            to="/quoteRecommend"
+                            class="nav-link text-gray-800 hover:text-blue-600 transition-colors duration-300 flex items-center gap-1.5"
+                            exact-active-class="active"
+                        >
+                            <i class="iconfont icon-faxian1"></i>
+                            推荐
+                        </router-link>
+                        <router-link
                             to="/followFeed"
                             class="nav-link text-gray-800 hover:text-blue-600 transition-colors duration-300 flex items-center gap-1.5"
                             exact-active-class="active"
@@ -459,7 +467,7 @@
         </div>
 
         <!-- 清空历史确认弹窗 -->
-        <div v-if="showClearHistoryConfirm" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div v-if="showClearHistoryConfirm" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" >
             <div class="bg-white rounded-lg w-full max-w-xs transform transition-all duration-300 scale-100">
                 <div class="p-6 text-center">
                     <p class="text-gray-900 text-base">确定清空所有搜索历史？</p>

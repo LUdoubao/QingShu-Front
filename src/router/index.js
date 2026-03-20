@@ -5,6 +5,7 @@ import HomePage from '@/pages/HomePage.vue'
 import Login from '@/pages/Login.vue'
 import Register from '@/pages/Register.vue'
 import Quotes from '@/views/QuoteListPage.vue'
+import QuoteRecommend from '@/views/QuoteRecommendPage.vue'
 import QuoteManager from '@/pages/QuoteManager.vue'
 import QuoteVerify from '@/pages/QuoteVerify.vue'
 import NotificationDetail from '@/pages/NotificationDetail.vue'
@@ -61,6 +62,17 @@ const routes = [
             requiresAuth: true,
             keepAlive: true,  // 标记需要缓存
             title: '引文列表',
+            saveScrollPosition: true // 标记需要保存滚动位置
+        }
+    },
+    {
+        path: '/quoteRecommend', // 动态路由参数
+        component: QuoteRecommend,
+        name: 'QuoteRecommend', // 添加 name，用于 keep-alive
+        meta: {
+            requiresAuth: true,
+            keepAlive: true,  // 标记需要缓存
+            title: '推荐列表',
             saveScrollPosition: true // 标记需要保存滚动位置
         }
     },
