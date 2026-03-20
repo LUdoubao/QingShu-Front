@@ -168,7 +168,8 @@
                     <div
                         v-for="(item, index) in searchResults.records"
                         :key="item.id"
-                        class="bg-white rounded-lg shadow-sm mb-4 p-4 transform transition-all duration-200 hover:shadow-md"
+                        class="bg-white rounded-lg shadow-sm mb-4 p-4 transform transition-all duration-200 hover:shadow-md cursor-pointer"
+                        @click="goToQuoteDetail(item.id)"
                     >
                         <!-- 用户信息 -->
                         <div class="flex items-start">
@@ -672,6 +673,11 @@ const clearSearchHistory = async () => {
         console.error('Error clearing search history:', error)
         showToast(error.response.data.message || '清空失败，请稍后重试')
     }
+}
+
+// 跳转到引文详情页
+const goToQuoteDetail = (quoteId) => {
+    router.push(`/quotes/${quoteId}`)
 }
 
 // 切换关注状态

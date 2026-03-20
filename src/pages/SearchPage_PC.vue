@@ -49,7 +49,8 @@
                         <div
                             v-for="(item, index) in searchResults.records"
                             :key="item.id"
-                            class="bg-white rounded-lg shadow-sm p-6 transform transition-all duration-200 hover:shadow-md"
+                            class="bg-white rounded-lg shadow-sm p-6 transform transition-all duration-200 hover:shadow-md cursor-pointer"
+                            @click="goToQuoteDetail(item.id)"
                         >
                             <!-- 用户信息 -->
                             <div class="flex items-start">
@@ -267,6 +268,11 @@ const loadMoreResults = async () => {
     loadingMore.value = true
     currentPage.value += 1
     await fetchSearchResults(keyword.value, currentPage.value)
+}
+
+// 跳转到引文详情页
+const goToQuoteDetail = (quoteId) => {
+    router.push(`/quotes/${quoteId}`)
 }
 
 // 切换关注状态
