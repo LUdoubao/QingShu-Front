@@ -392,7 +392,7 @@ import { useRouter } from 'vue-router'
 import ShareLink from '@/components/ShareLink.vue'
 import FavoritePanel from '@/components/FavoritePanel.vue'
 import NavBar from "@/components/NavBar.vue";
-import { Scene, ActionType, recordBehavior, recordFavorite } from '@/utils/behaviorTracker'
+import { Scene, ActionType, recordBehavior, recordFavorite, recordComment } from '@/utils/behaviorTracker'
 
 // 核心状态管理
 const store = useStore()
@@ -801,6 +801,13 @@ const submitCommentOrReply = async (commentData) => {
                     targetComment.replyList = targetComment.replyList || [];
                     targetComment.replyList.unshift(newReply);
                 }
+                
+                // 记录回复行为
+                recordComment(currentQuote.value.id, Scene.HOME, {
+                    isReply: true,
+                    replyToUserId: replyToUser.value.id
+                });
+                
                 exitEditMode();
                 newComment.value = '';
                 showEmojiPanel.value = false
@@ -827,6 +834,10 @@ const submitCommentOrReply = async (commentData) => {
                 };
                 comments.value.unshift(newCommentObj);
                 totalCommentCount.value++;
+                
+                // 记录评论行为
+                recordComment(currentQuote.value.id, Scene.HOME);
+                
                 newComment.value = '';
                 showEmojiPanel.value = false
             } else {

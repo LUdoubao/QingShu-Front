@@ -413,7 +413,7 @@ import FavoritePanel from '@/components/FavoritePanel.vue'
 import ShareLink from '@/components/ShareLink.vue'
 import CommentEditor from '@/components/CommentEditor.vue'
 import { ENV } from '@/config/env'
-import { Scene, ActionType, recordBehavior, recordFavorite } from '@/utils/behaviorTracker'
+import { Scene, ActionType, recordBehavior, recordFavorite, recordComment } from '@/utils/behaviorTracker'
 
 const store = useStore()
 const router = useRouter()
@@ -770,8 +770,15 @@ const submitCommentOrReply = async (commentData) => {
                 replyToUser.value.id,
                 content
             )
+            // 记录回复行为
+            recordComment(currentQuote.value.id, Scene.HOME, {
+                isReply: true,
+                replyToUserId: replyToUser.value.id
+            });
         } else {
             await submitComment(commentData)
+            // 记录评论行为
+            recordComment(currentQuote.value.id, Scene.HOME);
         }
         showToast(isReplyMode.value ? '回复成功' : '评论发布成功')
         exitEditMode()

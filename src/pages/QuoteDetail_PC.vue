@@ -670,7 +670,7 @@ import { showToast } from '@/utils/toast'
 import { useStore } from 'vuex'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
-import { recordLike, Scene, ActionType, recordBehavior, recordFavorite, recordView } from '@/utils/behaviorTracker'
+import { recordLike, Scene, ActionType, recordBehavior, recordFavorite, recordView, recordComment } from '@/utils/behaviorTracker'
 
 // 新增评论排序状态
 const activeSort = ref('hot')
@@ -1056,8 +1056,19 @@ const submitCommentOrReply = async (commentData) => {
                 replyToUser.value.userId,
                 content
             )
+            // 记录回复行为
+            recordComment(quote.value.id, Scene.DETAIL, {
+                isReply: true,
+                replyToUserId: replyToUser.value.userId,
+                commentLength: content.length
+            });
         } else {
             await submitComment(commentData)
+            // 记录评论行为
+            recordComment(quote.value.id, Scene.DETAIL, {
+                isReply: false,
+                commentLength: content.length
+            });
         }
         showToast(isReplyMode.value ? '回复成功' : '评论发布成功')
         exitEditMode()

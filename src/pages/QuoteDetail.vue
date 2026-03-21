@@ -506,7 +506,7 @@ import {showToast} from '@/utils/toast'
 import {useStore} from 'vuex'
 import {marked} from 'marked'
 import DOMPurify from 'dompurify'
-import { recordLike, Scene, ActionType, recordFavorite, recordBehavior, recordView } from '@/utils/behaviorTracker'
+import { recordLike, Scene, ActionType, recordFavorite, recordBehavior, recordView, recordComment } from '@/utils/behaviorTracker'
 
 // 基础状态
 const isMobile = ref(false)
@@ -881,8 +881,15 @@ const submitCommentOrReply = async (commentData) => {
                 replyToUser.value.userId,
                 content
             )
+            // 记录回复行为
+            recordComment(quote.value.id, Scene.DETAIL, {
+                isReply: true,
+                replyToUserId: replyToUser.value.userId
+            });
         } else {
             await submitComment(commentData)
+            // 记录评论行为
+            recordComment(quote.value.id, Scene.DETAIL);
         }
         showToast(isReplyMode.value ? '回复成功' : '评论发布成功')
         exitEditMode()
