@@ -231,6 +231,7 @@ import { showToast } from '@/utils/toast'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import {isMobile} from "@/utils/device.js";
+import { recordShare, Scene } from '@/utils/behaviorTracker' // Import the share tracking function
 
 const store = useStore()
 
@@ -288,7 +289,7 @@ const fetchChatConversations = async () => {
         })
 
         if (response.data.code === 200) {
-            followedUsers.value = response.data.data.records
+            followedUsers.value = response.data.records
         }
     } catch (error) {
         console.error('获取私聊会话列表失败:', error)
@@ -401,6 +402,12 @@ const generateShareLink = async () => {
                     expireDays: expireDays.value
                 }
             }
+            
+            // Record share behavior after successful link generation
+            recordShare(props.quote.id, Scene.HOME, {
+                shareType: props.quote.original ? 'ORIGINAL' : 'NON_ORIGINAL',
+                accessControl: accessControl.value
+            })
         } else {
             throw new Error(response.data.message || (linkId.value ? '更新分享链接失败' : '生成分享链接失败'))
         }
@@ -426,6 +433,12 @@ const fetchExistingShareLink = async () => {
         if (response.data.code === 200 && response.data.data) {
             shareLink.value = response.data.data.shareUrl
             linkId.value = response.data.data.id // 保存linkId用于更新
+            
+            // Record share behavior when fetching existing share link
+            recordShare(props.quote.id, Scene.HOME, {
+                shareType: 'NON_ORIGINAL',
+                accessControl: 'PUBLIC'
+            })
         } else {
             // 生成分享链接
             const dto = {
@@ -443,6 +456,12 @@ const fetchExistingShareLink = async () => {
                 throw new Error(responseCreate.data.message || '分享失败')
             }
             shareLink.value = responseCreate.data.data.shareLink
+            
+            // Record share behavior after successful link creation
+            recordShare(props.quote.id, Scene.HOME, {
+                shareType: props.quote.original ? 'ORIGINAL' : 'NON_ORIGINAL',
+                accessControl: accessControl.value
+            })
         }
     } catch (err) {
         console.error('查询分享链接失败:', err)
@@ -469,6 +488,12 @@ const copyToClipboard = () => {
             document.execCommand('copy')
             copied.value = true
             showToast('链接已复制到剪贴板')
+            
+            // Record share behavior when copying link
+            recordShare(props.quote.id, Scene.HOME, {
+                shareMethod: 'copy_link',
+                shareChannel: 'clipboard'
+            })
 
             setTimeout(() => {
                 copied.value = false
@@ -487,6 +512,12 @@ const copyToClipboard = () => {
         .then(() => {
             copied.value = true
             showToast('链接已复制到剪贴板')
+            
+            // Record share behavior when copying link
+            recordShare(props.quote.id, Scene.HOME, {
+                shareMethod: 'copy_link',
+                shareChannel: 'clipboard'
+            })
 
             setTimeout(() => {
                 copied.value = false
@@ -514,16 +545,40 @@ const shareTo = (platformName) => {
         case 'weibo':
             shareUrl = `https://service.weibo.com/share/share.php?url=${encodeURIComponent(shareLink.value)}&title=${encodeURIComponent(title)}`
             window.open(shareUrl, '_blank', 'width=600,height=400')
+            
+            // Record share behavior for Weibo
+            recordShare(props.quote.id, Scene.HOME, {
+                shareMethod: 'social_media',
+                shareChannel: 'weibo'
+            })
             break
         case 'qq':
             shareUrl = `https://connect.qq.com/widget/shareqq/index.html?url=${encodeURIComponent(shareLink.value)}&title=${encodeURIComponent(title)}`
             window.open(shareUrl, '_blank', 'width=600,height=400')
+            
+            // Record share behavior for QQ
+            recordShare(props.quote.id, Scene.HOME, {
+                shareMethod: 'social_media',
+                shareChannel: 'qq'
+            })
             break
         case 'wechat':
             showToast('请在微信中打开链接分享')
+            
+            // Record share behavior for WeChat
+            recordShare(props.quote.id, Scene.HOME, {
+                shareMethod: 'social_media',
+                shareChannel: 'wechat'
+            })
             break
         case 'wechatMoments':
             showToast('请在微信中打开链接分享到朋友圈')
+            
+            // Record share behavior for WeChat Moments
+            recordShare(props.quote.id, Scene.HOME, {
+                shareMethod: 'social_media',
+                shareChannel: 'wechat_moments'
+            })
             break
         default:
             return
@@ -565,6 +620,14 @@ const shareToUser = (user) => {
             }
         });
     }
+    
+    // Record share behavior when sharing to specific user
+    recordShare(props.quote.id, Scene.HOME, {
+        shareMethod: 'direct_message',
+        shareChannel: 'chat',
+        targetUserId: user?.id,
+        targetUserName: user?.targetNickname
+    })
 
     close(); // 关闭分享弹窗
 }
