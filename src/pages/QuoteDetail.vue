@@ -506,7 +506,7 @@ import {showToast} from '@/utils/toast'
 import {useStore} from 'vuex'
 import {marked} from 'marked'
 import DOMPurify from 'dompurify'
-import { recordLike, Scene } from '@/utils/behaviorTracker'
+import { recordLike, Scene, ActionType, recordFavorite, recordBehavior } from '@/utils/behaviorTracker'
 
 // 基础状态
 const isMobile = ref(false)
@@ -676,7 +676,9 @@ const handleAddToFolder = async (currentItem, folderId, isDefault = false) => {
         if (response.data.code === 200) {
             // 显示收藏面板
             selectedQuote.value = quote.value
-            console.log("添加成功")
+            
+            // 添加收藏行为埋点
+            recordFavorite(quote.value.id, Scene.DETAIL)
         } else {
             showToast(response.data.message || '收藏失败')
             // 回滚
@@ -736,7 +738,14 @@ const cancelFavorite = async () => {
             showToast('已取消收藏')
             quote.value.isFavorited = false
             quote.value.favoriteCount = Math.max(0, (quote.value.favoriteCount || 0) - 1)
-
+            
+            // 添加取消收藏行为埋点
+            recordBehavior({
+              contentId: quote.value.id,
+              scene: Scene.DETAIL,
+              actionType: ActionType.FAVORITE,
+              actionValue: -1  // 表示取消收藏
+            })
         } else {
             showToast(response.data.message || '取消收藏失败')
         }

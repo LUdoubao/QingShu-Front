@@ -426,7 +426,7 @@ import axios from '@/api'
 import {useRouter} from 'vue-router'
 import {useStore} from 'vuex'
 import {showToast} from '@/utils/toast'
-import { recordLike, Scene } from '@/utils/behaviorTracker'
+import { Scene, ActionType, recordBehavior, recordFavorite } from '@/utils/behaviorTracker'
 
 const router = useRouter()
 const store = useStore()
@@ -475,18 +475,19 @@ const getTagsTopicsText = (quote) => {
     return text;
 }
 const handleFavoriteClick = async (quote) => {
-    if (!store.state.user) {
-        showToast('请先登录')
-        return router.push('/login')
-    }
-    console.log('quote', quote)
-    if (quote.isFavorited) {
-        // 取消收藏
-        await cancelFavorite(quote)
-    } else {
-        await fetchFavoriteFolders();
-        await handleAddToFolder(quote,defaultFolderId.value, true)
-    }
+  if (!store.state.user) {
+    showToast('请先登录')
+    return router.push('/login')
+  }
+
+  if (quote.isFavorited) {
+    // 取消收藏
+    await cancelFavorite(quote)
+  } else {
+    // 添加收藏
+    await fetchFavoriteFolders()
+    await handleAddToFolder(quote, defaultFolderId.value, true)
+  }
 }
 
 const fetchFavoriteFolders = async () => {
@@ -543,43 +544,51 @@ const fetchFavoriteStatus = async () => {
     }
 }
 
-const handleAddToFolder = async (quote,folderId, isDefault = false) => {
-    try {
-        // 乐观更新
-        if (isDefault) {
-            quote.isFavorited = true
-            quote.favoriteCount = (quote.favoriteCount || 0) + 1
-            showFavoritePanel.value = true
-        }
-        const response = await axios.post('/favorite/add', null, {
-            params: {
-                userId: Number(store.state.user.id),
-                type: 0,
-                folderId,
-                quoteId: quote.id
-            }
-        });
-
-        if (response.data.code === 200) {
-            // 显示收藏面板
-            selectedQuote.value = quote
-        } else {
-            showToast(response.data.message || '收藏失败')
-            // 回滚
-            if (isDefault) {
-                quote.isFavorited = false
-                quote.favoriteCount = (quote.favoriteCount > 0) ? (quote.favoriteCount - 1) : 0
-            }
-        }
-    } catch (error) {
-        // 回滚
-        if (isDefault) {
-            quote.isFavorited = false
-            quote.favoriteCount = (quote.favoriteCount > 0) ? (quote.favoriteCount - 1) : 0
-        }
-        console.error('添加到收藏夹失败:', error)
-        showToast('收藏失败，请重试')
+const handleAddToFolder = async (quote, folderId, isDefault = false) => {
+  try {
+    // 乐观更新
+    if (isDefault) {
+      quote.isFavorited = true
+      quote.favoriteCount = (quote.favoriteCount || 0) + 1
+      showFavoritePanel.value = true
+      selectedQuote.value = quote
     }
+
+    const response = await axios.post('/favorite/add', null, {
+      params: {
+        userId: Number(store.state.user.id),
+        type: 0,
+        folderId,
+        quoteId: quote.id
+      }
+    })
+
+    if (response.data.code === 200) {
+      // 添加收藏行为埋点
+      if (isDefault) {
+        recordFavorite(quote.id, Scene.HOME)
+      }
+    } else {
+      showToast(response.data.message || '收藏失败')
+
+      // 回滚
+      if (isDefault) {
+        quote.isFavorited = false
+        quote.favoriteCount = (quote.favoriteCount > 0) ? (quote.favoriteCount - 1) : 0
+        showFavoritePanel.value = false
+      }
+    }
+  } catch (error) {
+    // 回滚
+    if (isDefault) {
+      quote.isFavorited = false
+      quote.favoriteCount = (quote.favoriteCount > 0) ? (quote.favoriteCount - 1) : 0
+      showFavoritePanel.value = false
+    }
+
+    console.error('添加到收藏夹失败:', error)
+    showToast('收藏失败，请重试')
+  }
 }
 
 const handleCreateFolder = async (quote,folderName) => {
@@ -610,27 +619,35 @@ const handleCreateFolder = async (quote,folderName) => {
 }
 
 const cancelFavorite = async (quote) => {
-    try {
-        const response = await axios.post('/favorite/remove', null, {
-            params: {  // 使用 `params` 发送 URL 查询参数
-                userId: Number(store.state.user.id),
-                quoteId: quote.id
-            }
-        });
-        if (response.data.code === 200) {
-            showToast('已取消收藏')
-            quote.isFavorited = false
-            quote.favoriteCount = Math.max(0, (quote.favoriteCount || 0) - 1)
+  try {
+    const response = await axios.post('/favorite/remove', null, {
+      params: {
+        userId: Number(store.state.user.id),
+        quoteId: quote.id
+      }
+    })
 
-        } else {
-            showToast(response.data.message || '取消收藏失败')
-        }
-    } catch (error) {
-        console.error('取消收藏失败:', error)
-        showToast('取消收藏失败，请重试')
-    } finally {
-        showFavoritePanel.value = false
+    if (response.data.code === 200) {
+      quote.isFavorited = false
+      quote.favoriteCount = Math.max(0, (quote.favoriteCount || 0) - 1)
+      showToast('已取消收藏')
+      
+      // 添加取消收藏行为埋点
+      recordBehavior({
+        contentId: quote.id,
+        scene: Scene.HOME,
+        actionType: ActionType.FAVORITE,
+        actionValue: -1  // 表示取消收藏
+      })
+    } else {
+      showToast(response.data.message || '取消收藏失败')
     }
+  } catch (error) {
+    console.error('取消收藏失败:', error)
+    showToast('取消收藏失败，请重试')
+  } finally {
+    showFavoritePanel.value = false
+  }
 }
 
 const closeFavoritePanel = () => {

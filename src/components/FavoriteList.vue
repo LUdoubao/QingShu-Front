@@ -127,6 +127,7 @@ import { useRoute, useRouter } from 'vue-router'
 import axios from '@/api'
 import { showToast } from '@/utils/toast'
 import { useStore } from 'vuex'
+import { Scene, ActionType, recordBehavior } from '@/utils/behaviorTracker'
 
 const store = useStore()
 const route = useRoute()
@@ -374,27 +375,34 @@ const fetchFavorites = async (isLoadMore = false) => {
 
 // 取消收藏
 const removeFavorite = async (favorite) => {
-    try {
-        const response = await axios.post('/favorite/remove', null, {
-            params: { // 将参数作为URL查询参数传递
-                quoteId: favorite.quoteId, // 使用正确的字段
-                userId: store.state.user.id // 添加当前用户ID
-            }
-        })
+  try {
+    const response = await axios.post('/favorite/remove', null, {
+      params: { // 将参数作为URL查询参数传递
+        quoteId: favorite.quoteId, // 使用正确的字段
+        userId: store.state.user.id // 添加当前用户ID
+      }
+    })
 
-        if (response.data.code === 200) {
-            showToast('已取消收藏')
-            // 从列表中移除
-            favorites.value = favorites.value.filter(f => f.id !== favorite.id)
-            total.value -= 1
-
-            // 重新计算是否还有更多数据
-            hasMore.value = pageNo.value < totalPages.value;
-        }
-    } catch (error) {
-        console.error('取消收藏失败:', error)
-        showToast('操作失败，请重试')
+    if (response.data.code === 200) {
+      // 从列表中移除
+      favorites.value = favorites.value.filter(item => item.id !== favorite.id)
+      total.value -= 1
+      showToast('已取消收藏')
+      
+      // 添加取消收藏行为埋点
+      recordBehavior({
+        contentId: favorite.quoteId,
+        scene: Scene.PERSONAL,
+        actionType: ActionType.FAVORITE,
+        actionValue: -1  // 表示取消收藏
+      })
+    } else {
+      showToast('取消收藏失败')
     }
+  } catch (error) {
+    console.error('取消收藏失败:', error)
+    showToast('取消收藏失败，请重试')
+  }
 }
 
 // 选择收藏夹

@@ -100,7 +100,7 @@ import * as favoriteApi from '@/api/favorite'
 import * as quoteApi from '@/api/quote'
 import * as userApi from '@/api/user'
 import { useNavigation } from '@/composables/useNavigation'
-import { recordLike, Scene } from '@/utils/behaviorTracker'
+import { Scene, ActionType, recordBehavior, recordFavorite } from '@/utils/behaviorTracker'
 const favoriteRef = ref(null)  // 用于调用子组件方法
 
 const { viewQuoteDetail } = useNavigation()
@@ -497,6 +497,14 @@ const cancelFavorite = async (quote) => {
             quote.isFavorited = false
             quote.favoriteCount = Math.max(0, quote.favoriteCount - 1)
             showToast('已取消收藏')
+            
+            // 添加取消收藏行为埋点
+            recordBehavior({
+              contentId: quote.id,
+              scene: Scene.RECOMMEND,
+              actionType: ActionType.FAVORITE,
+              actionValue: -1  // 表示取消收藏
+            })
         } else {
             showToast(res.data.message || '取消收藏失败')
         }
@@ -523,19 +531,29 @@ const handleAddToFolder = async (quote, folderId, isDefault = false) => {
         })
         if (res.data.code === 200) {
             selectedQuote.value = quote
+            showToast('收藏成功')
+            
+            // 添加收藏行为埋点
+            if (isDefault) {
+              recordFavorite(quote.id, Scene.RECOMMEND)
+            }
         } else {
+            showToast(res.data.message || '收藏失败')
+            
+            // 回滚
             if (isDefault) {
                 quote.isFavorited = false
-                quote.favoriteCount -= 1
+                quote.favoriteCount = Math.max(0, quote.favoriteCount - 1)
             }
-            showToast(res.data.message || '收藏失败')
         }
     } catch (error) {
+        // 回滚
         if (isDefault) {
             quote.isFavorited = false
-            quote.favoriteCount -= 1
+            quote.favoriteCount = Math.max(0, quote.favoriteCount - 1)
         }
-        console.error('收藏失败:', error)
+        
+        console.error('添加到收藏夹失败:', error)
         showToast('收藏失败，请重试')
     }
 }
