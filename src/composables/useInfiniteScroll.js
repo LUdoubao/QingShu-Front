@@ -3,8 +3,8 @@ import { ref, onMounted, onBeforeUnmount } from 'vue'
 export const useInfiniteScroll = (options = {}) => {
     // 默认配置
     const defaultOptions = {
-        triggerDistance: 200, // 距离底部多少px触发加载
-        debounceTime: 100,    // 防抖时间(ms)
+        triggerDistance: 200, // 距离底部多少 px 触发加载
+        debounceTime: 100,    // 防抖时间 (ms)
         onLoad: () => {}      // 加载更多的回调函数
     }
     const { triggerDistance, debounceTime, onLoad } = { ...defaultOptions, ...options }
@@ -30,7 +30,7 @@ export const useInfiniteScroll = (options = {}) => {
             const documentHeight = document.documentElement.scrollHeight
             const distanceToBottom = documentHeight - (scrollTop + windowHeight)
 
-            // 触发加载
+            // 触底触发加载
             if (distanceToBottom <= triggerDistance) {
                 isScrollEnabled.value = false
                 onLoad().finally(() => {

@@ -36,13 +36,13 @@
                             @viewDetail="viewDetail"
                             @showRelatedByTopic="showRelatedByTopic"
                         />
-
-                        <!-- 通用加载更多 -->
-                        <LoadMore v-if="isLoadingMore" />
-
-                        <!-- 通用到底提示：通过 hasMoreData 标记判断 -->
-                        <NoMore v-if="!hasMoreData && quotes.length > 0" />
                     </div>
+
+                    <!-- 通用加载更多 -->
+                    <LoadMore v-if="isLoadingMore" />
+
+                    <!-- 通用到底提示：通过 hasMoreData 标记判断 -->
+                    <NoMore v-if="!hasMoreData && quotes.length > 0" />
                 </div>
             </div>
         </div>
@@ -68,7 +68,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, onBeforeUnmount, ref, defineOptions } from 'vue'
+import {nextTick, onMounted, onBeforeUnmount, ref, defineOptions, computed} from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import { showToast } from '@/utils/toast'
@@ -91,7 +91,8 @@ import FavoritePanel from '@/components/FavoritePanel.vue'
 // 可复用Hooks
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll'
 import { useQuoteInteract } from '@/composables/useQuoteInteract'
-import { useScrollPosition } from '@/composables/useScrollPosition' // 新增导入
+// Feed 缓存管理函数
+import { saveFeedCache, loadFeedCache, clearFeedCache, isCacheValid } from '@/composables/useFeedCache'
 
 // API请求
 import * as recommendApi from '@/api/recommend'
@@ -116,36 +117,15 @@ const { beforeLike, beforeFavorite, beforeFollow } = useQuoteInteract()
 const isMobile = ref(false)
 let resizeListener = null
 
-// 分页核心状态
+// 游标分页核心状态
 const loading = ref(true)
 const isLoadingMore = ref(false)
-const pageNo = ref(1)
-const pageSize = ref(20) // 推荐接口默认 20
-const totalQuotes = ref(0)
-const quotes = ref([])
-const hasMoreData = ref(true) // 标记是否还有更多数据
-
-// 标记是否正在恢复数据（防止恢复过程中触发无限滚动）
-const isRestoring = ref(false)
-
-// 使用滚动位置记忆功能
-const {
-    checkAndPrepareRestore,
-    restoreScrollPosition,
-    savedState
-} = useScrollPosition({
-    detailRouteName: 'QuoteDetail', // 指定详情页路由名称
-    delay: 500, // 延迟 500ms 确保数据渲染完成
-    onBeforeSave: () => ({
-        // 保存当前页码，用于恢复时加载数据
-        pageNo: pageNo.value,
-        totalQuotes: totalQuotes.value
-    }),
-    onAfterRestore: () => {
-        // 恢复完成后，重新启用无限滚动
-        isRestoring.value = false
-    }
-})
+const nextCursor = ref(null) // 下一页游标
+const hasMoreData = ref(true) // 是否还有更多数据
+const sessionId = ref('') // 会话 ID
+const feedSize = ref(20) // 每页条数
+const feedScene = ref('home') // 推荐场景
+const quotes = ref([]) // 推荐列表
 
 // 收藏相关状态
 const showFavoritePanel = ref(false)
@@ -156,98 +136,24 @@ const defaultFolderId = ref('')
 const followLoading = ref({})
 
 // 计算属性
-const totalPages = computed(() => {
-    return Math.ceil(totalQuotes.value / pageSize.value)
-})
+const cacheKey = computed(() => `${sessionId.value}_${feedScene.value}`)
 
-// 无限滚动（复用Hooks）- 修改触发条件
+// 无限滚动（复用Hooks）
 const { disableScroll } = useInfiniteScroll({
     triggerDistance: 200,
     onLoad: async () => {
-        // 如果正在恢复数据，不触发加载更多
-        if (isRestoring.value) return
-        
         // 如果没有更多数据，直接返回
         if (!hasMoreData.value) {
             console.log('已无更多数据，停止加载')
             return
         }
         
-        // 检查是否已加载完所有数据：通过上次加载的数据量判断
-        const lastLoadedCount = quotes.value.length % pageSize.value
-        const isLastPage = lastLoadedCount !== 0 && lastLoadedCount < pageSize.value
-        
-        if (isLastPage) {
-            console.log('已加载到最后一页，停止加载')
-            hasMoreData.value = false
-            disableScroll.value = true // 禁用滚动监听
-            return
-        }
-
-        isLoadingMore.value = true
-        pageNo.value += 1
-        try {
-            const hasMore = await fetchRecommendations(true)
-            isLoadingMore.value = false
-            
-            // 如果没有更多数据，回退页码并标记
-            if (!hasMore) {
-                pageNo.value = Math.max(1, pageNo.value - 1)
-                hasMoreData.value = false
-                disableScroll.value = true // 禁用滚动监听
-            }
-            
-            return hasMore
-        } catch (error) {
-            isLoadingMore.value = false
-            pageNo.value = Math.max(1, pageNo.value - 1)
-            throw error
-        }
+        // 加载更多
+        await loadMoreFeed()
     }
 })
 
 // ********** 核心业务方法 **********
-
-// 恢复数据到指定页码（用于返回时恢复状态）
-const restoreDataToPage = async (targetPage) => {
-    isRestoring.value = true
-    const allQuotes = []
-
-    try {
-        // 逐页加载数据直到目标页码
-        for (let currentPage = 1; currentPage <= targetPage; currentPage++) {
-            const requestData = {
-                page: currentPage,
-                pageSize: pageSize.value
-            }
-            if (store.state.user?.id) requestData.userId = store.state.user.id
-            if (store.state.user?.username) requestData.userIdentity = store.state.user.username
-
-            const res = await recommendApi.getRecommendHome(requestData)
-            if (res.data.code === 200) {
-                const newRecommendItems = res.data.data.map(item => convertRecommendToQuote(item))
-                allQuotes.push(...newRecommendItems)
-            }
-        }
-
-        // 更新状态
-        quotes.value = allQuotes
-        pageNo.value = targetPage
-
-        // 获取互动状态
-        await Promise.all([
-            fetchLikeStatus(),
-            fetchFavoriteStatus(),
-            fetchFavoriteCounts()
-        ])
-
-    } catch (error) {
-        console.error('恢复数据失败:', error)
-        showToast('恢复阅读位置失败，请手动刷新')
-    } finally {
-        loading.value = false
-    }
-}
 
 // 转换推荐数据为 QuoteCard 兼容格式
 const convertRecommendToQuote = (item) => {
@@ -279,48 +185,39 @@ const convertRecommendToQuote = (item) => {
     }
 }
 
-// 获取推荐列表（初始加载/加载更多）
-const fetchRecommendations = async (isLoadMore = false) => {
+// 初始化加载 Feed 流（首次加载）
+const loadInitialFeed = async () => {
     try {
         const requestData = {
-            page: pageNo.value,
-            pageSize: pageSize.value
+            scene: feedScene.value,
+            cursor: null, // 第一页
+            size: feedSize.value
         }
         if (store.state.user?.id) requestData.userId = store.state.user.id
         if (store.state.user?.username) requestData.userIdentity = store.state.user.username
 
-        const res = await recommendApi.getRecommendHome(requestData)
+        const res = await recommendApi.getRecommendFeed(requestData)
         if (res.data.code === 200) {
             const responseData = res.data.data
+            const newRecommendItems = (responseData.items || []).map(item => convertRecommendToQuote(item))
             
-            // 判断返回数据结构：如果是数组直接处理，如果是对象则取 list 属性
-            const newData = Array.isArray(responseData) ? responseData : (responseData.list || responseData)
-            const newRecommendItems = (newData || []).map(item => convertRecommendToQuote(item))
-            
-            // 关键修复：如果返回数据为空，说明没有更多数据了
+            // 如果返回数据为空，说明没有更多内容
             if (newRecommendItems.length === 0) {
                 console.log('后端返回空数据，已无更多内容')
                 loading.value = false
                 isLoadingMore.value = false
                 hasMoreData.value = false
-                return false
+                return
             }
             
-            // 处理数据拼接（去重）
-            if (isLoadMore) {
-                const existingIds = new Set(quotes.value.map(q => q.id))
-                quotes.value = quotes.value.concat(newRecommendItems.filter(q => !existingIds.has(q.id)))
-            } else {
-                quotes.value = newRecommendItems
-            }
-
-            // 关键修复：通过实际加载的数据量判断是否还有更多
-            // 后端使用内存分页，如果返回数量等于 pageSize，说明可能还有下一页
-            const hasMore = newRecommendItems.length === pageSize.value
-            totalQuotes.value = responseData.total || quotes.value.length
-
-            console.log('获取推荐列表成功，总数：', totalQuotes.value, '当前页数量：', newRecommendItems.length, '是否有更多：', hasMore)
-            console.log('获取推荐列表', quotes)
+            // 更新列表
+            quotes.value = newRecommendItems
+            nextCursor.value = responseData.nextCursor ?? null
+            hasMoreData.value = responseData.hasMore ?? false
+            sessionId.value = responseData.sessionId || ''
+            
+            console.log('获取推荐 Feed 成功，总数：', quotes.value.length, '是否有更多：', hasMoreData.value)
+            
             // 并行获取状态数据
             await Promise.all([
                 fetchLikeStatus(),
@@ -328,18 +225,95 @@ const fetchRecommendations = async (isLoadMore = false) => {
                 fetchFavoriteCounts()
             ])
             
-            // 返回是否有更多数据，供无限滚动使用
-            return hasMore
+            // 保存缓存
+            saveCurrentFeedCache()
         }
     } catch (error) {
-        console.error('加载推荐失败:', error)
-        if (isLoadMore) pageNo.value = Math.max(1, pageNo.value - 1)
+        console.error('加载推荐 Feed 失败:', error)
         showToast('推荐加载失败，请稍后重试')
         throw error
     } finally {
         loading.value = false
         isLoadingMore.value = false
     }
+}
+
+// 加载更多 Feed
+const loadMoreFeed = async () => {
+    if (!hasMoreData.value || !nextCursor.value) {
+        console.log('没有更多数据或游标为空')
+        return
+    }
+    
+    isLoadingMore.value = true
+    try {
+        const requestData = {
+            scene: feedScene.value,
+            cursor: nextCursor.value,
+            size: feedSize.value
+        }
+        if (store.state.user?.id) requestData.userId = store.state.user.id
+        if (store.state.user?.username) requestData.userIdentity = store.state.user.username
+
+        const res = await recommendApi.getRecommendFeed(requestData)
+        if (res.data.code === 200) {
+            const responseData = res.data.data
+            const newRecommendItems = (responseData.items || []).map(item => convertRecommendToQuote(item))
+            
+            // 去重
+            const existingIds = new Set(quotes.value.map(q => q.id))
+            quotes.value = quotes.value.concat(newRecommendItems.filter(q => !existingIds.has(q.id)))
+            
+            // 更新游标和状态
+            nextCursor.value = responseData.nextCursor ?? null
+            hasMoreData.value = responseData.hasMore ?? false
+            
+            console.log('加载更多 Feed 成功，当前总数：', quotes.value.length, '是否有更多：', hasMoreData.value)
+            
+            // 保存缓存
+            saveCurrentFeedCache()
+        }
+    } catch (error) {
+        console.error('加载更多 Feed 失败:', error)
+        showToast('加载更多失败')
+        throw error
+    } finally {
+        isLoadingMore.value = false
+    }
+}
+
+// 保存当前 Feed 缓存
+const saveCurrentFeedCache = () => {
+    saveFeedCache({
+        items: quotes.value,
+        nextCursor: nextCursor.value,
+        hasMore: hasMoreData.value,
+        sessionId: sessionId.value,
+        size: feedSize.value,
+        scene: feedScene.value,
+        scrollTop: window.scrollY || 0
+    })
+}
+
+// 从缓存恢复 Feed
+const restoreFeedFromCache = () => {
+    const cache = loadFeedCache()
+    if (cache) {
+        quotes.value = cache.items || []
+        nextCursor.value = cache.nextCursor ?? null
+        hasMoreData.value = cache.hasMore ?? true
+        sessionId.value = cache.sessionId || ''
+        feedSize.value = cache.size || 20
+        feedScene.value = cache.scene || 'home'
+        
+        // 恢复滚动位置
+        setTimeout(() => {
+            window.scrollTo(0, cache.scrollTop || 0)
+        }, 100)
+        
+        return true
+    }
+    return false
 }
 
 // 获取点赞状态
@@ -576,6 +550,8 @@ const handleCreateFolder = async (quote, folderName) => {
 
 // 其他页面跳转事件
 const viewDetail = (quoteId) => {
+    // 跳转前保存缓存
+    saveCurrentFeedCache()
     viewQuoteDetail(quoteId, { newTab: true })  // 新标签页
 }
 
@@ -597,15 +573,19 @@ const resetShowFavoritePanel = () => {
 
 // 推荐页面专属方法：重置推荐
 const resetRecommendations = () => {
-    pageNo.value = 1
-    fetchRecommendations()
+    // 清除缓存
+    clearFeedCache()
+    // 清空列表
+    quotes.value = []
+    nextCursor.value = null
+    hasMoreData.value = true
+    sessionId.value = ''
+    // 重新加载第一批数据
+    loadInitialFeed()
 }
 
 // ********** 生命周期 **********
 onMounted(async () => {
-    // 检查是否需要恢复滚动位置
-    const needRestore = checkAndPrepareRestore()
-
     // 初始化屏幕状态
     const screenState = checkScreenSize()
     isMobile.value = screenState.isMobile
@@ -617,27 +597,27 @@ onMounted(async () => {
     }, 300)
     window.addEventListener('resize', resizeListener)
 
-    // 加载基础数据（推荐页面不需要分类和标签）
+    // 加载基础数据
     const loadBasicData = async () => {
         await fetchFavoriteFolders()
     }
     
-    if (needRestore && savedState.value?.pageNo > 1) {
-        // 需要恢复且页码大于 1，恢复数据到之前的状态
-        await loadBasicData()
-        await restoreDataToPage(savedState.value.pageNo)
-        // 数据恢复完成后，恢复滚动位置
-        await restoreScrollPosition()
-    } else {
-        // 正常初始化或只需要恢复第一页
+    // 优先尝试从缓存恢复
+    const restored = restoreFeedFromCache()
+    if (restored && quotes.value.length > 0) {
+        // 缓存恢复成功，获取互动状态
+        loading.value = false
         await Promise.all([
-            fetchRecommendations(),
+            fetchLikeStatus(),
+            fetchFavoriteStatus(),
+            fetchFavoriteCounts()
+        ])
+    } else {
+        // 缓存不存在或已过期，请求第一批数据
+        await Promise.all([
+            loadInitialFeed(),
             loadBasicData()
         ])
-    
-        if (needRestore) {
-            await restoreScrollPosition()
-        }
     }
 
     await nextTick()
@@ -646,6 +626,8 @@ onMounted(async () => {
 onBeforeUnmount(() => {
     // 移除窗口大小监听
     if (resizeListener) window.removeEventListener('resize', resizeListener)
+    // 保存缓存
+    saveCurrentFeedCache()
 })
 </script>
 
