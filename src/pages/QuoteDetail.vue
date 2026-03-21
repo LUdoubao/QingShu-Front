@@ -506,7 +506,7 @@ import {showToast} from '@/utils/toast'
 import {useStore} from 'vuex'
 import {marked} from 'marked'
 import DOMPurify from 'dompurify'
-import { recordLike, Scene, ActionType, recordFavorite, recordBehavior } from '@/utils/behaviorTracker'
+import { recordLike, Scene, ActionType, recordFavorite, recordBehavior, recordView } from '@/utils/behaviorTracker'
 
 // 基础状态
 const isMobile = ref(false)
@@ -951,7 +951,6 @@ const fetchQuoteDetail = async () => {
                 tags: Array.isArray(response.data.data.tags) ? response.data.data.tags : [],
                 topics: response.data.data.topic ? Array.of(response.data.data.topic) : null // 兼容话题数据
             }
-            console.log("11",quote.value)
             if (store.state.user) {
                 await Promise.all([
                     fetchFavoriteStatus(),
@@ -962,6 +961,9 @@ const fetchQuoteDetail = async () => {
                 // 数据加载完成后初始化滚动状态
                 await nextTick(handleScroll)
             }
+            
+            // 添加浏览行为埋点
+            await recordView(quote.value.id, Scene.DETAIL)
         } else {
             showToast('加载引文详情失败')
         }

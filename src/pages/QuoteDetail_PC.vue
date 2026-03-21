@@ -670,7 +670,7 @@ import { showToast } from '@/utils/toast'
 import { useStore } from 'vuex'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
-import { recordLike, Scene, ActionType, recordBehavior, recordFavorite } from '@/utils/behaviorTracker'
+import { recordLike, Scene, ActionType, recordBehavior, recordFavorite, recordView } from '@/utils/behaviorTracker'
 
 // 新增评论排序状态
 const activeSort = ref('hot')
@@ -1136,6 +1136,9 @@ const fetchQuoteDetail = async () => {
                 // 数据加载完成后初始化滚动状态
                 await nextTick(handleScroll)
             }
+            
+            // 添加浏览行为埋点
+            await recordView(quote.value.id, Scene.DETAIL)
         } else {
             showToast('加载引文详情失败')
         }
