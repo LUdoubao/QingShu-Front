@@ -299,6 +299,7 @@ import { showToast } from '@/utils/toast';
 import NavBar from "@/components/NavBar.vue";
 import MobileBottomNav from "@/components/MobileBottomNav.vue";
 import FavoritePanel from '@/components/FavoritePanel.vue';
+import { recordLike, Scene } from '@/utils/behaviorTracker'
 
 
 // 路由和状态管理
@@ -667,6 +668,14 @@ const toggleLike = async (quote) => {
             quote.likeCount = wasLiked ? quote.likeCount + 1 : quote.likeCount - 1;
         } else {
             quote.likeCount = response.data.data.currentCount;
+            // 埋点：记录点赞行为（仅成功时）
+            if (!wasLiked) {
+                await recordLike(quote.id, Scene.TOPIC, {
+                    authorId: quote.createdId,
+                    fromTopic: true,
+                    topicId: topicInfo.value?.id
+                })
+            }
         }
     } catch (error) {
         quote.isLiked = wasLiked;

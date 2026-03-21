@@ -100,6 +100,7 @@ import * as favoriteApi from '@/api/favorite'
 import * as quoteApi from '@/api/quote'
 import * as userApi from '@/api/user'
 import { useNavigation } from '@/composables/useNavigation'
+import { recordLike, Scene } from '@/utils/behaviorTracker'
 const favoriteRef = ref(null)  // 用于调用子组件方法
 
 const { viewQuoteDetail } = useNavigation()
@@ -193,8 +194,10 @@ const loadInitialFeed = async () => {
             cursor: null, // 第一页
             size: feedSize.value
         }
-        if (store.state.user?.id) requestData.userId = store.state.user.id
-        if (store.state.user?.username) requestData.userIdentity = store.state.user.username
+        if (store.state.user?.id) {
+            requestData.userId = store.state.user.id
+            requestData.userIdentity = 'user_' + store.state.user.id
+        }
 
         const res = await recommendApi.getRecommendFeed(requestData)
         if (res.data.code === 200) {
@@ -252,8 +255,10 @@ const loadMoreFeed = async () => {
             cursor: nextCursor.value,
             size: feedSize.value
         }
-        if (store.state.user?.id) requestData.userId = store.state.user.id
-        if (store.state.user?.username) requestData.userIdentity = store.state.user.username
+        if (store.state.user?.id) {
+            requestData.userId = store.state.user.id
+            requestData.userIdentity = 'user_' + store.state.user.id
+        }
 
         const res = await recommendApi.getRecommendFeed(requestData)
         if (res.data.code === 200) {
@@ -418,6 +423,15 @@ const handleLike = async (quote) => {
         })
         if (res.data.code === 200) {
             quote.likeCount = res.data.data.currentCount
+            // 埋点：记录点赞行为（仅成功时）
+            if (!wasLiked) {
+                await recordLike(quote.id, Scene.RECOMMEND, {
+                    authorId: quote.createdId,
+                    fromRecommend: true,
+                    score: quote.score,
+                    recallSource: quote.recallSource
+                })
+            }
         } else {
             quote.isLiked = wasLiked
         }

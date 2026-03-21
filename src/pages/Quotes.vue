@@ -426,6 +426,7 @@ import axios from '@/api'
 import {useRouter} from 'vue-router'
 import {useStore} from 'vuex'
 import {showToast} from '@/utils/toast'
+import { recordLike, Scene } from '@/utils/behaviorTracker'
 
 const router = useRouter()
 const store = useStore()
@@ -812,6 +813,14 @@ const toggleLike = async (quote) => {
             showToast(response.data.message || '操作失败')
         }
         quote.likeCount = response.data.data.currentCount
+        
+        // 埋点：记录点赞行为
+        if (!wasLiked && response.data.code === 200) {
+            await recordLike(quote.id, Scene.HOME, {
+                authorId: quote.createdId,
+                fromList: true
+            })
+        }
     } catch (error) {
         quote.isLiked = wasLiked
         quote.likeCount = wasLiked

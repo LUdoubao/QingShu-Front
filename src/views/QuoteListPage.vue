@@ -110,6 +110,7 @@ import * as quoteApi from '@/api/quote'
 import * as favoriteApi from '@/api/favorite'
 import * as userApi from '@/api/user'
 import { useNavigation } from '@/composables/useNavigation'
+import { recordLike, Scene } from '@/utils/behaviorTracker'
 const favoriteRef = ref(null)  // 用于调用子组件方法
 
 const { viewQuoteDetail } = useNavigation()
@@ -425,6 +426,14 @@ const handleLike = async (quote) => {
         })
         if (res.data.code === 200) {
             quote.likeCount = res.data.data.currentCount
+            // 埋点：记录点赞行为（仅成功时）
+            if (!wasLiked) {
+                await recordLike(quote.id, Scene.HOME, {
+                    authorId: quote.createdId,
+                    fromList: true,
+                    hasComments: quote.commentCount > 0
+                })
+            }
         } else {
             quote.isLiked = wasLiked
         }

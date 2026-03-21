@@ -670,6 +670,7 @@ import { showToast } from '@/utils/toast'
 import { useStore } from 'vuex'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
+import { recordLike, Scene } from '@/utils/behaviorTracker'
 
 // 新增评论排序状态
 const activeSort = ref('hot')
@@ -1431,6 +1432,15 @@ const toggleLike = async () => {
             quote.value.likeCount = wasLiked
                 ? (quote.value.likeCount || 0) + 1
                 : Math.max(0, (quote.value.likeCount || 0) - 1)
+        } else {
+            // 埋点：记录点赞行为（仅成功时）
+            if (!wasLiked) {
+                await recordLike(quote.value.id, Scene.DETAIL, {
+                    authorId: quote.value.createdId,
+                    fromDetail: true,
+                    hasComments: quote.value.commentCount > 0
+                })
+            }
         }
     } catch (error) {
         quote.value.isLiked = wasLiked
