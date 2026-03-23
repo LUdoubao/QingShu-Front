@@ -68,7 +68,7 @@
 </template>
 
 <script setup>
-import {nextTick, onMounted, onBeforeUnmount, ref, defineOptions, computed} from 'vue'
+import {nextTick, onMounted, onBeforeUnmount, ref, defineOptions} from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import { showToast } from '@/utils/toast'
@@ -92,7 +92,7 @@ import FavoritePanel from '@/components/FavoritePanel.vue'
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll'
 import { useQuoteInteract } from '@/composables/useQuoteInteract'
 // Feed 缓存管理函数
-import { saveFeedCache, loadFeedCache, clearFeedCache, isCacheValid } from '@/composables/useFeedCache'
+import { saveFeedCache, loadFeedCache, clearFeedCache } from '@/composables/useFeedCache'
 
 // API请求
 import * as recommendApi from '@/api/recommend'
@@ -137,8 +137,6 @@ const defaultFolderId = ref('')
 const followLoading = ref({})
 
 // 计算属性
-const cacheKey = computed(() => `${sessionId.value}_${feedScene.value}`)
-
 // 无限滚动（复用Hooks）
 const { disableScroll } = useInfiniteScroll({
     triggerDistance: 200,
@@ -177,6 +175,7 @@ const convertRecommendToQuote = (item) => {
         isFavorited: false,
         favoriteCount: 0,
         justLiked: false,
+        follow: item.follow || false,
         // 推荐特有字段
         score: item.score,
         hotScore: item.hotScore,
@@ -321,6 +320,18 @@ const restoreFeedFromCache = () => {
     return false
 }
 
+const isPageReload = () => {
+    const navigationEntry = performance.getEntriesByType?.('navigation')?.[0]
+    if (navigationEntry) {
+        return navigationEntry.type === 'reload'
+    }
+
+    if (performance.navigation) {
+        return performance.navigation.type === 1
+    }
+
+    return false
+}
 // 获取点赞状态
 const fetchLikeStatus = async () => {
     try {
@@ -635,6 +646,10 @@ onMounted(async () => {
     }
     
     // 优先尝试从缓存恢复
+    if (isPageReload()) {
+        clearFeedCache()
+    }
+
     const restored = restoreFeedFromCache()
     if (restored && quotes.value.length > 0) {
         // 缓存恢复成功，获取互动状态
