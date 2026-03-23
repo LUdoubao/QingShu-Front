@@ -100,7 +100,7 @@ import * as favoriteApi from '@/api/favorite'
 import * as quoteApi from '@/api/quote'
 import * as userApi from '@/api/user'
 import { useNavigation } from '@/composables/useNavigation'
-import { Scene, ActionType, recordBehavior, recordFavorite } from '@/utils/behaviorTracker'
+import {Scene, ActionType, recordBehavior, recordFavorite, recordLike} from '@/utils/behaviorTracker'
 const favoriteRef = ref(null)  // 用于调用子组件方法
 
 const { viewQuoteDetail } = useNavigation()
