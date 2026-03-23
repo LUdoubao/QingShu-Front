@@ -202,6 +202,38 @@
                 <!-- 分隔线 -->
                 <div class="border-t border-gray-100"></div>
 
+                <!-- 朝代选择 -->
+                <div class="flex items-center py-3">
+                    <div class="flex items-center w-2/12">
+                        <i class="iconfont icon-calendar text-gray-900 mr-2 text-[16px]"></i>
+                        <label class="text-sm font-medium text-gray-700">朝代</label>
+                    </div>
+                    <div class="w-9/12">
+                        <select
+                            v-model="form.dynasty"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm"
+                            @change="handleContentChange"
+                        >
+                            <option value="">请选择朝代</option>
+                            <option value="先秦">先秦</option>
+                            <option value="汉">汉</option>
+                            <option value="魏晋">魏晋</option>
+                            <option value="南北朝">南北朝</option>
+                            <option value="隋">隋</option>
+                            <option value="唐">唐</option>
+                            <option value="宋">宋</option>
+                            <option value="元">元</option>
+                            <option value="明">明</option>
+                            <option value="清">清</option>
+                            <option value="近代">近代</option>
+                            <option value="现代">现代</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 分隔线 -->
+                <div class="border-t border-gray-100"></div>
+
                 <!-- 是否原创选择 -->
                 <div class="flex items-center py-3">
                     <div class="flex items-center w-2/12">
@@ -364,6 +396,7 @@ const form = ref({
     author: '',
     source: '',
     title: '',
+    dynasty: '', // 新增：朝代字段
     tagIds: [],
     topicIds: [], // 话题ID列表
     original: '0',  // 默认非原创
@@ -406,6 +439,7 @@ const fetchQuoteDetail = async (id) => {
                 author: quote.author || '',
                 source: quote.source || '',
                 title: quote.title || '',
+                dynasty: quote.dynasty || '', // 新增：处理朝代字段
                 tagIds: quote.tags ? quote.tags.map(tag => tag.id) : [],
                 topicIds: quote.topic ? [quote.topic.id] : [],
                 original: quote.original ? '1' : '0',
@@ -582,6 +616,7 @@ const buildBeforeQuoteVo = () => {
         author: originalQuote.value.author || '',
         source: originalQuote.value.source || '',
         title: originalQuote.value.title || '',
+        dynasty: originalQuote.value.dynasty || '', // 新增：处理朝代字段
         original: originalQuote.value.original || 0,
         tags: originalQuote.value.tags || [],
         topic,
@@ -602,6 +637,7 @@ const buildAfterQuoteVo = () => {
         author: form.value.author || '',
         source: form.value.source || '',
         title: form.value.title || '',
+        dynasty: form.value.dynasty || '', // 新增：处理朝代字段
         original: form.value.original === '1' ? 1 : 0,
         tags: selectedTags.value.filter(tag => form.value.tagIds.includes(tag.id)),
         topic,
@@ -633,6 +669,7 @@ const submitForm = async () => {
                 author: form.value.author,
                 source: form.value.source,
                 title: form.value.title,
+                dynasty: form.value.dynasty, // 新增：提交朝代
                 tagIds: form.value.tagIds,
                 topicIds: form.value.topicIds,
                 original: form.value.original === '1' ? 1 : 0
@@ -763,6 +800,7 @@ const saveAsDraft = async () => {
             author: form.value.author,
             source: form.value.source,
             title: form.value.title,
+            dynasty: form.value.dynasty, // 新增：提交朝代
             tagIds: form.value.tagIds,
             topicIds: form.value.topicIds,
             original: form.value.original === '1' ? 1 : 0

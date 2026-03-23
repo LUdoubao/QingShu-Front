@@ -243,6 +243,38 @@
                         <!-- 分隔线 -->
                         <div class="border-t border-gray-100"></div>
 
+                        <!-- 朝代选择 -->
+                        <div class="flex items-center py-3 flex-col sm:flex-row">
+                            <div class="flex items-center w-full sm:w-2/12 mb-2 sm:mb-0">
+                                <i class="iconfont icon-calendar text-gray-900 mr-2 text-[16px]"></i>
+                                <label class="text-sm font-medium text-gray-700">朝代</label>
+                            </div>
+                            <div class="w-full sm:w-10/12">
+                                <select
+                                    v-model="form.dynasty"
+                                    class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm"
+                                    @change="handleContentChange"
+                                >
+                                    <option value="">请选择朝代</option>
+                                    <option value="先秦">先秦</option>
+                                    <option value="汉">汉</option>
+                                    <option value="魏晋">魏晋</option>
+                                    <option value="南北朝">南北朝</option>
+                                    <option value="隋">隋</option>
+                                    <option value="唐">唐</option>
+                                    <option value="宋">宋</option>
+                                    <option value="元">元</option>
+                                    <option value="明">明</option>
+                                    <option value="清">清</option>
+                                    <option value="近代">近代</option>
+                                    <option value="现代">现代</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 分隔线 -->
+                        <div class="border-t border-gray-100"></div>
+
                         <!-- 是否原创选择 -->
                         <div class="flex items-center py-3 flex-col sm:flex-row">
                             <div class="flex items-center w-full sm:w-2/12 mb-2 sm:mb-0">
@@ -423,6 +455,7 @@ const form = ref({
     author: '',
     source: '',
     title: '',
+    dynasty: '', // 新增：朝代字段
     tagIds: [],
     topicIds: [], // 新增：话题ID列表
     original: '0'  // 默认非原创
@@ -457,6 +490,7 @@ const saveFormData = debounce((id) => {
             author: form.value.author,
             source: form.value.source,
             title: form.value.title,
+            dynasty: form.value.dynasty, // 新增：保存朝代
             tagIds: form.value.tagIds,
             topicIds: form.value.topicIds, // 新增：保存话题ID
             original: form.value.original,
@@ -484,7 +518,8 @@ const loadFormData = () => {
                     author: parsedData.author,
                     source: parsedData.source,
                     title: parsedData.title,
-                    tagIds: parsedData.tagIds || [],
+                    dynasty: parsedData.dynasty, // 新增：加载朝代
+                    tagIds: parsedData.tagIds,
                     topicIds: parsedData.topicIds || [], // 新增：加载话题ID
                     original: parsedData.original || '0'
                 }
@@ -575,6 +610,7 @@ const saveAsDraft = async (isAutoSave = true) => {
             author: form.value.author,
             source: form.value.source,
             title: form.value.title,
+            dynasty: form.value.dynasty, // 新增：提交朝代
             tagIds: form.value.tagIds,
             topicIds: form.value.topicIds, // 新增：提交话题ID
             original: form.value.original === '1' ? 1 : 0
@@ -731,6 +767,7 @@ const clearFormData = () => {
         author: '',
         source: '',
         title: '',
+        dynasty: '', // 新增：重置朝代
         tagIds: [],
         topicIds: [], // 新增：重置话题ID
         original: '0'
@@ -810,6 +847,7 @@ const submitForm = async () => {
             author: form.value.author,
             source: form.value.source,
             title: form.value.title,
+            dynasty: form.value.dynasty, // 新增：提交朝代
             tagIds: form.value.tagIds,
             topicIds: form.value.topicIds, // 新增：提交话题ID
             original: form.value.original === '1' ? 1 : 0
