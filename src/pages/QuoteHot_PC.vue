@@ -1,362 +1,300 @@
 <template>
-    <div class="hot-ranking-page relative min-h-screen flex flex-col bg-gray-50">
-        <!-- 顶部导航栏 - 仿照知乎导航样式 -->
-        <NavBar class="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-none" />
+    <div class="min-h-screen bg-slate-100">
+        <NavBar class="sticky top-0 z-30 border-b border-slate-200 bg-white shadow-none" />
 
-        <!-- 主内容容器 -->
-        <div class="flex-1 container mx-auto px-4 py-1 md:py-6">
-            <!-- 热榜标题区域 -->
-            <div class="mb-6 md:mb-8">
-                <p class="text-gray-500 text-sm">发现最热门的引文内容</p>
-            </div>
-
-            <!-- 主体内容网格布局 - PC端左右分栏，移动端单列 -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- 左侧热榜主列表 -->
-                <div class="lg:col-span-8">
-                    <!-- 排行类型标签栏 -->
-                    <div class="bg-white rounded-lg shadow-sm p-1 mb-6">
-                        <div class="flex space-x-1 overflow-x-auto scrollbar-hide">
-                            <button
-                                v-for="(tab, index) in tabs"
-                                :key="index"
-                                class="whitespace-nowrap px-4 py-2 text-sm font-medium rounded-md transition-all duration-200"
-                                :class="activeTab === index ? 'bg-red-50 text-red-600' : 'text-gray-600 hover:bg-gray-50'"
-                                @click="switchTab(index)"
-                            >
-                                {{ tab }}
-                            </button>
+        <div class="mx-auto grid max-w-7xl grid-cols-12 gap-6 px-4 py-6">
+            <main class="col-span-12 lg:col-span-8">
+                <section class="overflow-hidden rounded-[32px] bg-gradient-to-br from-slate-900 via-rose-800 to-orange-500 px-7 py-7 text-white shadow-xl shadow-orange-200/60">
+                    <div class="flex items-start justify-between gap-6">
+                        <div>
+                            <p class="text-xs uppercase tracking-[0.35em] text-white/60">Hot Ranking</p>
+                            <h1 class="mt-3 text-4xl font-bold">点赞热榜</h1>
+                            <p class="mt-3 max-w-2xl text-sm leading-6 text-white/80">{{ descriptionLine }}</p>
+                        </div>
+                        <div class="rounded-3xl bg-white/10 px-4 py-3 text-right backdrop-blur">
+                            <div class="text-xs text-white/60">最近更新</div>
+                            <div class="mt-2 text-sm font-medium">{{ updateTimeText }}</div>
                         </div>
                     </div>
 
-                    <!-- 更新时间说明 -->
-                    <div class="text-sm text-gray-500 mb-4">
-                        更新于：{{ updateTime }}
+                    <div class="mt-6 flex flex-wrap gap-3 text-xs text-white/85">
+                        <span class="rounded-full bg-white/10 px-4 py-2">{{ totalText }}</span>
+                        <span class="rounded-full bg-white/10 px-4 py-2">刷新周期 {{ refreshText }}</span>
+                        <span v-if="windowText" class="rounded-full bg-white/10 px-4 py-2">{{ windowText }}</span>
+                        <span v-if="risingThresholdText" class="rounded-full bg-white/10 px-4 py-2">{{ risingThresholdText }}</span>
                     </div>
+                </section>
 
-                    <!-- 主内容区域 - 可滚动 -->
-                    <div
-                        ref="contentScroll"
-                        class="flex-1 w-full overflow-y-auto"
-                        @scroll="handleScroll"
-                    >
-                        <!-- 加载状态 -->
-                        <div v-if="loading" class="loading-state py-20 flex flex-col items-center justify-center bg-white rounded-lg shadow-sm p-6">
-                            <div class="w-10 h-10 border-4 border-gray-200 border-t-red-500 rounded-full animate-spin mb-4"></div>
-                            <p class="text-gray-500">加载中...</p>
-                        </div>
-
-                        <!-- 错误状态 -->
-                        <div v-else-if="error" class="error-state py-20 flex flex-col items-center justify-center bg-white rounded-lg shadow-sm p-6 text-center">
-                            <i class="iconfont icon-cuowutishi text-5xl text-red-400 mb-6"></i>
-                            <p class="text-gray-600 mb-6">{{ error }}</p>
-                            <button
-                                @click="fetchHotContents"
-                                class="text-red-500 py-2 px-6 border border-red-200 rounded-full hover:bg-red-50 transition-colors"
-                            >
-                                重试
-                            </button>
-                        </div>
-
-                        <!-- 空状态 -->
-                        <div v-else-if="hotContents.length === 0" class="empty-state py-20 flex flex-col items-center justify-center bg-white rounded-lg shadow-sm p-6 text-center">
-                            <i class="iconfont icon-kongshuju text-5xl text-gray-200 mb-6"></i>
-                            <p class="text-gray-400">暂无热门内容</p>
-                        </div>
-
-                        <!-- 排行榜列表 -->
-                        <div v-else class="ranking-list space-y-2">
-                            <!-- PC端前三名特殊样式 -->
-                            <div class="hidden lg:block space-y-4 mb-6">
-                                <div v-if="hotContents[0]" class="bg-white rounded-lg shadow-sm p-5 border-l-4 border-yellow-400 hover:shadow-md transition-shadow">
-                                    <div class="flex">
-                                        <div class="rank-number w-10 h-10 flex items-center justify-center text-2xl font-bold text-yellow-500 mr-4 flex-shrink-0">
-                                            1
-                                        </div>
-                                        <div class="flex-1">
-                                            <h3 class="content-text text-gray-900 text-lg font-medium mb-3 line-clamp-2">
-                                                <router-link :to="`/quotes/${hotContents[0].id}`" class="hover:text-red-500 transition-colors">
-                                                    {{ hotContents[0].content }}
-                                                </router-link>
-                                            </h3>
-                                            <div class="content-meta flex flex-wrap items-center gap-3 text-sm text-gray-500 mb-3">
-                                                <span v-if="hotContents[0].author" class="author">- {{ hotContents[0].author }}</span>
-                                                <span v-if="hotContents[0].source" class="source">《{{ hotContents[0].source }}》</span>
-                                                <span v-if="hotContents[0].tag" class="tag px-2 py-1 bg-gray-100 rounded text-xs">{{ hotContents[0].tag }}</span>
-                                            </div>
-                                            <div class="flex items-center text-red-500 text-sm">
-                                                <i class="iconfont icon-remen mr-1"></i>
-                                                <span>{{ formatNumber(hotContents[0].heatValue) }} 热度</span>
-                                                <span v-if="hotContents[0].trend" class="ml-3 flex items-center" :class="hotContents[0].trend === 'up' ? 'text-green-500' : 'text-red-500'">
-                          <i class="iconfont mr-1" :class="hotContents[0].trend === 'up' ? 'icon-shangzhang' : 'icon-xiajiang'"></i>
-                          {{ hotContents[0].trend === 'up' ? '上升' : '下降' }}
-                        </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div v-if="hotContents[1]" class="bg-white rounded-lg shadow-sm p-5 border-l-4 border-gray-300 hover:shadow-md transition-shadow">
-                                    <div class="flex">
-                                        <div class="rank-number w-10 h-10 flex items-center justify-center text-2xl font-bold text-gray-400 mr-4 flex-shrink-0">
-                                            2
-                                        </div>
-                                        <div class="flex-1">
-                                            <h3 class="content-text text-gray-900 text-lg font-medium mb-3 line-clamp-2">
-                                                <router-link :to="`/quotes/${hotContents[1].id}`" class="hover:text-red-500 transition-colors">
-                                                    {{ hotContents[1].content }}
-                                                </router-link>
-                                            </h3>
-                                            <div class="content-meta flex flex-wrap items-center gap-3 text-sm text-gray-500 mb-3">
-                                                <span v-if="hotContents[1].author" class="author">- {{ hotContents[1].author }}</span>
-                                                <span v-if="hotContents[1].source" class="source">《{{ hotContents[1].source }}》</span>
-                                                <span v-if="hotContents[1].tag" class="tag px-2 py-1 bg-gray-100 rounded text-xs">{{ hotContents[1].tag }}</span>
-                                            </div>
-                                            <div class="flex items-center text-red-500 text-sm">
-                                                <i class="iconfont icon-remen mr-1"></i>
-                                                <span>{{ formatNumber(hotContents[1].heatValue) }} 热度</span>
-                                                <span v-if="hotContents[1].trend" class="ml-3 flex items-center" :class="hotContents[1].trend === 'up' ? 'text-green-500' : 'text-red-500'">
-                          <i class="iconfont mr-1" :class="hotContents[1].trend === 'up' ? 'icon-shangzhang' : 'icon-xiajiang'"></i>
-                          {{ hotContents[1].trend === 'up' ? '上升' : '下降' }}
-                        </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div v-if="hotContents[2]" class="bg-white rounded-lg shadow-sm p-5 border-l-4 border-amber-600 hover:shadow-md transition-shadow">
-                                    <div class="flex">
-                                        <div class="rank-number w-10 h-10 flex items-center justify-center text-2xl font-bold text-amber-600 mr-4 flex-shrink-0">
-                                            3
-                                        </div>
-                                        <div class="flex-1">
-                                            <h3 class="content-text text-gray-900 text-lg font-medium mb-3 line-clamp-2">
-                                                <router-link :to="`/quotes/${hotContents[2].id}`" class="hover:text-red-500 transition-colors">
-                                                    {{ hotContents[2].content }}
-                                                </router-link>
-                                            </h3>
-                                            <div class="content-meta flex flex-wrap items-center gap-3 text-sm text-gray-500 mb-3">
-                                                <span v-if="hotContents[2].author" class="author">- {{ hotContents[2].author }}</span>
-                                                <span v-if="hotContents[2].source" class="source">《{{ hotContents[2].source }}》</span>
-                                                <span v-if="hotContents[2].tag" class="tag px-2 py-1 bg-gray-100 rounded text-xs">{{ hotContents[2].tag }}</span>
-                                            </div>
-                                            <div class="flex items-center text-red-500 text-sm">
-                                                <i class="iconfont icon-remen mr-1"></i>
-                                                <span>{{ formatNumber(hotContents[2].heatValue) }} 热度</span>
-                                                <span v-if="hotContents[2].trend" class="ml-3 flex items-center" :class="hotContents[2].trend === 'up' ? 'text-green-500' : 'text-red-500'">
-                          <i class="iconfont mr-1" :class="hotContents[2].trend === 'up' ? 'icon-shangzhang' : 'icon-xiajiang'"></i>
-                          {{ hotContents[2].trend === 'up' ? '上升' : '下降' }}
-                        </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- 通用列表项 - 移动端显示全部，PC端从第4名开始 -->
-                            <div class="space-y-1">
-                                <div
-                                    v-for="(item, index) in hotContents"
-                                    :key="item.id"
-                                    class="ranking-item flex items-center p-4 bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow"
-                                    :class="{
-                    'lg:hidden': index < 3,
-                    'border-l-2 border-transparent hover:border-gray-200': index >= 3
-                  }"
-                                >
-                                    <!-- 排名变化标识 -->
-                                    <div v-if="item.trend" class="mr-2 flex-shrink-0">
-                                        <i class="iconfont" :class="item.trend === 'up' ? 'icon-shangzhang text-green-500' : 'icon-xiajiang text-red-500'"></i>
-                                    </div>
-
-                                    <!-- 排名 -->
-                                    <div class="rank-number w-8 h-8 flex items-center justify-center text-lg font-bold mr-3 flex-shrink-0"
-                                         :class="{
-                         'text-yellow-500': index === 0,
-                         'text-gray-400': index === 1,
-                         'text-amber-600': index === 2,
-                         'text-gray-500': index >= 3
-                       }">
-                                        {{ index + 1 }}
-                                    </div>
-
-                                    <!-- 内容 -->
-                                    <div class="content flex-1 min-w-0">
-                                        <h3 class="content-text text-gray-900 text-sm md:text-base line-clamp-2 mb-1">
-                                            <router-link :to="`/quotes/${item.id}`" class="hover:text-red-500 transition-colors">
-                                                {{ item.content }}
-                                            </router-link>
-                                        </h3>
-
-                                        <div class="content-meta flex items-center gap-2 text-xs text-gray-500 flex-wrap">
-                                            <span v-if="item.author" class="author">- {{ item.author }}</span>
-                                            <span v-if="item.source" class="source">《{{ item.source }}》</span>
-                                            <span v-if="item.tag" class="tag px-1.5 py-0.5 bg-gray-100 rounded text-xs">{{ item.tag }}</span>
-                                        </div>
-                                    </div>
-
-
-                                    <div class="right-info flex items-center text-red-500 text-sm ml-3 flex-shrink-0">
-                                        <i class="iconfont icon-remen mr-1"></i>
-                                        <span>{{ formatNumber(item.heatValue) }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 已加载全部 -->
-                        <div v-if="hotContents.length > 0 && !loading" class="py-10 flex flex-col items-center justify-center">
-                            <p class="text-gray-500">已经到底啦~</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 右侧边栏 - 仅PC端显示，仿照知乎右侧布局 -->
-                <div class="hidden lg:block lg:col-span-4 space-y-6">
-                    <!-- 创作中心卡片 -->
-                    <div class="bg-white rounded-lg shadow-sm p-5 border border-gray-100">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="font-medium text-gray-900">创作中心</h3>
-                            <span class="text-xs text-gray-500">Lv2</span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-4 mb-5">
-                            <div class="text-center p-3 bg-gray-50 rounded-md">
-                                <div class="text-gray-500 text-sm mb-1">今日阅读</div>
-                                <div class="text-gray-900 font-medium">0</div>
-                            </div>
-                            <div class="text-center p-3 bg-gray-50 rounded-md">
-                                <div class="text-gray-500 text-sm mb-1">新增赞同</div>
-                                <div class="text-gray-900 font-medium">0</div>
-                            </div>
-                        </div>
-                        <button @click="goToCreatorCenter()" class="w-full py-2 bg-blue-50 text-blue-600 rounded-md hover:bg-blue-100 transition-colors text-sm font-medium">
-                            进入创作中心
+                <section class="mt-6 rounded-[28px] bg-white p-2 shadow-sm">
+                    <div class="flex gap-2 overflow-x-auto scrollbar-hide">
+                        <button
+                            v-for="tab in tabs"
+                            :key="tab.key"
+                            class="whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium transition-all"
+                            :class="activeType === tab.key ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'"
+                            @click="switchTab(tab.key)"
+                        >
+                            {{ tab.label }}
                         </button>
                     </div>
+                </section>
 
-                    <!-- 投稿卡片 -->
-                    <div class="bg-white rounded-lg shadow-sm p-5 border border-gray-100">
-                        <h3 class="font-medium text-gray-900 mb-3">分享你的引文</h3>
-                        <p class="text-gray-500 text-sm mb-4">优质内容将有机会登上热榜</p>
-                        <button @click="goToCreateContent()" class="w-full py-2 bg-red-50 text-red-600 rounded-md hover:bg-red-100 transition-colors text-sm font-medium">
-                            发布新引文
-                        </button>
+                <section class="mt-4 rounded-[28px] bg-white p-5 shadow-sm">
+                    <h2 class="text-xl font-semibold text-slate-900">{{ currentTitle }}</h2>
+                    <p class="mt-2 text-sm leading-6 text-slate-500">{{ scoreDescription }}</p>
+                </section>
+
+                <section class="mt-6">
+                    <div v-if="loading && !hotContents.length" class="space-y-4">
+                        <div v-for="index in 4" :key="index" class="animate-pulse rounded-[28px] bg-white p-5 shadow-sm">
+                            <div class="flex gap-4">
+                                <div class="h-12 w-12 rounded-2xl bg-slate-100"></div>
+                                <div class="flex-1">
+                                    <div class="h-5 w-2/3 rounded bg-slate-100"></div>
+                                    <div class="mt-3 h-4 w-1/3 rounded bg-slate-100"></div>
+                                    <div class="mt-4 h-16 rounded-2xl bg-slate-100"></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
+
+                    <div v-else-if="error" class="rounded-[28px] bg-white px-8 py-14 text-center shadow-sm">
+                        <p class="text-base font-medium text-slate-700">{{ error }}</p>
+                        <button class="mt-5 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-medium text-white" @click="fetchHotContents(true)">重新加载</button>
+                    </div>
+
+                    <div v-else-if="!hotContents.length" class="rounded-[28px] bg-white px-8 py-14 text-center shadow-sm">
+                        <p class="text-base font-medium text-slate-700">当前榜单暂时没有内容</p>
+                        <p class="mt-2 text-sm text-slate-400">等服务端生成新的热度快照后，这里会自动展示。</p>
+                    </div>
+
+                    <div v-else class="space-y-4">
+                        <article v-for="item in hotContents" :key="item.contentId" class="rounded-[28px] bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+                            <div class="flex gap-5">
+                                <div class="flex flex-col items-center">
+                                    <div class="flex h-12 w-12 items-center justify-center rounded-2xl text-lg font-bold" :class="rankClass(item.rank)">
+                                        {{ item.rank }}
+                                    </div>
+                                    <span class="mt-2 text-xs font-medium text-slate-400">No.{{ item.rank }}</span>
+                                </div>
+
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium" :class="trendBadgeClass(item.trend)">
+                                            {{ trendText(item.trend) }}
+                                        </span>
+                                        <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium" :class="rankChangeClass(item.rankChange)">
+                                            {{ rankChangeText(item.rankChange) }}
+                                        </span>
+                                        <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
+                                            热度值 {{ formatNumber(item.heatValue) }}
+                                        </span>
+                                    </div>
+
+                                    <router-link :to="`/quotes/${item.contentId}`" class="mt-4 block text-xl font-semibold leading-9 text-slate-900 transition-colors hover:text-rose-600">
+                                        {{ item.quoteContent || '内容暂不可用' }}
+                                    </router-link>
+
+                                    <div class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-slate-500">
+                                        <span v-if="item.authorName">作者 {{ item.authorName }}</span>
+                                        <span v-if="item.quoteId">内容ID {{ item.quoteId }}</span>
+                                        <span v-if="item.authorId">作者ID {{ item.authorId }}</span>
+                                    </div>
+
+                                    <div class="mt-5 grid gap-3 md:grid-cols-2">
+                                        <div class="rounded-3xl bg-slate-50 px-4 py-4">
+                                            <div class="text-sm font-medium text-slate-500">{{ primaryMetricLabel }}</div>
+                                            <div class="mt-2 text-2xl font-bold text-slate-900">{{ formatNumber(primaryMetricValue(item)) }}</div>
+                                        </div>
+                                        <div class="rounded-3xl bg-slate-50 px-4 py-4">
+                                            <div class="text-sm font-medium text-slate-500">{{ secondaryMetricLabel }}</div>
+                                            <div class="mt-2 text-2xl font-bold text-slate-900">{{ formatNumber(secondaryMetricValue(item)) }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+
+                <div v-if="hotContents.length" class="py-6 text-center">
+                    <button v-if="hasMore && !loadingMore" class="rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-medium text-slate-700 shadow-sm" @click="fetchHotContents()">加载更多</button>
+                    <p v-else-if="loadingMore" class="text-sm text-slate-500">正在加载更多内容...</p>
+                    <p v-else class="text-sm text-slate-400">已经到底啦</p>
                 </div>
-            </div>
+            </main>
+
+            <aside class="col-span-12 space-y-6 lg:col-span-4">
+                <section class="rounded-[28px] bg-white p-6 shadow-sm">
+                    <h3 class="text-lg font-semibold text-slate-900">榜单说明</h3>
+                    <p class="mt-3 text-sm leading-7 text-slate-500">{{ descriptionLine }}</p>
+                    <div class="mt-5 space-y-3 text-sm text-slate-600">
+                        <div class="rounded-2xl bg-slate-50 px-4 py-3">
+                            <div class="text-xs text-slate-400">统计方式</div>
+                            <div class="mt-1 font-medium text-slate-800">{{ scoreDescription }}</div>
+                        </div>
+                        <div class="rounded-2xl bg-slate-50 px-4 py-3">
+                            <div class="text-xs text-slate-400">刷新频率</div>
+                            <div class="mt-1 font-medium text-slate-800">{{ refreshText }}</div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="rounded-[28px] bg-white p-6 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-slate-900">创作中心</h3>
+                        <span class="rounded-full bg-orange-50 px-3 py-1 text-xs font-medium text-orange-600">投稿上榜</span>
+                    </div>
+                    <p class="mt-3 text-sm leading-7 text-slate-500">发布优质内容、积累点赞互动，你的作品也有机会出现在当前热榜。</p>
+                    <div class="mt-5 grid gap-3">
+                        <button class="rounded-2xl bg-slate-900 px-4 py-3 text-sm font-medium text-white" @click="goToCreatorCenter">进入创作中心</button>
+                        <button class="rounded-2xl bg-orange-50 px-4 py-3 text-sm font-medium text-orange-600" @click="goToCreateContent">发布新引文</button>
+                    </div>
+                </section>
+            </aside>
         </div>
 
-        <!-- 移动端底部导航 -->
-        <MobileBottomNav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200" />
+        <MobileBottomNav class="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white lg:hidden" />
     </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import axios from '@/api'
 import NavBar from '@/components/NavBar.vue'
 import MobileBottomNav from '@/components/MobileBottomNav.vue'
 
-import { useRouter } from "vue-router";
-import { showToast } from "@/utils/toast.js";
-
 const router = useRouter()
 
-// 状态变量
+const tabs = [
+    { key: 'all', label: '热门榜' },
+    { key: 'daily', label: '24小时榜' },
+    { key: 'weekly', label: '本周榜' },
+    { key: 'monthly', label: '本月榜' },
+    { key: 'rising', label: '飙升榜' }
+]
+
+const titleMap = { all: '热门榜', daily: '24小时榜', weekly: '本周榜', monthly: '本月榜', rising: '飙升榜' }
+const scoreSourceTextMap = {
+    blended_heat: '综合累计热度与近期热度',
+    recent_likes_24h: '按近24小时点赞热度排序',
+    recent_likes_7d: '按近7天点赞热度排序',
+    recent_likes_30d: '按近30天点赞热度排序',
+    rising_score: '按增长速度与增长量综合排序'
+}
+const trendTextMap = { NEW: '新上榜', UP: '上升', DOWN: '下降', HOT: '持续热门', STABLE: '稳定' }
+
 const hotContents = ref([])
+const activeType = ref('all')
 const loading = ref(false)
-const error = ref(null)
-const activeTab = ref(0)
-const tabs = ref(['点赞榜', '评论榜', '热点榜', '原创榜', '诗歌榜'])
-const updateTime = ref(new Date().toLocaleString())
-const isScrollUp = ref(false) // 滚动方向标识
-const contentScroll = ref(null)
-let lastScrollTop = 0
+const loadingMore = ref(false)
+const error = ref('')
+const page = ref(1)
+const limit = ref(20)
+const total = ref(0)
+const generatedAt = ref('')
+const scoreSource = ref('')
+const rankMeta = ref({})
 
-// 格式化数字（如1.2k, 1.2w）
+const currentTitle = computed(() => titleMap[activeType.value] || '点赞热榜')
+const currentScoreSource = computed(() => rankMeta.value.scoreSource || scoreSource.value)
+const scoreDescription = computed(() => scoreSourceTextMap[currentScoreSource.value] || '按实时热度综合排序')
+const refreshText = computed(() => rankMeta.value.refreshIntervalMinutes ? `${rankMeta.value.refreshIntervalMinutes} 分钟` : '以服务端刷新为准')
+const windowText = computed(() => rankMeta.value.windowHours ? `统计窗口 ${rankMeta.value.windowHours} 小时` : '')
+const risingThresholdText = computed(() => rankMeta.value.risingMinCurrentLikes != null ? `最低上榜点赞数 ${rankMeta.value.risingMinCurrentLikes}` : '')
+const totalText = computed(() => `当前已收录 ${formatNumber(total.value)} 条内容`)
+const descriptionLine = computed(() => [currentTitle.value, scoreDescription.value, risingThresholdText.value].filter(Boolean).join(' · '))
+const updateTimeText = computed(() => formatTime(generatedAt.value))
+const hasMore = computed(() => hotContents.value.length < total.value)
+const primaryMetricLabel = computed(() => activeType.value === 'all' ? '总点赞' : '本周期点赞')
+const secondaryMetricLabel = computed(() => activeType.value === 'all' ? '近窗口热度' : '总点赞')
+
+const goToCreatorCenter = () => router.push('/creator/center')
+const goToCreateContent = () => router.push('/quotes/create')
+const primaryMetricValue = (item) => activeType.value === 'all' ? item.likeCount : item.recentLikeCount
+const secondaryMetricValue = (item) => activeType.value === 'all' ? item.recentLikeCount : item.likeCount
+
 const formatNumber = (num) => {
-    if (num >= 10000) {
-        return (num / 10000).toFixed(1) + 'w'
-    } else if (num >= 1000) {
-        return (num / 1000).toFixed(1) + 'k'
-    }
-    return num.toString()
+    const value = Number(num || 0)
+    if (value >= 10000) return `${(value / 10000).toFixed(value >= 100000 ? 0 : 1)}w`
+    if (value >= 1000) return `${(value / 1000).toFixed(1)}k`
+    return `${value}`
 }
 
-// 返回上一页
-const handleGoBack = () => {
-    router.back()
+const formatTime = (value) => {
+    if (!value) return '刚刚'
+    const date = new Date(value)
+    if (Number.isNaN(date.getTime())) return value
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
 }
-const goToCreatorCenter = () => {
-    router.push('/creator/center');
-};
-const goToCreateContent = () => {
-    router.push('/quotes/create');
-};
-// 切换标签
-const switchTab = (index) => {
-    if (index !== 0) {
-        showToast('功能开发中...')
-        return
+
+const normalizeItem = (item) => {
+    const quote = item?.quote || {}
+    return {
+        contentId: item?.contentId,
+        rank: item?.rank || 0,
+        likeCount: item?.likeCount || 0,
+        recentLikeCount: item?.recentLikeCount || 0,
+        heatValue: item?.heatValue || 0,
+        rankChange: item?.rankChange ?? null,
+        trend: item?.trend || 'STABLE',
+        quoteId: quote.id || item?.contentId,
+        quoteContent: quote.content || '',
+        authorName: quote.authorName || quote.author || '',
+        authorId: quote.authorId || ''
     }
-    activeTab.value = index
-    // 切换标签时重新加载对应榜单数据
+}
+
+const switchTab = (type) => {
+    if (loading.value || loadingMore.value) return
+    if (activeType.value === type) return
+    activeType.value = type
     fetchHotContents(true)
 }
 
-const shareTo = () => {
-    showToast('功能开发中...')
-}
-
-// 获取热门内容
 const fetchHotContents = async (reset = false) => {
-    try {
-        if (reset) {
-            hotContents.value = []
-        }
+    if (loading.value || loadingMore.value) return
+    const nextPage = reset ? 1 : page.value + 1
+    if (!reset && !hasMore.value) return
 
+    if (reset) {
         loading.value = true
-        error.value = null
+        error.value = ''
+    } else {
+        loadingMore.value = true
+    }
 
+    try {
         const response = await axios.get('/like/hot', {
-            params: {
-                limit: 30
-            }
+            params: { type: activeType.value, page: nextPage, limit: limit.value }
         })
 
-        if (response.data.code === 200 && response.data.data) {
-            const rawData = response.data.data[0]?.hotContents || []
-            // 模拟排名变化标识
-            const enhancedData = rawData.map((item, idx) => ({
-                ...item,
-                trend: idx > 0 ? (Math.random() > 0.5 ? 'up' : 'down') : null // 首条无趋势标识
-            }))
+        const payload = Array.isArray(response.data?.data) ? response.data.data[0] : response.data?.data
+        if (response.data?.code !== 200 || !payload) throw new Error(response.data?.message || '获取热榜失败')
 
-            if (reset) {
-                hotContents.value = enhancedData
-            } else {
-                hotContents.value = [...hotContents.value, ...enhancedData]
-            }
-            hotContents.value = hotContents.value.reverse()
-        } else {
-            throw new Error(response.data.message || '获取数据失败')
-        }
+        const list = Array.isArray(payload.hotContents) ? payload.hotContents.map(normalizeItem) : []
+        page.value = payload.page || nextPage
+        limit.value = payload.limit || limit.value
+        total.value = Number(payload.total || 0)
+        generatedAt.value = payload.generatedAt || ''
+        scoreSource.value = payload.scoreSource || ''
+        rankMeta.value = payload.rankMeta || {}
+        hotContents.value = reset ? list : [...hotContents.value, ...list]
     } catch (err) {
-        error.value = '加载失败，请重试'
-        console.error('获取热门排行榜失败:', err)
+        error.value = err?.message || '加载失败，请稍后重试'
+        console.error('load hot contents failed', err)
     } finally {
         loading.value = false
+        loadingMore.value = false
     }
 }
 
-
-// 处理滚动事件
-const handleScroll = (e) => {
-    const scrollTop = e.target.scrollTop
-    // 判断滚动方向
-    isScrollUp.value = scrollTop > lastScrollTop && scrollTop > 100
-    lastScrollTop = scrollTop
-}
+const trendText = (trend) => trendTextMap[trend] || '稳定'
+const trendBadgeClass = (trend) => trend === 'UP' ? 'bg-emerald-50 text-emerald-600' : trend === 'DOWN' ? 'bg-slate-100 text-slate-500' : trend === 'NEW' ? 'bg-amber-50 text-amber-600' : trend === 'HOT' ? 'bg-rose-50 text-rose-600' : 'bg-sky-50 text-sky-600'
+const rankChangeText = (rankChange) => rankChange == null ? 'NEW' : rankChange > 0 ? `+${rankChange}` : rankChange < 0 ? `${rankChange}` : '-'
+const rankChangeClass = (rankChange) => rankChange == null ? 'bg-amber-50 text-amber-600' : rankChange > 0 ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-500'
+const rankClass = (rank) => rank === 1 ? 'bg-yellow-100 text-yellow-700' : rank === 2 ? 'bg-slate-200 text-slate-700' : rank === 3 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'
 
 onMounted(() => {
     fetchHotContents(true)
@@ -364,62 +302,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.animate-spin {
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-
-/* 横向标签栏滚动条隐藏 */
-.scrollbar-hide::-webkit-scrollbar {
-    display: none;
-}
-.scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-}
-
-/* 排行项样式优化 */
-.ranking-item {
-    transition: all 0.2s ease;
-}
-
-.rank-number {
-    border-radius: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.content-meta {
-    flex-wrap: wrap;
-}
-
-.tag {
-    margin-right: 2px;
-    white-space: nowrap;
-}
-
-/* 图标字体基础样式 */
-.iconfont {
-    font-family: "iconfont" !important;
-    font-size: inherit;
-    font-style: normal;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-}
-
-/* 响应式调整 */
-@media (max-width: 1023px) {
-    .ranking-item {
-        padding: 12px 16px;
-    }
-}
-
-.container {
-    max-width: 1200px;
-}
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 </style>
