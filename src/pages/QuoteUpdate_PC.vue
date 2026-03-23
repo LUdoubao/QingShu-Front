@@ -64,7 +64,7 @@
                 </div>
 
                 <!-- 加载状态 -->
-                <div v-if="loading" class="bg-white p-4 lg:p-6 lg:mt-5 rounded-xl shadow-sm py-20 flex flex-col items-center justify-center mt-20 lg:mt-5">
+                <div v-if="loading" class="bg-white p-4 lg:p-6 lg:mt-5 rounded-xl shadow-sm py-20 flex flex-col items-center justify-center mt-20">
                     <div class="w-12 h-12 border-4 border-gray-200 border-t-blue-500 rounded-full animate-spin mb-4"></div>
                     <p class="text-gray-500">加载中，请稍候...</p>
                 </div>
