@@ -1,283 +1,226 @@
 <template>
-    <div class="min-h-screen bg-gray-50">
-        <!-- 顶部固定搜索栏 -->
-        <header class="fixed top-0 left-0 right-0 z-50 bg-white shadow-sm">
-            <div class="flex items-center px-4 h-11">
-                <!-- 返回按钮 -->
-                <button @click="goBack" class="w-8 h-8 flex items-center justify-center">
-                    <i class="iconfont icon-fanhui1 text-gray-900 text-xl"></i>
+    <div class="min-h-screen bg-slate-50">
+        <header class="fixed left-0 right-0 top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
+            <div class="flex h-14 items-center px-4">
+                <button @click="goBack" class="flex h-9 w-9 items-center justify-center rounded-full text-slate-700">
+                    <i class="iconfont icon-fanhui1 text-xl"></i>
                 </button>
 
-                <!-- 搜索输入框 -->
-                <div class="flex-1 mx-3 relative">
+                <div class="relative mx-3 flex-1">
                     <input
                         v-model="keyword"
                         type="text"
                         placeholder="请输入搜索内容"
-                        class="w-full h-11 bg-gray-100 rounded-full pl-10 pr-4 text-sm focus:outline-none"
+                        class="h-11 w-full rounded-full border border-slate-200 bg-slate-100 pl-10 pr-10 text-sm text-slate-900 outline-none transition focus:border-red-300 focus:bg-white focus:ring-4 focus:ring-red-50"
                         @focus="showSearchPanel = true"
                         @input="handleInput"
                         @keydown.enter="performSearch"
                     >
-                    <i class="iconfont icon-sousuo absolute left-3 top-1/2 -translate-y-1/2 text-gray-900"></i>
-
-                    <!-- 清除按钮 -->
+                    <i class="iconfont icon-sousuo absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"></i>
                     <button
                         v-if="keyword"
                         @click="clearKeyword"
-                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-900"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500"
                     >
                         <i class="iconfont icon-guanbi"></i>
                     </button>
                 </div>
 
-                <!-- 搜索按钮 -->
-                <button
-                    @click="performSearch"
-                    class="text-red-500 font-medium text-base px-2"
-                >
+                <button @click="performSearch" class="px-1 text-sm font-semibold text-red-500">
                     搜索
                 </button>
             </div>
 
-            <!-- 搜索类型选择器 -->
-            <div v-if="searching" class="bg-white border-t border-gray-100 px-4">
-                <div class="flex overflow-x-auto py-2 space-x-4 no-scrollbar">
+            <div v-if="searching" class="border-t border-slate-100 px-4">
+                <div class="flex gap-4 overflow-x-auto py-2 no-scrollbar">
                     <button
                         @click="changeType('quote')"
-                        :class="currentType === 'quote' ? 'text-red-500 font-medium' : 'text-gray-500'"
-                        class="whitespace-nowrap pb-1"
+                        :class="currentType === 'quote' ? 'border-red-500 text-red-500' : 'border-transparent text-slate-500'"
+                        class="whitespace-nowrap border-b-2 pb-2 text-sm font-medium transition-colors"
                     >
                         文案
                     </button>
-
-<!--                    <button-->
-<!--                        @click="changeType('tag')"-->
-<!--                        :class="currentType === 'tag' ? 'text-red-500 font-medium' : 'text-gray-500'"-->
-<!--                        class="whitespace-nowrap pb-1"-->
-<!--                    >-->
-<!--                        标签-->
-<!--                    </button>-->
                 </div>
             </div>
         </header>
 
-        <!-- 主内容区 -->
-        <main class="pt-11 md:pt-22 pb-4">
-            <!-- 搜索历史区 -->
-            <div v-if="showSearchPanel && !searching && !hasSuggestions" class="p-4">
-                <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-base font-bold text-gray-900">搜索历史</h2>
-
-                    <!-- 一键删除按钮 -->
+        <main class="px-4 pb-6 pt-16">
+            <section v-if="showSearchPanel && !searching && !hasSuggestions" class="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
+                <div class="mb-4 flex items-center justify-between">
+                    <h2 class="text-base font-semibold text-slate-900">搜索历史</h2>
                     <button
                         @click="showClearHistoryConfirm = true"
-                        class="text-red-500 text-sm flex items-center"
+                        class="flex items-center text-sm text-red-500"
                     >
                         <i class="fa fa-trash-o mr-1"></i>
-                        一键删除
+                        清空历史
                     </button>
                 </div>
 
-                <!-- 历史记录列表 -->
-                <div v-if="searchHistory.length > 0" class="grid grid-cols-2 gap-2 px-2">
-                    <div
-                        v-for="(item, index) in searchHistory"
-                        :key="index"
+                <div v-if="searchHistory.length" class="flex flex-wrap gap-2">
+                    <button
+                        v-for="item in searchHistory"
+                        :key="item.id || item.keyword"
                         @click="searchWithKeyword(item.keyword)"
-                        class="h-8 bg-gray-100 rounded-full flex items-center justify-center text-sm text-gray-900 cursor-pointer"
-                        :title="item.keyword"
+                        class="rounded-full bg-slate-100 px-4 py-2 text-sm text-slate-700 transition hover:bg-slate-200"
                     >
                         {{ item.keyword }}
-                    </div>
+                    </button>
                 </div>
 
-                <!-- 无历史记录提示 -->
-                <div v-else class="text-center py-8">
-                    <p class="text-gray-400 text-sm">暂无搜索历史</p>
+                <div v-else class="py-8 text-center text-sm text-slate-400">
+                    暂无搜索历史
                 </div>
-            </div>
+            </section>
 
-            <!-- 搜索建议区 -->
-            <div v-if="showSearchPanel && hasSuggestions && !searching" class="bg-white">
-                <div
-                    v-for="(item, index) in suggestions"
-                    :key="index"
-                    class="border-b border-gray-100 last:border-0"
-                >
+            <section v-if="showSearchPanel && keyword.trim() && !searching" class="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-100">
+                <div v-if="suggestionLoading" class="px-4 py-6 text-center text-sm text-slate-500">
+                    正在获取建议...
+                </div>
+
+                <div v-else-if="hasSuggestions">
                     <button
+                        v-for="item in suggestions"
+                        :key="`${item.type}-${item.content}`"
                         @click="searchWithKeyword(item.content)"
-                        class="w-full flex items-center justify-between p-4"
+                        class="flex w-full items-center justify-between border-b border-slate-100 px-4 py-4 text-left last:border-b-0"
                     >
-                        <div class="flex items-center">
-                            <!-- 类型标签 -->
-                            <span
-                                class="text-xs px-2 py-1 rounded mr-3"
-                                :class="getTagClass(item.type)"
-                            >
-                            {{ item.typeText }}
-                          </span>
-
-                            <!-- 建议内容（带高亮） -->
-                            <span class="text-sm text-gray-900 flex-1">
+                        <div class="flex min-w-0 flex-1 items-center gap-3 overflow-hidden">
+                            <span class="rounded-full px-2.5 py-1 text-xs font-medium" :class="getTagClass(item.type)">
+                                {{ item.typeText }}
+                            </span>
+                            <span class="block min-w-0 flex-1 truncate text-sm text-slate-800">
                                 <span
-                                    v-for="(part, i) in item.highlightedContent"
-                                    :key="i"
-                                    :class="part.highlight ? 'text-red-500' : ''"
+                                    v-for="(part, index) in item.highlightedContent"
+                                    :key="index"
+                                    :class="part.highlight ? 'font-semibold text-red-500' : ''"
                                 >
-                                  {{ part.text }}
+                                    {{ part.text }}
                                 </span>
                             </span>
                         </div>
-
-                        <!-- 右侧图标 -->
-                        <div class="flex items-center text-gray-400">
-                            <i class="fa fa-search mr-3"></i>
-                            <i class="fa fa-angle-right"></i>
-                        </div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- 搜索结果区 -->
-            <div v-if="searching" class="p-4">
-                <!-- 加载状态 -->
-                <div v-if="loadingResults" class="text-center py-10">
-                    <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-red-500"></div>
-                    <p class="text-gray-500 text-sm mt-2">搜索中...</p>
-                </div>
-
-                <!-- 错误提示 -->
-                <div v-if="searchError" class="text-center py-10">
-                    <p class="text-red-500 text-sm">{{ searchError }}</p>
-                    <button
-                        @click="retrySearch"
-                        class="text-red-500 text-sm mt-2"
-                    >
-                        重试
+                        <i class="fa fa-angle-right text-slate-300"></i>
                     </button>
                 </div>
 
-                <!-- 结果统计 -->
-                <div v-if="!loadingResults && !searchError" class="text-sm text-gray-500 mb-4">
-                    找到 {{ searchResults.total }} 个结果
+                <div v-else class="px-4 py-8 text-center text-sm text-slate-400">
+                    暂无相关建议
+                </div>
+            </section>
+
+            <section v-if="searching" class="space-y-4">
+                <div v-if="loadingResults" class="rounded-3xl bg-white px-4 py-12 text-center shadow-sm ring-1 ring-slate-100">
+                    <div class="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-slate-200 border-t-red-500"></div>
+                    <p class="mt-3 text-sm text-slate-500">搜索中...</p>
                 </div>
 
-                <!-- 结果列表 -->
-                <div v-if="!loadingResults && !searchError && searchResults.records.length">
-                    <div
-                        v-for="(item, index) in searchResults.records"
-                        :key="item.id"
-                        class="bg-white rounded-lg shadow-sm mb-4 p-4 transform transition-all duration-200 hover:shadow-md cursor-pointer"
-                        @click="goToQuoteDetail(item.id)"
-                    >
-                        <!-- 用户信息 -->
-                        <div class="flex items-start">
-                            <img
-                                :src="item.userInfo?.avatarUrl ||`${ENV.API_FRONT}` + '/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O'"
-                                alt="用户头像"
-                                class="w-10 h-10 rounded-full mr-3 object-cover"
-                            >
+                <div v-else-if="searchError" class="rounded-3xl bg-white px-4 py-12 text-center shadow-sm ring-1 ring-slate-100">
+                    <p class="text-sm text-red-500">{{ searchError }}</p>
+                    <button @click="retrySearch" class="mt-3 text-sm font-medium text-red-500">重试</button>
+                </div>
 
-                            <div class="flex-1">
-                                <h3 class="font-medium text-gray-900 text-base">{{ item.userInfo?.nickname || '未知用户' }}</h3>
-                                <p class="text-xs text-gray-500 mt-1">
-                                    {{ $formatDateTime(item.createdTime) }}
-                                </p>
+                <template v-else>
+                    <div class="rounded-3xl bg-gradient-to-r from-rose-50 to-orange-50 px-4 py-4 ring-1 ring-rose-100">
+                        <p class="text-xs uppercase tracking-[0.24em] text-slate-400">Search Results</p>
+                        <div class="mt-2 flex items-end justify-between gap-3">
+                            <div>
+                                <p class="text-base font-semibold text-slate-900">“{{ route.query.keyword || keyword }}”</p>
+                                <p class="mt-1 text-sm text-slate-500">共找到 {{ searchResults.total }} 条相关内容</p>
                             </div>
-
-                            <!-- 关注按钮 -->
-                            <button
-                                v-if="store.state.user && store.state.user.id !== item.createdId"
-                                class="text-xs px-2.5 py-1 rounded-full transition-all text-white font-medium"
-                                :class="item.follow
-                                            ? 'bg-gray-400 hover:bg-gray-500'
-                                            : 'bg-amber-500 hover:bg-amber-600'"
-                                @click.stop="toggleFollow(item)"
-                                :disabled="followLoading[item.createdId]"
-                            >
-                                        <span v-if="followLoading[item.createdId]">
-                                            <i class="iconfont icon-jiazai animate-spin mr-0.5 text-xs"></i>
-                                        </span>
-                                <span v-else>{{ item.follow ? '已关注' : '关注' }}</span>
-                            </button>
-                        </div>
-
-                        <!-- 文案内容 -->
-                        <div v-if="item.content" class="mt-3 text-sm text-gray-900 leading-relaxed whitespace-pre-line">
-                            {{ item.content }}
-                        </div>
-
-                        <!-- 来源信息（如果有） -->
-                        <div v-if="item.author || item.source" class="mt-2 text-xs text-gray-500 italic">
-                            <span v-if="item.author">作者：{{ item.author }}</span>
-                            <span v-if="item.author && item.source"> | </span>
-                            <span v-if="item.source">来源：{{ item.source }}</span>
-                        </div>
-
-                        <!-- 标签和分类 -->
-                        <div class="mt-2 flex flex-wrap gap-2">
-                            <span v-if="item.categoryName" class="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded">
-                                {{ item.categoryName }}
-                            </span>
-                            <span
-                                v-for="tag in item.tags"
-                                :key="tag.id"
-                                class="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded"
-                            >
-                                {{ tag.name }}
+                            <span class="rounded-full bg-white/80 px-3 py-1 text-xs text-slate-500">
+                                第 {{ searchResults.current || 1 }}/{{ Math.max(searchResults.pages || 1, 1) }} 页
                             </span>
                         </div>
-
-                        <!-- 操作按钮 -->
                     </div>
-                </div>
 
-                <!-- 加载更多 -->
-                <div v-if="!loadingResults && !searchError && searchResults.records.length < searchResults.total">
-                    <div class="text-center py-4">
+                    <div v-if="searchResults.records.length" class="space-y-3">
+                        <article
+                            v-for="item in searchResults.records"
+                            :key="item.id"
+                            @click="goToQuoteDetail(item.id)"
+                            class="overflow-hidden rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-0.5 hover:shadow-md"
+                        >
+                            <div class="flex items-start gap-3">
+                                <img
+                                    :src="item.userInfo?.avatarUrl || `${ENV.API_FRONT}/api/public/oss/files?fileKey=k2025-26i1q0Ga5wwxHKUkRW23xmb62PZgdFUl57v6O`"
+                                    alt="用户头像"
+                                    class="h-11 w-11 rounded-full object-cover ring-2 ring-slate-100"
+                                >
+
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="min-w-0">
+                                            <h3 class="truncate text-sm font-semibold text-slate-900">{{ item.userInfo?.nickname || '未知用户' }}</h3>
+                                            <p class="mt-1 text-xs text-slate-400">{{ $formatDateTime(item.createdTime) }}</p>
+                                        </div>
+                                        <button
+                                            v-if="store.state.user && store.state.user.id !== item.createdId"
+                                            class="shrink-0 rounded-full px-3 py-1.5 text-xs font-medium text-white transition"
+                                            :class="item.follow ? 'bg-slate-400' : 'bg-amber-500'"
+                                            :disabled="followLoading[item.createdId]"
+                                            @click.stop="toggleFollow(item)"
+                                        >
+                                            <span v-if="followLoading[item.createdId]">
+                                                <i class="iconfont icon-jiazai animate-spin text-xs"></i>
+                                            </span>
+                                            <span v-else>{{ item.follow ? '已关注' : '关注' }}</span>
+                                        </button>
+                                    </div>
+
+                                    <div v-if="item.content" class="mt-3 line-clamp-5 text-sm leading-7 text-slate-700">
+                                        {{ item.content }}
+                                    </div>
+
+                                    <div v-if="item.author || item.source" class="mt-3 rounded-2xl bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                                        <span v-if="item.author">作者：{{ item.author }}</span>
+                                        <span v-if="item.author && item.source"> · </span>
+                                        <span v-if="item.source">来源：{{ item.source }}</span>
+                                    </div>
+
+                                    <div class="mt-3 flex flex-wrap gap-2">
+                                        <span v-if="item.categoryName" class="rounded-full bg-rose-50 px-3 py-1 text-xs text-rose-500">
+                                            {{ item.categoryName }}
+                                        </span>
+                                        <span
+                                            v-for="tag in item.tags || []"
+                                            :key="tag.id"
+                                            class="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600"
+                                        >
+                                            # {{ tag.name }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div v-else class="rounded-3xl bg-white px-4 py-12 text-center shadow-sm ring-1 ring-slate-100">
+                        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
+                            <i class="iconfont icon-kongshuju text-2xl text-slate-400"></i>
+                        </div>
+                        <p class="mt-4 text-sm text-slate-500">暂无相关内容，换个关键词试试</p>
+                    </div>
+
+                    <div v-if="hasMore && searchResults.records.length" class="pb-2 pt-1 text-center">
                         <button
                             @click="loadMoreResults"
-                            class="text-sm text-red-500"
+                            class="rounded-full border border-red-200 bg-white px-5 py-2 text-sm font-medium text-red-500 transition hover:bg-red-50"
                             :disabled="loadingMore"
                         >
-                            <span v-if="!loadingMore">加载更多</span>
                             <span v-if="loadingMore">加载中...</span>
+                            <span v-else>加载更多</span>
                         </button>
                     </div>
-                </div>
-
-                <!-- 无结果提示 -->
-                <div v-if="!loadingResults && !searchError && searchResults.total === 0" class="text-center py-12">
-                    <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <i class="iconfont icon-kongshuju text-gray-400 text-2xl"></i>
-                    </div>
-                    <p class="text-gray-500 text-sm">没有找到相关结果</p>
-                </div>
-            </div>
+                </template>
+            </section>
         </main>
 
-        <!-- 清空历史确认弹窗 -->
-        <div v-if="showClearHistoryConfirm" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-            <div class="bg-white rounded-lg w-full max-w-xs transform transition-all duration-300 scale-100">
-                <div class="p-6 text-center">
-                    <p class="text-gray-900 text-base">确定清空所有搜索历史？</p>
-                </div>
-
-                <div class="flex border-t border-gray-100">
-                    <button
-                        @click="showClearHistoryConfirm = false"
-                        class="flex-1 py-3 text-gray-900 text-base hover:bg-gray-50 transition-colors"
-                    >
-                        取消
-                    </button>
-
-                    <button
-                        @click="clearSearchHistory"
-                        class="flex-1 py-3 text-red-500 text-base border-l border-gray-100 hover:bg-gray-50 transition-colors"
-                    >
-                        确定
-                    </button>
+        <div v-if="showClearHistoryConfirm" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+            <div class="w-full max-w-xs rounded-3xl bg-white">
+                <div class="px-6 py-7 text-center text-base text-slate-900">确定清空所有搜索历史？</div>
+                <div class="flex border-t border-slate-100">
+                    <button @click="showClearHistoryConfirm = false" class="flex-1 py-3 text-slate-600">取消</button>
+                    <button @click="handleClearHistory" class="flex-1 border-l border-slate-100 py-3 text-red-500">确定</button>
                 </div>
             </div>
         </div>
@@ -285,19 +228,18 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
-import { useRouter } from 'vue-router'
-import { useRoute } from 'vue-router'
-import axios from "@/api/index.js";
-import {showToast} from "@/utils/toast.js";
-import {useStore} from "vuex";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useStore } from 'vuex'
+import { clearSearchHistory, getSearchHistory, getSearchResults, getSearchSuggestions } from '@/api/search.js'
+import { showToast } from '@/utils/toast.js'
 import { ENV } from '@/config/env'
+import axios from '@/api/index.js'
 
-// 路由相关
 const router = useRouter()
 const route = useRoute()
 const store = useStore()
-// 状态管理
+
 const keyword = ref('')
 const searchHistory = ref([])
 const suggestions = ref([])
@@ -307,416 +249,315 @@ const searching = ref(false)
 const showClearHistoryConfirm = ref(false)
 const currentPage = ref(1)
 const pageSize = ref(10)
-const debounceTimer = ref(null)
 const loadingMore = ref(false)
 const loadingResults = ref(false)
+const suggestionLoading = ref(false)
 const searchError = ref('')
-const currentType = ref('quote') // 搜索类型：all, quote, user, tag
-// 计算属性
-const hasSuggestions = computed(() => suggestions.value.length > 0)
+const currentType = ref('quote')
 const followLoading = ref({})
+const debounceTimer = ref(null)
+const lastSuggestToken = ref(0)
+const lastSearchToken = ref(0)
 
-// 初始化
-onMounted(() => {
-    // 从本地存储加载搜索历史
-    const savedHistory = localStorage.getItem('searchHistory')
-    if (savedHistory) {
-        try {
-            searchHistory.value = JSON.parse(savedHistory)
-        } catch (e) {
-            console.error('Failed to parse search history', e)
-            localStorage.removeItem('searchHistory')
-        }
-    } else if (route.query.keyword) {
-        keyword.value = route.query.keyword
-        // 如果有类型参数则使用，否则默认all
-        currentType.value = route.query.type || 'quote'
-        performSearch()
-    } else {
-        // 从接口获取搜索历史
-        getSearchHistory()
-    }
+const hasSuggestions = computed(() => suggestions.value.length > 0)
+const hasMore = computed(() => (searchResults.value.current || 0) < (searchResults.value.pages || 0))
 
-    // 自动聚焦搜索框
-    setTimeout(() => {
-        const input = document.querySelector('input[placeholder="请输入搜索内容"]')
-        input?.focus()
-    }, 100)
-})
-const getSearchHistory = async () => {
+const normalizeSuggestions = (data, searchWord) => {
+    const groups = [
+        { key: 'quotes', type: 'quote', typeText: '文案' },
+        { key: 'tags', type: 'tag', typeText: '标签' },
+        { key: 'categories', type: 'category', typeText: '分类' }
+    ]
+
+    return groups.flatMap(({ key, type, typeText }) =>
+        (data[key] || []).map((content) => ({
+            type,
+            typeText,
+            content,
+            highlightedContent: getHighlightedParts(content, searchWord)
+        }))
+    )
+}
+
+const mergeRecordsById = (currentRecords, nextRecords) => {
+    const recordMap = new Map()
+    ;[...currentRecords, ...nextRecords].forEach((item) => {
+        recordMap.set(item.id, item)
+    })
+    return [...recordMap.values()]
+}
+
+const syncLocalHistory = (searchWord) => {
+    const nextHistory = [
+        { keyword: searchWord, timestamp: Date.now() },
+        ...searchHistory.value.filter((item) => item.keyword !== searchWord)
+    ].slice(0, 20)
+
+    searchHistory.value = nextHistory
+    localStorage.setItem('searchHistory', JSON.stringify(nextHistory))
+}
+
+const fetchHistory = async () => {
     try {
-        const response = await axios.get('/search/history')
-        if (response.data.code === 200) {
-            searchHistory.value = response.data.data
-            console.log('获取搜索历史成功', response.data.data)
-        } else {
-            showToast('获取搜索历史失败')
-        }
+        searchHistory.value = await getSearchHistory()
+        localStorage.setItem('searchHistory', JSON.stringify(searchHistory.value))
     } catch (error) {
-        console.error('获取搜索历史失败:', error)
-        showToast('获取搜索历史失败')
-    }
-}
-// 返回上一页
-const goBack = () => {
-    router.push('/quotes')
-}
-
-// 处理输入事件（带防抖）
-const handleInput = (e) => {
-    // 清除之前的定时器
-    if (debounceTimer.value) {
-        clearTimeout(debounceTimer.value)
-    }
-
-    // 设置新的定时器（300ms防抖）
-    debounceTimer.value = setTimeout(() => {
-        const value = e.target.value.trim()
-        if (value) {
-            // fetchSuggestions(value)
+        const savedHistory = localStorage.getItem('searchHistory')
+        if (savedHistory) {
+            try {
+                searchHistory.value = JSON.parse(savedHistory)
+            } catch {
+                localStorage.removeItem('searchHistory')
+            }
         } else {
+            showToast(error.message || '获取搜索历史失败')
+        }
+    }
+}
+
+const fetchSuggestions = async (searchWord) => {
+    const token = ++lastSuggestToken.value
+    suggestionLoading.value = true
+
+    try {
+        const data = await getSearchSuggestions(searchWord)
+        if (token !== lastSuggestToken.value) return
+        suggestions.value = normalizeSuggestions(data, searchWord)
+    } catch (error) {
+        if (token === lastSuggestToken.value) {
             suggestions.value = []
         }
-    }, 300)
-}
-
-// 清除关键词
-const clearKeyword = () => {
-    keyword.value = ''
-    suggestions.value = []
-    // 清除防抖定时器
-    if (debounceTimer.value) {
-        clearTimeout(debounceTimer.value)
+    } finally {
+        if (token === lastSuggestToken.value) {
+            suggestionLoading.value = false
+        }
     }
 }
 
-// 获取搜索建议
-const fetchSuggestions = async (keyword) => {
-    try {
-        // 模拟API请求延迟
-        await new Promise(resolve => setTimeout(resolve, 100))
+const fetchSearchResultsData = async (searchWord, page = 1) => {
+    const token = ++lastSearchToken.value
+    const isFirstPage = page === 1
 
-        // 模拟返回数据
-        const mockData = {
-            code: 200,
-            data: {
-                user: [
-                    { id: 1, nickname: `用户${keyword}` },
-                    { id: 2, nickname: `创作者${keyword}` },
-                    { id: 3, nickname: `${keyword}达人` }
-                ],
-                quote: [
-                    { id: 101, content: `这是包含${keyword}的文案内容，非常精彩` },
-                    { id: 102, content: `${keyword}相关的示例引文，值得一读` },
-                    { id: 103, content: `关于${keyword}的经典句子，广为流传` }
-                ],
-                tag: [
-                    { id: 201, name: `${keyword}标签` },
-                    { id: 202, name: `热门${keyword}` },
-                    { id: 203, name: `精选${keyword}` }
-                ],
-                category: [
-                    { id: 301, name: `${keyword}分类` },
-                    { id: 302, name: `${keyword}合集` }
-                ]
+    if (isFirstPage) {
+        loadingResults.value = true
+        searchError.value = ''
+    } else {
+        loadingMore.value = true
+    }
+
+    try {
+        const data = await getSearchResults({
+            keyword: searchWord,
+            page,
+            size: pageSize.value,
+            type: currentType.value
+        })
+
+        if (token !== lastSearchToken.value) return
+
+        if (isFirstPage) {
+            searchResults.value = {
+                ...data,
+                records: data.records || []
+            }
+        } else {
+            searchResults.value = {
+                ...searchResults.value,
+                ...data,
+                records: mergeRecordsById(searchResults.value.records || [], data.records || [])
             }
         }
 
-        // 处理建议数据，添加高亮和类型信息
-        const processedSuggestions = []
-
-        // 处理用户建议
-        mockData.data.user.forEach(item => {
-            processedSuggestions.push({
-                type: 'user',
-                typeText: '用户',
-                content: item.nickname,
-                highlightedContent: getHighlightedParts(item.nickname, keyword)
-            })
-        })
-
-        // 处理文案建议
-        mockData.data.quote.forEach(item => {
-            processedSuggestions.push({
-                type: 'quote',
-                typeText: '文案',
-                content: item.content,
-                highlightedContent: getHighlightedParts(item.content, keyword)
-            })
-        })
-
-        // 处理标签建议
-        mockData.data.tag.forEach(item => {
-            processedSuggestions.push({
-                type: 'tag',
-                typeText: '标签',
-                content: item.name,
-                highlightedContent: getHighlightedParts(item.name, keyword)
-            })
-        })
-
-        // 处理分类建议
-        mockData.data.category.forEach(item => {
-            processedSuggestions.push({
-                type: 'category',
-                typeText: '分类',
-                content: item.name,
-                highlightedContent: getHighlightedParts(item.name, keyword)
-            })
-        })
-
-        // 限制最多10条建议
-        suggestions.value = processedSuggestions.slice(0, 10)
+        currentPage.value = data.current || page
     } catch (error) {
-        console.error('Error fetching suggestions:', error)
-    }
-}
-
-// 获取带高亮的文本片段
-const getHighlightedParts = (text, keyword) => {
-    if (!keyword) return [{ text, highlight: false }]
-
-    const parts = []
-    let remainingText = text
-    let index = remainingText.indexOf(keyword)
-
-    while (index !== -1) {
-        // 关键词前的部分
-        if (index > 0) {
-            parts.push({ text: remainingText.substring(0, index), highlight: false })
+        if (token !== lastSearchToken.value) return
+        searchError.value = error.message || '搜索失败，请稍后重试'
+        if (!isFirstPage) {
+            showToast('加载更多失败')
         }
-
-        // 关键词部分
-        parts.push({
-            text: remainingText.substring(index, index + keyword.length),
-            highlight: true
-        })
-
-        // 更新剩余文本，继续查找
-        remainingText = remainingText.substring(index + keyword.length)
-        index = remainingText.indexOf(keyword)
-    }
-
-    // 添加剩余的文本
-    if (remainingText.length > 0) {
-        parts.push({ text: remainingText, highlight: false })
-    }
-
-    return parts
-}
-
-// 获取标签样式类
-const getTagClass = (type) => {
-    const baseClasses = 'text-white'
-    switch (type) {
-        case 'user':
-            return `${baseClasses} bg-blue-500`
-        case 'quote':
-            return `${baseClasses} bg-green-500`
-        case 'tag':
-            return `${baseClasses} bg-purple-500`
-        case 'category':
-            return `${baseClasses} bg-yellow-500`
-        default:
-            return `${baseClasses} bg-gray-500`
+        throw error
+    } finally {
+        if (token === lastSearchToken.value) {
+            loadingResults.value = false
+            loadingMore.value = false
+        }
     }
 }
 
-// 执行搜索
 const performSearch = async () => {
     const searchWord = keyword.value.trim()
     if (!searchWord) return
 
-    // 重置状态
-    searchError.value = ''
-    loadingResults.value = true
-
-    // 隐藏搜索面板，显示搜索结果
     showSearchPanel.value = false
     searching.value = true
+    suggestions.value = []
     currentPage.value = 1
 
+    await router.push({
+        path: route.path,
+        query: { ...route.query, keyword: searchWord, type: currentType.value }
+    })
+
+    syncLocalHistory(searchWord)
+
     try {
-        // 更新路由
-        await router.push({
-            path: route.path,
-            query: { ...route.query, keyword: searchWord, type: currentType.value }
-        })
-
-        // 保存搜索历史
-        saveSearchHistory(searchWord)
-
-        // 调用搜索接口
-        await fetchSearchResults(searchWord, currentPage.value)
+        await fetchSearchResultsData(searchWord, 1)
     } catch (error) {
-        console.error('Search error:', error)
-        searchError.value = error.message || '搜索失败，请稍后重试'
-        searching.value = false
-    } finally {
-        loadingResults.value = false
+        if (!searchResults.value.records?.length) {
+            searching.value = true
+        }
     }
 }
 
-// 重试搜索
+const loadMoreResults = async () => {
+    if (loadingMore.value || loadingResults.value || !hasMore.value) return
+    await fetchSearchResultsData(keyword.value.trim(), currentPage.value + 1)
+}
+
 const retrySearch = () => {
     if (keyword.value.trim()) {
         performSearch()
     }
 }
 
-// 改变搜索类型
+const searchWithKeyword = (searchWord) => {
+    keyword.value = searchWord
+    performSearch()
+}
+
+const handleInput = (event) => {
+    const value = event.target.value.trim()
+    showSearchPanel.value = true
+
+    if (debounceTimer.value) {
+        clearTimeout(debounceTimer.value)
+    }
+
+    if (!value) {
+        suggestions.value = []
+        suggestionLoading.value = false
+        lastSuggestToken.value += 1
+        return
+    }
+
+    debounceTimer.value = setTimeout(() => {
+        fetchSuggestions(value)
+    }, 300)
+}
+
+const clearKeyword = () => {
+    keyword.value = ''
+    suggestions.value = []
+    suggestionLoading.value = false
+    showSearchPanel.value = true
+    searching.value = false
+    searchError.value = ''
+    searchResults.value = { total: 0, records: [], current: 1, size: 10, pages: 0 }
+    lastSuggestToken.value += 1
+
+    if (debounceTimer.value) {
+        clearTimeout(debounceTimer.value)
+    }
+}
+
 const changeType = (type) => {
     if (currentType.value === type) return
-
     currentType.value = type
-    performSearch()
-}
-
-// 使用指定关键词搜索
-const searchWithKeyword = (keywordVal) => {
-    keyword.value = keywordVal
-    performSearch()
-}
-
-// 保存搜索历史
-const saveSearchHistory = (keyword) => {
-    // 去重 - 如果已存在则移除旧的
-    const existingIndex = searchHistory.value.findIndex(
-        item => item.keyword === keyword
-    )
-
-    if (existingIndex !== -1) {
-        searchHistory.value.splice(existingIndex, 1)
+    if (searching.value && keyword.value.trim()) {
+        performSearch()
     }
-
-    // 添加新的搜索记录到最前面
-    searchHistory.value.unshift({
-        keyword,
-        timestamp: new Date().getTime()
-    })
-
-    // 限制历史记录数量为20条
-    if (searchHistory.value.length > 20) {
-        searchHistory.value = searchHistory.value.slice(0, 20)
-    }
-
-    // 保存到本地存储
-    localStorage.setItem('searchHistory', JSON.stringify(searchHistory.value))
 }
 
-// 获取搜索结果 - 适配后端接口
-const fetchSearchResults = async (keyword, page) => {
+const handleClearHistory = async () => {
     try {
-        // 调用后端API
-        const response = await axios.get(`/search/results`, {
-            params: {
-                keyword,
-                page,
-                size: pageSize.value,
-                type: currentType.value
-            }
-        })
-
-        const result = response.data
-        // 检查接口返回状态
-        if (result.code !== 200) {
-            throw new Error(result.message || '搜索失败')
-        }
-
-        // 更新搜索结果
-
-
-        // 首次搜索时重置记录
-        if (page === 1) {
-            searchResults.value = result.data
-            console.log(searchResults.value.records)
-        } else {
-            // 加载更多时合并记录
-            searchResults.value.records = [...searchResults.value.records, ...result.data.records]
-            console.log(searchResults.value.records)
-        }
+        await clearSearchHistory()
+        searchHistory.value = []
+        localStorage.removeItem('searchHistory')
+        showClearHistoryConfirm.value = false
+        showToast('清空成功')
     } catch (error) {
-        console.error('Error fetching search results:', error)
-        throw error
-    } finally {
-        loadingMore.value = false
-        loadingResults.value = false
+        showToast(error.message || '清空失败，请稍后重试')
     }
 }
 
-// 加载更多结果
-const loadMoreResults = async () => {
-    if (loadingMore.value || loadingResults.value) return
-
-    // 检查是否还有更多页
-    if (currentPage.value >= searchResults.value.pages) return
-
-    loadingMore.value = true
-    currentPage.value += 1
-    await fetchSearchResults(keyword.value, currentPage.value)
+const goBack = () => {
+    router.push('/quotes')
 }
 
-// 清空搜索历史
-const clearSearchHistory = async () => {
-    try {
-        const response = await axios.post(`/search/clear`)
-        if (response.data.code === 200) {
-            showToast('清空成功')
-            searchHistory.value = []
-            localStorage.removeItem('searchHistory')
-            showClearHistoryConfirm.value = false
-        } else {
-            console.log('清空失败')
-            showToast(response.data.message || '清空失败，请稍后重试')
-        }
-    } catch ( error) {
-        console.error('Error clearing search history:', error)
-        showToast(error.response.data.message || '清空失败，请稍后重试')
-    }
-}
-
-// 跳转到引文详情页
 const goToQuoteDetail = (quoteId) => {
     router.push(`/quotes/${quoteId}`)
 }
 
-// 切换关注状态
-// 关注/取消关注
+const getHighlightedParts = (text, searchWord) => {
+    if (!searchWord) return [{ text, highlight: false }]
+
+    const parts = []
+    let start = 0
+
+    while (start < text.length) {
+        const index = text.indexOf(searchWord, start)
+        if (index === -1) {
+            parts.push({ text: text.slice(start), highlight: false })
+            break
+        }
+
+        if (index > start) {
+            parts.push({ text: text.slice(start, index), highlight: false })
+        }
+
+        parts.push({ text: text.slice(index, index + searchWord.length), highlight: true })
+        start = index + searchWord.length
+    }
+
+    return parts.filter((part) => part.text)
+}
+
+const getTagClass = (type) => {
+    if (type === 'quote') return 'bg-emerald-50 text-emerald-600'
+    if (type === 'tag') return 'bg-amber-50 text-amber-600'
+    if (type === 'category') return 'bg-sky-50 text-sky-600'
+    return 'bg-slate-100 text-slate-500'
+}
+
 const toggleFollow = async (quote) => {
     if (!store.state.user) {
         showToast('请先登录')
         return router.push('/login')
     }
 
-    console.log()
     const targetUserId = quote.createdId
     followLoading.value = { ...followLoading.value, [targetUserId]: true }
+
     try {
         const wasFollowing = quote.follow
-        quote.follow = !wasFollowing
-        searchResults.value.records.forEach(item => {
-            if (item.createdId === targetUserId) item.follow = !wasFollowing
+        searchResults.value.records.forEach((item) => {
+            if (item.createdId === targetUserId) {
+                item.follow = !wasFollowing
+            }
         })
-        let response
-        if (wasFollowing) {
-            response = await axios.post(`/user/relations/unfollow?targetUserId=${Number(targetUserId)}`)
-        } else {
-            response = await axios.post(`/user/relations/follow?targetUserId=${Number(targetUserId)}`)
-        }
+
+        const request = wasFollowing
+            ? axios.post(`/user/relations/unfollow?targetUserId=${Number(targetUserId)}`)
+            : axios.post(`/user/relations/follow?targetUserId=${Number(targetUserId)}`)
+
+        const response = await request
+
         if (response.data.code !== 200) {
-            quote.follow = wasFollowing
-            searchResults.value.records.forEach(item => {
-                if (item.createdId === targetUserId) item.follow = wasFollowing
+            searchResults.value.records.forEach((item) => {
+                if (item.createdId === targetUserId) {
+                    item.follow = wasFollowing
+                }
             })
             showToast(response.data.message || '操作失败')
-        } else {
-            showToast(quote.follow ? '关注成功' : '已取消关注')
+            return
         }
+
+        showToast(wasFollowing ? '已取消关注' : '关注成功')
     } catch (error) {
-        console.error('关注操作失败:', error)
-        quote.follow = !quote.follow
-        searchResults.value.records.forEach(item => {
-            if (item.createdId === targetUserId) item.follow = !item.follow
+        searchResults.value.records.forEach((item) => {
+            if (item.createdId === targetUserId) {
+                item.follow = !item.follow
+            }
         })
         showToast(error.response?.data?.message || '操作失败，请重试')
     } finally {
@@ -724,4 +565,30 @@ const toggleFollow = async (quote) => {
     }
 }
 
+watch(
+    () => route.query.keyword,
+    async (newKeyword) => {
+        if (!newKeyword) return
+        keyword.value = String(newKeyword)
+        currentType.value = route.query.type || 'quote'
+        searching.value = true
+        showSearchPanel.value = false
+        await fetchSearchResultsData(keyword.value.trim(), 1)
+    },
+    { immediate: true }
+)
+
+onMounted(() => {
+    fetchHistory()
+    setTimeout(() => {
+        const input = document.querySelector('input[placeholder="请输入搜索内容"]')
+        input?.focus()
+    }, 100)
+})
+
+onBeforeUnmount(() => {
+    if (debounceTimer.value) {
+        clearTimeout(debounceTimer.value)
+    }
+})
 </script>

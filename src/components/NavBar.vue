@@ -173,25 +173,25 @@
                                     @click="searchWithKeyword(item.content)"
                                     class="w-full flex items-center justify-between p-4 text-left"
                                 >
-                                    <div class="flex items-center">
+                                    <div class="flex min-w-0 flex-1 items-center overflow-hidden">
                                         <!-- 类型标签 -->
                                         <span
                                             class="text-xs px-2 py-1 rounded mr-3"
                                             :class="getTagClass(item.type)"
                                         >
-                        {{ item.typeText }}
-                      </span>
+                                            {{ item.typeText }}
+                                        </span>
 
                                         <!-- 建议内容（带高亮） -->
-                                        <span class="text-sm text-gray-900 flex-1">
-                            <span
-                                v-for="(part, i) in item.highlightedContent"
-                                :key="i"
-                                :class="part.highlight ? 'text-red-500' : ''"
-                            >
-                              {{ part.text }}
-                            </span>
-                        </span>
+                                        <span class="block min-w-0 flex-1 truncate text-sm text-gray-900">
+                                            <span
+                                                v-for="(part, i) in item.highlightedContent"
+                                                :key="i"
+                                                :class="part.highlight ? 'text-red-500' : ''"
+                                            >
+                                            {{ part.text }}
+                                            </span>
+                                         </span>
                                     </div>
 
                                     <!-- 右侧图标 -->
@@ -510,6 +510,7 @@ import { useAssistantStore } from '../store/assistantStore';
 // 引入私信预览组件
 import ChatPreview from './ChatPreview.vue'
 import {showToast} from "@/utils/toast.js";
+import { clearSearchHistory as clearSearchHistoryApi, getSearchHistory as getSearchHistoryApi, getSearchSuggestions } from '@/api/search.js'
 
 const router = useRouter()
 
@@ -547,6 +548,8 @@ const searching = ref(false)
 const showClearHistoryConfirm = ref(false)
 const debounceTimer = ref(null)
 const currentType = ref('quote') // 搜索类型
+const suggestionLoading = ref(false)
+const lastSuggestToken = ref(0)
 
 const unreadCount = computed(() => notificationStore.getUnreadCount)
 const isAdmin = computed(() => store.getters.isAdmin)
@@ -932,6 +935,9 @@ const viewAllChats = () => {
 // 搜索相关方法
 const openSearchPanel = () => {
     searchPanelOpen.value = true
+    if (!keyword.value.trim()) {
+        suggestions.value = []
+    }
     // 关闭其他菜单
     if (showUserMenu.value) {
         showUserMenu.value = false
@@ -955,10 +961,11 @@ const handleInput = (e) => {
     debounceTimer.value = setTimeout(() => {
         const value = e.target.value.trim()
         if (value) {
-            suggestions.value = []
-            // fetchSuggestions(value)
+            fetchSuggestions(value)
         } else {
             suggestions.value = []
+            suggestionLoading.value = false
+            lastSuggestToken.value += 1
         }
     }, 300)
 }
@@ -967,6 +974,8 @@ const handleInput = (e) => {
 const clearKeyword = () => {
     keyword.value = ''
     suggestions.value = []
+    suggestionLoading.value = false
+    lastSuggestToken.value += 1
     // 清除防抖定时器
     if (debounceTimer.value) {
         clearTimeout(debounceTimer.value)
@@ -976,10 +985,8 @@ const clearKeyword = () => {
 // 获取搜索历史
 const getSearchHistory = async () => {
     try {
-        const response = await axios.get('/search/history')
-        if (response.data.code === 200) {
-            searchHistory.value = response.data.data
-        }
+        searchHistory.value = await getSearchHistoryApi()
+        localStorage.setItem('searchHistory', JSON.stringify(searchHistory.value))
     } catch (error) {
         console.error('获取搜索历史失败:', error)
     }
@@ -987,87 +994,54 @@ const getSearchHistory = async () => {
 
 // 获取搜索建议
 const fetchSuggestions = async (keyword) => {
+    const token = ++lastSuggestToken.value
+    suggestionLoading.value = true
     try {
-        // 模拟API请求延迟
-        await new Promise(resolve => setTimeout(resolve, 100))
+        const data = await getSearchSuggestions(keyword)
+        if (token !== lastSuggestToken.value) return
 
-        // 模拟返回数据
-        const mockData = {
-            code: 200,
-            data: {
-                user: [
-                    { id: 1, nickname: `用户${keyword}` },
-                    { id: 2, nickname: `创作者${keyword}` },
-                    { id: 3, nickname: `${keyword}达人` }
-                ],
-                quote: [
-                    { id: 101, content: `这是包含${keyword}的文案内容，非常精彩` },
-                    { id: 102, content: `${keyword}相关的示例引文，值得一读` },
-                    { id: 103, content: `关于${keyword}的经典句子，广为流传` }
-                ],
-                tag: [
-                    { id: 201, name: `${keyword}标签` },
-                    { id: 202, name: `热门${keyword}` },
-                    { id: 203, name: `精选${keyword}` }
-                ],
-                category: [
-                    { id: 301, name: `${keyword}分类` },
-                    { id: 302, name: `${keyword}合集` }
-                ]
-            }
-        }
-
-        // 处理建议数据，添加高亮和类型信息
         const processedSuggestions = []
 
-        // 处理用户建议
-        mockData.data.user.forEach(item => {
-            processedSuggestions.push({
-                type: 'user',
-                typeText: '用户',
-                content: item.nickname,
-                highlightedContent: getHighlightedParts(item.nickname, keyword)
-            })
-        })
-
-        // 处理文案建议
-        mockData.data.quote.forEach(item => {
+        ;(data.quotes || []).forEach(item => {
             processedSuggestions.push({
                 type: 'quote',
-                typeText: '文案',
-                content: item.content,
-                highlightedContent: getHighlightedParts(item.content, keyword)
+                typeText: '引文',
+                content: item,
+                highlightedContent: getHighlightedParts(item, keyword)
             })
         })
 
-        // 处理标签建议
-        mockData.data.tag.forEach(item => {
+        ;(data.tags || []).forEach(item => {
             processedSuggestions.push({
                 type: 'tag',
                 typeText: '标签',
-                content: item.name,
-                highlightedContent: getHighlightedParts(item.name, keyword)
+                content: item,
+                highlightedContent: getHighlightedParts(item, keyword)
             })
         })
 
-        // 处理分类建议
-        mockData.data.category.forEach(item => {
+        ;(data.categories || []).forEach(item => {
             processedSuggestions.push({
                 type: 'category',
                 typeText: '分类',
-                content: item.name,
-                highlightedContent: getHighlightedParts(item.name, keyword)
+                content: item,
+                highlightedContent: getHighlightedParts(item, keyword)
             })
         })
 
-        // 限制最多10条建议
         suggestions.value = processedSuggestions.slice(0, 10)
     } catch (error) {
         console.error('Error fetching suggestions:', error)
+        if (token === lastSuggestToken.value) {
+            suggestions.value = []
+        }
+    } finally {
+        if (token === lastSuggestToken.value) {
+            suggestionLoading.value = false
+        }
     }
 }
 
-// 获取带高亮的文本片段
 const getHighlightedParts = (text, keyword) => {
     if (!keyword) return [{ text, highlight: false }]
 
@@ -1186,14 +1160,10 @@ const changeType = (type) => {
 // 清空搜索历史
 const clearSearchHistory = async () => {
     try {
-        const response = await axios.post(`/search/clear`)
-        if (response.data.code === 200) {
-            searchHistory.value = []
-            localStorage.removeItem('searchHistory')
-            showClearHistoryConfirm.value = false
-        } else {
-            console.log('清空失败')
-        }
+        await clearSearchHistoryApi()
+        searchHistory.value = []
+        localStorage.removeItem('searchHistory')
+        showClearHistoryConfirm.value = false
     } catch ( error) {
         console.error('Error clearing search history:', error)
     }
