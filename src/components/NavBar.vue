@@ -149,7 +149,7 @@
                                     v-for="(item, index) in searchHistory"
                                     :key="index"
                                     @click="searchWithKeyword(item.keyword)"
-                                    class="h-8 bg-gray-100 rounded-full flex items-center justify-center text-sm text-gray-900 cursor-pointer"
+                                    class="h-8 truncate bg-gray-100 rounded-full px-3 flex items-center justify-center text-sm text-gray-900 cursor-pointer"
                                     :title="item.keyword"
                                 >
                                     {{ item.keyword }}
