@@ -2,11 +2,11 @@
   <div
     v-if="modal ? modelValue : true"
     class="folder-management-scene"
-    :class="{ 'folder-management-scene--modal': modal }"
+    :class="{ 'folder-management-scene--modal': modal, 'folder-management-scene--embedded': embedded }"
     @click="modal && handleClose()"
   >
     <div class="folder-management-scene__container" @click.stop>
-      <header class="folder-management-scene__header">
+      <header v-if="!embedded" class="folder-management-scene__header">
         <button type="button" @click="handleBackOrClose">
           <i class="iconfont icon-fanhui1"></i>
           <span>{{ folder.isBatchManage.value ? "Cancel" : modal ? "Close" : "Back" }}</span>
@@ -118,10 +118,12 @@ const props = withDefaults(
     folderId: string | number;
     modelValue?: boolean;
     modal?: boolean;
+    embedded?: boolean;
   }>(),
   {
     modelValue: true,
-    modal: false
+    modal: false,
+    embedded: false
   }
 );
 
@@ -228,6 +230,17 @@ const handleDeleteFolder = async () => {
   min-height: auto;
   border-radius: var(--ds-radius-2xl);
   overflow: hidden;
+}
+
+.folder-management-scene--embedded {
+  min-height: auto;
+  background: transparent;
+}
+
+.folder-management-scene--embedded .folder-management-scene__container {
+  width: 100%;
+  min-height: auto;
+  background: transparent;
 }
 
 .folder-management-scene__header,
