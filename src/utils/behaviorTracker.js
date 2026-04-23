@@ -1,4 +1,5 @@
-import axios from '@/api'
+import httpClient from '@/shared/api/httpClient'
+import { getUser } from '@/shared/auth/session'
 
 /**
  * 用户行为类型枚举
@@ -30,27 +31,9 @@ export const Scene = {
  * @returns {string} 用户身份标识
  */
 function getUserIdentity() {
-  // 尝试从 localStorage 获取用户信息
-  const userStr = localStorage.getItem('user')
-  if (userStr) {
-    try {
-      const user = JSON.parse(userStr)
-      if (user && user.id) {
-        return `user_${user.id}`
-      }
-    } catch (e) {
-      console.warn('解析用户信息失败:', e)
-    }
-  }
-
-  // 如果 Vuex store 中有用户信息
-  try {
-    const store = require('@/store').default
-    if (store && store.state && store.state.user && store.state.user.id) {
-      return `user_${store.state.user.id}`
-    }
-  } catch (e) {
-    console.warn('获取 store 用户信息失败:', e)
+  const user = getUser()
+  if (user && user.id) {
+    return `user_${user.id}`
   }
 
   // 未登录用户使用设备 ID
@@ -98,8 +81,9 @@ export async function recordBehavior({
   extra
 }) {
   try {
+    const currentUser = getUser()
     const params = {
-      userId: userId || (localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')).id : undefined),
+      userId: userId || currentUser?.id,
       userIdentity: userIdentity || getUserIdentity(),
       contentId,
       scene,
@@ -119,7 +103,7 @@ export async function recordBehavior({
       }
     })
 
-    const response = await axios.post('/behavior/record', params)
+    const response = await httpClient.post('/behavior/record', params)
     
     if (response.data && response.data.code !== 200) {
       console.warn('[Behavior] 记录行为失败:', response.data.message)

@@ -49,3 +49,24 @@ export const verifyQuote = async (payload: Record<string, unknown>) => {
   const response = await httpClient.post("/quote/verify", payload);
   return unwrapResponseData<any>(response);
 };
+
+export const fetchOriginalQuotes = async (params: {
+  userId: number | string;
+  page?: number;
+  size?: number;
+  original?: number;
+}) => {
+  const response = await httpClient.post("/quote/original", {
+    page: params.page ?? 1,
+    size: params.size ?? 20,
+    userId: params.userId,
+    original: params.original ?? 1
+  });
+  const payload = unwrapResponseData<any>(response) || {};
+  return {
+    records: Array.isArray(payload.records) ? payload.records.map(normalizeQuoteDetail) : [],
+    total: Number(payload.total || 0),
+    current: Number(payload.current || params.page || 1),
+    size: Number(payload.size || params.size || 20)
+  };
+};

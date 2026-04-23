@@ -173,16 +173,15 @@
 
     <ShareLink v-if="currentQuote" :visible="showShareModal" :quote="currentQuote" @close="showShareModal = false" />
 
-    <FavoritePanel
+    <FavoriteFolderPanel
       ref="favoriteRef"
-      :triggerFavorite="showFavoritePanel"
-      :currentItem="selectedItem"
-      :favoriteFolders="favoriteFolders"
+      :open="showFavoritePanel"
+      :folders="favoriteFolders"
+      :selected-folder-id="selectedItem?.id || null"
       @close="closeFavoritePanel"
-      @addToFolder="handleAddToFolder"
+      @selectFolder="handleAddToFolder"
       @createFolder="handleCreateFolderFromPanel"
       @goToFavorites="goToFavorites"
-      @updateTriggerFavorite="resetShowFavoritePanel"
     />
   </div>
 </template>
@@ -196,7 +195,7 @@ import QuoteActionBar from "@/widgets/quote/QuoteActionBar.vue";
 import CommentComposer from "@/widgets/comment/CommentComposer.vue";
 import CommentThreadPanel from "@/widgets/comment/CommentThreadPanel.vue";
 import { DsButton, DsCard, DsEmptyState, DsModal, DsSkeleton } from "@/design-system";
-import FavoritePanel from "@/components/FavoritePanel.vue";
+import FavoriteFolderPanel from "@/widgets/favorite/FavoriteFolderPanel.vue";
 import ShareLink from "@/components/ShareLink.vue";
 import ReportFeature from "@/components/ReportFeature.vue";
 import { useFollowFeedState } from "@/features/feed-detail/useFollowFeedState";
@@ -252,8 +251,7 @@ const {
   addToFolder,
   handleCreateFolder,
   goToFavorites,
-  closeFavoritePanel,
-  resetShowFavoritePanel
+  closeFavoritePanel
 } = useFavoriteFolders(currentQuote);
 
 const {
@@ -261,7 +259,6 @@ const {
   totalCommentCount,
   hasMoreComments,
   loadingComments,
-  loadingMoreReplies,
   draftContent,
   submitting,
   isReplyMode,
@@ -279,11 +276,11 @@ const {
 const activeDynamic = computed(() => dynamicList.value[currentIndex.value] || null);
 const submittingComment = computed(() => submitting.value);
 
-const handleAddToFolder = async (_quote: any, folderId: number | string) => {
+const handleAddToFolder = async (folderId: number | string) => {
   await addToFolder(folderId, false);
 };
 
-const handleCreateFolderFromPanel = async (_quote: any, folderName: string) => {
+const handleCreateFolderFromPanel = async (folderName: string) => {
   await handleCreateFolder(folderName, favoriteRef);
 };
 

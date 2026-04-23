@@ -304,10 +304,10 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-import axios from '@/api'
-import { useStore } from 'vuex';
-const store = useStore();
+import { useAuthSession } from '@/shared/auth/useAuthSession';
+import { submitReport as submitReportApi } from '@/entities/report/api';
 const router = useRouter();
+const { user, authenticated } = useAuthSession();
 
 // 组件属性
 const props = defineProps({
@@ -433,7 +433,7 @@ const filteredCategories = computed(() => {
 // 方法
 const openReportModal = () => {
     // 检查用户是否登录
-    if (!store.state.user) {
+    if (!authenticated.value) {
         router.push('/?redirect=' + encodeURIComponent(router.currentRoute.value.fullPath));
         return;
     }
@@ -544,21 +544,10 @@ const submitReport = async () => {
             evidenceUrls: uploadedImages.value.length > 0 ? uploadedImages.value : null // 证据图片URL列表
         };
 
-        // 调用后端举报接口
-        const response = await axios.post('/user/report/submit', reportData, {
-            headers: {
-                'userId': store.state.user.id // 从请求头传递用户ID
-            },
-            skipErrorHandler: true
-        });
-
-        if (response.data && response.data.success) {
-            // 显示成功弹窗
-            isModalOpen.value = false;
-            isSuccessModalOpen.value = true;
-        } else {
-            throw new Error(response.data?.message || '举报提交失败');
-        }
+        await submitReportApi(reportData, user.value?.id);
+        // 显示成功弹窗
+        isModalOpen.value = false;
+        isSuccessModalOpen.value = true;
     } catch (error) {
         console.error('举报提交失败:', error);
         errorMessage.value = error.response?.data?.message || error.message || '提交失败，请稍后重试';
@@ -605,7 +594,7 @@ onMounted(() => {
     initCategories();
 
     // 如果是页面模式，检查用户登录状态
-    if (props.isReportPage && !store.state.user) {
+    if (props.isReportPage && !authenticated.value) {
         router.push('/?redirect=' + encodeURIComponent(router.currentRoute.value.fullPath));
     } else if (props.isReportPage) {
         document.body.style.overflow = '';

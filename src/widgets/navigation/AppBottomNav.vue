@@ -1,7 +1,7 @@
 <template>
-  <MobileBottomNav v-bind="$attrs" />
+  <GlobalBottomNavigation v-bind="$attrs" />
 </template>
 
 <script setup>
-import MobileBottomNav from "@/components/MobileBottomNav.vue";
+import GlobalBottomNavigation from "./GlobalBottomNavigation.vue";
 </script>

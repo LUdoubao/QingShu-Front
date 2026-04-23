@@ -10,7 +10,7 @@
         <div class="quote-meta-card__meta">
           <span>{{ createdTime }}</span>
           <span class="quote-meta-card__meta-separator">·</span>
-          <ViewCount v-if="quote?.id" :contentId="Number(quote.id)" :fromList="false" :author="author" />
+          <ViewCountBadge v-if="quote?.id" :content-id="quote.id" :from-list="false" :author="author" />
         </div>
       </div>
     </div>
@@ -28,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-import ViewCount from "@/components/ViewCount.vue";
+import ViewCountBadge from "./ViewCountBadge.vue";
 import FollowActionButton from "./FollowActionButton.vue";
 
 defineEmits(["follow"]);

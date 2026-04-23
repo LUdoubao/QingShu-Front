@@ -9,3 +9,8 @@ export const fetchShareDetail = async (params: Record<string, unknown>) => {
   const response = await httpClient.get("/public/share/detail", { params });
   return unwrapResponseData<any>(response);
 };
+
+export const fetchShareLinkByQuoteId = async (quoteId: number | string) => {
+  const response = await httpClient.get(`/share/link/${quoteId}`);
+  return unwrapResponseData<any>(response);
+};

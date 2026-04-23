@@ -225,15 +225,15 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted } from 'vue'
-import axios from '@/api'
-import { showToast } from '@/utils/toast'
+import { onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { useStore } from 'vuex'
-import {isMobile} from "@/utils/device.js";
-import { recordShare, Scene } from '@/utils/behaviorTracker' // Import the share tracking function
-
-const store = useStore()
+import { isMobile } from "@/shared/lib/device";
+import { copyToClipboard as copyTextToClipboard } from "@/shared/lib/clipboard";
+import { useAuthSession } from '@/shared/auth/useAuthSession'
+import { fetchDialogSessionList } from '@/entities/dialog/api'
+import { createShareLink, fetchShareLinkByQuoteId } from '@/entities/share/api'
+import { showToast } from '@/utils/toast'
+import { recordShare, Scene } from '@/utils/behaviorTracker'
 
 // 接收父组件参数
 const props = defineProps({
@@ -250,6 +250,7 @@ const props = defineProps({
 // 暴露事件
 const emit = defineEmits(['close'])
 const router = useRouter()
+const { user } = useAuthSession()
 
 // 状态管理
 const loading = ref(false)
@@ -272,25 +273,37 @@ const originalConfig = ref({ // 存储原始配置，用于回显
     expireDays: '7'
 })
 
+const buildSharePayload = () => ({
+    quoteId: props.quote.id,
+    shareType: props.quote.original ? 'ORIGINAL' : 'NON_ORIGINAL',
+    accessControl: props.quote.original ? accessControl.value : 'PUBLIC',
+    password: accessControl.value === 'PASSWORD' ? password.value : null,
+    authorizedUserIds: accessControl.value === 'SPECIFIED'
+        ? authorizedUsers.value.split(',').map(id => id.trim()).filter(Boolean)
+        : null,
+    expireTime: calculateExpireTime()
+})
+
+const applyShareData = (data) => {
+    if (!data) return false
+    shareLink.value = data.shareLink || data.shareUrl || ''
+    linkId.value = data.id || null
+    return Boolean(shareLink.value)
+}
+
 /**
  * 获取私聊会话列表（对接后端接口）
  */
 const fetchChatConversations = async () => {
     try {
-        const userId = store.state.user?.id
+        const userId = user.value?.id
         if (!userId) return
 
-        const response = await axios.get(`/dialog/session/list`, {
-            params: {
-                userId,
-                pageNo: 1,
-                pageSize: 10
-            }
+        followedUsers.value = await fetchDialogSessionList({
+            userId,
+            pageNo: 1,
+            pageSize: 10
         })
-
-        if (response.data.code === 200) {
-            followedUsers.value = response.data.records
-        }
     } catch (error) {
         console.error('获取私聊会话列表失败:', error)
         showToast('获取聊天记录失败，请检查网络')
@@ -375,24 +388,9 @@ const generateShareLink = async () => {
     loading.value = true
 
     try {
-        // 构建请求参数
-        const dto = {
-            quoteId: props.quote.id,
-            shareType: props.quote.original ? 'ORIGINAL' : 'NON_ORIGINAL',
-            accessControl: props.quote.original ? accessControl.value : 'PUBLIC',
-            password: accessControl.value === 'PASSWORD' ? password.value : null,
-            authorizedUserIds: accessControl.value === 'SPECIFIED'
-                ? authorizedUsers.value.split(',').map(id => id.trim())
-                : null,
-            expireTime: calculateExpireTime()
-        }
+        const data = await createShareLink(buildSharePayload())
 
-        let response;
-        // 调用创建接口
-        response = await axios.post('/share/links', dto)
-
-        if (response.data.code === 200) {
-            shareLink.value = response.data.data.shareLink
+        if (applyShareData(data)) {
             showToast('分享链接已生成，可复制分享')
             // 更新原始配置缓存
             if (props.quote.original) {
@@ -402,14 +400,14 @@ const generateShareLink = async () => {
                     expireDays: expireDays.value
                 }
             }
-            
-            // Record share behavior after successful link generation
-            recordShare(props.quote.id, Scene.HOME, {
-                shareType: props.quote.original ? 'ORIGINAL' : 'NON_ORIGINAL',
-                accessControl: accessControl.value
-            })
+
+              // Record share behavior after successful link generation
+              recordShare(props.quote.id, Scene.HOME, {
+                  shareType: props.quote.original ? 'ORIGINAL' : 'NON_ORIGINAL',
+                  accessControl: accessControl.value
+              })
         } else {
-            throw new Error(response.data.message || (linkId.value ? '更新分享链接失败' : '生成分享链接失败'))
+            throw new Error(linkId.value ? '更新分享链接失败' : '生成分享链接失败')
         }
     } catch (err) {
         showToast(err.message || '生成分享链接时发生错误，请重试')
@@ -427,35 +425,20 @@ const fetchExistingShareLink = async () => {
     loading.value = true
 
     try {
-        // 调用查询接口
-        const response = await axios.get(`/share/link/${props.quote.id}`)
+        const existing = await fetchShareLinkByQuoteId(props.quote.id).catch(() => null)
 
-        if (response.data.code === 200 && response.data.data) {
-            shareLink.value = response.data.data.shareUrl
-            linkId.value = response.data.data.id // 保存linkId用于更新
+        if (applyShareData(existing)) {
             
             // Record share behavior when fetching existing share link
             recordShare(props.quote.id, Scene.HOME, {
                 shareType: 'NON_ORIGINAL',
                 accessControl: 'PUBLIC'
-            })
+              })
         } else {
-            // 生成分享链接
-            const dto = {
-                quoteId: props.quote.id,
-                shareType: props.quote.original ? 'ORIGINAL' : 'NON_ORIGINAL',
-                accessControl: props.quote.original ? accessControl.value : 'PUBLIC',
-                password: accessControl.value === 'PASSWORD' ? password.value : null,
-                authorizedUserIds: accessControl.value === 'SPECIFIED'
-                    ? authorizedUsers.value.split(',').map(id => id.trim())
-                    : null,
-                expireTime: calculateExpireTime()
+            const created = await createShareLink(buildSharePayload())
+            if (!applyShareData(created)) {
+                throw new Error('分享失败')
             }
-            const responseCreate = await axios.post('/share/links', dto)
-            if (responseCreate.data.code !== 200) {
-                throw new Error(responseCreate.data.message || '分享失败')
-            }
-            shareLink.value = responseCreate.data.data.shareLink
             
             // Record share behavior after successful link creation
             recordShare(props.quote.id, Scene.HOME, {
@@ -470,63 +453,30 @@ const fetchExistingShareLink = async () => {
     }
 }
 
-const copyToClipboard = () => {
+const copyToClipboard = async () => {
     if (!shareLink.value) {
         showToast('请先生成分享链接')
         return
     }
 
-    // 检查 Clipboard API 是否可用
-    if (!navigator.clipboard) {
-        // 降级方案：使用老式的 document.execCommand
-        const textarea = document.createElement('textarea')
-        textarea.value = shareLink.value
-        document.body.appendChild(textarea)
-        textarea.select()
-
-        try {
-            document.execCommand('copy')
-            copied.value = true
-            showToast('链接已复制到剪贴板')
-            
-            // Record share behavior when copying link
-            recordShare(props.quote.id, Scene.HOME, {
-                shareMethod: 'copy_link',
-                shareChannel: 'clipboard'
-            })
-
-            setTimeout(() => {
-                copied.value = false
-            }, 2000)
-        } catch (err) {
-            console.error('复制失败:', err)
-            showToast('复制失败，请手动复制')
-        } finally {
-            document.body.removeChild(textarea)
-        }
+    const success = await copyTextToClipboard(shareLink.value)
+    if (!success) {
+        showToast('复制失败，请手动复制')
         return
     }
 
-    // 使用现代 Clipboard API
-    navigator.clipboard.writeText(shareLink.value)
-        .then(() => {
-            copied.value = true
-            showToast('链接已复制到剪贴板')
-            
-            // Record share behavior when copying link
-            recordShare(props.quote.id, Scene.HOME, {
-                shareMethod: 'copy_link',
-                shareChannel: 'clipboard'
-            })
+    copied.value = true
+    showToast('链接已复制到剪贴板')
+    
+    // Record share behavior when copying link
+    recordShare(props.quote.id, Scene.HOME, {
+        shareMethod: 'copy_link',
+        shareChannel: 'clipboard'
+    })
 
-            setTimeout(() => {
-                copied.value = false
-            }, 2000)
-        })
-        .catch(err => {
-            console.error('复制失败:', err)
-            showToast('复制失败，请手动复制')
-        })
+    setTimeout(() => {
+        copied.value = false
+    }, 2000)
 }
 
 // 分享到社交媒体

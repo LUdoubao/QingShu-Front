@@ -1,7 +1,7 @@
 <template>
-  <NavBar v-bind="$attrs" />
+  <GlobalTopNavigation v-bind="$attrs" />
 </template>
 
 <script setup>
-import NavBar from "@/components/NavBar.vue";
+import GlobalTopNavigation from "./GlobalTopNavigation.vue";
 </script>

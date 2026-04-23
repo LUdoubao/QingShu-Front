@@ -16,3 +16,8 @@ export const fetchPrivacyProfile = async (targetUserId: number | string) => {
   });
   return unwrapResponseData<any>(response);
 };
+
+export const fetchUserWithSignature = async (userId: number | string) => {
+  const response = await httpClient.get(`/user/getWithSignature/${userId}`);
+  return unwrapResponseData<any>(response);
+};
