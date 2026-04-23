@@ -29,7 +29,7 @@
     </div>
     
     <div class="relative" :class="{ 'dragging': isDragging }">
-      <div class="w-14 h-14 bg-primary rounded-full shadow-lg flex items-center justify-center text-black hover:bg-primary/90 transition-all transform hover:scale-110">
+      <div class="flex h-14 w-14 items-center justify-center rounded-full bg-blue-500 text-white shadow-lg transition-all transform hover:scale-110 hover:bg-blue-600">
         <i class="iconfont icon-zhinengzhushou text-2xl"></i>
       </div>
       <span v-if="unreadCount > 0" class="absolute -top-1 -right-1 w-6 h-6 bg-red-500 text-white text-xs rounded-full flex items-center justify-center animate-pulse">

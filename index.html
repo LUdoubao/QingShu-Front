@@ -2,52 +2,19 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-    <link rel="icon" type="image/png" sizes="32x32" href="/qingshu.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/qingshu.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>青书 - 万物皆可书</title>
-  <!-- 引入外部资源 -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="
-//at.alicdn.com/t/c/font_4971968_xm8524bk7r.css
-">
-  
-  <!-- Tailwind 配置 -->
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            'deep-cyan': '#0A2342',      // 玄青色背景
-            'ink-dark': '#051428',       // 墨色
-            'ink-medium': '#14325C',     // 中等墨色
-            'gold-light': '#FFD700',     // 金色
-            'gold-dark': '#D4AF37',      // 深金色
-            'cyan-light': '#2C5F8F',     // 浅青色
-          },
-          fontFamily: {
-            'serif': ['"Noto Serif SC"', 'serif'],
-            'sans': ['"Noto Sans SC"', 'sans-serif'],
-          },
-        },
-      }
-    }
-  </script>
-  
-  <!-- 自定义工具类 -->
-  <style type="text/tailwindcss">
-    @keyframes float {
-      0%, 100% {
-        transform: translateY(0);
-      }
-      50% {
-        transform: translateY(-10px);
-      }
-    }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@400;500;600;700&display=swap"
+  >
+  <link rel="stylesheet" href="https://at.alicdn.com/t/c/font_4971968_xm8524bk7r.css">
 </head>
 <body>
   <div id="app"></div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
-    

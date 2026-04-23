@@ -1,6 +1,6 @@
 <template>
   <div class="flex items-center justify-center">
-    <div class="w-8 h-8 border-4 border-gray-200 border-t-primary rounded-full animate-spin"></div>
+    <div class="w-8 h-8 border-4 border-gray-200 border-t-blue-500 rounded-full animate-spin"></div>
     <span v-if="text" class="ml-2 text-sm text-gray-600">{{ text }}</span>
   </div>
 </template>

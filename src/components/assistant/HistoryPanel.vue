@@ -5,7 +5,7 @@
       <h3 class="font-semibold">对话历史</h3>
       <button 
         @click="handleNewDialog"
-        class="p-1.5 bg-primary text-white bg-blue-500 rounded hover:bg-primary/90 transition-colors"
+        class="rounded bg-blue-500 p-1.5 text-white transition-colors hover:bg-blue-600"
       >
         <i class="iconfont icon-xinzeng"></i>
       </button>
@@ -17,7 +17,7 @@
         <input 
           v-model="searchKeyword"
           placeholder="搜索对话..."
-          class="w-full p-2  text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all"
+          class="w-full rounded-lg border border-gray-300 p-2 text-sm outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500/50"
         >
         <i class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
       </div>
@@ -30,7 +30,7 @@
         :key="dialog.dialogId"
         @click="$emit('select-dialog', dialog.dialogId)"
         class="p-3 hover:bg-gray-50 cursor-pointer border-l-4 transition-all duration-200"
-        :class="selectedDialogId === dialog.dialogId ? 'border-primary bg-blue-50' : 'border-transparent'"
+        :class="selectedDialogId === dialog.dialogId ? 'border-blue-500 bg-blue-50' : 'border-transparent'"
       >
         <div class="flex justify-between items-start">
           <p class="font-medium text-sm truncate">{{ dialog.title || '新对话' }}</p>
@@ -49,7 +49,7 @@
         <p>没有找到匹配的对话</p>
         <button 
           @click="handleNewDialog"
-          class="mt-3 px-3 py-1 text-sm bg-primary bg-blue-500 text-white rounded hover:bg-primary/90 transition-colors"
+          class="mt-3 rounded bg-blue-500 px-3 py-1 text-sm text-white transition-colors hover:bg-blue-600"
         >
           开始新对话
         </button>
