@@ -194,7 +194,7 @@
       ref="favoriteRef"
       :open="showFavoritePanel"
       :folders="favoriteFolders"
-      :selected-folder-id="selectedItem?.id || null"
+      :selected-folder-id="selectedFolderId"
       @close="closeFavoritePanel"
       @selectFolder="handleAddToFolder"
       @createFolder="handleCreateFolderFromPanel"
@@ -245,7 +245,7 @@ const { loading, error, quote, aiLoading, aiError, renderKey, renderedMarkdown, 
 const { currentUserId, followLoading, syncLikeStatus, toggleLike, toggleFollow } = useQuoteInteraction(quote as any);
 const {
   favoriteFolders,
-  selectedItem,
+  selectedFolderId,
   folderLoading,
   showFavoritePanel,
   syncFavoriteState,

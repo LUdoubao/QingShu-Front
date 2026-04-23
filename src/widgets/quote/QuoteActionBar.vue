@@ -12,14 +12,14 @@
       @click="$emit('favorite')"
     />
 
-    <button class="quote-action-bar__button" type="button" @click="$emit('comment')">
+    <button v-if="showComment" class="quote-action-bar__button" type="button" @click="$emit('comment')">
       <i class="iconfont icon-pinglun"></i>
       <span>{{ commentCount }}</span>
     </button>
 
-    <button class="quote-action-bar__button" type="button" @click="$emit('share')">
+    <button v-if="showShare" class="quote-action-bar__button" type="button" @click="$emit('share')">
       <i class="iconfont icon-a-xianxingfenxiang"></i>
-      <span>分享</span>
+      <span>Share</span>
     </button>
   </div>
 </template>
@@ -34,11 +34,15 @@ withDefaults(
     quote?: Record<string, any> | null;
     commentCount?: number | string;
     favoriteLoading?: boolean;
+    showComment?: boolean;
+    showShare?: boolean;
   }>(),
   {
     quote: null,
     commentCount: 0,
-    favoriteLoading: false
+    favoriteLoading: false,
+    showComment: true,
+    showShare: true
   }
 );
 </script>

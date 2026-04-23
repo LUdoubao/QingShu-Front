@@ -22,6 +22,7 @@ export const useFavoriteFolders = (targetRef: Ref<FavoriteTarget | null>) => {
   const { user, authenticated } = useAuthSession();
   const favoriteFolders = ref<any[]>([]);
   const selectedItem = ref<FavoriteTarget | null>(null);
+  const selectedFolderId = ref<number | string | null>(null);
   const defaultFolderId = ref<number | string | null>(null);
   const folderLoading = ref(false);
   const showFavoritePanel = ref(false);
@@ -86,6 +87,7 @@ export const useFavoriteFolders = (targetRef: Ref<FavoriteTarget | null>) => {
         quoteId: target.id
       });
       selectedItem.value = target;
+      selectedFolderId.value = folderId;
       return true;
     } catch (error: any) {
       target.isFavorited = wasFavorited;
@@ -129,6 +131,7 @@ export const useFavoriteFolders = (targetRef: Ref<FavoriteTarget | null>) => {
     if (!defaultFolderId.value) {
       showFavoritePanel.value = true;
       selectedItem.value = targetRef.value;
+      selectedFolderId.value = null;
       return false;
     }
 
@@ -162,10 +165,12 @@ export const useFavoriteFolders = (targetRef: Ref<FavoriteTarget | null>) => {
 
   const closeFavoritePanel = () => {
     showFavoritePanel.value = false;
+    selectedFolderId.value = null;
   };
 
   const resetShowFavoritePanel = () => {
     showFavoritePanel.value = false;
+    selectedFolderId.value = null;
   };
 
   watch(
@@ -181,6 +186,7 @@ export const useFavoriteFolders = (targetRef: Ref<FavoriteTarget | null>) => {
   return {
     favoriteFolders,
     selectedItem,
+    selectedFolderId,
     defaultFolderId,
     folderLoading,
     showFavoritePanel,

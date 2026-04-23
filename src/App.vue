@@ -14,7 +14,7 @@ import { isMobile } from "@/utils/device";
 import AssistantHost from "@/widgets/assistant/AssistantHost.vue";
 
 const router = useRouter();
-const cachedViews = ref(["QuoteList"]);
+const cachedViews = ref(["QuoteList", "QuoteRecommend"]);
 let lastIsMobile = isMobile();
 
 const handleResize = () => {

@@ -177,7 +177,7 @@
       ref="favoriteRef"
       :open="showFavoritePanel"
       :folders="favoriteFolders"
-      :selected-folder-id="selectedItem?.id || null"
+      :selected-folder-id="selectedFolderId"
       @close="closeFavoritePanel"
       @selectFolder="handleAddToFolder"
       @createFolder="handleCreateFolderFromPanel"
@@ -243,7 +243,7 @@ const {
 
 const {
   favoriteFolders,
-  selectedItem,
+  selectedFolderId,
   folderLoading,
   showFavoritePanel,
   syncFavoriteState,
