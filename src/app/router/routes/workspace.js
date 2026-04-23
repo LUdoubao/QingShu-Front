@@ -1,12 +1,12 @@
 export const workspaceRoutes = [
   {
     path: "/quotes/manager",
-    component: () => import("@/pages/QuoteManager.vue"),
+    component: () => import("@/pages/workspace/QuoteManagerPage.vue"),
     meta: { requiresAuth: true }
   },
   {
     path: "/quotes/verify",
-    component: () => import("@/pages/QuoteVerify.vue"),
+    component: () => import("@/pages/workspace/QuoteVerifyPage.vue"),
     name: "QuoteVerify",
     meta: {
       requiresAuth: true,
@@ -24,7 +24,7 @@ export const workspaceRoutes = [
   },
   {
     path: "/notifications/auditQuote/detail/:id",
-    component: () => import("@/pages/AuditQuoteDetail.vue"),
+    component: () => import("@/pages/workspace/AuditQuoteDetailPage.vue"),
     name: "AuditQuoteDetail",
     meta: {
       requiresAuth: true,
@@ -33,7 +33,7 @@ export const workspaceRoutes = [
   },
   {
     path: "/user/report/list",
-    component: () => import("@/pages/UserReportList.vue"),
+    component: () => import("@/pages/workspace/UserReportListPage.vue"),
     name: "UserReportList",
     meta: {
       requiresAuth: true,
@@ -42,7 +42,7 @@ export const workspaceRoutes = [
   },
   {
     path: "/admin/report/list",
-    component: () => import("@/pages/AdminReportList.vue"),
+    component: () => import("@/pages/workspace/AdminReportListPage.vue"),
     name: "AdminReportList",
     meta: {
       requiresAuth: true,
@@ -51,7 +51,7 @@ export const workspaceRoutes = [
   },
   {
     path: "/user/reports/:id",
-    component: () => import("@/pages/UserReportDetail.vue"),
+    component: () => import("@/pages/workspace/UserReportDetailPage.vue"),
     name: "UserReportDetail",
     meta: {
       requiresAuth: true,
@@ -60,7 +60,7 @@ export const workspaceRoutes = [
   },
   {
     path: "/admin/reports/:id",
-    component: () => import("@/pages/AdminReportDetail.vue"),
+    component: () => import("@/pages/workspace/AdminReportDetailPage.vue"),
     name: "AdminReportDetail",
     meta: {
       requiresAuth: true,
@@ -69,7 +69,7 @@ export const workspaceRoutes = [
   },
   {
     path: "/creator/center",
-    component: () => import("@/pages/CreatorCenter.vue"),
+    component: () => import("@/pages/workspace/CreatorCenterPage.vue"),
     name: "CreatorCenter",
     meta: {
       requiresAuth: true,
@@ -78,7 +78,7 @@ export const workspaceRoutes = [
   },
   {
     path: "/creator/articles",
-    component: () => import("@/pages/ArticleManagement.vue"),
+    component: () => import("@/pages/workspace/ArticleManagementPage.vue"),
     name: "ArticleManagement",
     meta: {
       requiresAuth: true,
@@ -87,7 +87,7 @@ export const workspaceRoutes = [
   },
   {
     path: "/content/data",
-    component: () => import("@/pages/ContentData.vue"),
+    component: () => import("@/pages/workspace/ContentDataPage.vue"),
     name: "ContentData",
     meta: {
       requiresAuth: true,

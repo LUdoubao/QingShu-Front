@@ -3,43 +3,43 @@ import { createResponsiveView } from "../responsive";
 export const accountRoutes = [
   {
     path: "/login",
-    component: () => import("@/pages/Login.vue"),
+    component: () => import("@/pages/account/LoginPage.vue"),
     name: "Login"
   },
   {
     path: "/register",
-    component: () => import("@/pages/Register.vue"),
+    component: () => import("@/pages/account/RegisterPage.vue"),
     name: "Register"
   },
   {
     path: "/forgot-password",
-    component: () => import("@/pages/ForgotPassword.vue"),
+    component: () => import("@/pages/account/ForgotPasswordPage.vue"),
     name: "ForgotPassword"
   },
   {
     path: "/user/profile/:userId",
     component: createResponsiveView(
-      () => import("@/pages/PersonalCenter.vue"),
-      () => import("@/pages/PersonalCenter_PC.vue")
+      () => import("@/pages/profile/ProfilePage.vue"),
+      () => import("@/pages/profile/ProfilePage_PC.vue")
     ),
     name: "PersonalCenter",
     meta: { requiresAuth: true }
   },
   {
     path: "/settings",
-    component: () => import("@/pages/SettingsPage.vue"),
+    component: () => import("@/pages/account/SettingsPage.vue"),
     name: "SettingsPage",
     meta: { requiresAuth: true }
   },
   {
     path: "/settings/privacy",
-    component: () => import("@/pages/PrivacySettingsPage.vue"),
+    component: () => import("@/pages/account/PrivacySettingsPage.vue"),
     name: "PrivacySettingsPage",
     meta: { requiresAuth: true }
   },
   {
     path: "/user/following/:userId",
-    component: () => import("@/pages/UserFollowing.vue"),
+    component: () => import("@/pages/profile/UserFollowingPage.vue"),
     name: "UserFollowing",
     meta: {
       requiresAuth: true,
@@ -48,7 +48,7 @@ export const accountRoutes = [
   },
   {
     path: "/user/followers/:userId",
-    component: () => import("@/pages/UserFollowers.vue"),
+    component: () => import("@/pages/profile/UserFollowersPage.vue"),
     name: "UserFollowers",
     meta: {
       requiresAuth: true,
@@ -57,7 +57,7 @@ export const accountRoutes = [
   },
   {
     path: "/user/edit/:userId",
-    component: () => import("@/pages/EditProfile.vue"),
+    component: () => import("@/pages/profile/EditProfilePage.vue"),
     name: "EditProfile",
     meta: {
       requiresAuth: true,
@@ -66,7 +66,7 @@ export const accountRoutes = [
   },
   {
     path: "/settings/account-security/:userId",
-    component: () => import("@/pages/AccountSecurity.vue"),
+    component: () => import("@/pages/account/AccountSecurityPage.vue"),
     name: "AccountSecurity",
     meta: {
       requiresAuth: true,
@@ -75,7 +75,7 @@ export const accountRoutes = [
   },
   {
     path: "/user/edit/nickname/:userId",
-    component: () => import("@/pages/Nickname.vue"),
+    component: () => import("@/pages/profile/NicknamePage.vue"),
     name: "Nickname",
     meta: {
       requiresAuth: true,
@@ -84,7 +84,7 @@ export const accountRoutes = [
   },
   {
     path: "/user/edit/signature/:userId",
-    component: () => import("@/pages/Signature.vue"),
+    component: () => import("@/pages/profile/SignaturePage.vue"),
     name: "Signature",
     meta: {
       requiresAuth: true,
@@ -93,7 +93,7 @@ export const accountRoutes = [
   },
   {
     path: "/folder/manage/:folderId",
-    component: () => import("@/pages/FolderManagement.vue"),
+    component: () => import("@/pages/profile/FolderManagementPage.vue"),
     name: "FolderManagement",
     meta: {
       requiresAuth: true,
@@ -102,7 +102,7 @@ export const accountRoutes = [
   },
   {
     path: "/user/updateEmail",
-    component: () => import("@/pages/EmailForm.vue"),
+    component: () => import("@/pages/account/UpdateEmailPage.vue"),
     name: "UpdateEmail",
     meta: {
       requiresAuth: true,
@@ -111,7 +111,7 @@ export const accountRoutes = [
   },
   {
     path: "/user/changePwd",
-    component: () => import("@/pages/ChangePassword.vue"),
+    component: () => import("@/pages/account/ChangePasswordPage.vue"),
     name: "ChangePassword",
     meta: {
       requiresAuth: true,
@@ -120,7 +120,7 @@ export const accountRoutes = [
   },
   {
     path: "/privacy/blacklist",
-    component: () => import("@/pages/BlacklistManagement.vue"),
+    component: () => import("@/pages/account/BlacklistManagementPage.vue"),
     name: "BlacklistManagement",
     meta: {
       requiresAuth: true,

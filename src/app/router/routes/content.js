@@ -3,11 +3,11 @@ import { createResponsiveView } from "../responsive";
 export const contentRoutes = [
   {
     path: "/",
-    component: () => import("@/pages/HomePage.vue")
+    component: () => import("@/pages/content/HomePageRoute.vue")
   },
   {
     path: "/quotes",
-    component: () => import("@/views/QuoteListPage.vue"),
+    component: () => import("@/pages/content/QuoteListRoute.vue"),
     name: "QuoteList",
     meta: {
       requiresAuth: true,
@@ -18,7 +18,7 @@ export const contentRoutes = [
   },
   {
     path: "/quoteRecommend",
-    component: () => import("@/views/QuoteRecommendPage.vue"),
+    component: () => import("@/pages/content/QuoteRecommendRoute.vue"),
     name: "QuoteRecommend",
     meta: {
       requiresAuth: true,
@@ -41,7 +41,7 @@ export const contentRoutes = [
   },
   {
     path: "/tags",
-    component: () => import("@/pages/TagSelect.vue"),
+    component: () => import("@/pages/content/TagSelectPage.vue"),
     name: "TagList",
     meta: { requiresAuth: true }
   },
@@ -67,21 +67,21 @@ export const contentRoutes = [
   {
     path: "/followFeed",
     component: createResponsiveView(
-      () => import("@/pages/FollowFeed.vue"),
-      () => import("@/pages/FollowFeed_PC.vue")
+      () => import("@/pages/content/FollowFeedPage.vue"),
+      () => import("@/pages/content/FollowFeedDesktopPage.vue")
     ),
     name: "FollowFeed",
     meta: { requiresAuth: true }
   },
   {
     path: "/topic/detail/:id",
-    component: () => import("@/pages/TopicDetail.vue"),
+    component: () => import("@/pages/content/TopicDetailPage.vue"),
     name: "TopicDetail",
     meta: { requiresAuth: true }
   },
   {
     path: "/topicList",
-    component: () => import("@/pages/TopicList.vue"),
+    component: () => import("@/pages/content/TopicListPage.vue"),
     name: "TopicList",
     meta: { requiresAuth: true }
   },
