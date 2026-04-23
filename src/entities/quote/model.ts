@@ -76,6 +76,48 @@ export interface QuoteDetailModel {
   raw?: any;
 }
 
+export type QuoteTrendMetric = "views" | "likes" | "comments" | "favorites";
+
+export interface QuoteWorkspaceOverviewModel {
+  totalArticles: number;
+  views: number;
+  likes: number;
+  comments: number;
+  favorites: number;
+  rawData?: any;
+}
+
+export interface QuoteTrendPointModel {
+  date: string;
+  views: number;
+  likes: number;
+  comments: number;
+  favorites: number;
+  rawData?: any;
+}
+
+export interface CreatorQuoteRecordModel {
+  id: number | string;
+  title: string;
+  content: string;
+  status: number;
+  createdTime?: string;
+  viewCount: number;
+  likeCount: number;
+  commentCount: number;
+  favoriteCount: number;
+  rawData?: any;
+}
+
+export interface CreatorQuotePageModel {
+  records: CreatorQuoteRecordModel[];
+  total: number;
+  current: number;
+  size: number;
+  hasMore: boolean;
+  rawData?: any;
+}
+
 const toNumber = (value: unknown, fallback = 0) => {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : fallback;
@@ -205,3 +247,61 @@ export const normalizeQuoteDetail = (raw: any): QuoteDetailModel => ({
   topics: Array.isArray(raw?.topics) ? raw.topics : raw?.topic ? [raw.topic] : [],
   raw
 });
+
+export const normalizeQuoteWorkspaceOverview = (raw: any): QuoteWorkspaceOverviewModel => ({
+  totalArticles: toNumber(raw?.totalArticles ?? raw?.articleCount),
+  views: toNumber(raw?.totalViews ?? raw?.views),
+  likes: toNumber(raw?.totalLikes ?? raw?.likes),
+  comments: toNumber(raw?.totalComments ?? raw?.comments),
+  favorites: toNumber(raw?.totalFavorites ?? raw?.favorites),
+  rawData: raw
+});
+
+export const normalizeQuoteTrendPoint = (raw: any): QuoteTrendPointModel => ({
+  date: raw?.date || raw?.day || raw?.statDate || "",
+  views: toNumber(raw?.views),
+  likes: toNumber(raw?.likes),
+  comments: toNumber(raw?.comments),
+  favorites: toNumber(raw?.favorites),
+  rawData: raw
+});
+
+export const normalizeQuoteTrend = (raw: any): QuoteTrendPointModel[] => {
+  const list = Array.isArray(raw) ? raw : Array.isArray(raw?.records) ? raw.records : Array.isArray(raw?.list) ? raw.list : [];
+  return list.map(normalizeQuoteTrendPoint);
+};
+
+export const normalizeCreatorQuoteRecord = (raw: any): CreatorQuoteRecordModel => ({
+  id: raw?.id ?? raw?.contentId,
+  title: raw?.title || "",
+  content: raw?.content || raw?.quoteContent || "",
+  status: toNumber(raw?.status),
+  createdTime: raw?.createdTime || "",
+  viewCount: toNumber(raw?.viewCount ?? raw?.views),
+  likeCount: toNumber(raw?.likeCount ?? raw?.likes),
+  commentCount: toNumber(raw?.commentCount ?? raw?.comments),
+  favoriteCount: toNumber(raw?.favoriteCount ?? raw?.favorites),
+  rawData: raw
+});
+
+export const normalizeCreatorQuotePage = (
+  raw: any,
+  options: {
+    page?: number;
+    size?: number;
+  } = {}
+): CreatorQuotePageModel => {
+  const records = (Array.isArray(raw?.records) ? raw.records : Array.isArray(raw?.list) ? raw.list : []).map(normalizeCreatorQuoteRecord);
+  const total = toNumber(raw?.total, records.length);
+  const size = toNumber(raw?.size ?? raw?.pageSize ?? options.size, records.length || 0);
+  const current = toNumber(raw?.current ?? raw?.pageNo ?? options.page, 1);
+
+  return {
+    records,
+    total,
+    current,
+    size,
+    hasMore: current * Math.max(size, 1) < total,
+    rawData: raw
+  };
+};

@@ -1,5 +1,17 @@
 import { httpClient, unwrapResponseData } from "@/shared/api";
-import { QuoteDetailModel, QuoteTagModel, normalizeQuoteDetail, normalizeQuoteFeedPage } from "./model";
+import {
+  CreatorQuotePageModel,
+  QuoteDetailModel,
+  QuoteTagModel,
+  QuoteTrendMetric,
+  QuoteTrendPointModel,
+  QuoteWorkspaceOverviewModel,
+  normalizeCreatorQuotePage,
+  normalizeQuoteDetail,
+  normalizeQuoteFeedPage,
+  normalizeQuoteTrend,
+  normalizeQuoteWorkspaceOverview
+} from "./model";
 
 export const fetchQuoteFeedPage = async (params: {
   page?: number;
@@ -123,4 +135,51 @@ export const fetchOriginalQuotes = async (params: {
     current: Number(payload.current || params.page || 1),
     size: Number(payload.size || params.size || 20)
   };
+};
+
+export const fetchCreatorContentOverview = async (userId?: number | string): Promise<QuoteWorkspaceOverviewModel> => {
+  const response = await httpClient.get("/quote/queryContentOverview", {
+    params: {
+      id: userId || undefined
+    }
+  });
+
+  return normalizeQuoteWorkspaceOverview(unwrapResponseData<any>(response));
+};
+
+export const fetchCreatorContentTrend = async (params: {
+  days: number;
+  metrics: QuoteTrendMetric[];
+  userId?: number | string;
+}): Promise<QuoteTrendPointModel[]> => {
+  const response = await httpClient.get("/quote/queryContentTrend", {
+    params: {
+      id: params.userId || undefined,
+      days: params.days,
+      metrics: params.metrics.join(",")
+    }
+  });
+
+  return normalizeQuoteTrend(unwrapResponseData<any>(response) || []);
+};
+
+export const fetchCreatorQuotePage = async (params: {
+  page?: number;
+  size?: number;
+  original?: number;
+  quoteKeyword?: string;
+  status?: number;
+}): Promise<CreatorQuotePageModel> => {
+  const response = await httpClient.post("/quote/queryQuoteData", {
+    page: params.page ?? 1,
+    size: params.size ?? 5,
+    original: params.original,
+    quoteKeyword: params.quoteKeyword || undefined,
+    status: params.status
+  });
+
+  return normalizeCreatorQuotePage(unwrapResponseData<any>(response) || {}, {
+    page: params.page ?? 1,
+    size: params.size ?? 5
+  });
 };
