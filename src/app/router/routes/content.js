@@ -56,10 +56,7 @@ export const contentRoutes = [
   },
   {
     path: "/quotes/:id",
-    component: createResponsiveView(
-      () => import("@/pages/QuoteDetail.vue"),
-      () => import("@/pages/QuoteDetail_PC.vue")
-    ),
+    component: () => import("@/pages/content/QuoteDetailPage.vue"),
     name: "QuoteDetail",
     props: true,
     meta: {

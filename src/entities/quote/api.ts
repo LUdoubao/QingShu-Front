@@ -1,4 +1,5 @@
 import { httpClient, unwrapResponseData } from "@/shared/api";
+import { QuoteDetailModel, normalizeQuoteDetail } from "./model";
 
 export const fetchHotRankings = async (params: { type: string; page: number; limit: number }) => {
   const response = await httpClient.get("/like/hot", { params });
@@ -31,6 +32,17 @@ export const fetchQuoteDetail = async (quoteId: number | string, skipErrorHandle
     skipErrorHandler
   });
   return unwrapResponseData<any>(response);
+};
+
+export const fetchQuoteDetailModel = async (quoteId: number | string, skipErrorHandler = false): Promise<QuoteDetailModel> =>
+  normalizeQuoteDetail(await fetchQuoteDetail(quoteId, skipErrorHandler));
+
+export const fetchQuoteUpdateDetailModel = async (quoteId: number | string): Promise<QuoteDetailModel> =>
+  normalizeQuoteDetail(await fetchQuoteUpdateDetail(quoteId));
+
+export const fetchQuoteAiAnalysis = async (payload: Record<string, unknown>) => {
+  const response = await httpClient.post("/ai/appreciation", payload);
+  return unwrapResponseData<string>(response);
 };
 
 export const verifyQuote = async (payload: Record<string, unknown>) => {
