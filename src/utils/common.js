@@ -4,23 +4,13 @@
  * @param {number} delay - 防抖时间(ms)
  * @returns {function} 防抖后的函数
  */
-export const debounce = (fn, delay) => {
-    let timer = null
-    return (...args) => {
-        if (timer) clearTimeout(timer)
-        timer = setTimeout(() => {
-            fn.apply(this, args)
-        }, delay)
-    }
-}
+export { debounce } from "@/shared/lib/data";
 
 /**
  * 检测是否为移动端
  * @returns {boolean}
  */
-export const isMobileDevice = () => {
-    return window.innerWidth < 768
-}
+export { isMobile as isMobileDevice } from "@/shared/lib/device";
 
 /**
  * 屏幕尺寸检测（返回响应式状态）

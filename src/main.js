@@ -1,6 +1,6 @@
 import { createApp } from 'vue'
 import App from './App.vue'
-import router from './router'
+import router from '@/app/router'
 import { createPinia } from 'pinia'
 // 引入Vuex相关（Vue3中建议优先用Pinia，如需保留Vuex则继续）
 import ElementPlus from 'element-plus'
@@ -16,6 +16,8 @@ import './styles/assistant.css'
 // 引入全局通用样式
 import '@/styles/global.scss'
 import '@/design-system/tokens.css'
+import { AUTH_EXPIRED_EVENT, clearAuthSession } from '@/shared/auth/session'
+import { showToast } from '@/utils/toast'
 // 创建app实例
 const app = createApp(App)
 
@@ -36,6 +38,13 @@ app.config.globalProperties.$formatDateTime = formatDateTime;
 app.config.errorHandler = (err, vm, info) => {
     console.error('全局错误捕获:', err, '信息:', info)
 }
+
+window.addEventListener(AUTH_EXPIRED_EVENT, () => {
+    clearAuthSession()
+    store.dispatch('logout')
+    showToast('登录已过期，请重新登录')
+    router.push('/').catch(() => {})
+})
 
 // 最后挂载应用（mount必须放在所有use之后）
 app.mount('#app')

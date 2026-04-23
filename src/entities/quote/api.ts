@@ -1,0 +1,39 @@
+import { httpClient, unwrapResponseData } from "@/shared/api";
+
+export const fetchHotRankings = async (params: { type: string; page: number; limit: number }) => {
+  const response = await httpClient.get("/like/hot", { params });
+  const payload = unwrapResponseData<any>(response);
+  return Array.isArray(payload) ? payload[0] : payload;
+};
+
+export const createQuote = async (payload: Record<string, unknown>) => {
+  const response = await httpClient.post("/quote/create", payload);
+  return unwrapResponseData<any>(response);
+};
+
+export const updateQuote = async (payload: Record<string, unknown>) => {
+  const response = await httpClient.post("/quote/update", payload);
+  return unwrapResponseData<any>(response);
+};
+
+export const saveQuoteDraft = async (payload: Record<string, unknown>) => {
+  const response = await httpClient.post("/quote/saveAsDraft", payload);
+  return unwrapResponseData<any>(response);
+};
+
+export const fetchQuoteUpdateDetail = async (quoteId: number | string) => {
+  const response = await httpClient.get(`/quote/updateDetail/${quoteId}`);
+  return unwrapResponseData<any>(response);
+};
+
+export const fetchQuoteDetail = async (quoteId: number | string, skipErrorHandler = false) => {
+  const response = await httpClient.get(`/quote/detail/${quoteId}`, {
+    skipErrorHandler
+  });
+  return unwrapResponseData<any>(response);
+};
+
+export const verifyQuote = async (payload: Record<string, unknown>) => {
+  const response = await httpClient.post("/quote/verify", payload);
+  return unwrapResponseData<any>(response);
+};

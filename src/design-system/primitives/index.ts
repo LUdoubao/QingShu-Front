@@ -1,5 +1,10 @@
 export { default as DsButton } from "./DsButton.vue";
 export { default as DsCard } from "./DsCard.vue";
+export { default as DsEmptyState } from "./DsEmptyState.vue";
 export { default as DsInput } from "./DsInput.vue";
+export { default as DsModal } from "./DsModal.vue";
+export { default as DsSelect } from "./DsSelect.vue";
+export { default as DsSkeleton } from "./DsSkeleton.vue";
 export { default as DsStatusBlock } from "./DsStatusBlock.vue";
 export { default as DsTag } from "./DsTag.vue";
+export { default as DsTextarea } from "./DsTextarea.vue";

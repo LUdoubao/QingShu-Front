@@ -1,5 +1,5 @@
 <template>
-  <div class="workspace-shell" data-ui-theme="workspace">
+  <div class="workspace-shell" :class="{ 'workspace-shell--single': !hasSidebar }" data-ui-theme="workspace">
     <aside v-if="$slots.sidebar" class="workspace-shell__sidebar">
       <slot name="sidebar" />
     </aside>
@@ -17,12 +17,23 @@
   </div>
 </template>
 
+<script setup lang="ts">
+import { computed, useSlots } from "vue";
+
+const slots = useSlots();
+const hasSidebar = computed(() => Boolean(slots.sidebar));
+</script>
+
 <style scoped>
 .workspace-shell {
   display: grid;
   grid-template-columns: 16rem 1fr;
   min-height: 100vh;
   background: var(--ds-color-bg-app);
+}
+
+.workspace-shell--single {
+  grid-template-columns: 1fr;
 }
 
 .workspace-shell__sidebar {
