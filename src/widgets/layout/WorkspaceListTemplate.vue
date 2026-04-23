@@ -1,23 +1,39 @@
 <template>
-  <WorkspaceOverviewTemplate v-bind="$props">
+  <WorkspaceBaseTemplate v-bind="$props">
     <template v-if="$slots.sidebar" #sidebar>
       <slot name="sidebar" />
     </template>
+
     <template v-if="$slots.header" #header>
       <slot name="header" />
     </template>
-    <slot />
+
+    <section class="workspace-list-template">
+      <div v-if="$slots.toolbar" class="workspace-list-template__toolbar">
+        <slot name="toolbar" />
+      </div>
+
+      <div class="workspace-list-template__content">
+        <slot />
+      </div>
+
+      <div v-if="$slots.footer" class="workspace-list-template__footer">
+        <slot name="footer" />
+      </div>
+    </section>
+
     <template v-if="$slots.aside" #aside>
       <slot name="aside" />
     </template>
+
     <template v-if="$slots.stateAction" #stateAction>
       <slot name="stateAction" />
     </template>
-  </WorkspaceOverviewTemplate>
+  </WorkspaceBaseTemplate>
 </template>
 
 <script setup lang="ts">
-import WorkspaceOverviewTemplate from "./WorkspaceOverviewTemplate.vue";
+import WorkspaceBaseTemplate from "./WorkspaceBaseTemplate.vue";
 
 withDefaults(
   defineProps<{
@@ -32,3 +48,23 @@ withDefaults(
   }
 );
 </script>
+
+<style scoped>
+.workspace-list-template {
+  display: grid;
+  gap: var(--ds-space-5);
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.workspace-list-template__toolbar,
+.workspace-list-template__footer {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+
+.workspace-list-template__content {
+  display: grid;
+  gap: var(--ds-space-5);
+}
+</style>

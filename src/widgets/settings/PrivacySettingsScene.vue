@@ -2,11 +2,11 @@
   <div
     v-if="modal ? modelValue : true"
     class="privacy-settings-scene"
-    :class="{ 'privacy-settings-scene--modal': modal }"
+    :class="{ 'privacy-settings-scene--modal': modal, 'privacy-settings-scene--embedded': embedded }"
     @click.self="modal && closeScene()"
   >
     <div class="privacy-settings-scene__container" @click.stop>
-      <header class="privacy-settings-scene__header">
+      <header v-if="!embedded" class="privacy-settings-scene__header">
         <button type="button" @click="handleBack">
           <i class="iconfont icon-fanhui1"></i>
           <span>{{ modal ? "Close" : "Back" }}</span>
@@ -82,10 +82,12 @@ const props = withDefaults(
   defineProps<{
     modal?: boolean;
     modelValue?: boolean;
+    embedded?: boolean;
   }>(),
   {
     modal: false,
-    modelValue: true
+    modelValue: true,
+    embedded: false
   }
 );
 
@@ -181,6 +183,18 @@ watch(
   overflow-y: auto;
   border-radius: var(--ds-radius-2xl);
   box-shadow: var(--ds-shadow-lg);
+}
+
+.privacy-settings-scene--embedded {
+  min-height: auto;
+  background: transparent;
+}
+
+.privacy-settings-scene--embedded .privacy-settings-scene__container {
+  width: 100%;
+  min-height: auto;
+  padding: 0;
+  background: transparent;
 }
 
 .privacy-settings-scene__header,

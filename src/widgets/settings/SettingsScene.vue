@@ -2,11 +2,11 @@
   <div
     v-if="modal ? modelValue : true"
     class="settings-scene"
-    :class="{ 'settings-scene--modal': modal }"
+    :class="{ 'settings-scene--modal': modal, 'settings-scene--embedded': embedded }"
     @click.self="modal && closeScene()"
   >
     <div class="settings-scene__container" @click.stop>
-      <header class="settings-scene__header">
+      <header v-if="!embedded" class="settings-scene__header">
         <button type="button" @click="handleBack">
           <i class="iconfont icon-fanhui1"></i>
           <span>{{ modal ? "Close" : "Back" }}</span>
@@ -81,10 +81,12 @@ const props = withDefaults(
   defineProps<{
     modal?: boolean;
     modelValue?: boolean;
+    embedded?: boolean;
   }>(),
   {
     modal: false,
-    modelValue: true
+    modelValue: true,
+    embedded: false
   }
 );
 
@@ -175,6 +177,18 @@ const developing = () => {
   overflow-y: auto;
   border-radius: var(--ds-radius-2xl);
   box-shadow: var(--ds-shadow-lg);
+}
+
+.settings-scene--embedded {
+  min-height: auto;
+  background: transparent;
+}
+
+.settings-scene--embedded .settings-scene__container {
+  width: 100%;
+  min-height: auto;
+  padding: 0;
+  background: transparent;
 }
 
 .settings-scene__header,

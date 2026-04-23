@@ -1,16 +1,24 @@
 import { httpClient, unwrapResponseData } from "@/shared/api";
 import {
   CreatorQuotePageModel,
+  QuoteCategoryOptionModel,
   QuoteDetailModel,
+  QuoteStatusSummaryModel,
   QuoteTagModel,
   QuoteTrendMetric,
   QuoteTrendPointModel,
+  VerifyQuotePageModel,
   QuoteWorkspaceOverviewModel,
+  WorkspaceManagedQuotePageModel,
+  normalizeQuoteCategoryOptions,
+  normalizeQuoteStatusSummary,
   normalizeCreatorQuotePage,
   normalizeQuoteDetail,
   normalizeQuoteFeedPage,
   normalizeQuoteTrend,
-  normalizeQuoteWorkspaceOverview
+  normalizeQuoteWorkspaceOverview,
+  normalizeVerifyQuotePage,
+  normalizeWorkspaceManagedQuotePage
 } from "./model";
 
 export const fetchQuoteFeedPage = async (params: {
@@ -182,4 +190,116 @@ export const fetchCreatorQuotePage = async (params: {
     page: params.page ?? 1,
     size: params.size ?? 5
   });
+};
+
+export const fetchQuoteStatusSummary = async (): Promise<QuoteStatusSummaryModel> => {
+  const response = await httpClient.get("/quote/queryStatusCount");
+  return normalizeQuoteStatusSummary(unwrapResponseData<any>(response));
+};
+
+export const fetchWorkspaceArticlePage = async (params: {
+  page?: number;
+  size?: number;
+  original?: number;
+  quoteKeyword?: string;
+  status?: number | null;
+}): Promise<WorkspaceManagedQuotePageModel> => {
+  const response = await httpClient.post("/quote/queryQuoteData", {
+    page: params.page ?? 1,
+    size: params.size ?? 10,
+    original: params.original,
+    quoteKeyword: params.quoteKeyword || undefined,
+    status: params.status ?? undefined
+  });
+
+  return normalizeWorkspaceManagedQuotePage(unwrapResponseData<any>(response) || {}, {
+    page: params.page ?? 1,
+    size: params.size ?? 10
+  });
+};
+
+export const fetchManagedQuotePage = async (params: {
+  page?: number;
+  size?: number;
+  categoryId?: number | string | null;
+  tagIds?: Array<number | string>;
+}): Promise<WorkspaceManagedQuotePageModel> => {
+  const response = await httpClient.post("/quote/pageManager", {
+    page: params.page ?? 1,
+    size: params.size ?? 10,
+    categoryId: params.categoryId ?? undefined,
+    tagIds: params.tagIds?.length ? params.tagIds : undefined
+  });
+
+  return normalizeWorkspaceManagedQuotePage(unwrapResponseData<any>(response) || {}, {
+    page: params.page ?? 1,
+    size: params.size ?? 10
+  });
+};
+
+export const fetchVerifyQuotePage = async (params: {
+  page?: number;
+  size?: number;
+}): Promise<VerifyQuotePageModel> => {
+  const response = await httpClient.post("/quote/verify/list", {
+    page: params.page ?? 1,
+    size: params.size ?? 10
+  });
+
+  return normalizeVerifyQuotePage(unwrapResponseData<any>(response) || {}, {
+    page: params.page ?? 1,
+    size: params.size ?? 10
+  });
+};
+
+export const fetchQuoteCategoryOptions = async (keyword = ""): Promise<QuoteCategoryOptionModel[]> => {
+  const response = await httpClient.get("/category/list", {
+    params: {
+      categoryName: keyword || undefined
+    }
+  });
+
+  return normalizeQuoteCategoryOptions(unwrapResponseData<any>(response) || []);
+};
+
+export const deleteQuotes = async (quoteIds: Array<number | string>) => {
+  const response = await httpClient.post("/quote/delete", quoteIds);
+  return unwrapResponseData<any>(response);
+};
+
+export const updateQuoteShelfStatus = async (quoteId: number | string, status: number) => {
+  const response = await httpClient.post("/quote/offOrOnShelf", null, {
+    params: {
+      quoteId,
+      status
+    }
+  });
+
+  return unwrapResponseData<any>(response);
+};
+
+export const fetchQuoteAnalyticsOverview = async (quoteId: number | string): Promise<QuoteWorkspaceOverviewModel> => {
+  const response = await httpClient.get("/quote/queryContentOverview", {
+    params: {
+      id: quoteId
+    }
+  });
+
+  return normalizeQuoteWorkspaceOverview(unwrapResponseData<any>(response));
+};
+
+export const fetchQuoteAnalyticsTrend = async (params: {
+  quoteId: number | string;
+  days: number;
+  metrics: QuoteTrendMetric[];
+}): Promise<QuoteTrendPointModel[]> => {
+  const response = await httpClient.get("/quote/queryContentTrend", {
+    params: {
+      id: params.quoteId,
+      days: params.days,
+      metrics: params.metrics.join(",")
+    }
+  });
+
+  return normalizeQuoteTrend(unwrapResponseData<any>(response) || []);
 };

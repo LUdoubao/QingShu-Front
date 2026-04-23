@@ -77,6 +77,7 @@ export interface QuoteDetailModel {
 }
 
 export type QuoteTrendMetric = "views" | "likes" | "comments" | "favorites";
+export type QuoteStatusFilterKey = "all" | "auditPass" | "auditWait" | "auditReject" | "offShelf" | "draft" | "block";
 
 export interface QuoteWorkspaceOverviewModel {
   totalArticles: number;
@@ -114,6 +115,64 @@ export interface CreatorQuotePageModel {
   total: number;
   current: number;
   size: number;
+  hasMore: boolean;
+  rawData?: any;
+}
+
+export interface QuoteStatusSummaryModel {
+  allCount: number;
+  auditPassCount: number;
+  auditWaitCount: number;
+  auditRejectCount: number;
+  offShelfCount: number;
+  blockCount: number;
+  draftCount: number;
+  rawData?: any;
+}
+
+export interface QuoteCategoryOptionModel {
+  id: number | string;
+  name: string;
+  rawData?: any;
+}
+
+export interface WorkspaceManagedQuoteModel {
+  id: number | string;
+  title: string;
+  content: string;
+  author?: string;
+  source?: string;
+  categoryName?: string;
+  createdId?: number | string;
+  createdTime?: string;
+  original?: number | boolean;
+  status: number;
+  viewCount: number;
+  likeCount: number;
+  commentCount: number;
+  favoriteCount: number;
+  tags: QuoteTagModel[];
+  rawData?: any;
+}
+
+export interface WorkspaceManagedQuotePageModel {
+  records: WorkspaceManagedQuoteModel[];
+  total: number;
+  current: number;
+  size: number;
+  pages: number;
+  hasMore: boolean;
+  rawData?: any;
+}
+
+export interface VerifyQuoteRecordModel extends WorkspaceManagedQuoteModel {}
+
+export interface VerifyQuotePageModel {
+  records: VerifyQuoteRecordModel[];
+  total: number;
+  current: number;
+  size: number;
+  pages: number;
   hasMore: boolean;
   rawData?: any;
 }
@@ -303,5 +362,107 @@ export const normalizeCreatorQuotePage = (
     size,
     hasMore: current * Math.max(size, 1) < total,
     rawData: raw
+  };
+};
+
+export const normalizeQuoteStatusSummary = (raw: any): QuoteStatusSummaryModel => ({
+  allCount: toNumber(raw?.allCount),
+  auditPassCount: toNumber(raw?.auditPassCount),
+  auditWaitCount: toNumber(raw?.auditWaitCount),
+  auditRejectCount: toNumber(raw?.auditRejectCount),
+  offShelfCount: toNumber(raw?.offShelfCount),
+  blockCount: toNumber(raw?.blockCount ?? raw?.block),
+  draftCount: toNumber(raw?.draftCount ?? raw?.draft),
+  rawData: raw
+});
+
+export const normalizeQuoteCategoryOption = (raw: any): QuoteCategoryOptionModel | null => {
+  if (raw == null) return null;
+
+  const id = raw?.id ?? raw?.categoryId ?? raw?.value;
+  const name = raw?.name ?? raw?.categoryName ?? raw?.label ?? "";
+
+  if (id == null || !String(name).trim()) return null;
+
+  return {
+    id,
+    name: String(name).trim(),
+    rawData: raw
+  };
+};
+
+export const normalizeQuoteCategoryOptions = (raw: any): QuoteCategoryOptionModel[] => {
+  const list = Array.isArray(raw) ? raw : Array.isArray(raw?.records) ? raw.records : Array.isArray(raw?.list) ? raw.list : [];
+  return list
+    .map(normalizeQuoteCategoryOption)
+    .filter((item): item is QuoteCategoryOptionModel => Boolean(item));
+};
+
+export const normalizeWorkspaceManagedQuote = (raw: any): WorkspaceManagedQuoteModel => {
+  const source = raw?.quote || raw || {};
+
+  return {
+    id: raw?.contentId ?? source?.contentId ?? source?.id ?? raw?.id,
+    title: source?.title || raw?.title || "",
+    content: source?.content || raw?.content || raw?.quoteContent || "",
+    author: source?.author || raw?.author || raw?.authorName || "",
+    source: source?.source || raw?.source || "",
+    categoryName: source?.categoryName || raw?.categoryName || raw?.category || "",
+    createdId: source?.createdId ?? raw?.createdId,
+    createdTime: source?.createdTime || raw?.createdTime || "",
+    original: source?.original ?? raw?.original ?? 0,
+    status: toNumber(source?.status ?? raw?.status),
+    viewCount: toNumber(source?.viewCount ?? raw?.viewCount ?? raw?.views),
+    likeCount: toNumber(source?.likeCount ?? raw?.likeCount ?? raw?.likes),
+    commentCount: toNumber(source?.commentCount ?? raw?.commentCount ?? raw?.comments),
+    favoriteCount: toNumber(source?.favoriteCount ?? raw?.favoriteCount ?? raw?.favorites),
+    tags: normalizeTagList(source?.tags ?? raw?.tags ?? raw?.tagVos),
+    rawData: raw
+  };
+};
+
+export const normalizeWorkspaceManagedQuotePage = (
+  raw: any,
+  options: {
+    page?: number;
+    size?: number;
+  } = {}
+): WorkspaceManagedQuotePageModel => {
+  const records = (Array.isArray(raw?.records) ? raw.records : Array.isArray(raw?.list) ? raw.list : []).map(normalizeWorkspaceManagedQuote);
+  const total = toNumber(raw?.total, records.length);
+  const size = toNumber(raw?.size ?? raw?.pageSize ?? options.size, records.length || 0);
+  const current = toNumber(raw?.current ?? raw?.pageNo ?? options.page, 1);
+  const pages = toNumber(raw?.pages, Math.max(1, Math.ceil(total / Math.max(size, 1))));
+
+  return {
+    records,
+    total,
+    current,
+    size,
+    pages,
+    hasMore: current < pages,
+    rawData: raw
+  };
+};
+
+export const normalizeVerifyQuoteRecord = (raw: any): VerifyQuoteRecordModel => normalizeWorkspaceManagedQuote(raw);
+
+export const normalizeVerifyQuotePage = (
+  raw: any,
+  options: {
+    page?: number;
+    size?: number;
+  } = {}
+): VerifyQuotePageModel => {
+  const page = normalizeWorkspaceManagedQuotePage(raw, options);
+
+  return {
+    records: page.records.map((item) => item as VerifyQuoteRecordModel),
+    total: page.total,
+    current: page.current,
+    size: page.size,
+    pages: page.pages,
+    hasMore: page.hasMore,
+    rawData: page.rawData
   };
 };

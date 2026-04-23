@@ -2,11 +2,11 @@
   <div
     v-if="modal ? modelValue : true"
     class="blacklist-scene"
-    :class="{ 'blacklist-scene--modal': modal }"
+    :class="{ 'blacklist-scene--modal': modal, 'blacklist-scene--embedded': embedded }"
     @click.self="modal && closeScene()"
   >
     <div class="blacklist-scene__container" @click.stop>
-      <header class="blacklist-scene__header">
+      <header v-if="!embedded" class="blacklist-scene__header">
         <button type="button" @click="handleBack">
           <i class="iconfont icon-fanhui1"></i>
           <span>{{ modal ? "Close" : "Back" }}</span>
@@ -63,10 +63,12 @@ const props = withDefaults(
   defineProps<{
     modal?: boolean;
     modelValue?: boolean;
+    embedded?: boolean;
   }>(),
   {
     modal: false,
-    modelValue: true
+    modelValue: true,
+    embedded: false
   }
 );
 
@@ -142,6 +144,18 @@ watch(
   overflow-y: auto;
   border-radius: var(--ds-radius-2xl);
   box-shadow: var(--ds-shadow-lg);
+}
+
+.blacklist-scene--embedded {
+  min-height: auto;
+  background: transparent;
+}
+
+.blacklist-scene--embedded .blacklist-scene__container {
+  width: 100%;
+  min-height: auto;
+  padding: 0;
+  background: transparent;
 }
 
 .blacklist-scene__header,
