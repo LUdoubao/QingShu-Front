@@ -1,1 +1,1 @@
-export { useAuthSession } from "./session";
+export { useAuthSession, setAuthSession, clearAuthSession } from "./session";

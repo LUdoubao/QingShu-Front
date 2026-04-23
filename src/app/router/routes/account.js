@@ -3,11 +3,18 @@ import { createResponsiveView } from "../responsive";
 export const accountRoutes = [
   {
     path: "/login",
-    component: () => import("@/pages/Login.vue")
+    component: () => import("@/pages/Login.vue"),
+    name: "Login"
   },
   {
     path: "/register",
-    component: () => import("@/pages/Register.vue")
+    component: () => import("@/pages/Register.vue"),
+    name: "Register"
+  },
+  {
+    path: "/forgot-password",
+    component: () => import("@/pages/ForgotPassword.vue"),
+    name: "ForgotPassword"
   },
   {
     path: "/user/profile/:userId",

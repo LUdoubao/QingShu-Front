@@ -25,15 +25,21 @@ router.beforeEach((to, from, next) => {
   syncAuthSessionFromStorage();
   const token = getToken();
   const user = getUser();
-  const isAuthRoute = ["/login", "/register"].includes(to.path);
+  const hasSession = Boolean(token && user);
+  const isAuthRoute = ["/login", "/register", "/forgot-password"].includes(to.path);
 
   if (isAuthRoute) {
-    if (token && user) {
+    if (hasSession) {
       next("/quotes");
       return;
     }
 
     next();
+    return;
+  }
+
+  if (to.path === "/" && hasSession) {
+    next("/quotes");
     return;
   }
 

@@ -2,7 +2,7 @@ import { useRouter } from "vue-router";
 import store from "@/store";
 import { useNotificationStore } from "@/store/notification";
 import { useAssistantStore } from "@/store/assistantStore";
-import { logoutUser } from "@/entities/user/api";
+import { logoutUser } from "@/entities/auth/api";
 import { clearAuthSession } from "@/shared/auth/session";
 import { showToast } from "@/utils/toast";
 

@@ -1,820 +1,621 @@
 <template>
-  <div class="bg-main min-h-screen overflow-hidden font-sans text-primary relative">
-    <Login ref="loginModal" @showRegister="handleShowRegister" />
-    <Register
-      ref="registerModal"
-      @registerSuccess="handleRegisterSuccess"
-      @showLogin="handleShowLogin"
-    />
+  <div class="home-page">
+    <div class="home-page__glow home-page__glow--left"></div>
+    <div class="home-page__glow home-page__glow--right"></div>
 
-    <div class="absolute top-0 inset-x-0 h-[500px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-accent/10 via-transparent to-transparent pointer-events-none"></div>
-    <div class="pointer-events-none absolute -left-24 top-24 h-72 w-72 rounded-full bg-cyan-light/15 blur-3xl"></div>
-    <div class="pointer-events-none absolute right-[-6rem] top-[22rem] h-80 w-80 rounded-full bg-primary/10 blur-3xl"></div>
-    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-white/5 via-transparent to-transparent"></div>
-
-    <nav
-      class="fixed top-0 w-full z-50 bg-main/60 backdrop-blur-md border-b border-white/10 transition-all duration-300"
-      :class="isNavSolid ? 'bg-main/80 shadow-[0_18px_50px_rgba(2,6,23,0.45)]' : ''"
-    >
-      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-        <button type="button" class="flex items-center gap-3 text-left" @click="scrollToSection('hero')">
-          <div class="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl">
-            <span class="font-serif text-xl font-semibold text-accent">青</span>
-          </div>
-          <div>
-            <p class="font-serif text-lg font-semibold tracking-[0.08em] text-primary">青书</p>
-            <p class="text-xs uppercase tracking-[0.28em] text-secondary">QINGSHU</p>
-          </div>
-        </button>
-
-        <div class="hidden items-center gap-8 md:flex">
-          <button
-            v-for="link in navLinks"
-            :key="link.target"
-            type="button"
-            class="text-sm tracking-[0.22em] text-secondary transition-colors duration-200 hover:text-primary"
-            @click="scrollToSection(link.target)"
-          >
-            {{ link.label }}
-          </button>
+    <header class="home-page__header">
+      <button type="button" class="home-page__brand" @click="scrollTo('hero')">
+        <span class="home-page__brand-mark">Q</span>
+        <div>
+          <strong>QingShu</strong>
+          <span>Write softly, stay present.</span>
         </div>
+      </button>
 
-        <div class="hidden items-center gap-3 md:flex">
-          <template v-if="!user">
-            <button
-              type="button"
-              class="rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-medium text-primary transition-all duration-300 hover:-translate-y-1 hover:border-white/30 hover:bg-white/10"
-              @click="openLoginModal"
-            >
-              登录
-            </button>
-            <button
-              type="button"
-              class="bg-accent text-slate-900 rounded-full px-8 py-3 font-semibold transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_15px_rgba(234,179,8,0.4)]"
-              @click="openRegisterModal"
-            >
-              注册
-            </button>
-          </template>
+      <nav class="home-page__nav">
+        <button type="button" @click="scrollTo('discover')">Discover</button>
+        <button type="button" @click="scrollTo('story')">Story</button>
+        <button type="button" @click="scrollTo('cta')">Join</button>
+      </nav>
 
-          <div v-else class="group relative">
-            <button
-              type="button"
-              class="flex items-center gap-3 rounded-full border border-white/10 bg-white/5 py-1.5 pl-1.5 pr-3 backdrop-blur-xl transition-colors duration-200 hover:border-white/20"
-            >
-              <img
-                :src="user.avatarUrl || defaultAvatar"
-                :alt="displayName"
-                class="h-10 w-10 rounded-full border border-white/15 object-cover"
-              >
-              <div class="hidden text-left lg:block">
-                <p class="text-sm font-medium text-primary">{{ displayName }}</p>
-                <p class="text-xs text-secondary">今晚也适合收藏一句话</p>
-              </div>
-              <svg class="h-4 w-4 text-secondary transition-colors duration-200 group-hover:text-primary" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.51a.75.75 0 0 1-1.08 0l-4.25-4.51a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
-              </svg>
-            </button>
-
-            <div class="invisible absolute right-0 mt-3 w-60 translate-y-2 rounded-3xl border border-white/10 bg-slate-950/80 p-2 opacity-0 shadow-2xl shadow-black/40 backdrop-blur-2xl transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
-              <button
-                type="button"
-                class="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left text-sm text-secondary transition-colors duration-200 hover:bg-white/5 hover:text-primary"
-                @click="moreQuote"
-              >
-                <span>进入书库</span>
-                <span class="text-xs text-white/40">/quotes</span>
-              </button>
-              <button
-                type="button"
-                class="mt-1 flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left text-sm text-secondary transition-colors duration-200 hover:bg-white/5 hover:text-primary"
-                @click="logout"
-              >
-                <span>退出登录</span>
-                <span class="text-xs text-white/40">安全退出</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-3 md:hidden">
-          <img
-            v-if="user"
-            :src="user.avatarUrl || defaultAvatar"
-            :alt="displayName"
-            class="h-10 w-10 rounded-full border border-white/15 object-cover"
-          >
-          <button
-            type="button"
-            class="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-primary backdrop-blur-xl transition-colors duration-200 hover:border-white/20 hover:bg-white/10"
-            @click="toggleMobileMenu"
-          >
-            <svg v-if="!isMobileMenuOpen" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-              <path d="M3 5.75A.75.75 0 0 1 3.75 5h12.5a.75.75 0 0 1 0 1.5H3.75A.75.75 0 0 1 3 5.75Zm0 4.25a.75.75 0 0 1 .75-.75h12.5a.75.75 0 0 1 0 1.5H3.75A.75.75 0 0 1 3 10Zm.75 3.5a.75.75 0 0 0 0 1.5h12.5a.75.75 0 0 0 0-1.5H3.75Z" />
-            </svg>
-            <svg v-else class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-              <path d="M4.22 4.22a.75.75 0 0 1 1.06 0L10 8.94l4.72-4.72a.75.75 0 1 1 1.06 1.06L11.06 10l4.72 4.72a.75.75 0 1 1-1.06 1.06L10 11.06l-4.72 4.72a.75.75 0 0 1-1.06-1.06L8.94 10 4.22 5.28a.75.75 0 0 1 0-1.06Z" />
-            </svg>
-          </button>
-        </div>
+      <div class="home-page__actions">
+        <template v-if="authenticated.value">
+          <button type="button" class="home-page__ghost" @click="router.push('/quotes')">Go To Library</button>
+          <button type="button" class="home-page__primary" @click="logout">Logout</button>
+        </template>
+        <template v-else>
+          <button type="button" class="home-page__ghost" @click="router.push('/login')">Sign In</button>
+          <button type="button" class="home-page__primary" @click="router.push('/register')">Create Account</button>
+        </template>
       </div>
+    </header>
 
-      <transition
-        enter-active-class="transition duration-200 ease-out"
-        enter-from-class="-translate-y-2 opacity-0"
-        enter-to-class="translate-y-0 opacity-100"
-        leave-active-class="transition duration-150 ease-in"
-        leave-from-class="translate-y-0 opacity-100"
-        leave-to-class="-translate-y-2 opacity-0"
-      >
-        <div v-if="isMobileMenuOpen" class="border-t border-white/10 bg-main/85 backdrop-blur-2xl md:hidden">
-          <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6">
-            <div class="flex flex-col gap-2">
-              <button
-                v-for="link in navLinks"
-                :key="`mobile-${link.target}`"
-                type="button"
-                class="rounded-2xl border border-transparent px-4 py-3 text-left text-sm tracking-[0.18em] text-secondary transition-colors duration-200 hover:border-white/10 hover:bg-white/5 hover:text-primary"
-                @click="scrollToSection(link.target)"
-              >
-                {{ link.label }}
-              </button>
-            </div>
-
-            <div class="mt-4 rounded-[1.75rem] border border-white/10 bg-white/[0.05] p-4 backdrop-blur-xl">
-              <template v-if="user">
-                <div class="flex items-center gap-3">
-                  <img
-                    :src="user.avatarUrl || defaultAvatar"
-                    :alt="displayName"
-                    class="h-12 w-12 rounded-full border border-white/15 object-cover"
-                  >
-                  <div>
-                    <p class="text-sm font-medium text-primary">{{ displayName }}</p>
-                    <p class="text-xs text-secondary">把想说的话，放进今晚的玻璃光里</p>
-                  </div>
-                </div>
-                <div class="mt-4 grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    class="rounded-full border border-white/15 bg-white/5 px-4 py-3 text-sm text-primary transition-colors duration-200 hover:bg-white/10"
-                    @click="moreQuote"
-                  >
-                    进入书库
-                  </button>
-                  <button
-                    type="button"
-                    class="rounded-full border border-white/15 bg-white/5 px-4 py-3 text-sm text-primary transition-colors duration-200 hover:bg-white/10"
-                    @click="logout"
-                  >
-                    退出登录
-                  </button>
-                </div>
-              </template>
-
-              <template v-else>
-                <p class="text-sm leading-7 text-secondary">
-                  游客也可以先浏览首页氛围，想保存或继续探索时再登录。
-                </p>
-                <div class="mt-4 flex flex-col gap-3">
-                  <button
-                    type="button"
-                    class="rounded-full border border-white/15 bg-white/5 px-4 py-3 text-sm font-medium text-primary transition-colors duration-200 hover:bg-white/10"
-                    @click="openLoginModal"
-                  >
-                    登录
-                  </button>
-                  <button
-                    type="button"
-                    class="bg-accent text-slate-900 rounded-full px-8 py-3 font-semibold transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_15px_rgba(234,179,8,0.4)]"
-                    @click="openRegisterModal"
-                  >
-                    注册并开始收藏
-                  </button>
-                </div>
-              </template>
-            </div>
+    <main class="home-page__main">
+      <section id="hero" class="home-page__hero">
+        <div class="home-page__hero-copy">
+          <span class="home-page__eyebrow">A calm place for words</span>
+          <h1>Keep the sentences that deserve to stay.</h1>
+          <p>
+            QingShu is a quiet reading and writing space for collecting quotes, recording moods, and returning to the
+            lines that steady you.
+          </p>
+          <div class="home-page__cta-row">
+            <button type="button" class="home-page__primary" @click="router.push('/register')">
+              Start Writing
+            </button>
+            <button type="button" class="home-page__ghost" @click="router.push('/login')">
+              I Already Have An Account
+            </button>
           </div>
         </div>
-      </transition>
-    </nav>
 
-    <main class="relative z-10">
-      <section id="hero" class="scroll-mt-24 pt-28 pb-16 sm:pt-32 sm:pb-20">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)] lg:items-center">
-            <div class="max-w-3xl">
-              <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs uppercase tracking-[0.28em] text-secondary backdrop-blur-xl">
-                <span class="h-2 w-2 rounded-full bg-accent"></span>
-                深空治愈感文案平台
+        <div class="home-page__hero-card">
+          <div class="home-page__quote-card">
+            <span class="home-page__quote-tag">Tonight's Quiet Line</span>
+            <p>
+              Real comfort is not the loudest sentence. It is the one that finally says the silence out loud for you.
+            </p>
+            <div class="home-page__quote-meta">
+              <div>
+                <strong>QingShu Editorial</strong>
+                <span>Night Notes</span>
               </div>
-              <h1 class="mt-6 font-serif text-4xl font-bold leading-tight drop-shadow-[0_0_20px_rgba(255,255,255,0.2)] md:text-5xl lg:text-6xl">
-                把情绪安放进文字，让每一次停顿都被温柔接住。
-              </h1>
-              <p class="mt-6 max-w-2xl text-base leading-8 text-secondary sm:text-lg">
-                青书把文案、灵感与日常留白整理成一片缓慢发光的空间。你可以在这里发现句子、收藏心事，也把自己的片刻交给夜色和玻璃光泽保存。
-              </p>
-              <div class="mt-8 flex flex-col gap-4 sm:flex-row">
-                <button
-                  type="button"
-                  class="bg-accent text-slate-900 rounded-full px-8 py-3 font-semibold transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_15px_rgba(234,179,8,0.4)]"
-                  @click="moreQuote"
-                >
-                  开始探索
-                </button>
-                <button
-                  type="button"
-                  class="rounded-full border border-white/15 bg-white/5 px-8 py-3 font-semibold text-primary transition-all duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/10"
-                  @click="gotoRegister"
-                >
-                  加入社区
-                </button>
-              </div>
-              <div class="mt-10 flex flex-wrap items-center gap-4 text-sm text-secondary">
-                <div class="flex -space-x-3">
-                  <img
-                    v-for="(avatar, index) in heroAvatars"
-                    :key="`${avatar}-${index}`"
-                    :src="avatar"
-                    alt="社区成员头像"
-                    class="h-10 w-10 rounded-full border-2 border-main object-cover"
-                  >
-                  <div class="flex h-10 w-10 items-center justify-center rounded-full border-2 border-main bg-accent text-xs font-semibold text-slate-900">
-                    +2k
-                  </div>
-                </div>
-                <span>正在和 2,000+ 个认真生活的人，一起把心事写成可以停靠的句子。</span>
-              </div>
-            </div>
-
-            <div class="lg:justify-self-end">
-              <div class="relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.05] p-5 shadow-[0_30px_80px_rgba(2,6,23,0.45)] backdrop-blur-2xl">
-                <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(145deg,rgba(255,255,255,0.10),rgba(255,255,255,0.02)_35%,rgba(15,23,42,0.22)_100%)]"></div>
-                <div class="relative space-y-4">
-                  <div class="rounded-[1.75rem] border border-white/10 bg-slate-950/35 p-5">
-                    <p class="text-xs uppercase tracking-[0.3em] text-secondary">今日低声部</p>
-                    <p class="mt-4 font-serif text-2xl leading-relaxed text-primary">
-                      {{ quoteCards[0].content }}
-                    </p>
-                    <div class="mt-6 flex items-center justify-between text-sm text-secondary">
-                      <div>
-                        <p class="text-primary">{{ quoteCards[0].author }}</p>
-                        <p class="mt-1">{{ quoteCards[0].source }}</p>
-                      </div>
-                      <span class="rounded-full border border-white/10 px-3 py-1 text-xs text-secondary">
-                        #{{ quoteCards[0].pill }}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div class="grid gap-4 sm:grid-cols-2">
-                    <div
-                      v-for="panel in heroPanels"
-                      :key="panel.label"
-                      class="rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-4"
-                    >
-                      <p class="text-xs uppercase tracking-[0.24em] text-secondary">{{ panel.label }}</p>
-                      <p class="mt-4 font-serif text-3xl text-primary">{{ panel.value }}</p>
-                      <p class="mt-2 text-sm leading-6 text-secondary">{{ panel.description }}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <span class="home-page__pill">Saved 2.3k</span>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section id="discover" class="scroll-mt-24 py-16 sm:py-20">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div class="max-w-2xl">
-              <p class="text-xs uppercase tracking-[0.32em] text-secondary">Discover</p>
-              <h2 class="mt-4 font-serif text-3xl text-primary sm:text-4xl">
-                像翻阅夜航日志一样，慢慢找到那句正合你心意的话。
-              </h2>
-              <p class="mt-4 text-base leading-8 text-secondary">
-                这些内容先以静态灵感卡片陈列，但结构已经按真实信息流重构。后续接接口时，只需要替换数据来源。
-              </p>
-            </div>
-            <div class="rounded-[1.5rem] border border-white/10 bg-white/[0.04] px-5 py-4 text-sm text-secondary backdrop-blur-xl">
-              当前筛选
-              <span class="ml-2 font-medium text-primary">{{ selectedCategoryMeta.label }}</span>
-              <span class="ml-2 text-white/30">·</span>
-              <span class="ml-2">{{ filteredQuoteCards.length }} 条内容正在发光</span>
-            </div>
-          </div>
-
-          <div id="categories" class="scroll-mt-24 mt-8">
-            <div class="flex flex-wrap gap-3">
-              <button
-                v-for="category in categories"
-                :key="category.id"
-                type="button"
-                class="px-4 py-2 rounded-full border border-secondary text-secondary transition-colors duration-200 cursor-pointer flex items-center gap-2"
-                :class="selectedCategory === category.id ? 'bg-primary text-main border-primary shadow-[0_12px_30px_rgba(248,250,252,0.08)]' : 'hover:bg-primary hover:text-main hover:border-primary'"
-                @click="selectCategory(category.id)"
-              >
-                <span>{{ category.label }}</span>
-                <span class="rounded-full bg-white/10 px-2 py-0.5 text-xs" :class="selectedCategory === category.id ? 'bg-main/10 text-main' : 'text-secondary'">
-                  {{ category.count }}
-                </span>
-              </button>
-            </div>
-
-            <div class="mt-4 rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-4 text-sm leading-7 text-secondary backdrop-blur-xl">
-              <span class="font-medium text-primary">{{ selectedCategoryMeta.label }}</span>
-              {{ selectedCategoryMeta.description }}
-            </div>
-          </div>
-
-          <div class="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6 [column-gap:1.5rem] mt-10">
-            <article
-              v-for="quote in filteredQuoteCards"
-              :key="quote.id"
-              class="group relative mb-6 break-inside-avoid overflow-hidden rounded-2xl border border-white/10 bg-card p-6 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-2xl hover:shadow-black/50"
-            >
-              <span class="pointer-events-none absolute -left-2 -top-2 text-6xl text-white/5">“</span>
-              <div class="relative">
-                <div class="flex items-center justify-between gap-3">
-                  <span class="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs uppercase tracking-[0.2em] text-secondary">
-                    #{{ quote.pill }}
-                  </span>
-                  <span class="text-xs tracking-[0.22em] text-white/30">{{ quote.time }}</span>
-                </div>
-
-                <p class="mt-6 font-serif text-lg leading-relaxed text-primary">
-                  {{ quote.content }}
-                </p>
-
-                <p class="mt-5 text-sm leading-7 text-secondary">
-                  {{ quote.note }}
-                </p>
-
-                <div class="mt-6 flex items-end justify-between gap-4 border-t border-white/10 pt-4">
-                  <div>
-                    <p class="text-sm font-semibold text-primary">{{ quote.author }}</p>
-                    <p class="mt-1 text-xs text-secondary">{{ quote.source }}</p>
-                  </div>
-                  <div class="text-right text-xs text-secondary">
-                    <p>{{ quote.metaPrimary }}</p>
-                    <p class="mt-1 text-white/40">{{ quote.metaSecondary }}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+          <div class="home-page__stats">
+            <article v-for="stat in stats" :key="stat.label">
+              <span>{{ stat.label }}</span>
+              <strong>{{ stat.value }}</strong>
+              <p>{{ stat.description }}</p>
             </article>
           </div>
         </div>
       </section>
 
-      <section id="about" class="scroll-mt-24 py-16 sm:py-20">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="grid gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-            <div class="rounded-[2rem] border border-white/10 bg-white/[0.05] p-6 backdrop-blur-2xl sm:p-8">
-              <p class="text-xs uppercase tracking-[0.32em] text-secondary">About QingShu</p>
-              <h2 class="mt-4 font-serif text-3xl text-primary sm:text-4xl">
-                不是追求更多句子，而是把真正能停留的句子留在身边。
-              </h2>
-              <p class="mt-5 text-base leading-8 text-secondary">
-                青书希望把文案平台做成一个有呼吸感的入口。你可以浏览、记录、收藏，也可以在情绪拥挤时，找到一句替你把心声说清楚的话。
-              </p>
-              <div class="mt-8 space-y-4">
-                <div
-                  v-for="detail in aboutDetails"
-                  :key="detail.title"
-                  class="rounded-[1.5rem] border border-white/10 bg-slate-950/25 px-5 py-4"
-                >
-                  <p class="text-sm font-medium text-primary">{{ detail.title }}</p>
-                  <p class="mt-2 text-sm leading-7 text-secondary">{{ detail.description }}</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                class="mt-8 bg-accent text-slate-900 rounded-full px-8 py-3 font-semibold transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_15px_rgba(234,179,8,0.4)]"
-                @click="gotoRegister"
-              >
-                加入社区
-              </button>
-            </div>
+      <section id="discover" class="home-page__section">
+        <div class="home-page__section-head">
+          <span class="home-page__eyebrow">Discover</span>
+          <h2>Browse words by mood, subject and pace.</h2>
+          <p>These cards stay intentionally calm so the reading flow feels like opening a night journal.</p>
+        </div>
 
-            <div class="grid gap-4 sm:grid-cols-3">
-              <article
-                v-for="stat in stats"
-                :key="stat.label"
-                class="rounded-[1.75rem] border border-white/10 bg-white/[0.05] p-6 backdrop-blur-2xl"
-              >
-                <p class="text-xs uppercase tracking-[0.24em] text-secondary">{{ stat.label }}</p>
-                <p class="mt-8 font-serif text-4xl text-primary">{{ stat.value }}</p>
-                <p class="mt-3 text-sm leading-7 text-secondary">{{ stat.description }}</p>
-              </article>
-            </div>
-          </div>
+        <div class="home-page__categories">
+          <button
+            v-for="category in categories"
+            :key="category.id"
+            type="button"
+            class="home-page__category"
+            :class="{ 'home-page__category--active': selectedCategory.value === category.id }"
+            @click="selectedCategory.value = category.id"
+          >
+            <span>{{ category.label }}</span>
+            <em>{{ category.count }}</em>
+          </button>
+        </div>
+
+        <div class="home-page__grid">
+          <article v-for="quote in filteredQuotes.value" :key="quote.id" class="home-page__grid-card">
+            <span class="home-page__pill">#{{ quote.tag }}</span>
+            <p>{{ quote.content }}</p>
+            <footer>
+              <div>
+                <strong>{{ quote.author }}</strong>
+                <span>{{ quote.source }}</span>
+              </div>
+              <span>{{ quote.meta }}</span>
+            </footer>
+          </article>
+        </div>
+      </section>
+
+      <section id="story" class="home-page__section home-page__section--story">
+        <div class="home-page__story-card">
+          <span class="home-page__eyebrow">Why QingShu</span>
+          <h2>Not more noise. Just better places to pause.</h2>
+          <p>
+            The product direction stays the same: a slow, polished surface for reading, saving and writing content
+            without the usual feed pressure.
+          </p>
+        </div>
+        <div class="home-page__story-list">
+          <article v-for="item in storyItems" :key="item.title">
+            <strong>{{ item.title }}</strong>
+            <p>{{ item.description }}</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="cta" class="home-page__section home-page__section--cta">
+        <div>
+          <span class="home-page__eyebrow">Ready</span>
+          <h2>Join the library and continue reading inside the app.</h2>
+        </div>
+        <div class="home-page__cta-row">
+          <button type="button" class="home-page__primary" @click="router.push('/register')">Create Account</button>
+          <button type="button" class="home-page__ghost" @click="router.push('/login')">Sign In</button>
         </div>
       </section>
     </main>
-
-    <footer class="relative z-10 border-t border-white/10 py-8">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <div class="max-w-xl">
-            <div class="flex items-center gap-3">
-              <div class="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl">
-                <span class="font-serif text-xl font-semibold text-accent">青</span>
-              </div>
-              <div>
-                <p class="font-serif text-lg font-semibold text-primary">青书</p>
-                <p class="text-xs tracking-[0.28em] text-secondary">WRITE SOFTLY</p>
-              </div>
-            </div>
-            <p class="mt-4 text-sm leading-7 text-secondary">
-              用玻璃般轻盈的界面承接那些不急着说完的话，让每一句被收藏的文案，都像夜色里安静亮起的一盏灯。
-            </p>
-          </div>
-
-          <div class="flex flex-wrap gap-3">
-            <button
-              v-for="link in navLinks"
-              :key="`footer-${link.target}`"
-              type="button"
-              class="rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-secondary transition-colors duration-200 hover:border-white/20 hover:text-primary"
-              @click="scrollToSection(link.target)"
-            >
-              {{ link.label }}
-            </button>
-          </div>
-        </div>
-
-        <div class="mt-8 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-secondary sm:flex-row sm:items-center sm:justify-between">
-          <p>© {{ currentYear }} 青书. 让一句话拥有停靠之处。</p>
-          <div class="flex flex-wrap gap-4">
-            <a
-              href="https://beian.miit.gov.cn/"
-              target="_blank"
-              rel="noreferrer"
-              class="transition-colors duration-200 hover:text-primary"
-            >
-              豫ICP备2025144958号-1
-            </a>
-            <span>隐私政策</span>
-            <span>使用条款</span>
-            <span>帮助中心</span>
-          </div>
-        </div>
-      </div>
-    </footer>
   </div>
 </template>
 
-<script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+<script setup lang="ts">
+import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
-import { useStore } from "vuex";
-import axios from "@/api";
-import Login from "./Login.vue";
-import Register from "./Register.vue";
+import { useAuthSession } from "@/shared/auth/useAuthSession";
+import { useLogoutAction } from "@/features/auth/useLogoutAction";
 
 const router = useRouter();
-const store = useStore();
+const { authenticated } = useAuthSession();
+const { logout } = useLogoutAction();
 
-const loginModal = ref(null);
-const registerModal = ref(null);
-const isMobileMenuOpen = ref(false);
-const isNavSolid = ref(false);
 const selectedCategory = ref("all");
 
-const defaultAvatar = "/images/default-avatar.jpg";
-
-const navLinks = [
-  { label: "首页", target: "hero" },
-  { label: "发现", target: "discover" },
-  { label: "分类", target: "categories" },
-  { label: "关于", target: "about" },
+const categories = [
+  { id: "all", label: "All", count: 9 },
+  { id: "emotion", label: "Emotion", count: 2 },
+  { id: "life", label: "Life", count: 2 },
+  { id: "philosophy", label: "Philosophy", count: 1 },
+  { id: "nature", label: "Nature", count: 1 },
+  { id: "poetry", label: "Poetry", count: 2 },
+  { id: "cinema", label: "Cinema", count: 1 }
 ];
 
-const heroAvatars = Array.from({ length: 4 }, () => defaultAvatar);
-
-const heroPanels = [
-  {
-    label: "收藏氛围",
-    value: "24h",
-    description: "随时回来都能继续上次停住的那句心事。",
-  },
-  {
-    label: "写作温度",
-    value: "柔和",
-    description: "排版、留白与玻璃感一起把阅读节奏放慢。",
-  },
+const quotes = [
+  { id: 1, category: "emotion", tag: "emotion", content: "The sentence worth keeping is often the one that says your silence out loud.", author: "QingShu Editorial", source: "Night Notes", meta: "Read 2.3k" },
+  { id: 2, category: "life", tag: "life", content: "A day becomes softer once you stop forcing every moment into an answer.", author: "Lin An", source: "Slow Living", meta: "Saved 1.6k" },
+  { id: 3, category: "philosophy", tag: "philosophy", content: "Maturity is not solving every emotion immediately, but learning not to fall with each one.", author: "Nan Yu", source: "For Insomniacs", meta: "Read 3.1k" },
+  { id: 4, category: "nature", tag: "nature", content: "When the wind breaks the tree shadow apart, hesitation looks gentler too.", author: "Gang Ting", source: "After Rain", meta: "Saved 1.2k" },
+  { id: 5, category: "poetry", tag: "poetry", content: "Moonlight on glass makes the city feel like a letter folded very lightly.", author: "Qing Xu", source: "Unsent", meta: "Read 2.8k" },
+  { id: 6, category: "cinema", tag: "cinema", content: "Some goodbyes sound like a door closing in a film: quiet, but echoing much later.", author: "Lu Qiao", source: "After Credits", meta: "Saved 2.0k" },
+  { id: 7, category: "emotion", tag: "missing", content: "Missing someone can be as small as a square of window light at dusk, but it lasts.", author: "Zhi Yao", source: "Street Wind", meta: "Read 1.9k" },
+  { id: 8, category: "life", tag: "healing", content: "Finish today first. Many anxieties soften after one warm meal and one quiet walk.", author: "Song Ye", source: "Daily Buffer", meta: "Saved 1.4k" },
+  { id: 9, category: "poetry", tag: "silence", content: "Words move people not by being full, but by leaving a space you can lean into.", author: "QingShu Editorial", source: "Product Note", meta: "Read 2.6k" }
 ];
 
-const categoryDefinitions = [
-  {
-    id: "all",
-    label: "全部",
-    description: "让不同情绪在同一片夜空里被看见，适合慢慢翻阅。",
-  },
-  {
-    id: "emotion",
-    label: "情感",
-    description: "关于想念、靠近、离开和仍旧想说的话。",
-  },
-  {
-    id: "life",
-    label: "生活",
-    description: "把日常里的细小温度，整理成可收藏的片段。",
-  },
-  {
-    id: "philosophy",
-    label: "哲思",
-    description: "适合在夜深时读，读完会安静一会儿。",
-  },
-  {
-    id: "nature",
-    label: "自然",
-    description: "风、树影、雨声和光线，让情绪有了可投递的方向。",
-  },
-  {
-    id: "poetry",
-    label: "诗意",
-    description: "偏向节奏、画面与比喻，适合被反复念出来。",
-  },
-  {
-    id: "cinema",
-    label: "影像",
-    description: "像电影独白一样有镜头感，留出余味和停顿。",
-  },
-];
-
-const quoteCards = [
-  {
-    id: 1,
-    category: "emotion",
-    pill: "深情",
-    time: "今夜",
-    content: "真正让人想留下来的，不是热烈的句子，而是终于有人替你说出了那句沉默。",
-    note: "有些情绪并不急着被回答，它只是需要一个地方被妥善地放下，然后慢慢发光。",
-    author: "青书编辑部",
-    source: "夜航手记",
-    metaPrimary: "适合收藏",
-    metaSecondary: "阅读 2.3k",
-  },
-  {
-    id: 2,
-    category: "life",
-    pill: "日常",
-    time: "清晨",
-    content: "把日子过得有一点呼吸感，才会发现平凡本身也会回光。",
-    note: "不是每一天都需要答案，但每一天都值得被记录下一点细小温度。",
-    author: "林岸",
-    source: "缓慢生活札记",
-    metaPrimary: "晨间摘录",
-    metaSecondary: "收藏 1.6k",
-  },
-  {
-    id: 3,
-    category: "philosophy",
-    pill: "哲思",
-    time: "深夜",
-    content: "成熟不是学会立刻释怀，而是知道情绪会来，也会走，自己不用跟着坠落。",
-    note: "你不必急着和所有问题和解，能稳稳站在问题旁边，本身就是一种力量。",
-    author: "南舟",
-    source: "给失眠者的回答",
-    metaPrimary: "夜读频率高",
-    metaSecondary: "阅读 3.1k",
-  },
-  {
-    id: 4,
-    category: "nature",
-    pill: "自然",
-    time: "雨后",
-    content: "风把树影吹散的时候，连迟疑都显得温柔了一点。",
-    note: "当你暂时不知道该往哪里去，就先去看一场傍晚，很多答案会在光线里变得没那么尖锐。",
-    author: "岚庭",
-    source: "风从海边经过",
-    metaPrimary: "适合配图",
-    metaSecondary: "收藏 1.2k",
-  },
-  {
-    id: 5,
-    category: "poetry",
-    pill: "诗意",
-    time: "薄暮",
-    content: "月色在玻璃边缘落下时，城市像一封被折得很轻的信。",
-    note: "好看的句子不是为了展示技巧，而是为了让你突然想起自己也曾那样安静地喜欢过什么。",
-    author: "青禾",
-    source: "未寄出的信",
-    metaPrimary: "朗读感强",
-    metaSecondary: "阅读 2.8k",
-  },
-  {
-    id: 6,
-    category: "cinema",
-    pill: "影像",
-    time: "片尾",
-    content: "有些告别像电影里轻轻关上的门，没有巨响，却会在很久以后继续回声。",
-    note: "镜头结束之后，真正留下来的往往不是剧情，而是那个你还没来得及说出口的瞬间。",
-    author: "陆桥",
-    source: "片尾灯未亮",
-    metaPrimary: "镜头感",
-    metaSecondary: "收藏 2.0k",
-  },
-  {
-    id: 7,
-    category: "emotion",
-    pill: "想念",
-    time: "黄昏",
-    content: "想念并不总是汹涌的，它更像傍晚窗边的一小块光，安静，却持续很久。",
-    note: "有些人离开之后，你仍然会在某个普通时刻下意识想把看到的风景递给他看。",
-    author: "知遥",
-    source: "长街晚风",
-    metaPrimary: "共鸣较高",
-    metaSecondary: "阅读 1.9k",
-  },
-  {
-    id: 8,
-    category: "life",
-    pill: "治愈",
-    time: "午后",
-    content: "先把今天过完整，再谈明天。很多焦虑都会在一顿热饭和一次安静散步之后松开一些。",
-    note: "照顾好具体生活，本身就是对自己最实际的温柔，不必把每件事都处理成宏大命题。",
-    author: "宋野",
-    source: "生活缓冲区",
-    metaPrimary: "可复制到日记",
-    metaSecondary: "收藏 1.4k",
-  },
-  {
-    id: 9,
-    category: "poetry",
-    pill: "留白",
-    time: "凌晨",
-    content: "文字真正动人，不是因为说得足够满，而是它替你保留了可以轻轻靠进去的空白。",
-    note: "这也是青书想做的事情，让句子有呼吸，让阅读不是被信息推着走，而是主动停下来。",
-    author: "青书编辑部",
-    source: "产品札记",
-    metaPrimary: "平台气质",
-    metaSecondary: "阅读 2.6k",
-  },
-];
-
-const aboutDetails = [
-  {
-    title: "慢一点的信息密度",
-    description: "首页优先突出排版呼吸感与视觉层次，而不是一次塞进所有功能入口。",
-  },
-  {
-    title: "玻璃态承接情绪",
-    description: "用半透明卡片、柔和光晕和衬线标题，让内容像被夜色托住，而不是悬在页面上。",
-  },
-  {
-    title: "先静态，后接数据",
-    description: "瀑布流、分类和 CTA 已经按真实业务结构组织，后续替换接口时不需要推翻布局。",
-  },
-];
+const filteredQuotes = computed(() => {
+  if (selectedCategory.value === "all") return quotes;
+  return quotes.filter((quote) => quote.category === selectedCategory.value);
+});
 
 const stats = [
-  {
-    label: "精选文案",
-    value: "10k+",
-    description: "被认真挑选、收藏和反复回看的句子仍在增长。",
-  },
-  {
-    label: "活跃创作者",
-    value: "5k+",
-    description: "有人写日常，有人写电影，有人只想写一句今晚的心情。",
-  },
-  {
-    label: "情绪主题",
-    value: "20+",
-    description: "从情感到哲思，再到自然与影像，都能找到自己的入口。",
-  },
+  { label: "Curated Quotes", value: "10k+", description: "Selected, saved and revisited by the community." },
+  { label: "Active Writers", value: "5k+", description: "People writing notes, lines and short fragments every day." },
+  { label: "Mood Themes", value: "20+", description: "From emotion and philosophy to cinema and nature." }
 ];
 
-const user = computed(() => store.state.user);
-const displayName = computed(
-  () => user.value?.nickname || user.value?.username || "青书书友"
-);
+const storyItems = [
+  { title: "Lower information density", description: "The landing page stays breathable instead of front-loading every product function." },
+  { title: "Glass-like presentation", description: "Soft contrast and restrained cards keep attention on the words." },
+  { title: "App-first continuity", description: "Once authenticated, the product hands off directly to the reading flow." }
+];
 
-const categories = computed(() =>
-  categoryDefinitions.map((category) => ({
-    ...category,
-    count:
-      category.id === "all"
-        ? quoteCards.length
-        : quoteCards.filter((quote) => quote.category === category.id).length,
-  }))
-);
-
-const selectedCategoryMeta = computed(
-  () => categories.value.find((category) => category.id === selectedCategory.value) || categories.value[0]
-);
-
-const filteredQuoteCards = computed(() => {
-  if (selectedCategory.value === "all") {
-    return quoteCards;
-  }
-
-  return quoteCards.filter((quote) => quote.category === selectedCategory.value);
-});
-
-const currentYear = new Date().getFullYear();
-
-const handleScroll = () => {
-  isNavSolid.value = window.scrollY > 24;
+const scrollTo = (id: string) => {
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 };
-
-const closeMobileMenu = () => {
-  isMobileMenuOpen.value = false;
-};
-
-const toggleMobileMenu = () => {
-  isMobileMenuOpen.value = !isMobileMenuOpen.value;
-};
-
-const scrollToSection = (sectionId) => {
-  closeMobileMenu();
-  document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
-};
-
-const selectCategory = (categoryId) => {
-  selectedCategory.value = categoryId;
-};
-
-const openLoginModal = () => {
-  closeMobileMenu();
-  loginModal.value?.openModal();
-};
-
-const openRegisterModal = () => {
-  closeMobileMenu();
-  loginModal.value?.closeModal();
-  registerModal.value?.openModal();
-};
-
-const handleRegisterSuccess = () => {
-  openLoginModal();
-  window.alert("注册成功，请登录");
-};
-
-const handleShowLogin = () => {
-  openLoginModal();
-};
-
-const handleShowRegister = () => {
-  loginModal.value?.closeModal();
-  registerModal.value?.openModal();
-};
-
-const clearSession = () => {
-  localStorage.removeItem("token");
-  localStorage.removeItem("user");
-  localStorage.removeItem("refreshToken");
-
-  delete axios.defaults.headers.common.Authorization;
-  delete axios.defaults.headers.common["X-User-Id"];
-  delete axios.defaults.headers.common["X-User-Role"];
-
-  store.dispatch("logout");
-};
-
-const logout = async () => {
-  try {
-    await axios.post("/user/logout");
-  } catch (error) {
-    console.error("退出登录失败:", error);
-  } finally {
-    clearSession();
-    closeMobileMenu();
-    router.push("/").catch(() => {});
-  }
-};
-
-const gotoRegister = () => {
-  if (user.value) {
-    router.push("/quotes").catch(() => {});
-    return;
-  }
-
-  openRegisterModal();
-};
-
-const moreQuote = () => {
-  closeMobileMenu();
-
-  if (user.value) {
-    router.push("/quotes").catch(() => {});
-    return;
-  }
-
-  openLoginModal();
-};
-
-onMounted(() => {
-  handleScroll();
-  window.addEventListener("scroll", handleScroll, { passive: true });
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener("scroll", handleScroll);
-});
 </script>
+
+<style scoped>
+.home-page {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at top left, rgba(34, 211, 238, 0.14), transparent 28%),
+    radial-gradient(circle at bottom right, rgba(245, 158, 11, 0.16), transparent 30%),
+    linear-gradient(160deg, #020617 0%, #0f172a 42%, #111827 100%);
+  color: #f8fafc;
+}
+
+.home-page__glow {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(90px);
+}
+
+.home-page__glow--left {
+  width: 20rem;
+  height: 20rem;
+  left: -5rem;
+  top: 4rem;
+  background: rgba(34, 211, 238, 0.18);
+}
+
+.home-page__glow--right {
+  width: 24rem;
+  height: 24rem;
+  right: -7rem;
+  bottom: -4rem;
+  background: rgba(234, 179, 8, 0.18);
+}
+
+.home-page__header,
+.home-page__brand,
+.home-page__nav,
+.home-page__actions,
+.home-page__hero,
+.home-page__cta-row,
+.home-page__quote-meta,
+.home-page__categories,
+.home-page__story-card,
+.home-page__story-list {
+  display: flex;
+}
+
+.home-page__header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(2, 6, 23, 0.56);
+  backdrop-filter: blur(16px);
+}
+
+.home-page__brand {
+  align-items: center;
+  gap: 0.875rem;
+  border: none;
+  background: transparent;
+  color: inherit;
+}
+
+.home-page__brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.875rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  font-weight: 700;
+}
+
+.home-page__brand strong,
+.home-page__brand span,
+.home-page__quote-card p,
+.home-page__quote-meta strong,
+.home-page__quote-meta span,
+.home-page__section-head h2,
+.home-page__section-head p,
+.home-page__story-card h2,
+.home-page__story-card p,
+.home-page__story-list strong,
+.home-page__story-list p,
+.home-page__cta-row button,
+.home-page__hero-copy h1,
+.home-page__hero-copy p {
+  margin: 0;
+}
+
+.home-page__brand span {
+  display: block;
+  margin-top: 0.25rem;
+  color: rgba(226, 232, 240, 0.8);
+  font-size: 0.8125rem;
+}
+
+.home-page__nav {
+  gap: 1rem;
+}
+
+.home-page__nav button,
+.home-page__ghost,
+.home-page__primary,
+.home-page__category {
+  border: none;
+  cursor: pointer;
+}
+
+.home-page__nav button {
+  background: transparent;
+  color: rgba(226, 232, 240, 0.86);
+}
+
+.home-page__actions {
+  gap: 0.75rem;
+}
+
+.home-page__ghost,
+.home-page__primary {
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.home-page__ghost {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.home-page__primary {
+  background: #f59e0b;
+  color: #111827;
+}
+
+.home-page__main {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+.home-page__hero {
+  flex-direction: column;
+  gap: 2rem;
+  padding: 2rem 0 4rem;
+}
+
+.home-page__hero-copy {
+  max-width: 40rem;
+}
+
+.home-page__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(226, 232, 240, 0.84);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.home-page__hero-copy h1 {
+  margin-top: 1rem;
+  font-size: clamp(2.6rem, 5vw, 4.5rem);
+  line-height: 1.05;
+}
+
+.home-page__hero-copy p {
+  margin-top: 1rem;
+  color: rgba(226, 232, 240, 0.84);
+  line-height: 1.8;
+  font-size: 1.05rem;
+}
+
+.home-page__cta-row {
+  gap: 0.875rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+
+.home-page__hero-card {
+  padding: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1.75rem;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 30px 80px rgba(2, 6, 23, 0.42);
+  backdrop-filter: blur(20px);
+}
+
+.home-page__quote-card {
+  padding: 1.25rem;
+  border-radius: 1.5rem;
+  background: rgba(2, 6, 23, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.home-page__quote-tag,
+.home-page__pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(226, 232, 240, 0.84);
+  font-size: 0.75rem;
+}
+
+.home-page__quote-card p {
+  margin-top: 1rem;
+  font-size: 1.25rem;
+  line-height: 1.7;
+}
+
+.home-page__quote-meta {
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.home-page__quote-meta span {
+  display: block;
+  margin-top: 0.25rem;
+  color: rgba(226, 232, 240, 0.74);
+  font-size: 0.875rem;
+}
+
+.home-page__stats {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.home-page__stats article,
+.home-page__grid-card,
+.home-page__story-card,
+.home-page__story-list article,
+.home-page__section--cta {
+  padding: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.home-page__stats span,
+.home-page__stats p,
+.home-page__grid-card footer span,
+.home-page__story-list p,
+.home-page__section-head p,
+.home-page__story-card p {
+  color: rgba(226, 232, 240, 0.8);
+}
+
+.home-page__stats strong {
+  display: block;
+  margin-top: 0.75rem;
+  font-size: 2rem;
+}
+
+.home-page__stats p {
+  margin-top: 0.5rem;
+  line-height: 1.6;
+}
+
+.home-page__section {
+  padding: 2rem 0 3rem;
+}
+
+.home-page__section-head {
+  max-width: 42rem;
+}
+
+.home-page__section-head h2 {
+  margin-top: 1rem;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.home-page__section-head p {
+  margin-top: 1rem;
+  line-height: 1.8;
+}
+
+.home-page__categories {
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.home-page__category {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(226, 232, 240, 0.88);
+}
+
+.home-page__category em {
+  font-style: normal;
+  color: rgba(255, 255, 255, 0.64);
+}
+
+.home-page__category--active {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.home-page__category--active em {
+  color: #334155;
+}
+
+.home-page__grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.home-page__grid-card p {
+  margin-top: 1rem;
+  line-height: 1.8;
+}
+
+.home-page__grid-card footer {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.home-page__grid-card footer strong {
+  display: block;
+}
+
+.home-page__grid-card footer span {
+  font-size: 0.875rem;
+}
+
+.home-page__section--story {
+  display: grid;
+  gap: 1rem;
+}
+
+.home-page__story-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.home-page__story-list article strong {
+  display: block;
+}
+
+.home-page__story-list article p {
+  margin-top: 0.75rem;
+  line-height: 1.8;
+}
+
+.home-page__section--cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.home-page__section--cta h2 {
+  margin: 0.75rem 0 0;
+  font-size: clamp(1.8rem, 3vw, 2.75rem);
+}
+
+@media (max-width: 900px) {
+  .home-page__nav {
+    display: none;
+  }
+
+  .home-page__header {
+    flex-wrap: wrap;
+  }
+}
+
+@media (min-width: 960px) {
+  .home-page__hero {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .home-page__hero-card {
+    width: min(100%, 460px);
+  }
+
+  .home-page__stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .home-page__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .home-page__section--story {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+</style>
