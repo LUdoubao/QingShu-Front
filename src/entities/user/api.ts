@@ -21,3 +21,8 @@ export const fetchUserWithSignature = async (userId: number | string) => {
   const response = await httpClient.get(`/user/getWithSignature/${userId}`);
   return unwrapResponseData<any>(response);
 };
+
+export const logoutUser = async () => {
+  const response = await httpClient.post("/user/logout");
+  return unwrapResponseData<any>(response);
+};

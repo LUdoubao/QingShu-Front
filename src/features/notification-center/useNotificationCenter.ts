@@ -9,21 +9,8 @@ import {
   markNotificationsBatchRead
 } from "@/entities/notification/api";
 import type { NotificationModel } from "@/entities/notification/model";
+import { buildNotificationTargetPath } from "@/entities/notification/view";
 import { showToast } from "@/utils/toast";
-
-const generateTitle = (notification: NotificationModel) => {
-  if (notification.title) return notification.title;
-
-  const actor = notification.rawData?.content?.operatorUserName || notification.rawData?.userName || "有人";
-  const actionMap: Record<string, string> = {
-    QUOTE_COMMENT: `${actor}评论了你的内容`,
-    LIKE_QUOTE: `${actor}点赞了你的内容`,
-    LIKE_COMMENT: `${actor}点赞了你的评论`,
-    REPLY_COMMENT: `${actor}回复了你的评论`
-  };
-
-  return actionMap[notification.action || ""] || `${actor}与你产生了新的互动`;
-};
 
 interface NotificationCenterOptions {
   pageSize?: number;
@@ -50,23 +37,18 @@ export const useNotificationCenter = (options: NotificationCenterOptions = {}) =
   });
 
   const categories = computed(() => [
-    { label: "全部", value: "all", count: counts.value.unreadCount },
-    { label: "回复我的", value: "COMMENT", count: counts.value.commentCount },
-    { label: "收到的赞", value: "LIKE", count: counts.value.likeCount },
-    { label: "系统通知", value: "SYSTEM", count: counts.value.systemCount }
+    { label: "All", value: "all", count: counts.value.unreadCount },
+    { label: "Comments", value: "COMMENT", count: counts.value.commentCount },
+    { label: "Likes", value: "LIKE", count: counts.value.likeCount },
+    { label: "System", value: "SYSTEM", count: counts.value.systemCount }
   ]);
 
-  const filteredNotifications = computed(() => {
-    return notifications.value.map((item) => ({
-      ...item,
-      title: generateTitle(item)
-    }));
-  });
+  const filteredNotifications = computed(() => notifications.value);
 
   const groupedNotifications = computed<Record<string, NotificationModel[]>>(() => {
     return filteredNotifications.value.reduce((groups, notification) => {
       const date = new Date(notification.createdTime || "");
-      const groupKey = Number.isNaN(date.getTime()) ? "未知时间" : date.toISOString().slice(0, 10);
+      const groupKey = Number.isNaN(date.getTime()) ? "Unknown Time" : date.toISOString().slice(0, 10);
       if (!groups[groupKey]) {
         groups[groupKey] = [];
       }
@@ -133,7 +115,7 @@ export const useNotificationCenter = (options: NotificationCenterOptions = {}) =
       return notifications.value;
     } catch (error) {
       console.error("loadNotifications failed", error);
-      showToast("加载通知失败");
+      showToast("Load notifications failed");
       return notifications.value;
     } finally {
       loading.value = false;
@@ -144,17 +126,6 @@ export const useNotificationCenter = (options: NotificationCenterOptions = {}) =
   const selectCategory = async (category: string) => {
     currentCategory.value = category;
     await loadNotifications(true);
-  };
-
-  const resolveNotificationTarget = (notification: NotificationModel) => {
-    const action = notification.action || "";
-    if (action.includes("VERIFY")) {
-      return `/notifications/verifyQuote/detail/${notification.id}`;
-    }
-    if (notification.sourceId) {
-      return `/quotes/${notification.sourceId}`;
-    }
-    return `/notifications/detail/${notification.id}`;
   };
 
   const openNotification = async (notification: NotificationModel) => {
@@ -174,7 +145,7 @@ export const useNotificationCenter = (options: NotificationCenterOptions = {}) =
     } catch (error) {
       console.error("openNotification failed", error);
     } finally {
-      await router.push(resolveNotificationTarget(notification));
+      await router.push(buildNotificationTargetPath(notification));
     }
   };
 
@@ -186,11 +157,11 @@ export const useNotificationCenter = (options: NotificationCenterOptions = {}) =
         status: "READ"
       }));
       await refreshUnreadSummary();
-      showToast("全部通知已标记为已读");
+      showToast("All notifications marked as read");
       return true;
     } catch (error) {
       console.error("markAllRead failed", error);
-      showToast("全部已读失败");
+      showToast("Mark all as read failed");
       return false;
     }
   };

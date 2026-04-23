@@ -2,13 +2,22 @@ import { httpClient, unwrapResponseData } from "@/shared/api";
 import {
   normalizeNotification,
   normalizeNotificationUnreadSummary,
+  NotificationDetailViewModel,
   NotificationModel,
   NotificationUnreadSummary
 } from "./model";
+import { buildNotificationDetailViewModel, buildNotificationPreview, buildNotificationTitle } from "./view";
 
 export const fetchNotificationDetail = async (notificationId: number | string) => {
   const response = await httpClient.get(`/notifications/detail/${notificationId}`);
   return normalizeNotification(unwrapResponseData<any>(response));
+};
+
+export const fetchNotificationDetailView = async (
+  notificationId: number | string
+): Promise<NotificationDetailViewModel> => {
+  const notification = await fetchNotificationDetail(notificationId);
+  return buildNotificationDetailViewModel(notification);
 };
 
 export const markNotificationRead = async (notificationId: number | string) => {
@@ -36,7 +45,14 @@ export const fetchLatestNotifications = async (params: { userId: number | string
     size: params.size ?? 5
   });
   const payload = unwrapResponseData<any>(response) || {};
-  return (Array.isArray(payload.records) ? payload.records : []).map(normalizeNotification) as NotificationModel[];
+  return (Array.isArray(payload.records) ? payload.records : []).map((item) => {
+    const notification = normalizeNotification(item);
+    return {
+      ...notification,
+      title: buildNotificationTitle(notification),
+      preview: buildNotificationPreview(notification)
+    };
+  }) as Array<NotificationModel & { preview: string }>;
 };
 
 export const fetchNotificationPage = async (params: {
@@ -54,7 +70,14 @@ export const fetchNotificationPage = async (params: {
     size: params.size ?? 10
   });
   const payload = unwrapResponseData<any>(response) || {};
-  const records = (Array.isArray(payload.records) ? payload.records : []).map(normalizeNotification);
+  const records = (Array.isArray(payload.records) ? payload.records : []).map((item) => {
+    const notification = normalizeNotification(item);
+    return {
+      ...notification,
+      title: buildNotificationTitle(notification),
+      preview: buildNotificationPreview(notification)
+    };
+  });
 
   return {
     records,
@@ -66,5 +89,10 @@ export const fetchNotificationPage = async (params: {
 
 export const markNotificationsBatchRead = async (notificationIds: Array<number | string> = []) => {
   const response = await httpClient.post("/notifications/batch-read", notificationIds);
+  return unwrapResponseData<any>(response);
+};
+
+export const deleteNotification = async (notificationId: number | string) => {
+  const response = await httpClient.get(`/notifications/${notificationId}`);
   return unwrapResponseData<any>(response);
 };
