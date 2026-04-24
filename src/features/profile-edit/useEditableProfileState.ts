@@ -1,9 +1,8 @@
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import store from "@/store";
 import { fetchEditableProfile, updateEditableProfile } from "@/entities/user/api";
 import type { EditableProfileModel } from "@/entities/user/model";
-import { setAuthSession, useAuthSession } from "@/shared/auth/useAuthSession";
+import { patchAuthSessionUser, useAuthSession } from "@/shared/auth/useAuthSession";
 import { showToast } from "@/utils/toast";
 
 type PageState = "loading" | "empty" | "error" | "forbidden" | "disabled" | "ready";
@@ -65,13 +64,7 @@ export const useEditableProfileState = () => {
   };
 
   const syncSessionUser = (patch: Partial<EditableProfileModel>) => {
-    const nextUser = {
-      ...(user.value || {}),
-      ...patch
-    };
-
-    setAuthSession({ user: nextUser });
-    store.commit("updateUser", patch);
+    patchAuthSessionUser(patch);
   };
 
   const loadProfile = async () => {

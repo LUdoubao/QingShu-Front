@@ -33,10 +33,12 @@ withDefaults(
 
 .content-shell__header,
 .content-shell__footer {
+  box-sizing: border-box;
   padding: var(--ds-space-4) var(--ds-space-6);
 }
 
 .content-shell__main {
+  box-sizing: border-box;
   width: min(100%, 1120px);
   margin: 0 auto;
   padding: var(--ds-space-6);

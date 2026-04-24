@@ -35,6 +35,18 @@ export const setAuthSession = (payload: { token?: string; refreshToken?: string;
   }
 };
 
+export const patchAuthSessionUser = <T extends Record<string, unknown> = Record<string, unknown>>(
+  patch: Partial<T>
+) => {
+  const nextUser = {
+    ...(getUser<T>() || ({} as T)),
+    ...patch
+  };
+
+  setAuthSession({ user: nextUser });
+  return nextUser;
+};
+
 export const clearAuthSession = () => {
   tokenState.value = "";
   refreshTokenState.value = "";
@@ -61,6 +73,7 @@ export const useAuthSession = () => {
     user,
     authenticated,
     setAuthSession,
+    patchAuthSessionUser,
     clearAuthSession
   };
 };

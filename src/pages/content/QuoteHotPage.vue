@@ -16,9 +16,9 @@
     </header>
 
     <ContentFeedTemplate :wide="true" :page-state="pageState" :state-title="stateTitle" :state-description="stateDescription">
-      <main class="px-4 pb-8 pt-20">
+      <main class="pb-8 pt-20 sm:px-4">
         <div class="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div>
+          <div class="min-w-0">
             <section class="overflow-hidden rounded-[28px] bg-gradient-to-br from-orange-500 via-rose-500 to-red-600 px-5 pb-6 pt-5 text-white shadow-lg shadow-orange-200/70">
               <div class="flex items-start justify-between gap-3">
                 <div>

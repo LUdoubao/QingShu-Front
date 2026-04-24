@@ -27,6 +27,7 @@ export const useAdminReportListState = () => {
   const router = useRouter();
   const loading = ref(false);
   const error = ref("");
+  const categoriesError = ref("");
   const records = ref<ReportRecordModel[]>([]);
   const categories = ref<ReportCategoryTreeNodeModel[]>([]);
   const pageNum = ref(1);
@@ -87,7 +88,14 @@ export const useAdminReportListState = () => {
   };
 
   const loadCategories = async () => {
-    categories.value = await fetchReportCategoryTree();
+    categoriesError.value = "";
+    try {
+      categories.value = await fetchReportCategoryTree();
+    } catch (requestError: any) {
+      console.error("load report categories failed", requestError);
+      categories.value = [];
+      categoriesError.value = requestError?.message || "举报分类加载失败";
+    }
   };
 
   const loadReports = async () => {
@@ -198,6 +206,7 @@ export const useAdminReportListState = () => {
   return {
     records,
     categories,
+    categoriesError,
     loading,
     pageState,
     pageNum,

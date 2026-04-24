@@ -88,7 +88,38 @@
   - 已新增 `scripts/check-refactor-boundaries.mjs` 并串联到 `npm run build`，对已迁移区域执行升级后的边界门禁
   - 已回收一轮 settings、notification、chat、folder-management 与 workspace 页头英文文案
 - 当前遗留：
-  - 内容页与工作台页横向视觉验收尚未人工完成
+  - `/user/reports/:id`、`/admin/reports/:id` 缺少真实举报数据，视觉验收仍受数据阻塞
+
+#### 视觉验收记录
+- 验收说明：本轮基于 `http://localhost/` + `http://localhost:1017` 本地服务、复用系统 Chrome 通道完成走查；普通场景因仅提供管理员账号，使用管理员账号覆盖验证。
+- `content | / | 普通 | 390x844 / 1440x900 | [x] | 登录态下按路由守卫重定向到 /quotes，页面表现正常`
+- `content | /quotes | 普通 | 390x844 / 1440x900 | [x] | 通过`
+- `content | /quoteRecommend | 普通 | 390x844 / 1440x900 | [x] | 首轮截图过早，复验后推荐流正常加载`
+- `content | /quotes/create | 普通 | 390x844 / 1440x900 | [x] | 通过`
+- `content | /quotes/edit/:id | 普通 | 390x844 / 1440x900 | [x] | 通过`
+- `content | /tags | 普通 | 390x844 / 1440x900 | [x] | 通过`
+- `content | /like/hot | 普通 | 390x844 / 1440x900 | [x] | 已修复移动端 grid 子项撑宽导致的横向滚动`
+- `content | /quotes/:id | 普通 | 390x844 / 1440x900 | [x] | 通过`
+- `content | /followFeed | 普通 | 390x844 / 1440x900 | [x] | 移动与桌面双视口均通过，空态与列表态布局稳定`
+- `content | /topic/detail/:id | 普通 | 390x844 / 1440x900 | [x] | 通过`
+- `content | /topicList | 普通 | 390x844 / 1440x900 | [x] | 通过`
+- `content | /search | 普通 | 390x844 / 1440x900 | [x] | 通过`
+- `workspace | /creator/center | 普通 | 390x844 / 1440x900 | [x] | 通过`
+- `workspace | /creator/articles | 普通 | 390x844 / 1440x900 | [x] | 通过`
+- `workspace | /content/data | 普通 | 390x844 / 1440x900 | [x] | 趋势图区在空数据下仍保持模板层级与卡片结构正常`
+- `workspace | /quotes/manager | 普通 | 390x844 / 1440x900 | [x] | 通过`
+- `workspace | /quotes/verify | 管理员 | 390x844 / 1440x900 | [x] | 空态与说明区表现正常`
+- `workspace | /notifications/verifyQuote/detail/:id | 管理员 | 390x844 / 1440x900 | [x] | 通过`
+- `workspace | /notifications/auditQuote/detail/:id | 管理员 | 390x844 / 1440x900 | [x] | 通过`
+- `workspace | /user/report/list | 普通 | 390x844 / 1440x900 | [x] | 空态、筛选 chips 与返回状态正常`
+- `workspace | /admin/report/list | 管理员 | 390x844 / 1440x900 | [x] | 已修复分类树接口 500 导致的整页空白，现回退为告警 + 无分类筛选模式`
+- `workspace | /user/reports/:id | 普通 | 390x844 / 1440x900 | [ ] | 数据阻塞，当前账号下无真实举报记录可进入详情`
+- `workspace | /admin/reports/:id | 管理员 | 390x844 / 1440x900 | [ ] | 数据阻塞，当前环境无真实管理员举报记录可进入详情`
+
+#### 阻塞项
+- `/user/reports/:id`：`/api/user/report/my` 返回空记录，无法构造真实详情页验收入口。
+- `/admin/reports/:id`：`/api/user/admin/report/query` 返回空记录，无法构造真实详情页验收入口。
+- 下一步动作：补充至少 1 条用户举报与 1 条管理员可处理举报数据后，复验上述两条 detail 路由，并据结果决定是否关闭步骤 5。
 
 ## Change Log
 ### 2026-04-23
@@ -355,8 +386,30 @@
   - 执行静态检查：`rg -n '@/views/' src`，结果为空
   - 执行 `npm run build`，通过构建验证
 
+  - 更新 `src/shared/auth/session.ts`
+  - 更新 `src/shared/auth/useAuthSession.ts`
+  - 更新 `src/features/auth/useEmailUpdateState.ts`
+  - 更新 `src/features/profile-edit/useEditableProfileState.ts`
+  - 更新 `src/features/profile-edit/useNicknameEditState.ts`
+  - 更新 `src/features/profile-edit/useSignatureEditState.ts`
+  - 更新 `src/features/profile-edit/useProfileAssetUploadState.ts`
+  - 删除 `src/composables/useQuoteInteract.js`
+  - 新增 `patchAuthSessionUser`，统一承接资料编辑与邮箱更新后的本地 session user patch
+  - `profile-edit` 与 `useEmailUpdateState` 已停止直接依赖根 Vuex `store.commit("updateUser")`
+  - 执行静态检查：`rg -n '@/store' src/features/profile-edit src/features/auth/useEmailUpdateState.ts src/composables`，结果为空
+  - 执行 `npm run build`，通过构建验证
+  - 更新 `src/design-system/shells/ContentShell.vue`
+  - 更新 `src/pages/content/QuoteHotPage.vue`
+  - 更新 `src/features/workspace-report/useAdminReportListState.ts`
+  - 更新 `src/pages/workspace/AdminReportListPage.vue`
+  - 基于本地 `http://localhost/` + `http://localhost:1017` 服务，使用 Chrome 通道完成 content/workspace 横向视觉验收走查
+  - 修复 `QuoteHotPage` 移动端 grid 子项未设置 `min-w-0` 导致的横向滚动
+  - 修复 `AdminReportListPage` 在举报分类树接口 500 时整页空白的问题，回退为“告警 + 无分类筛选模式”继续验收
+  - 在步骤 5 下新增“视觉验收记录 / 阻塞项 / 下一步动作”区块
+  - 执行 `npm run build`，通过构建验证
+
 ## Open Risks
-- 内容页与工作台页横向视觉验收尚未人工完成，当前仅完成静态检查与构建验证。
+- `/user/reports/:id`、`/admin/reports/:id` 缺少真实举报数据，步骤 5 视觉验收仍未完全结项。
 
 ## Acceptance Checklist
 - [x] 已存在执行文档并支持持续追加进度

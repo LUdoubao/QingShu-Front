@@ -13,6 +13,9 @@
     </template>
 
     <template #toolbar>
+      <DsCard v-if="categoriesError" class="admin-report-list-page__warning">
+        <p>{{ categoriesError }}，已回退为无分类筛选模式。</p>
+      </DsCard>
       <WorkspaceReportFilterPanel
         :categories="categories"
         :draft-filters="draftFilters"
@@ -68,6 +71,7 @@ defineOptions({
 const {
   records,
   categories,
+  categoriesError,
   loading,
   pageState,
   pageNum,
@@ -88,6 +92,16 @@ const {
 
 <style scoped>
 .admin-report-list-page__summary {
+  margin: 0;
+  color: var(--ds-color-text-secondary);
+}
+
+.admin-report-list-page__warning {
+  border: 1px solid color-mix(in srgb, var(--ds-color-warning) 30%, white);
+  background: color-mix(in srgb, var(--ds-color-warning) 10%, white);
+}
+
+.admin-report-list-page__warning p {
   margin: 0;
   color: var(--ds-color-text-secondary);
 }

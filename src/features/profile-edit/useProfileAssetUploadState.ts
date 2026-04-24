@@ -1,7 +1,6 @@
 import { computed, onBeforeUnmount, ref, watch, type Ref } from "vue";
-import store from "@/store";
 import { uploadUserAvatar, uploadUserBackground } from "@/entities/user/api";
-import { setAuthSession, useAuthSession } from "@/shared/auth/useAuthSession";
+import { patchAuthSessionUser } from "@/shared/auth/useAuthSession";
 import { showToast } from "@/utils/toast";
 
 type AssetKind = "avatar" | "background";
@@ -12,8 +11,6 @@ export const useProfileAssetUploadState = (options: {
   kind: AssetKind;
   onUploaded: (url: string) => void;
 }) => {
-  const { user } = useAuthSession();
-
   const selectedFile = ref<File | null>(null);
   const previewUrl = ref("");
   const uploading = ref(false);
@@ -57,13 +54,7 @@ export const useProfileAssetUploadState = (options: {
   };
 
   const syncUserAsset = (patch: Record<string, unknown>) => {
-    const nextUser = {
-      ...(user.value || {}),
-      ...patch
-    };
-
-    setAuthSession({ user: nextUser });
-    store.commit("updateUser", patch);
+    patchAuthSessionUser(patch);
   };
 
   const uploadSelected = async () => {

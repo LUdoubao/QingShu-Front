@@ -1,8 +1,7 @@
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import store from "@/store";
 import { fetchEditableProfile, updateEditableProfile } from "@/entities/user/api";
-import { setAuthSession, useAuthSession } from "@/shared/auth/useAuthSession";
+import { patchAuthSessionUser, useAuthSession } from "@/shared/auth/useAuthSession";
 import { showToast } from "@/utils/toast";
 
 type PageState = "loading" | "empty" | "error" | "forbidden" | "disabled" | "ready";
@@ -49,13 +48,7 @@ export const useSignatureEditState = () => {
   };
 
   const syncUser = (nextSignature: string) => {
-    const nextUser = {
-      ...(user.value || {}),
-      signature: nextSignature
-    };
-
-    setAuthSession({ user: nextUser });
-    store.commit("updateUser", { signature: nextSignature });
+    patchAuthSessionUser({ signature: nextSignature });
   };
 
   const loadProfile = async () => {

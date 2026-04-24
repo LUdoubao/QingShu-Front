@@ -1,8 +1,7 @@
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import store from "@/store";
 import { fetchEditableProfile, updateEditableProfile } from "@/entities/user/api";
-import { setAuthSession, useAuthSession } from "@/shared/auth/useAuthSession";
+import { patchAuthSessionUser, useAuthSession } from "@/shared/auth/useAuthSession";
 import { showToast } from "@/utils/toast";
 
 type PageState = "loading" | "empty" | "error" | "forbidden" | "disabled" | "ready";
@@ -50,13 +49,7 @@ export const useNicknameEditState = () => {
   };
 
   const syncUser = (nextNickname: string) => {
-    const nextUser = {
-      ...(user.value || {}),
-      nickname: nextNickname
-    };
-
-    setAuthSession({ user: nextUser });
-    store.commit("updateUser", { nickname: nextNickname });
+    patchAuthSessionUser({ nickname: nextNickname });
   };
 
   const loadProfile = async () => {

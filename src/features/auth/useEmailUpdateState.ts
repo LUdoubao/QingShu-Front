@@ -1,7 +1,6 @@
 import { computed, onBeforeUnmount, ref } from "vue";
-import store from "@/store";
 import { checkEmailAvailable, fetchEditableEmail, sendEmailVerificationCode, updateEmail } from "@/entities/auth/api";
-import { setAuthSession, useAuthSession } from "@/shared/auth/useAuthSession";
+import { patchAuthSessionUser, useAuthSession } from "@/shared/auth/useAuthSession";
 import { showToast } from "@/utils/toast";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -105,12 +104,7 @@ export const useEmailUpdateState = () => {
         email: newEmail.value.trim(),
         code: verificationCode.value.trim()
       });
-      const nextUser = {
-        ...(user.value || {}),
-        email: newEmail.value.trim()
-      };
-      setAuthSession({ user: nextUser });
-      store.commit("updateUser", { email: newEmail.value.trim() });
+      patchAuthSessionUser({ email: newEmail.value.trim() });
       showToast("Email updated");
       currentEmail.value = newEmail.value.trim();
       newEmail.value = "";
