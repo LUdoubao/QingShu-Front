@@ -1,13 +1,7 @@
 <template>
-  <component :is="resolvedComponent" />
+  <QuoteEditorPage mode="update" />
 </template>
 
-<script setup>
-import { computed } from "vue";
-import LegacyMobileQuoteUpdate from "@/pages/QuoteUpdate.vue";
-import LegacyDesktopQuoteUpdate from "@/pages/QuoteUpdate_PC.vue";
-import { useResponsiveDevice } from "@/shared/lib/device";
-
-const { isMobile } = useResponsiveDevice();
-const resolvedComponent = computed(() => (isMobile.value ? LegacyMobileQuoteUpdate : LegacyDesktopQuoteUpdate));
+<script setup lang="ts">
+import QuoteEditorPage from "@/widgets/quote-editor/QuoteEditorPage.vue";
 </script>

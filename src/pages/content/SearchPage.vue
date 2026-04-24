@@ -46,7 +46,7 @@
             <div v-if="searching" class="mt-4 border-t border-slate-100 pt-4">
               <div class="flex items-center justify-between gap-4">
                 <div>
-                  <p class="text-xs uppercase tracking-[0.28em] text-slate-400">Search</p>
+                  <p class="text-xs uppercase tracking-[0.28em] text-slate-400">搜索结果</p>
                   <h1 class="mt-2 text-lg font-semibold text-slate-900">“{{ keyword }}” 的搜索结果</h1>
                   <p class="mt-2 text-sm text-slate-500">共找到 {{ searchResults.total }} 条相关内容</p>
                 </div>

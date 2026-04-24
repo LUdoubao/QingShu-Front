@@ -3,12 +3,12 @@
     <AppTopNav v-if="!isMobile" class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur" />
 
     <header v-else class="quote-recommend-page__mobile-header">
-      <div class="flex items-center justify-between gap-3 px-4">
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.28em] text-slate-400">Recommend Feed</p>
-          <h1 class="text-base font-semibold text-slate-900">Recommendations</h1>
+        <div class="flex items-center justify-between gap-3 px-4">
+          <div>
+          <p class="text-[11px] uppercase tracking-[0.28em] text-slate-400">推荐内容流</p>
+          <h1 class="text-base font-semibold text-slate-900">为你推荐</h1>
         </div>
-        <DsButton label="Refresh" variant="secondary" size="sm" @click="refreshFeed" />
+        <DsButton label="刷新" variant="secondary" size="sm" @click="refreshFeed" />
       </div>
     </header>
 
@@ -24,19 +24,19 @@
             <DsCard class="quote-recommend-page__hero">
               <div class="quote-recommend-page__hero-head">
                 <div>
-                  <p class="text-xs uppercase tracking-[0.3em] text-white/70">QingShu Recommendation</p>
-                  <h2 class="mt-2 text-3xl font-semibold text-white">Fresh quotes picked for the current session</h2>
+                  <p class="text-xs uppercase tracking-[0.3em] text-white/70">轻书推荐流</p>
+                  <h2 class="mt-2 text-3xl font-semibold text-white">当前会话下为你挑选的内容</h2>
                   <p class="mt-3 max-w-2xl text-sm leading-7 text-white/85">
-                    The recommendation stream keeps the same content reading style while preserving its own refresh rhythm.
+                    推荐流保持和主内容流一致的阅读组件，同时保留独立的刷新节奏和会话上下文。
                   </p>
                 </div>
-                <DsButton label="Refresh recommendations" variant="secondary" size="sm" @click="refreshFeed" />
+                <DsButton label="刷新推荐" variant="secondary" size="sm" @click="refreshFeed" />
               </div>
 
               <div class="quote-recommend-page__hero-meta">
-                <span class="quote-recommend-page__hero-pill">{{ records.length }} recommendations loaded</span>
+                <span class="quote-recommend-page__hero-pill">已加载 {{ records.length }} 条推荐</span>
                 <span v-if="refreshedAt" class="quote-recommend-page__hero-pill">
-                  Refreshed {{ formatDateTime(refreshedAt) }}
+                  刷新于 {{ formatDateTime(refreshedAt) }}
                 </span>
               </div>
             </DsCard>
@@ -57,9 +57,9 @@
               />
 
               <div class="quote-recommend-page__load-state">
-                <p v-if="loadingMore" class="text-sm text-slate-500">Loading more recommendations...</p>
-                <p v-else-if="hasMore" class="text-sm text-slate-400">Keep scrolling to load more</p>
-                <p v-else class="text-sm text-slate-400">You have reached the end</p>
+                <p v-if="loadingMore" class="text-sm text-slate-500">正在加载更多推荐...</p>
+                <p v-else-if="hasMore" class="text-sm text-slate-400">继续向下浏览可获取更多推荐</p>
+                <p v-else class="text-sm text-slate-400">推荐内容已经全部看完</p>
               </div>
             </div>
           </section>
@@ -67,19 +67,19 @@
           <aside class="hidden space-y-6 lg:block">
             <DsCard>
               <template #header>
-                <h3 class="text-lg font-semibold text-slate-900">About this feed</h3>
+                <h3 class="text-lg font-semibold text-slate-900">推荐说明</h3>
               </template>
               <p class="text-sm leading-7 text-slate-500">
-                The page keeps the same reading components as the main content feed and hides raw ranking signals from the UI.
+                该页沿用主内容流的阅读组件，只保留用户需要感知的推荐结果，不暴露原始排序信号。
               </p>
             </DsCard>
 
             <DsCard>
               <template #header>
-                <h3 class="text-lg font-semibold text-slate-900">Current session</h3>
+                <h3 class="text-lg font-semibold text-slate-900">当前会话</h3>
               </template>
               <p class="text-sm leading-7 text-slate-500">
-                {{ sessionId ? `Session ${sessionId}` : "A recommendation session will be created on the first fetch." }}
+                {{ sessionId ? `会话 ID：${sessionId}` : "首次请求后会自动创建新的推荐会话。" }}
               </p>
             </DsCard>
           </aside>
@@ -87,7 +87,7 @@
       </main>
 
       <template #stateAction>
-        <DsButton label="Reload" @click="retry" />
+        <DsButton label="重新加载" @click="retry" />
       </template>
     </ContentFeedTemplate>
 

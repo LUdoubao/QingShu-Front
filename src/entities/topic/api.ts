@@ -1,15 +1,39 @@
 import { normalizeQuoteFeedPage } from "@/entities/quote/model";
+import type { QuoteTagModel } from "@/entities/quote/model";
 import { httpClient, unwrapResponseData } from "@/shared/api";
 import { normalizeTopicDetail, normalizeTopicListPage } from "./model";
 
-export const fetchTopicOptions = async (params: Record<string, unknown>) => {
-  const response = await httpClient.post("/topic/selectList", params);
-  return unwrapResponseData<any>(response);
+const normalizeTopicOption = (raw: any): QuoteTagModel | null => {
+  if (raw == null) return null;
+
+  const id = raw?.id ?? raw?.topicId ?? raw?.value;
+  const name = raw?.name ?? raw?.topicName ?? raw?.label ?? "";
+
+  if (id == null || !String(name).trim()) return null;
+
+  return {
+    id,
+    name: String(name).trim()
+  };
 };
 
-export const fetchTopicByIds = async (ids: Array<number | string>) => {
+const normalizeTopicOptionList = (raw: any): QuoteTagModel[] => {
+  const list = Array.isArray(raw) ? raw : Array.isArray(raw?.records) ? raw.records : Array.isArray(raw?.list) ? raw.list : [];
+  return list
+    .map(normalizeTopicOption)
+    .filter((item): item is QuoteTagModel => Boolean(item));
+};
+
+export const fetchTopicOptions = async (keyword = ""): Promise<QuoteTagModel[]> => {
+  const response = await httpClient.post("/topic/selectList", {
+    topicName: keyword || undefined
+  });
+  return normalizeTopicOptionList(unwrapResponseData<any>(response) || []);
+};
+
+export const fetchTopicByIds = async (ids: Array<number | string>): Promise<QuoteTagModel[]> => {
   const response = await httpClient.post("/topic/selectList", { ids });
-  return unwrapResponseData<any>(response);
+  return normalizeTopicOptionList(unwrapResponseData<any>(response) || []);
 };
 
 export const fetchTopicListPage = async (params: {

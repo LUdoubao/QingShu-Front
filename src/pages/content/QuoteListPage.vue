@@ -3,13 +3,13 @@
     <AppTopNav v-if="!isMobile" class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur" />
 
     <header v-else class="quote-list-page__mobile-header">
-      <div class="flex items-center justify-between gap-3 px-4">
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.28em] text-slate-400">Content Feed</p>
-          <h1 class="text-base font-semibold text-slate-900">Quote Feed</h1>
+        <div class="flex items-center justify-between gap-3 px-4">
+          <div>
+          <p class="text-[11px] uppercase tracking-[0.28em] text-slate-400">轻书内容流</p>
+          <h1 class="text-base font-semibold text-slate-900">全部引文</h1>
         </div>
         <DsButton
-          :label="selectedTags.length ? `Filters ${selectedTags.length}` : 'Filters'"
+          :label="selectedTags.length ? `筛选 ${selectedTags.length}` : '筛选'"
           variant="secondary"
           size="sm"
           @click="openFilter"
@@ -43,15 +43,15 @@
             <DsCard class="quote-list-page__intro">
               <div class="quote-list-page__intro-head">
                 <div>
-                  <p class="text-xs uppercase tracking-[0.3em] text-slate-400">QingShu Content</p>
-                  <h2 class="mt-2 text-2xl font-semibold text-slate-900">Browse the quote stream by topic</h2>
+                  <p class="text-xs uppercase tracking-[0.3em] text-slate-400">轻书内容库</p>
+                  <h2 class="mt-2 text-2xl font-semibold text-slate-900">按话题和标签浏览今天的内容流</h2>
                   <p class="mt-2 text-sm leading-6 text-slate-500">
-                    Use tags to narrow the result set and keep the reading rhythm consistent across the content feed.
+                    使用标签缩小结果范围，在统一的阅读节奏里继续浏览、收藏和打开详情。
                   </p>
                 </div>
                 <DsButton
                   v-if="isMobile"
-                  :label="selectedTags.length ? `Filters ${selectedTags.length}` : 'Tag filters'"
+                  :label="selectedTags.length ? `筛选 ${selectedTags.length}` : '标签筛选'"
                   variant="secondary"
                   size="sm"
                   @click="openFilter"
@@ -59,9 +59,9 @@
               </div>
 
               <div class="quote-list-page__summary">
-                <span class="quote-list-page__pill">{{ total }} items available</span>
+                <span class="quote-list-page__pill">共 {{ total }} 条内容</span>
                 <span v-if="selectedTags.length" class="quote-list-page__pill">
-                  {{ selectedTags.length }} active tags
+                  {{ selectedTags.length }} 个生效标签
                 </span>
               </div>
 
@@ -75,7 +75,7 @@
                 >
                   # {{ tag.name }}
                 </button>
-                <button class="quote-list-page__clear" type="button" @click="clearTags">Clear filters</button>
+                <button class="quote-list-page__clear" type="button" @click="clearTags">清空筛选</button>
               </div>
             </DsCard>
 
@@ -95,9 +95,9 @@
               />
 
               <div class="quote-list-page__load-state">
-                <p v-if="loadingMore" class="text-sm text-slate-500">Loading more quotes...</p>
-                <p v-else-if="hasMore" class="text-sm text-slate-400">Keep scrolling to load more</p>
-                <p v-else class="text-sm text-slate-400">You have reached the end</p>
+                <p v-if="loadingMore" class="text-sm text-slate-500">正在加载更多内容...</p>
+                <p v-else-if="hasMore" class="text-sm text-slate-400">继续向下浏览可加载更多内容</p>
+                <p v-else class="text-sm text-slate-400">已经看到最后一条了</p>
               </div>
             </div>
           </section>
@@ -111,7 +111,7 @@
 
     <AppBottomNav v-if="isMobile" class="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white" />
 
-    <DsModal :open="filterOpen" title="Tag filters" @close="closeFilter">
+    <DsModal :open="filterOpen" title="标签筛选" @close="closeFilter">
       <QuoteFilterPanel
         closable
         :search-keyword="tagSearch"
@@ -194,9 +194,9 @@ const {
 } = useQuoteFeedState();
 
 const stateActionLabel = computed(() => {
-  if (pageState.value === "error") return "Reload";
-  if (selectedTags.value.length) return "Clear filters";
-  return "Refresh";
+  if (pageState.value === "error") return "重新加载";
+  if (selectedTags.value.length) return "清空筛选";
+  return "刷新列表";
 });
 
 const openQuoteDetail = (quoteId: number | string) => {

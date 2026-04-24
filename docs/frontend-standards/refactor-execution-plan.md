@@ -19,17 +19,19 @@
   - 清理根层未被路由消费的旧内容页
   - 将根层仍承载业务逻辑的页面逐步迁出
 
-### 2. [~] 收口 Content 全链路
+### 2. [x] 收口 Content 全链路
 - 已完成：
   - `quotes / quoteRecommend / search / hot / topic` 已有 `pages/content/*` 实现
   - 内容卡片已统一落点到 `entities/quote/ui/QuoteCard.vue`
   - 主题双页已进入 `pages/content/*`
-- 当前遗留：
-  - 根层旧内容页仍存在未清理项：`QuoteDetail.vue`、`QuoteDetail_PC.vue`、`QuoteHot_PC.vue`、`SearchPage.vue`、`SearchPage_PC.vue`、`Quotes.vue`
-  - 新内容页仍有英文文案与视觉不一致项待回收
-- 下一阶段目标：
-  - 删除无引用旧内容页
-  - 收口中文文案、卡片按钮、筛选区与 Hero 样式
+  - `HomePage / FollowFeed / QuoteCreate / QuoteUpdate / TagSelect` 已切到 `pages/content/*` 真正实现或新 scene，不再 import 根层旧 `pages`
+  - 已新增 `features/quote-editor/*` 共享状态层与 `widgets/quote-editor/*` 复用区块，统一承接发布 / 编辑 / 标签兼容页
+  - `/tags` 兼容页已复用新的标签选择状态，保留 `selectedTags -> tags` query 回跳协议
+  - 已删除根层旧内容页：`HomePage.vue`、`FollowFeed.vue`、`FollowFeed_PC.vue`、`TagSelect.vue`、`QuoteCreate.vue`、`QuoteCreate_PC.vue`、`QuoteUpdate.vue`、`QuoteUpdate_PC.vue`、`QuoteDetail.vue`、`QuoteDetail_PC.vue`、`QuoteHot_PC.vue`、`SearchPage.vue`、`SearchPage_PC.vue`、`Quotes.vue`
+  - 首页、内容流、推荐流、热榜、搜索页已回收一轮中文文案与 Hero 文案
+- 收尾风险：
+  - `QuoteDetailPage` 与 `FollowFeedScene` 仍复用 legacy `ShareLink`、`ReportFeature`
+  - `content` 横向视觉验收尚未完成，由步骤 5 统一处理
 
 ### 3. [x] 收口 Workspace 主线
 - 已完成：
@@ -82,6 +84,34 @@
   - 更新 `src/app/router/routes/account.js`
   - 更新 `src/app/router/routes/workspace.js`
   - 将路由入口统一收敛到分组目录，停止直接消费根层旧 `pages` 与 `views`
+  - 执行 `npm run build`，通过构建验证
+- 步骤 2
+  - 更新 `src/entities/quote/model.ts`
+  - 更新 `src/entities/tag/api.ts`
+  - 更新 `src/entities/topic/api.ts`
+  - 新增 `src/features/quote-editor/useQuoteEditorState.ts`
+  - 新增 `src/features/quote-editor/useQuoteOptionSelector.ts`
+  - 新增 `src/widgets/quote-editor/QuoteEditorPage.vue`
+  - 新增 `src/widgets/quote-editor/QuoteOptionSelectorDialog.vue`
+  - 新增 `src/widgets/quote-editor/QuoteTagSelectorPage.vue`
+  - 更新 `src/pages/content/HomePageRoute.vue`
+  - 更新 `src/pages/content/FollowFeedPage.vue`
+  - 更新 `src/pages/content/FollowFeedDesktopPage.vue`
+  - 更新 `src/pages/content/QuoteCreatePage.vue`
+  - 更新 `src/pages/content/QuoteUpdatePage.vue`
+  - 更新 `src/pages/content/TagSelectPage.vue`
+  - 更新 `src/pages/content/QuoteListPage.vue`
+  - 更新 `src/pages/content/QuoteRecommendPage.vue`
+  - 更新 `src/pages/content/QuoteHotPage.vue`
+  - 更新 `src/pages/content/SearchPage.vue`
+  - 删除 `src/pages/HomePage.vue`、`src/pages/FollowFeed.vue`、`src/pages/FollowFeed_PC.vue`、`src/pages/TagSelect.vue`
+  - 删除 `src/pages/QuoteCreate.vue`、`src/pages/QuoteCreate_PC.vue`、`src/pages/QuoteUpdate.vue`、`src/pages/QuoteUpdate_PC.vue`
+  - 删除 `src/pages/QuoteDetail.vue`、`src/pages/QuoteDetail_PC.vue`、`src/pages/QuoteHot_PC.vue`、`src/pages/SearchPage.vue`、`src/pages/SearchPage_PC.vue`、`src/pages/Quotes.vue`
+  - 将 content 首页、关注流、发布页、编辑页、标签兼容页切到新实现，停止在 `pages/content/*` 直接依赖根层旧 `pages`
+  - 执行静态检查：`rg '@/pages/' src/pages/content`，结果为空
+  - 执行静态检查：`rg '@/api|from ''@/api''|from \"@/api\"' src/pages/content src/features/quote-editor src/widgets/quote-editor src/entities/tag src/entities/topic`，结果为空
+  - 执行静态检查：`rg '@/components/(TagSelectModal|TopicSelectModal)' src/pages/content src/features/quote-editor src/widgets/quote-editor`，结果为空
+  - 执行静态检查：`rg "@/pages/(HomePage|FollowFeed(_PC)?|TagSelect|QuoteCreate(_PC)?|QuoteUpdate(_PC)?|QuoteDetail(_PC)?|QuoteHot_PC|SearchPage(_PC)?|Quotes)\\.vue" src`，结果为空
   - 执行 `npm run build`，通过构建验证
 - 步骤 3
   - 更新 `src/entities/quote/model.ts`
@@ -171,9 +201,10 @@
   - 执行 `npm run build`，通过构建验证
 
 ## Open Risks
-- 根层旧页仍然大量存在，其中一部分仍承载业务逻辑；当前仅完成“路由入口归档”，未完成“实现迁出”。
-- `content` 新页面里仍有英文文案，后续需要统一回中文产品语义。
+- 根层旧页仍然大量存在，但 `content` 根层旧页已完成清理；后续主要遗留在 `workspace / account / profile` 旧层文件与 wrapper。
+- `content` 主线已迁到新实现，但 `QuoteDetailPage`、`FollowFeedScene` 仍复用 legacy `ShareLink` / `ReportFeature`。
 - `workspace` 主线已迁移到新分层，但工作台侧栏仍通过兼容 wrapper 复用 legacy `Sidebar`。
+- `workspace / settings / profile / chat` 仍存在 legacy 组件复用：`Sidebar`、`RightSidebar`、`LineChart`、`AccountSecurityModal`、`FavoriteList`、`Modal`、`CustomConfirmDialog`。
 - `WorkspaceFormTemplate` 已覆盖账户页与资料编辑链路，但 `ProfilePage / UserFollowing / UserFollowers` 仍保持现有展示结构。
 - 根层旧资料编辑页与旧收藏夹页仍保留，需在步骤 5 统一下线。
 - 目前没有自动化静态门禁阻止新代码继续引用旧 `@/api/*` 或旧导航/侧栏组件。
@@ -189,7 +220,7 @@
 - [x] `WorkspaceDetailTemplate` 已细分为真实详情模板
 - [x] `WorkspaceFormTemplate` 已落到 settings/privacy/security/email/password
 - [x] `EditProfile / Nickname / Signature / FolderManagement` 已迁移为真实页面实现
-- [ ] 根层旧内容页已全部清理或降级为 wrapper
+- [x] 根层旧内容页已全部清理或降级为 wrapper
 - [x] `workspace` 主线已迁移到新分层
 - [ ] `account/profile/form` 已统一到新模板
 - [ ] 旧 `components/common|quote|layout` 已下线

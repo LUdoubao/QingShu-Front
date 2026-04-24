@@ -1,7 +1,7 @@
 <template>
-  <LegacyFollowFeedDesktop />
+  <FollowFeedScene :desktop="true" />
 </template>
 
 <script setup lang="ts">
-import LegacyFollowFeedDesktop from "@/pages/FollowFeed_PC.vue";
+import FollowFeedScene from "@/widgets/feed/FollowFeedScene.vue";
 </script>

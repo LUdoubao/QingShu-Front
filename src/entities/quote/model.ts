@@ -60,6 +60,7 @@ export interface QuoteDetailModel {
   title?: string;
   source?: string;
   author?: string;
+  dynasty?: string;
   createdId?: number | string;
   createdTime?: string;
   original?: number | boolean;
@@ -291,6 +292,7 @@ export const normalizeQuoteDetail = (raw: any): QuoteDetailModel => ({
   title: raw?.title || "",
   source: raw?.source || "",
   author: raw?.author || "",
+  dynasty: raw?.dynasty || "",
   createdId: raw?.createdId,
   createdTime: raw?.createdTime,
   original: raw?.original,
@@ -301,9 +303,9 @@ export const normalizeQuoteDetail = (raw: any): QuoteDetailModel => ({
   isLiked: Boolean(raw?.isLiked),
   isFavorited: Boolean(raw?.isFavorited),
   follow: Boolean(raw?.follow),
-  userInfo: raw?.userInfo || {},
-  tags: Array.isArray(raw?.tags) ? raw.tags : [],
-  topics: Array.isArray(raw?.topics) ? raw.topics : raw?.topic ? [raw.topic] : [],
+  userInfo: normalizeQuoteUserInfo(raw?.userInfo || raw?.user || {}),
+  tags: normalizeTagList(raw?.tags ?? raw?.tagVos),
+  topics: normalizeTagList(raw?.topics ?? raw?.topicNameVos ?? raw?.topic),
   raw
 });
 

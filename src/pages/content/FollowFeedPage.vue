@@ -1,7 +1,7 @@
 <template>
-  <LegacyFollowFeed />
+  <FollowFeedScene />
 </template>
 
 <script setup lang="ts">
-import LegacyFollowFeed from "@/pages/FollowFeed.vue";
+import FollowFeedScene from "@/widgets/feed/FollowFeedScene.vue";
 </script>

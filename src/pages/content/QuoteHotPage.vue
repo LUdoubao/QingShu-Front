@@ -22,7 +22,7 @@
             <section class="overflow-hidden rounded-[28px] bg-gradient-to-br from-orange-500 via-rose-500 to-red-600 px-5 pb-6 pt-5 text-white shadow-lg shadow-orange-200/70">
               <div class="flex items-start justify-between gap-3">
                 <div>
-                  <p class="text-xs uppercase tracking-[0.3em] text-white/75">QingShu Hot Rank</p>
+                  <p class="text-xs uppercase tracking-[0.3em] text-white/75">轻书热榜</p>
                   <h1 class="mt-2 text-3xl font-bold">点赞热榜</h1>
                   <p class="mt-2 text-sm text-white/85">{{ currentTitle }} · {{ scoreDescription }}</p>
                 </div>
