@@ -14,7 +14,7 @@
 
     <template #summary>
       <WorkspacePageHeader
-        eyebrow="Workspace Profile"
+        eyebrow="资料编辑"
         title="修改个性签名"
         description="个性签名支持为空，最长 100 个字符，提交成功后返回上一页。"
       />

@@ -31,7 +31,7 @@
                   @follow="toggleFollow(quote)"
                 >
                   <template #report>
-                    <ReportFeature
+                    <ReportActionButton
                       targetType="content"
                       :targetInfo="{
                         id: quote?.id,
@@ -188,7 +188,13 @@
       />
     </div>
 
-    <ShareLink v-if="quote" :visible="showShareModal" :quote="quote" @close="showShareModal = false" />
+    <QuoteShareDialog
+      v-if="quote"
+      :visible="showShareModal"
+      :quote="quote"
+      :scene="Scene.DETAIL"
+      @close="showShareModal = false"
+    />
 
     <FavoriteFolderPanel
       ref="favoriteRef"
@@ -223,8 +229,6 @@ import CommentComposer from "@/widgets/comment/CommentComposer.vue";
 import CommentThreadPanel from "@/widgets/comment/CommentThreadPanel.vue";
 import { DsButton, DsCard, DsModal, DsSkeleton, DsStatusBlock } from "@/design-system";
 import FavoriteFolderPanel from "@/widgets/favorite/FavoriteFolderPanel.vue";
-import ShareLink from "@/components/ShareLink.vue";
-import ReportFeature from "@/components/ReportFeature.vue";
 import { useResponsiveDevice } from "@/shared/lib/device";
 import { formatDateTime, scrollToPosition } from "@/shared/lib";
 import ContentDetailTemplate from "@/widgets/layout/ContentDetailTemplate.vue";
@@ -233,8 +237,11 @@ import { useQuoteInteraction } from "@/features/quote-interaction/useQuoteIntera
 import { useFavoriteFolders } from "@/features/favorite/useFavoriteFolders";
 import { useCommentThread } from "@/features/comment-thread/useCommentThread";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
+import ReportActionButton from "@/widgets/report/ReportActionButton.vue";
+import QuoteShareDialog from "@/widgets/share/QuoteShareDialog.vue";
 import { showToast } from "@/utils/toast";
 import { isPoetry } from "@/shared/lib/quote-format";
+import { Scene } from "@/utils/behaviorTracker";
 
 const route = useRoute();
 const router = useRouter();

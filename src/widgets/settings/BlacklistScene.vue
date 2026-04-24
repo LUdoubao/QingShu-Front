@@ -9,17 +9,17 @@
       <header v-if="!embedded" class="blacklist-scene__header">
         <button type="button" @click="handleBack">
           <i class="iconfont icon-fanhui1"></i>
-          <span>{{ modal ? "Close" : "Back" }}</span>
+          <span>{{ modal ? "关闭" : "返回" }}</span>
         </button>
-        <h1>Blacklist</h1>
+        <h1>黑名单</h1>
         <span></span>
       </header>
 
-      <div v-if="state.loading.value" class="blacklist-scene__state">Loading...</div>
+      <div v-if="state.loading.value" class="blacklist-scene__state">加载中...</div>
       <DsEmptyState
         v-else-if="!state.users.value.length"
-        title="Blacklist Is Empty"
-        description="Blocked users will appear here."
+        title="黑名单为空"
+        description="被屏蔽的用户会显示在这里。"
       />
 
       <div v-else class="blacklist-scene__list">
@@ -32,7 +32,7 @@
             </div>
           </div>
           <DsButton
-            label="Unblock"
+            label="解除屏蔽"
             variant="secondary"
             size="sm"
             :busy="state.operationLoading.value[String(user.id)]"
@@ -43,7 +43,7 @@
 
       <div v-if="state.hasMore.value" class="blacklist-scene__more">
         <DsButton
-          label="Load More"
+          label="加载更多"
           variant="secondary"
           :busy="state.loadingMore.value"
           @click="state.loadMore"
@@ -98,9 +98,9 @@ const handleUnblock = async (userId: number | string) => {
 };
 
 const formatTime = (value?: string) => {
-  if (!value) return "Unknown time";
+  if (!value) return "未知时间";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Unknown time";
+  if (Number.isNaN(date.getTime())) return "未知时间";
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 };
 

@@ -10,7 +10,7 @@
 
     <template #summary>
       <WorkspacePageHeader
-        eyebrow="Workspace Email"
+        eyebrow="邮箱设置"
         title="更新邮箱"
         description="更新账户邮箱，用于通知接收与找回账号。"
       />

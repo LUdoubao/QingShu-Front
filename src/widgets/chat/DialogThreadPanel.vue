@@ -7,8 +7,8 @@
         </button>
         <img :src="session.targetAvatarUrl || fallbackAvatar" :alt="session.targetNickname || 'avatar'" />
         <div>
-          <h2>{{ session.targetNickname || "Unknown User" }}</h2>
-          <p>{{ session.online ? "Online" : "Offline" }}</p>
+          <h2>{{ session.targetNickname || "未知用户" }}</h2>
+          <p>{{ session.online ? "在线" : "离线" }}</p>
         </div>
       </div>
 
@@ -23,14 +23,14 @@
     </header>
 
     <div v-if="!session" class="dialog-thread-panel__empty">
-      <DsEmptyState title="Choose A Conversation" description="Message history will appear here." />
+      <DsEmptyState title="请选择一个会话" description="消息记录会显示在这里。" />
     </div>
 
     <template v-else-if="session.blocked">
       <div class="dialog-thread-panel__empty">
-        <DsEmptyState title="This user is blocked" description="Unblock the user to keep chatting.">
+        <DsEmptyState title="当前用户已被屏蔽" description="解除屏蔽后才能继续聊天。">
           <template #action>
-            <DsButton label="Unblock" @click="$emit('unblock')" />
+            <DsButton label="解除屏蔽" @click="$emit('unblock')" />
           </template>
         </DsEmptyState>
       </div>
@@ -38,8 +38,8 @@
 
     <template v-else>
       <div class="dialog-thread-panel__messages" @scroll="$emit('scroll')">
-        <div v-if="loadingMore" class="dialog-thread-panel__loading">Loading earlier messages...</div>
-        <div v-if="loading" class="dialog-thread-panel__loading">Loading message history...</div>
+        <div v-if="loadingMore" class="dialog-thread-panel__loading">正在加载更早的消息...</div>
+        <div v-if="loading" class="dialog-thread-panel__loading">正在加载聊天记录...</div>
 
         <article
           v-for="message in messages"
@@ -62,7 +62,7 @@
               }"
               @click="message.status === 'FAILED' && $emit('retry', message)"
             >
-              {{ message.content || "[Unsupported message type]" }}
+              {{ message.content || "[暂不支持的消息类型]" }}
             </div>
             <div class="dialog-thread-panel__meta">
               <span>{{ formatMessageTime(message.sendTime) }}</span>
@@ -71,7 +71,7 @@
                 type="button"
                 @click="$emit('retry', message)"
               >
-                Retry
+                重试
               </button>
             </div>
           </div>
@@ -79,18 +79,18 @@
           <img v-if="message.selfSend" :src="currentUserAvatar || fallbackAvatar" alt="my avatar" />
         </article>
 
-        <div v-if="!loading && !messages.length" class="dialog-thread-panel__loading">No messages yet.</div>
+        <div v-if="!loading && !messages.length" class="dialog-thread-panel__loading">还没有消息。</div>
       </div>
 
       <footer class="dialog-thread-panel__composer">
         <textarea
           :value="inputValue"
           rows="1"
-          placeholder="Type a message and press Enter"
+          placeholder="输入消息后按回车发送"
           @input="handleInput"
           @keydown.enter.prevent="$emit('send')"
         ></textarea>
-        <DsButton label="Send" :disabled="!inputValue.trim()" @click="$emit('send')" />
+        <DsButton label="发送" :disabled="!inputValue.trim()" @click="$emit('send')" />
       </footer>
     </template>
   </section>

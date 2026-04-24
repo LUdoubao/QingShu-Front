@@ -30,7 +30,7 @@
     </template>
 
     <WorkspacePageHeader
-      eyebrow="Workspace Reports"
+      eyebrow="我的举报"
       title="我的举报记录"
       description="查看自己提交的举报状态与处理结果，列表按返回行为保留滚动位置和已加载内容。"
     />

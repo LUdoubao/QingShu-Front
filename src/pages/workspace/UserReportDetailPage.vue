@@ -14,7 +14,7 @@
 
     <template #summary>
       <WorkspacePageHeader
-        eyebrow="Workspace Report Detail"
+        eyebrow="举报详情"
         title="举报详情"
         description="只展示用户可查询到的举报状态信息，不补充后端未返回的字段。"
       />

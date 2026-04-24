@@ -44,7 +44,7 @@
     />
 
     <div v-else class="workspace-trend-chart-panel__chart">
-      <LineChart :chart-key="chartKey" :data="chartData" :options="chartOptions" />
+      <TrendLineChart :chart-key="chartKey" :data="chartData" :options="chartOptions" />
     </div>
 
     <p class="workspace-trend-chart-panel__hint">至少保留一个指标，切换时间范围时会按当前指标组合重新拉取趋势数据。</p>
@@ -54,7 +54,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { DsButton, DsCard, DsEmptyState, DsSkeleton, DsStatusBlock } from "@/design-system";
-import LineChart from "@/components/LineChart.vue";
+import TrendLineChart from "@/widgets/chart/TrendLineChart.vue";
 import type { QuoteTrendMetric, QuoteTrendPointModel } from "@/entities/quote/model";
 
 interface MetricOption {

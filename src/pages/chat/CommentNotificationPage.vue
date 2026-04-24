@@ -1,6 +1,6 @@
 <template>
   <NotificationFeedScene
-    title="Comment Notifications"
+    title="评论通知"
     notification-type="COMMENT"
     :filter-options="filterOptions"
     message-manage-to="/settings/privacy"
@@ -12,8 +12,8 @@
 import NotificationFeedScene from "@/widgets/notification/NotificationFeedScene.vue";
 
 const filterOptions = [
-  { label: "All", value: "" },
-  { label: "Quote Comments", value: "QUOTE_COMMENT" },
-  { label: "Replies", value: "REPLY_COMMENT" }
+  { label: "全部", value: "" },
+  { label: "引文评论", value: "QUOTE_COMMENT" },
+  { label: "评论回复", value: "REPLY_COMMENT" }
 ];
 </script>

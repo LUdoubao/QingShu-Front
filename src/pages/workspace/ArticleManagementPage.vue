@@ -26,7 +26,7 @@
     </template>
 
     <WorkspacePageHeader
-      eyebrow="Workspace Articles"
+      eyebrow="文章管理"
       title="文章管理"
       description="统一管理已发布、审核中、未通过、草稿和已下架内容，并保留单条内容分析入口。"
     />

@@ -6,20 +6,20 @@
       <button type="button" @click="router.back()">
         <i class="iconfont icon-fanhui1"></i>
       </button>
-      <h1>Inbox</h1>
-      <button type="button" :disabled="markingAll" @click="handleMarkAll">Mark All</button>
+      <h1>通知</h1>
+      <button type="button" :disabled="markingAll" @click="handleMarkAll">全部已读</button>
     </header>
 
     <main class="notification-center-scene__main">
       <section class="notification-center-scene__content">
         <header class="notification-center-scene__section-head">
           <div>
-            <h2>Notifications</h2>
-            <p>One source of truth for notification lists, unread counts and message entry points.</p>
+            <h2>通知中心</h2>
+            <p>统一查看通知列表、未读数量和消息入口。</p>
           </div>
           <DsButton
             v-if="desktop"
-            label="Mark All"
+            label="全部已读"
             variant="secondary"
             :busy="markingAll"
             @click="handleMarkAll"
@@ -40,11 +40,11 @@
           </button>
         </div>
 
-        <div v-if="notificationCenter.loading.value" class="notification-center-scene__loading">Loading notifications...</div>
+        <div v-if="notificationCenter.loading.value" class="notification-center-scene__loading">正在加载通知...</div>
         <DsEmptyState
           v-else-if="!notificationCenter.filteredNotifications.value.length"
-          title="No Notifications"
-          description="System alerts, likes and comment reminders will appear here."
+          title="暂无通知"
+          description="系统消息、点赞提醒和评论提醒会出现在这里。"
         />
 
         <div v-else class="notification-center-scene__groups">
@@ -73,7 +73,7 @@
 
         <div v-if="notificationCenter.hasMore.value" class="notification-center-scene__more">
           <DsButton
-            label="Load More"
+            label="加载更多"
             variant="secondary"
             :busy="notificationCenter.loadingMore.value"
             @click="notificationCenter.loadMore"
@@ -83,8 +83,8 @@
 
       <aside class="notification-center-scene__sidebar">
         <ChatSessionListPanel
-          title="Recent Chats"
-          description="Notifications and chats now share one unread badge source."
+          title="最近聊天"
+          description="通知和聊天共享同一套未读状态来源。"
           :loading="chatSessions.loading.value"
           :action-loading="chatSessions.actionLoading.value"
           :sessions="chatSessions.filteredSessions.value"
@@ -134,12 +134,12 @@ const chatSessions = useChatSessions({
 });
 
 const readContent = (content: any) => {
-  if (!content) return "Open to see details.";
+  if (!content) return "打开查看详情。";
   if (typeof content === "string") return content;
   if (typeof content === "object") {
-    return content.message || content.content || content.commentContent || "Open to see details.";
+    return content.message || content.content || content.commentContent || "打开查看详情。";
   }
-  return "Open to see details.";
+  return "打开查看详情。";
 };
 
 const formatTime = (value?: string) => {

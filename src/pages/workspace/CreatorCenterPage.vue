@@ -14,7 +14,7 @@
 
     <section class="workspace-creator-center-page">
       <WorkspacePageHeader
-        eyebrow="Workspace Overview"
+        eyebrow="工作台总览"
         title="创作者中心"
         description="集中查看创作概览和近期发布表现，先判断整体状态，再决定是否继续深入内容数据。"
       >

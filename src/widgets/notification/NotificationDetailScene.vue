@@ -6,18 +6,18 @@
       <div class="notification-detail-scene__header">
         <button type="button" class="notification-detail-scene__back" @click="router.back()">
           <i class="iconfont icon-fanhui1"></i>
-          <span>Back</span>
+          <span>返回</span>
         </button>
 
         <div class="notification-detail-scene__actions">
           <DsButton
             v-if="state.canOpenTarget.value"
-            :label="state.detail.value?.primaryTargetLabel || 'Open Related Content'"
+            :label="state.detail.value?.primaryTargetLabel || '打开关联内容'"
             size="sm"
             @click="state.openPrimaryTarget"
           />
           <DsButton
-            label="Delete"
+            label="删除"
             variant="danger"
             size="sm"
             :busy="state.deleting.value"
@@ -26,14 +26,14 @@
         </div>
       </div>
 
-      <div v-if="state.loading.value" class="notification-detail-scene__state">Loading details...</div>
+      <div v-if="state.loading.value" class="notification-detail-scene__state">正在加载详情...</div>
       <DsEmptyState
         v-else-if="state.error.value"
-        title="Notification Unavailable"
+        title="通知不可用"
         :description="state.error.value"
       >
         <template #action>
-          <DsButton label="Retry" @click="state.loadDetail" />
+          <DsButton label="重试" @click="state.loadDetail" />
         </template>
       </DsEmptyState>
 
@@ -56,7 +56,7 @@
         </header>
 
         <section class="notification-detail-scene__summary">
-          <h2>Summary</h2>
+          <h2>摘要</h2>
           <p>{{ state.detail.value.summary }}</p>
           <p v-if="state.detail.value.description">{{ state.detail.value.description }}</p>
         </section>
@@ -65,14 +65,14 @@
           v-if="state.detail.value.content.quoteContent || state.detail.value.content.content"
           class="notification-detail-scene__quote"
         >
-          <h2>Content</h2>
+          <h2>内容</h2>
           <blockquote>
             {{ state.detail.value.content.quoteContent || state.detail.value.content.content }}
           </blockquote>
         </section>
 
         <section class="notification-detail-scene__fields">
-          <h2>Details</h2>
+          <h2>详情</h2>
           <div class="notification-detail-scene__field-grid">
             <article
               v-for="field in state.detail.value.fields"
@@ -107,9 +107,9 @@ const router = useRouter();
 const state = useNotificationDetailState(computed(() => props.notificationId));
 
 const formatTime = (value?: string) => {
-  if (!value) return "Unknown time";
+  if (!value) return "未知时间";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Unknown time";
+  if (Number.isNaN(date.getTime())) return "未知时间";
   return date.toLocaleString("zh-CN", {
     year: "numeric",
     month: "2-digit",

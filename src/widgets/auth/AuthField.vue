@@ -12,7 +12,7 @@
         @input="handleInput"
       />
       <button v-if="toggleable" type="button" class="auth-field__toggle" @click="$emit('toggle-visibility')">
-        {{ type === "password" ? "Show" : "Hide" }}
+        {{ type === "password" ? "显示" : "隐藏" }}
       </button>
       <slot name="suffix" />
     </div>

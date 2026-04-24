@@ -14,7 +14,7 @@
 
     <section class="workspace-content-data-page">
       <WorkspacePageHeader
-        eyebrow="Workspace Analytics"
+        eyebrow="内容数据"
         title="内容数据"
         description="在同一张工作台里观察总览指标和近 7 / 14 / 30 天趋势，判断内容表现是否持续稳定。"
       >

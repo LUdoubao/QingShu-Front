@@ -9,13 +9,13 @@
       <header v-if="!embedded" class="privacy-settings-scene__header">
         <button type="button" @click="handleBack">
           <i class="iconfont icon-fanhui1"></i>
-          <span>{{ modal ? "Close" : "Back" }}</span>
+          <span>{{ modal ? "关闭" : "返回" }}</span>
         </button>
-        <h1>Privacy Settings</h1>
+        <h1>隐私设置</h1>
         <span></span>
       </header>
 
-      <div v-if="privacy.loading.value" class="privacy-settings-scene__state">Loading...</div>
+      <div v-if="privacy.loading.value" class="privacy-settings-scene__state">加载中...</div>
 
       <div v-else class="privacy-settings-scene__list">
         <article v-for="item in privacy.items.value" :key="item.key" class="privacy-settings-scene__item">
@@ -35,8 +35,8 @@
             @click="openBlocklist"
           >
             <div>
-              <strong>Blacklist</strong>
-              <p>{{ privacy.blockCount.value }} blocked users</p>
+              <strong>黑名单</strong>
+              <p>已屏蔽 {{ privacy.blockCount.value }} 位用户</p>
             </div>
             <span>></span>
           </button>
@@ -102,7 +102,7 @@ const showBlocklist = ref(false);
 const activeItem = computed(() => privacy.items.value.find((item) => item.key === pickerKey.value) || null);
 const activeOptions = computed(() => activeItem.value?.options || []);
 const activeValue = computed(() => activeItem.value?.value || 0);
-const pickerTitle = computed(() => activeItem.value?.title || "Select");
+const pickerTitle = computed(() => activeItem.value?.title || "选择选项");
 
 const closeScene = () => {
   emit("update:modelValue", false);

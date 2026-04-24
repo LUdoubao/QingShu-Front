@@ -8,10 +8,10 @@
 ## 5-Step Roadmap
 ### 1. [x] 冻结入口与兼容层
 - 已建立执行文档，并固定后续进度维护方式。
-- 已冻结页面入口规则：`app/router/routes/*.js` 只消费 `pages/content`、`pages/workspace`、`pages/account`、`pages/profile`。
+- 已冻结页面入口规则：`app/router/routes/*.js` 只消费 `pages/content`、`pages/workspace`、`pages/account`、`pages/profile`、`pages/chat`。
 - 已完成第一轮入口归档：
   - `content` 路由不再直接指向 `views` 或根层旧 `pages`
-  - `account/profile/workspace` 路由不再直接指向根层旧 `pages`
+  - `account/profile/workspace/chat` 路由不再直接指向根层旧 `pages`
 - 兼容策略已固定：
   - 新增子目录入口页作为 wrapper
   - 根层旧页暂时保留，供 wrapper 复用
@@ -30,7 +30,6 @@
   - 已删除根层旧内容页：`HomePage.vue`、`FollowFeed.vue`、`FollowFeed_PC.vue`、`TagSelect.vue`、`QuoteCreate.vue`、`QuoteCreate_PC.vue`、`QuoteUpdate.vue`、`QuoteUpdate_PC.vue`、`QuoteDetail.vue`、`QuoteDetail_PC.vue`、`QuoteHot_PC.vue`、`SearchPage.vue`、`SearchPage_PC.vue`、`Quotes.vue`
   - 首页、内容流、推荐流、热榜、搜索页已回收一轮中文文案与 Hero 文案
 - 收尾风险：
-  - `QuoteDetailPage` 与 `FollowFeedScene` 仍复用 legacy `ShareLink`、`ReportFeature`
   - `content` 横向视觉验收尚未完成，由步骤 5 统一处理
 
 ### 3. [x] 收口 Workspace 主线
@@ -49,8 +48,7 @@
   - `WorkspaceDetailTemplate.vue` 已细分为真实详情模板
   - `AuditQuoteDetailPage.vue` 已去掉 route wrapper，直接渲染现有 notification detail 实现
 - 收尾风险：
-  - 工作台侧栏仍通过 `widgets/layout/WorkspaceSidebar.vue` 兼容复用 legacy `Sidebar`
-  - 工作台旧层文件仍未进入删除阶段，清理由步骤 5 统一处理
+  - 工作台横向视觉验收尚未人工完成，由步骤 5 统一处理
 
 ### 4. [x] 收口 Account / Profile / Form
 - 已完成：
@@ -70,11 +68,22 @@
 - 收尾说明：
   - `Login / Register / ForgotPassword` 根层壳层页仍保留，供 `pages/account/*` 低风险复用；后续可单独收口
 
-### 5. [ ] 旧层下线与视觉验收
-- 待完成：
-  - 删除仍有依赖的旧 `components/layout/*` 及其兼容 wrapper，继续收敛根层旧页/旧组件
-  - 收敛硬编码样式与英文占位文案
-  - 做一次内容页与工作台页横向视觉验收
+### 5. [~] 旧层下线与视觉验收
+- 已完成：
+  - `chat` 路由已归档到 `pages/chat/*`，通知/聊天链路不再直接依赖根层旧 `pages`
+  - `WorkspaceSidebar.vue`、`WorkspaceRightRail.vue` 已改为真实实现，不再依赖 `components/layout/*`
+  - `WorkspaceTrendChartPanel.vue` 已切到新的 `widgets/chart/TrendLineChart.vue`，不再依赖 `components/LineChart.vue`
+  - `QuoteDetailPage`、`FollowFeedScene` 已切到新的分享/举报组件，不再依赖 `ShareLink`、`ReportFeature`
+  - `SettingsScene` 已切到新的 `AccountSecurityDialog`；`FolderManagementScene`、`ChatWorkspaceScene`、`DialogDetailScene` 已切到统一确认弹窗
+  - 已删除旧 `components/layout/*`、旧 `components/article/*`、旧 `components/LineChart.vue`、旧 `components/ShareLink.vue`、旧 `components/ReportFeature.vue`
+  - 已删除旧 `components/AccountSecurityModal.vue`、旧 `components/Modal.vue`、旧 `components/CustomConfirmDialog.vue`、旧 `components/ContentDataModal.vue`
+  - 已删除无引用根层旧 workspace/chat 页：`CreatorCenter.vue`、`ContentData.vue`、`ArticleManagement.vue`、`QuoteManager.vue`、`QuoteVerify.vue`
+  - 已删除无引用根层旧举报/通知/聊天页：`UserReportList.vue`、`UserReportDetail.vue`、`AdminReportList.vue`、`AdminReportDetail.vue`、`AuditQuoteDetail.vue`、`VerifyQuoteDetail.vue`、`VerifyQuoteDetail_PC.vue`
+  - 已删除无引用根层旧通知/聊天 wrapper：`NotificationList.vue`、`NotificationList_PC.vue`、`NotificationDetail.vue`、`SystemNotification.vue`、`LikeNotification.vue`、`CommentNotification.vue`、`ChatList.vue`、`DialogDetail.vue`
+  - 已回收一轮 settings、notification、chat、folder-management 与 workspace 页头英文文案
+- 当前遗留：
+  - 内容页与工作台页横向视觉验收尚未人工完成
+  - `Login / Register / ForgotPassword` 根层壳层页仍保留，作为低风险后续清理项
 
 ## Change Log
 ### 2026-04-23
@@ -224,18 +233,87 @@
   - 执行静态检查：`rg '@/components/FavoriteList\\.vue' src`，结果为空
   - 执行静态检查：`rg '@/components/common/|@/components/quote/' src`，结果为空
   - 执行 `npm run build`，通过构建验证
+- 步骤 5
+  - 更新 `src/app/router/routes/chat.js`
+  - 新增 `src/pages/chat/NotificationListPage.vue`
+  - 新增 `src/pages/chat/NotificationListDesktopPage.vue`
+  - 新增 `src/pages/chat/NotificationDetailPage.vue`
+  - 新增 `src/pages/chat/SystemNotificationPage.vue`
+  - 新增 `src/pages/chat/LikeNotificationPage.vue`
+  - 新增 `src/pages/chat/CommentNotificationPage.vue`
+  - 新增 `src/pages/chat/ChatListPage.vue`
+  - 新增 `src/pages/chat/DialogDetailPage.vue`
+  - 新增 `src/widgets/chart/TrendLineChart.vue`
+  - 新增 `src/widgets/share/QuoteShareDialog.vue`
+  - 新增 `src/widgets/report/ReportActionButton.vue`
+  - 新增 `src/widgets/settings/AccountSecurityDialog.vue`
+  - 新增 `src/design-system/patterns/DsConfirmDialog.vue`
+  - 更新 `src/widgets/layout/WorkspaceSidebar.vue`
+  - 更新 `src/widgets/layout/WorkspaceRightRail.vue`
+  - 更新 `src/widgets/workspace/WorkspaceTrendChartPanel.vue`
+  - 更新 `src/widgets/settings/SettingsScene.vue`
+  - 更新 `src/widgets/settings/PrivacySettingsScene.vue`
+  - 更新 `src/widgets/settings/BlacklistScene.vue`
+  - 更新 `src/widgets/auth/AccountSecurityScene.vue`
+  - 更新 `src/widgets/auth/EmailUpdateScene.vue`
+  - 更新 `src/widgets/auth/PasswordChangeScene.vue`
+  - 更新 `src/widgets/auth/AuthField.vue`
+  - 更新 `src/widgets/notification/NotificationFeedScene.vue`
+  - 更新 `src/widgets/notification/NotificationCenterScene.vue`
+  - 更新 `src/widgets/notification/NotificationDetailScene.vue`
+  - 更新 `src/features/notification-center/useNotificationCenter.ts`
+  - 更新 `src/widgets/chat/ChatSessionListPanel.vue`
+  - 更新 `src/widgets/chat/DialogThreadPanel.vue`
+  - 更新 `src/widgets/chat/ChatWorkspaceScene.vue`
+  - 更新 `src/widgets/chat/DialogDetailScene.vue`
+  - 更新 `src/widgets/favorite/FolderManagementScene.vue`
+  - 更新 `src/pages/content/QuoteDetailPage.vue`
+  - 更新 `src/widgets/feed/FollowFeedScene.vue`
+  - 更新 `src/pages/workspace/CreatorCenterPage.vue`
+  - 更新 `src/pages/workspace/ContentDataPage.vue`
+  - 更新 `src/pages/workspace/ArticleManagementPage.vue`
+  - 更新 `src/pages/workspace/QuoteManagerPage.vue`
+  - 更新 `src/pages/workspace/QuoteVerifyPage.vue`
+  - 更新 `src/pages/workspace/UserReportListPage.vue`
+  - 更新 `src/pages/workspace/UserReportDetailPage.vue`
+  - 更新 `src/pages/workspace/AdminReportListPage.vue`
+  - 更新 `src/pages/workspace/AdminReportDetailPage.vue`
+  - 更新 `src/pages/account/SettingsPage.vue`
+  - 更新 `src/pages/account/PrivacySettingsPage.vue`
+  - 更新 `src/pages/account/BlacklistManagementPage.vue`
+  - 更新 `src/pages/account/AccountSecurityPage.vue`
+  - 更新 `src/pages/account/UpdateEmailPage.vue`
+  - 更新 `src/pages/account/ChangePasswordPage.vue`
+  - 更新 `src/pages/profile/EditProfilePage.vue`
+  - 更新 `src/pages/profile/NicknamePage.vue`
+  - 更新 `src/pages/profile/SignaturePage.vue`
+  - 更新 `src/pages/profile/FolderManagementPage.vue`
+  - 删除 `src/components/layout/*`
+  - 删除 `src/components/article/*`
+  - 删除 `src/components/LineChart.vue`、`src/components/ShareLink.vue`、`src/components/ReportFeature.vue`
+  - 删除 `src/components/AccountSecurityModal.vue`、`src/components/Modal.vue`、`src/components/CustomConfirmDialog.vue`
+  - 删除 `src/components/ContentDataModal.vue`、`src/components/EditProfileModal.vue`
+  - 删除 `src/pages/NotificationList.vue`、`src/pages/NotificationList_PC.vue`、`src/pages/NotificationDetail.vue`
+  - 删除 `src/pages/SystemNotification.vue`、`src/pages/LikeNotification.vue`、`src/pages/CommentNotification.vue`
+  - 删除 `src/pages/ChatList.vue`、`src/pages/DialogDetail.vue`
+  - 删除 `src/pages/CreatorCenter.vue`、`src/pages/ContentData.vue`、`src/pages/ArticleManagement.vue`、`src/pages/QuoteManager.vue`、`src/pages/QuoteVerify.vue`
+  - 删除 `src/pages/UserReportList.vue`、`src/pages/UserReportDetail.vue`、`src/pages/AdminReportList.vue`、`src/pages/AdminReportDetail.vue`
+  - 删除 `src/pages/AuditQuoteDetail.vue`、`src/pages/VerifyQuoteDetail.vue`、`src/pages/VerifyQuoteDetail_PC.vue`
+  - 执行静态检查：`rg "@/pages/(NotificationList|NotificationList_PC|NotificationDetail|SystemNotification|LikeNotification|CommentNotification|ChatList|DialogDetail|CreatorCenter|ContentData|ArticleManagement|QuoteManager|QuoteVerify|UserReportList|UserReportDetail|AdminReportList|AdminReportDetail|AuditQuoteDetail|VerifyQuoteDetail(_PC)?)\\.vue" src`，结果为空
+  - 执行静态检查：`rg "@/components/layout/|@/components/LineChart\\.vue|@/components/(ShareLink|ReportFeature|AccountSecurityModal|Modal|CustomConfirmDialog)\\.vue" src/pages src/widgets src/features src/entities`，结果为空
+  - 执行静态检查：`rg "@/components/article/|ContentDataModal" src`，结果为空
+  - 执行静态检查：`src/app/router/routes/chat.js` 已切到 `pages/chat/*`
+  - 执行 `npm run build`，通过构建验证
 
 ## Open Risks
-- 根层旧页仍然存在，但已主要收敛到 `account` 登录注册壳层与 `workspace` 旧页；后续可按低风险壳层清理和 layout 清理分别推进。
-- `content` 主线已迁到新实现，但 `QuoteDetailPage`、`FollowFeedScene` 仍复用 legacy `ShareLink` / `ReportFeature`。
-- `workspace` 主线已迁移到新分层，但工作台侧栏仍通过兼容 wrapper 复用 legacy `Sidebar`。
-- `workspace / settings / profile / chat` 仍存在 legacy 组件复用：`Sidebar`、`RightSidebar`、`LineChart`、`AccountSecurityModal`、`Modal`、`CustomConfirmDialog`。
+- 根层旧页仍然存在，但已主要收敛到 `account` 登录注册壳层；后续可作为低风险壳层清理单独推进。
 - `Login / Register / ForgotPassword` 仍通过根层壳层页复用 scene，实现风险低但尚未彻底收口。
+- 内容页与工作台页横向视觉验收尚未人工完成，当前仅完成静态检查与构建验证。
 - 目前没有自动化静态门禁阻止新代码继续引用旧 `@/api/*` 或旧导航/侧栏组件。
 
 ## Acceptance Checklist
 - [x] 已存在执行文档并支持持续追加进度
-- [x] `app/router/routes/*.js` 仅指向 `pages/content|workspace|account|profile`
+- [x] `app/router/routes/*.js` 仅指向 `pages/content|workspace|account|profile|chat`
 - [x] `npm run build` 通过
 - [x] `CreatorCenter / ContentData` 已迁移为真实页面实现
 - [x] `ArticleManagement / QuoteManager / QuoteVerify` 已迁移为真实页面实现
@@ -248,5 +326,5 @@
 - [x] `workspace` 主线已迁移到新分层
 - [x] `account/profile/form` 已统一到新模板
 - [x] 旧 `components/common|quote` 已下线
-- [ ] 旧 `components/layout` 已下线
+- [x] 旧 `components/layout` 已下线
 - [ ] 内容页与工作台页视觉验收完成

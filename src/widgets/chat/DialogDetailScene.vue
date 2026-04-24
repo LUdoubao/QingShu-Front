@@ -18,15 +18,14 @@
       @unblock="thread.unblockCurrentTarget"
     />
 
-    <CustomConfirmDialog
-      title="Clear Chat"
-      content="Clear the current conversation history? This action cannot be undone."
-      confirmText="Clear"
-      cancelText="Cancel"
-      :visible="thread.showClearConfirm.value"
+    <DsConfirmDialog
+      :open="thread.showClearConfirm.value"
+      title="清空聊天记录"
+      description="确认清空当前会话记录吗？该操作无法撤销。"
+      confirm-label="确认清空"
+      cancel-label="取消"
       @confirm="thread.clearMessages"
       @cancel="thread.showClearConfirm.value = false"
-      @close="thread.showClearConfirm.value = false"
     />
   </div>
 </template>
@@ -34,7 +33,7 @@
 <script setup lang="ts">
 import { watch } from "vue";
 import { useRouter } from "vue-router";
-import CustomConfirmDialog from "@/components/CustomConfirmDialog.vue";
+import { DsConfirmDialog } from "@/design-system";
 import DialogThreadPanel from "./DialogThreadPanel.vue";
 import { useChatSessions } from "@/features/chat-session/useChatSessions";
 import { useDialogThread } from "@/features/chat-message/useDialogThread";

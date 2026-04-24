@@ -37,10 +37,10 @@ export const useNotificationCenter = (options: NotificationCenterOptions = {}) =
   });
 
   const categories = computed(() => [
-    { label: "All", value: "all", count: counts.value.unreadCount },
-    { label: "Comments", value: "COMMENT", count: counts.value.commentCount },
-    { label: "Likes", value: "LIKE", count: counts.value.likeCount },
-    { label: "System", value: "SYSTEM", count: counts.value.systemCount }
+    { label: "全部", value: "all", count: counts.value.unreadCount },
+    { label: "评论", value: "COMMENT", count: counts.value.commentCount },
+    { label: "点赞", value: "LIKE", count: counts.value.likeCount },
+    { label: "系统", value: "SYSTEM", count: counts.value.systemCount }
   ]);
 
   const filteredNotifications = computed(() => notifications.value);
@@ -48,7 +48,7 @@ export const useNotificationCenter = (options: NotificationCenterOptions = {}) =
   const groupedNotifications = computed<Record<string, NotificationModel[]>>(() => {
     return filteredNotifications.value.reduce((groups, notification) => {
       const date = new Date(notification.createdTime || "");
-      const groupKey = Number.isNaN(date.getTime()) ? "Unknown Time" : date.toISOString().slice(0, 10);
+      const groupKey = Number.isNaN(date.getTime()) ? "未知时间" : date.toISOString().slice(0, 10);
       if (!groups[groupKey]) {
         groups[groupKey] = [];
       }
@@ -115,7 +115,7 @@ export const useNotificationCenter = (options: NotificationCenterOptions = {}) =
       return notifications.value;
     } catch (error) {
       console.error("loadNotifications failed", error);
-      showToast("Load notifications failed");
+      showToast("加载通知失败");
       return notifications.value;
     } finally {
       loading.value = false;
@@ -157,11 +157,11 @@ export const useNotificationCenter = (options: NotificationCenterOptions = {}) =
         status: "READ"
       }));
       await refreshUnreadSummary();
-      showToast("All notifications marked as read");
+      showToast("已全部标记为已读");
       return true;
     } catch (error) {
       console.error("markAllRead failed", error);
-      showToast("Mark all as read failed");
+      showToast("全部已读失败");
       return false;
     }
   };

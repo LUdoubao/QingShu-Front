@@ -1,24 +1,24 @@
 <template>
   <section class="auth-panel">
     <header class="auth-panel__header">
-      <h2>Update Email</h2>
-      <p>Keep your account email up to date for recovery and notifications.</p>
+      <h2>更新邮箱</h2>
+      <p>保持邮箱信息最新，用于账号找回和通知提醒。</p>
     </header>
 
     <form class="auth-panel__form" @submit.prevent="handleSubmit">
       <AuthField
-        label="Current Email"
+        label="当前邮箱"
         :model-value="state.currentEmail.value"
         tone="light"
         disabled
-        placeholder="No email found"
+        placeholder="暂无已绑定邮箱"
       />
 
       <AuthField
-        label="New Email"
+        label="新邮箱"
         v-model="state.newEmail.value"
         tone="light"
-        placeholder="Enter a new email"
+        placeholder="输入新的邮箱地址"
         autocomplete="email"
         :error="state.emailError.value"
         @update:modelValue="state.validateEmail"
@@ -26,13 +26,13 @@
 
       <div class="auth-panel__code">
         <AuthField
-          label="Verification Code"
+          label="验证码"
           v-model="state.verificationCode.value"
           tone="light"
-          placeholder="Enter the code"
+          placeholder="输入邮箱验证码"
         />
         <DsButton
-          :label="state.countdown.value > 0 ? `${state.countdown.value}s` : 'Send Code'"
+          :label="state.countdown.value > 0 ? `${state.countdown.value}s` : '发送验证码'"
           variant="secondary"
           :busy="state.sendingCode.value || state.checkingEmail.value"
           :disabled="!state.isEmailValid.value"
@@ -42,7 +42,7 @@
 
       <div class="auth-panel__actions">
         <DsButton
-          label="Save Email"
+          label="保存邮箱"
           block
           :busy="state.loading.value"
           :disabled="!state.isFormValid.value"
@@ -50,7 +50,7 @@
         />
         <DsButton
           v-if="showCancel"
-          label="Cancel"
+          label="取消"
           block
           variant="secondary"
           @click="$emit('cancel')"

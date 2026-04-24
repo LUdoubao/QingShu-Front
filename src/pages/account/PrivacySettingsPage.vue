@@ -10,7 +10,7 @@
 
     <template #summary>
       <WorkspacePageHeader
-        eyebrow="Workspace Privacy"
+        eyebrow="隐私设置"
         title="隐私设置"
         description="在统一表单模板下管理可见性、消息权限和黑名单入口。"
       />

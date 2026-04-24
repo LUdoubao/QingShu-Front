@@ -42,7 +42,7 @@
                 @follow="toggleFollow(currentQuote)"
               >
                 <template #report>
-                  <ReportFeature
+                  <ReportActionButton
                     targetType="content"
                     :targetInfo="{
                       id: currentQuote?.id,
@@ -171,7 +171,13 @@
       </div>
     </DsModal>
 
-    <ShareLink v-if="currentQuote" :visible="showShareModal" :quote="currentQuote" @close="showShareModal = false" />
+    <QuoteShareDialog
+      v-if="currentQuote"
+      :visible="showShareModal"
+      :quote="currentQuote"
+      :scene="Scene.HOME"
+      @close="showShareModal = false"
+    />
 
     <FavoriteFolderPanel
       ref="favoriteRef"
@@ -196,13 +202,14 @@ import CommentComposer from "@/widgets/comment/CommentComposer.vue";
 import CommentThreadPanel from "@/widgets/comment/CommentThreadPanel.vue";
 import { DsButton, DsCard, DsEmptyState, DsModal, DsSkeleton } from "@/design-system";
 import FavoriteFolderPanel from "@/widgets/favorite/FavoriteFolderPanel.vue";
-import ShareLink from "@/components/ShareLink.vue";
-import ReportFeature from "@/components/ReportFeature.vue";
 import { useFollowFeedState } from "@/features/feed-detail/useFollowFeedState";
 import { useCommentThread } from "@/features/comment-thread/useCommentThread";
 import { useQuoteInteraction } from "@/features/quote-interaction/useQuoteInteraction";
 import { useFavoriteFolders } from "@/features/favorite/useFavoriteFolders";
 import { formatDateTime } from "@/shared/lib/time";
+import { Scene } from "@/utils/behaviorTracker";
+import ReportActionButton from "@/widgets/report/ReportActionButton.vue";
+import QuoteShareDialog from "@/widgets/share/QuoteShareDialog.vue";
 
 const props = defineProps<{
   desktop?: boolean;

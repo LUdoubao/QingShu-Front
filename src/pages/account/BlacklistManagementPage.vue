@@ -10,7 +10,7 @@
 
     <template #summary>
       <WorkspacePageHeader
-        eyebrow="Workspace Blacklist"
+        eyebrow="黑名单"
         title="黑名单管理"
         description="查看已拉黑用户并解除拉黑，保持隐私链路在同一套表单模板中。"
       />

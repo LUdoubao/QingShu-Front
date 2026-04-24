@@ -14,7 +14,7 @@
 
     <template #summary>
       <WorkspacePageHeader
-        eyebrow="Workspace Admin Report Detail"
+        eyebrow="举报处理"
         title="举报处理"
         description="详情页统一展示举报信息、证据与处理结果，并仅保留通过 / 不通过两种审核动作。"
       />

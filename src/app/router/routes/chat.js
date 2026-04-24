@@ -5,21 +5,21 @@ export const chatRoutes = [
   {
     path: "/notifications",
     component: createResponsiveView(
-      () => import("@/pages/NotificationList.vue"),
-      () => import("@/pages/NotificationList_PC.vue")
+      () => import("@/pages/chat/NotificationListPage.vue"),
+      () => import("@/pages/chat/NotificationListDesktopPage.vue")
     ),
     name: "NotificationList",
     meta: { requiresAuth: true }
   },
   {
     path: "/notifications/detail/:id",
-    component: () => import("@/pages/NotificationDetail.vue"),
+    component: () => import("@/pages/chat/NotificationDetailPage.vue"),
     name: "NotificationDetail",
     meta: { requiresAuth: true }
   },
   {
     path: "/notifications/type/system",
-    component: () => import("@/pages/SystemNotification.vue"),
+    component: () => import("@/pages/chat/SystemNotificationPage.vue"),
     name: "SystemNotification",
     meta: {
       requiresAuth: true,
@@ -28,7 +28,7 @@ export const chatRoutes = [
   },
   {
     path: "/notifications/type/like",
-    component: () => import("@/pages/LikeNotification.vue"),
+    component: () => import("@/pages/chat/LikeNotificationPage.vue"),
     name: "LikeNotification",
     meta: {
       requiresAuth: true,
@@ -37,7 +37,7 @@ export const chatRoutes = [
   },
   {
     path: "/notifications/type/comment",
-    component: () => import("@/pages/CommentNotification.vue"),
+    component: () => import("@/pages/chat/CommentNotificationPage.vue"),
     name: "CommentNotification",
     meta: {
       requiresAuth: true,
@@ -46,7 +46,7 @@ export const chatRoutes = [
   },
   {
     path: "/chats",
-    component: () => import("@/pages/ChatList.vue"),
+    component: () => import("@/pages/chat/ChatListPage.vue"),
     name: "ChatList",
     props: (route) => ({
       shareSessionId: route.query.shareSessionId,
@@ -56,7 +56,7 @@ export const chatRoutes = [
   },
   {
     path: "/chat/detail",
-    component: () => import("@/pages/DialogDetail.vue"),
+    component: () => import("@/pages/chat/DialogDetailPage.vue"),
     name: "DialogDetail",
     props: (route) => ({
       sessionId: route.query.sessionId,

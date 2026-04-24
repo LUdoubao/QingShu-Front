@@ -14,7 +14,7 @@
 
     <template #summary>
       <WorkspacePageHeader
-        eyebrow="Workspace Profile"
+        eyebrow="资料编辑"
         title="修改昵称"
         description="昵称会展示在你的主页和作品中，提交成功后返回上一页。"
       />

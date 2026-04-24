@@ -9,38 +9,38 @@
       <header v-if="!embedded" class="folder-management-scene__header">
         <button type="button" @click="handleBackOrClose">
           <i class="iconfont icon-fanhui1"></i>
-          <span>{{ folder.isBatchManage.value ? "Cancel" : modal ? "Close" : "Back" }}</span>
+          <span>{{ folder.isBatchManage.value ? "取消批量管理" : modal ? "关闭" : "返回" }}</span>
         </button>
-        <h1>{{ folder.folderName.value || "Collection" }}</h1>
+        <h1>{{ folder.folderName.value || "收藏夹" }}</h1>
         <div class="folder-management-scene__header-actions">
           <button v-if="folder.isBatchManage.value" type="button" @click="folder.toggleSelectAll">
-            {{ folder.selectedAll.value ? "Clear" : "Select All" }}
+            {{ folder.selectedAll.value ? "清空选择" : "全选" }}
           </button>
-          <button v-else type="button" @click="showManageMenu = !showManageMenu">Manage</button>
+          <button v-else type="button" @click="showManageMenu = !showManageMenu">管理</button>
           <div v-if="showManageMenu" class="folder-management-scene__menu">
-            <button type="button" @click="enterBatchManage">Batch Manage</button>
-            <button type="button" @click="showRenameModal = true">Rename</button>
+            <button type="button" @click="enterBatchManage">批量管理</button>
+            <button type="button" @click="showRenameModal = true">重命名</button>
             <button type="button" class="folder-management-scene__menu-danger" @click="showDeleteConfirm = true">
-              Delete Folder
+              删除收藏夹
             </button>
           </div>
         </div>
       </header>
 
       <section class="folder-management-scene__meta">
-        <img :src="folder.userAvatarUrl.value" :alt="folder.userName.value || 'creator avatar'" />
+        <img :src="folder.userAvatarUrl.value" :alt="folder.userName.value || '用户头像'" />
         <div>
-          <strong>{{ folder.userName.value || "Unknown User" }}</strong>
-          <p>{{ formatCreatedAt(folder.createdTime.value) }} · {{ folder.total.value }} items</p>
+          <strong>{{ folder.userName.value || "未知用户" }}</strong>
+          <p>{{ formatCreatedAt(folder.createdTime.value) }} · 共 {{ folder.total.value }} 条内容</p>
         </div>
       </section>
 
       <section class="folder-management-scene__content">
-        <div v-if="folder.loading.value" class="folder-management-scene__state">Loading...</div>
+        <div v-if="folder.loading.value" class="folder-management-scene__state">加载中...</div>
         <DsEmptyState
           v-else-if="!folder.items.value.length"
-          title="Empty Folder"
-          description="Collect more content to fill this folder."
+          title="收藏夹为空"
+          description="收藏更多内容后，这里会显示条目。"
         />
         <div v-else class="folder-management-scene__grid">
           <article v-for="item in folder.items.value" :key="item.id" class="folder-management-scene__card">
@@ -52,14 +52,14 @@
               />
             </label>
             <button type="button" class="folder-management-scene__quote" @click="openQuote(getQuoteId(item))">
-              {{ item.quote?.content || "This quote is no longer available." }}
+              {{ item.quote?.content || "该引文已不可用。" }}
             </button>
           </article>
         </div>
 
         <div v-if="folder.hasMore.value" class="folder-management-scene__load-more">
           <DsButton
-            label="Load More"
+            label="加载更多"
             variant="secondary"
             :busy="folder.loadingMore.value"
             @click="folder.loadMore"
@@ -69,7 +69,7 @@
 
       <footer v-if="folder.isBatchManage.value" class="folder-management-scene__footer">
         <DsButton
-          :label="`Remove Selected (${folder.selectedIds.value.length})`"
+          :label="`移除所选 (${folder.selectedIds.value.length})`"
           variant="danger"
           :disabled="folder.selectedIds.value.length === 0"
           @click="handleBatchDelete"
@@ -77,30 +77,29 @@
       </footer>
     </div>
 
-    <Modal v-model="showRenameModal" title="Rename Folder" @close="showRenameModal = false">
+    <DsModal :open="showRenameModal" title="重命名收藏夹" @close="showRenameModal = false">
       <div class="folder-management-scene__modal-body">
         <input
           v-model="folder.newFolderName.value"
           type="text"
           maxlength="20"
-          placeholder="Enter a new folder name"
+          placeholder="输入新的收藏夹名称"
         />
         <div class="folder-management-scene__modal-actions">
-          <DsButton label="Cancel" variant="secondary" @click="showRenameModal = false" />
-          <DsButton label="Save" @click="handleRename" />
+          <DsButton label="取消" variant="secondary" @click="showRenameModal = false" />
+          <DsButton label="保存" @click="handleRename" />
         </div>
       </div>
-    </Modal>
+    </DsModal>
 
-    <CustomConfirmDialog
-      title="Delete Folder"
-      content="Deleting this folder will remove all included items and cannot be undone."
-      confirmText="Delete"
-      cancelText="Cancel"
-      :visible="showDeleteConfirm"
+    <DsConfirmDialog
+      :open="showDeleteConfirm"
+      title="删除收藏夹"
+      description="删除收藏夹后，其中包含的条目会一并移除，且无法撤销。"
+      confirm-label="确认删除"
+      cancel-label="取消"
       @confirm="handleDeleteFolder"
       @cancel="showDeleteConfirm = false"
-      @close="showDeleteConfirm = false"
     />
   </div>
 </template>
@@ -108,9 +107,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
-import { DsButton, DsEmptyState } from "@/design-system";
-import Modal from "@/components/Modal.vue";
-import CustomConfirmDialog from "@/components/CustomConfirmDialog.vue";
+import { DsButton, DsEmptyState, DsModal, DsConfirmDialog } from "@/design-system";
 import { useFolderManagement } from "@/features/favorite/useFolderManagement";
 
 const props = withDefaults(
@@ -167,9 +164,9 @@ const openQuote = (quoteId?: string | number) => {
 };
 
 const formatCreatedAt = (value?: string) => {
-  if (!value) return "Unknown time";
+  if (!value) return "未知时间";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Unknown time";
+  if (Number.isNaN(date.getTime())) return "未知时间";
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 };
 

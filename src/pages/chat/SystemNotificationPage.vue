@@ -1,7 +1,7 @@
 <template>
   <NotificationFeedScene
-    title="Like Notifications"
-    notification-type="LIKE"
+    title="系统通知"
+    notification-type="SYSTEM"
     :filter-options="filterOptions"
     message-manage-to="/settings/privacy"
     auto-read
@@ -12,8 +12,8 @@
 import NotificationFeedScene from "@/widgets/notification/NotificationFeedScene.vue";
 
 const filterOptions = [
-  { label: "All", value: "" },
-  { label: "Quote Likes", value: "LIKE_QUOTE" },
-  { label: "Comment Likes", value: "LIKE_COMMENT" }
+  { label: "全部", value: "" },
+  { label: "待审核", value: "VERIFY_QUOTE" },
+  { label: "审核结果", value: "AUDIT_QUOTE" }
 ];
 </script>

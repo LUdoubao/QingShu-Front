@@ -23,7 +23,7 @@
     </template>
 
     <WorkspacePageHeader
-      eyebrow="Workspace Quotes"
+      eyebrow="引文管理"
       title="引文管理"
       description="按分类和标签筛选引文内容，集中处理编辑与删除等管理操作。"
     />

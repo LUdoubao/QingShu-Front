@@ -9,7 +9,7 @@
         <button type="button" @click="$emit('update:modelValue', false)">
           <i class="iconfont icon-guanbi"></i>
         </button>
-        <h2>Connections</h2>
+        <h2>关系列表</h2>
         <span></span>
       </header>
 
@@ -19,29 +19,29 @@
           :class="{ 'user-relation-modal-scene__tab--active': relation.currentTab.value === 'followers' }"
           @click="relation.switchTab('followers')"
         >
-          Followers ({{ relation.followerCount.value }})
+          粉丝 ({{ relation.followerCount.value }})
         </button>
         <button
           type="button"
           :class="{ 'user-relation-modal-scene__tab--active': relation.currentTab.value === 'following' }"
           @click="relation.switchTab('following')"
         >
-          Following ({{ relation.followingCount.value }})
+          关注 ({{ relation.followingCount.value }})
         </button>
       </div>
 
       <div class="user-relation-modal-scene__content">
         <template v-if="relation.currentTab.value === 'followers'">
-          <div v-if="relation.followersLoading.value" class="user-relation-modal-scene__state">Loading followers...</div>
+          <div v-if="relation.followersLoading.value" class="user-relation-modal-scene__state">正在加载粉丝...</div>
           <DsEmptyState
             v-else-if="!relation.followersPermission.value"
-            title="Followers Hidden"
-            description="This list is not publicly available."
+            title="无法查看粉丝列表"
+            description="该用户没有公开粉丝列表。"
           />
           <DsEmptyState
             v-else-if="!relation.followers.value.length"
-            :title="relation.isCurrentUser.value ? 'No Followers Yet' : 'No Followers Found'"
-            description="More activity will help you build new connections."
+            :title="relation.isCurrentUser.value ? '还没有粉丝' : '暂无公开粉丝'"
+            description="继续发布内容，新的互动会帮助你建立更多连接。"
           />
           <div v-else class="user-relation-modal-scene__list">
             <article v-for="(item, index) in relation.followers.value" :key="`follower-${item.id}-${index}`">
@@ -49,12 +49,12 @@
                 <img :src="item.avatarUrl" :alt="item.nickname || item.username" />
                 <div>
                   <strong>{{ item.nickname || item.username }}</strong>
-                  <p>{{ item.signature || "No signature yet." }}</p>
+                  <p>{{ item.signature || "这个人还没有留下签名。" }}</p>
                 </div>
               </button>
               <DsButton
                 v-if="relation.isCurrentUser.value"
-                :label="item.follow ? 'Following' : 'Follow'"
+                :label="item.follow ? '已关注' : '关注'"
                 :variant="item.follow ? 'secondary' : 'primary'"
                 size="sm"
                 :busy="relation.followLoadingKey.value === `follower-${index}`"
@@ -62,22 +62,22 @@
               />
             </article>
             <div v-if="relation.followersHasMore.value" class="user-relation-modal-scene__load-more">
-              <DsButton label="Load More" variant="secondary" @click="relation.loadFollowers(false)" />
+              <DsButton label="加载更多" variant="secondary" @click="relation.loadFollowers(false)" />
             </div>
           </div>
         </template>
 
         <template v-else>
-          <div v-if="relation.followingLoading.value" class="user-relation-modal-scene__state">Loading following...</div>
+          <div v-if="relation.followingLoading.value" class="user-relation-modal-scene__state">正在加载关注列表...</div>
           <DsEmptyState
             v-else-if="!relation.followingPermission.value"
-            title="Following Hidden"
-            description="This list is not publicly available."
+            title="无法查看关注列表"
+            description="该用户没有公开关注列表。"
           />
           <DsEmptyState
             v-else-if="!relation.following.value.length"
-            :title="relation.isCurrentUser.value ? 'Not Following Anyone' : 'No Following Found'"
-            description="People you follow will appear here."
+            :title="relation.isCurrentUser.value ? '还没有关注任何人' : '暂无公开关注'"
+            description="你关注的人会显示在这里。"
           />
           <div v-else class="user-relation-modal-scene__list">
             <article v-for="(item, index) in relation.following.value" :key="`following-${item.id}-${index}`">
@@ -85,12 +85,12 @@
                 <img :src="item.avatarUrl" :alt="item.nickname || item.username" />
                 <div>
                   <strong>{{ item.nickname || item.username }}</strong>
-                  <p>{{ item.signature || "No signature yet." }}</p>
+                  <p>{{ item.signature || "这个人还没有留下签名。" }}</p>
                 </div>
               </button>
               <DsButton
                 v-if="relation.isCurrentUser.value"
-                label="Following"
+                label="已关注"
                 variant="secondary"
                 size="sm"
                 :busy="relation.followLoadingKey.value === `following-${index}`"
@@ -98,7 +98,7 @@
               />
             </article>
             <div v-if="relation.followingHasMore.value" class="user-relation-modal-scene__load-more">
-              <DsButton label="Load More" variant="secondary" @click="relation.loadFollowing(false)" />
+              <DsButton label="加载更多" variant="secondary" @click="relation.loadFollowing(false)" />
             </div>
           </div>
         </template>

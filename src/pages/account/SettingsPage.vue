@@ -10,7 +10,7 @@
 
     <template #summary>
       <WorkspacePageHeader
-        eyebrow="Workspace Settings"
+        eyebrow="账号设置"
         title="设置"
         description="统一管理账户入口、隐私规则和安全设置，保持工作台内一致的表单壳层。"
       />

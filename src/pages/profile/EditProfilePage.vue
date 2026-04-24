@@ -14,7 +14,7 @@
 
     <template #summary>
       <WorkspacePageHeader
-        eyebrow="Workspace Profile"
+        eyebrow="资料编辑"
         title="编辑资料"
         description="资料编辑页已经收敛为标准表单模式，不再使用旧的大图式编辑页结构。"
       />

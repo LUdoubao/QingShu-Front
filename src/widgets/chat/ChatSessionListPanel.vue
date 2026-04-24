@@ -7,7 +7,7 @@
       </div>
       <DsButton
         v-if="showMarkAll"
-        label="Mark All"
+        label="全部已读"
         variant="secondary"
         size="sm"
         :busy="actionLoading"
@@ -19,16 +19,16 @@
       <input
         :value="keyword"
         type="text"
-        placeholder="Search conversations"
+        placeholder="搜索会话"
         @input="handleKeywordInput"
       />
     </div>
 
-    <div v-if="loading" class="chat-session-panel__state">Loading...</div>
+    <div v-if="loading" class="chat-session-panel__state">加载中...</div>
     <DsEmptyState
       v-else-if="!sessions.length"
-      title="No Conversations"
-      description="Recent direct messages will appear here."
+      title="暂无会话"
+      description="最近的私信会话会显示在这里。"
     />
 
     <div v-else class="chat-session-panel__list">
@@ -42,7 +42,7 @@
           <img :src="item.targetAvatarUrl || fallbackAvatar" :alt="item.targetNickname || 'avatar'" />
           <div class="chat-session-panel__content">
             <div class="chat-session-panel__row">
-              <strong>{{ item.targetNickname || "Unknown User" }}</strong>
+              <strong>{{ item.targetNickname || "未知用户" }}</strong>
               <span>{{ formatSessionTime(item.lastMsgTime) }}</span>
             </div>
             <div class="chat-session-panel__row">
@@ -58,14 +58,14 @@
           <button type="button" @click="toggleMenu(item.id)">...</button>
           <div v-if="menuSessionId === item.id" class="chat-session-panel__menu">
             <button type="button" @click="handleMenuAction('toggle-top', item)">
-              {{ item.isTop === 1 ? "Unpin" : "Pin" }}
+              {{ item.isTop === 1 ? "取消置顶" : "置顶" }}
             </button>
             <button type="button" @click="handleMenuAction('toggle-block', item)">
-              {{ item.blocked ? "Unblock" : "Block" }}
+              {{ item.blocked ? "解除屏蔽" : "屏蔽" }}
             </button>
-            <button type="button" @click="handleMenuAction('hide', item)">Hide</button>
+            <button type="button" @click="handleMenuAction('hide', item)">隐藏</button>
             <button type="button" class="chat-session-panel__menu-danger" @click="handleMenuAction('delete', item)">
-              Delete
+              删除
             </button>
           </div>
         </div>
@@ -91,7 +91,7 @@ const props = withDefaults(
     showMarkAll?: boolean;
   }>(),
   {
-    title: "Messages",
+    title: "消息",
     description: "",
     loading: false,
     actionLoading: false,
@@ -143,8 +143,8 @@ const formatSessionTime = (value?: string) => {
 
 const buildPreview = (item: any) => {
   const prefix =
-    item.isLastMsgOwner || String(item.lastMsgSenderId ?? "") === String(props.currentUserId ?? "") ? "Me: " : "";
-  return `${prefix}${item.lastMsgContent || "No messages yet"}`;
+    item.isLastMsgOwner || String(item.lastMsgSenderId ?? "") === String(props.currentUserId ?? "") ? "我：" : "";
+  return `${prefix}${item.lastMsgContent || "还没有消息"}`;
 };
 </script>
 

@@ -6,11 +6,11 @@
       <header class="notification-feed-scene__header">
         <button type="button" class="notification-feed-scene__back" @click="router.back()">
           <i class="iconfont icon-fanhui1"></i>
-          <span>Back</span>
+          <span>返回</span>
         </button>
         <h1>{{ title }}</h1>
         <button type="button" class="notification-feed-scene__manage" @click="router.push(messageManageTo)">
-          Message Settings
+          消息设置
         </button>
       </header>
 
@@ -27,11 +27,11 @@
         </button>
       </div>
 
-      <div v-if="state.loading.value" class="notification-feed-scene__state">Loading...</div>
+      <div v-if="state.loading.value" class="notification-feed-scene__state">加载中...</div>
       <DsEmptyState
         v-else-if="!state.notifications.value.length"
-        title="No Notifications"
-        description="New updates will appear here."
+        title="暂无通知"
+        description="新的通知会出现在这里。"
       />
 
       <div v-else class="notification-feed-scene__list">
@@ -56,7 +56,7 @@
 
       <div v-if="state.hasMore.value" class="notification-feed-scene__more">
         <DsButton
-          label="Load More"
+          label="加载更多"
           variant="secondary"
           :busy="state.loadingMore.value"
           @click="state.loadMore"
@@ -112,9 +112,9 @@ const formatTime = (value?: string) => {
 };
 
 const readPreview = (content: any) => {
-  if (!content) return "Open to see details.";
+  if (!content) return "打开查看详情。";
   if (typeof content === "string") return content;
-  return content.message || content.reason || content.commentContent || content.replyContent || content.content || "Open to see details.";
+  return content.message || content.reason || content.commentContent || content.replyContent || content.content || "打开查看详情。";
 };
 </script>
 

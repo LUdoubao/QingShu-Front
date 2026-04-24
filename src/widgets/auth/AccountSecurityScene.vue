@@ -5,26 +5,26 @@
         <img :src="state.avatarUrl.value" :alt="state.displayName.value" />
         <div>
           <h2>{{ state.displayName.value }}</h2>
-          <p>@{{ state.username.value || "anonymous" }}</p>
+          <p>@{{ state.username.value || "unknown_user" }}</p>
         </div>
       </div>
     </header>
 
-    <div v-if="state.loading.value" class="auth-panel__state">Loading account details...</div>
+    <div v-if="state.loading.value" class="auth-panel__state">正在加载账号信息...</div>
 
     <div v-else class="auth-panel__grid">
       <button type="button" class="auth-panel__item" @click="$emit('open-email')">
         <div>
-          <strong>Email Address</strong>
-          <p>{{ state.email.value || "No email linked" }}</p>
+          <strong>邮箱地址</strong>
+          <p>{{ state.email.value || "暂未绑定邮箱" }}</p>
         </div>
         <span>></span>
       </button>
 
       <button type="button" class="auth-panel__item" @click="$emit('open-password')">
         <div>
-          <strong>Password</strong>
-          <p>Update the password used for sign in.</p>
+          <strong>登录密码</strong>
+          <p>修改当前账号的登录密码。</p>
         </div>
         <span>></span>
       </button>

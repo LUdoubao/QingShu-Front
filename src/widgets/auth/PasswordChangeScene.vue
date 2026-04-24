@@ -1,48 +1,48 @@
 <template>
   <section class="auth-panel">
     <header class="auth-panel__header">
-      <h2>Change Password</h2>
-      <p>After updating your password, the current session will be cleared and you will sign in again.</p>
+      <h2>修改密码</h2>
+      <p>修改密码后，当前登录态会重新校验，请使用新密码继续登录。</p>
     </header>
 
     <form class="auth-panel__form" @submit.prevent="handleSubmit">
       <AuthField
-        label="Current Password"
+        label="当前密码"
         v-model="state.form.oldPassword"
         tone="light"
         type="password"
-        placeholder="Enter current password"
+        placeholder="输入当前密码"
         :error="state.errors.oldPassword"
       />
 
       <AuthField
-        label="New Password"
+        label="新密码"
         v-model="state.form.newPassword"
         tone="light"
         type="password"
-        placeholder="8-20 characters with letters and numbers"
+        placeholder="8-20 位，需包含字母和数字"
         :error="state.errors.newPassword"
       />
 
       <div v-if="state.passwordStrength.value.text" class="auth-panel__strength">
-        <span>Password Strength</span>
+        <span>密码强度</span>
         <strong :class="`auth-panel__strength--${state.passwordStrength.value.level}`">
           {{ state.passwordStrength.value.text }}
         </strong>
       </div>
 
       <AuthField
-        label="Confirm Password"
+        label="确认新密码"
         v-model="state.form.confirmNewPassword"
         tone="light"
         type="password"
-        placeholder="Repeat the new password"
+        placeholder="再次输入新密码"
         :error="state.errors.confirmNewPassword"
       />
 
       <div class="auth-panel__actions">
         <DsButton
-          label="Update Password"
+          label="更新密码"
           block
           :busy="state.loading.value"
           :disabled="!state.isFormValid.value"
@@ -50,7 +50,7 @@
         />
         <DsButton
           v-if="showCancel"
-          label="Cancel"
+          label="取消"
           block
           variant="secondary"
           @click="$emit('cancel')"

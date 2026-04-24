@@ -9,50 +9,50 @@
       <header v-if="!embedded" class="settings-scene__header">
         <button type="button" @click="handleBack">
           <i class="iconfont icon-fanhui1"></i>
-          <span>{{ modal ? "Close" : "Back" }}</span>
+          <span>{{ modal ? "关闭" : "返回" }}</span>
         </button>
-        <h1>Settings</h1>
+        <h1>设置</h1>
         <span></span>
       </header>
 
       <section class="settings-scene__group">
-        <h2>Account</h2>
+        <h2>账号</h2>
         <button type="button" class="settings-scene__item" @click="openPrivacy">
           <div>
-            <strong>Privacy Settings</strong>
-            <p>Visibility rules, messaging permissions and blacklist.</p>
+            <strong>隐私设置</strong>
+            <p>统一管理公开范围、私信权限与黑名单。</p>
           </div>
           <span>></span>
         </button>
         <button type="button" class="settings-scene__item" @click="openAccountSecurity">
           <div>
-            <strong>Account Security</strong>
-            <p>Email address and password settings.</p>
+            <strong>账号安全</strong>
+            <p>在工作台内处理邮箱和密码设置。</p>
           </div>
           <span>></span>
         </button>
       </section>
 
       <section class="settings-scene__group">
-        <h2>Other</h2>
+        <h2>其他</h2>
         <button type="button" class="settings-scene__item" @click="developing">
           <div>
-            <strong>Help And Feedback</strong>
-            <p>Reserved entry, currently not implemented.</p>
+            <strong>帮助与反馈</strong>
+            <p>预留入口，后续会接入统一反馈能力。</p>
           </div>
           <span>></span>
         </button>
         <button type="button" class="settings-scene__item" @click="developing">
           <div>
-            <strong>About</strong>
-            <p>Reserved entry, currently not implemented.</p>
+            <strong>关于轻书</strong>
+            <p>预留入口，后续展示版本信息与产品说明。</p>
           </div>
           <span>></span>
         </button>
       </section>
 
       <div class="settings-scene__footer">
-        <DsButton label="Logout" variant="danger" :busy="loggingOut" @click="handleLogout" />
+        <DsButton label="退出登录" variant="danger" :busy="loggingOut" @click="handleLogout" />
       </div>
     </div>
 
@@ -63,7 +63,7 @@
       @update:modelValue="showPrivacy = $event"
       @close="showPrivacy = false"
     />
-    <AccountSecurityModal v-if="modal" v-model="showAccountSecurity" />
+    <AccountSecurityDialog v-if="modal" v-model="showAccountSecurity" />
   </div>
 </template>
 
@@ -71,7 +71,7 @@
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { DsButton } from "@/design-system";
-import AccountSecurityModal from "@/components/AccountSecurityModal.vue";
+import AccountSecurityDialog from "@/widgets/settings/AccountSecurityDialog.vue";
 import PrivacySettingsScene from "./PrivacySettingsScene.vue";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
 import { useLogoutAction } from "@/features/auth/useLogoutAction";
@@ -144,7 +144,7 @@ const handleLogout = async () => {
 };
 
 const developing = () => {
-  showToast("This entry is not implemented yet.");
+  showToast("该入口暂未开放。");
 };
 </script>
 

@@ -10,7 +10,7 @@
 
     <template #summary>
       <WorkspacePageHeader
-        eyebrow="Workspace Password"
+        eyebrow="密码设置"
         title="修改密码"
         description="更新登录密码，提交后会按现有业务逻辑清理当前会话。"
       />
