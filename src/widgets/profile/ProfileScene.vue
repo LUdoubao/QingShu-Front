@@ -78,7 +78,7 @@
             </div>
 
             <div v-else-if="activeTab === 'favorite'" class="profile-scene__favorite">
-              <FavoriteList :target-user-id="user.id" />
+              <ProfileFavoritePanel :target-user-id="user.id" />
             </div>
 
             <div v-else class="profile-scene__grid">
@@ -124,7 +124,7 @@ import { useRoute, useRouter } from "vue-router";
 import { DsButton, DsCard } from "@/design-system";
 import AppTopNav from "@/widgets/navigation/AppTopNav.vue";
 import AppBottomNav from "@/widgets/navigation/AppBottomNav.vue";
-import FavoriteList from "@/components/FavoriteList.vue";
+import ProfileFavoritePanel from "@/widgets/profile/ProfileFavoritePanel.vue";
 import ProfileHeader from "./ProfileHeader.vue";
 import ProfileStatsBar from "./ProfileStatsBar.vue";
 import { useAuthSession } from "@/shared/auth/useAuthSession";

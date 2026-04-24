@@ -1,7 +1,7 @@
 <template>
-  <LegacyUserFollowersPage />
+  <UserRelationPageScene relation-type="followers" />
 </template>
 
 <script setup lang="ts">
-import LegacyUserFollowersPage from "@/pages/UserFollowers.vue";
+import UserRelationPageScene from "@/widgets/relation/UserRelationPageScene.vue";
 </script>

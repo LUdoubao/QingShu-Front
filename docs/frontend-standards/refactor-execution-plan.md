@@ -52,7 +52,7 @@
   - 工作台侧栏仍通过 `widgets/layout/WorkspaceSidebar.vue` 兼容复用 legacy `Sidebar`
   - 工作台旧层文件仍未进入删除阶段，清理由步骤 5 统一处理
 
-### 4. [~] 收口 Account / Profile / Form
+### 4. [x] 收口 Account / Profile / Form
 - 已完成：
   - `account/profile` 路由入口已归档到 `pages/account/*` 与 `pages/profile/*`
   - `Settings / Privacy / AccountSecurity` 已具备较新的 scene 化实现
@@ -62,16 +62,17 @@
   - `pages/profile/EditProfilePage.vue`、`pages/profile/NicknamePage.vue`、`pages/profile/SignaturePage.vue`、`pages/profile/FolderManagementPage.vue` 已迁为真实页面实现
   - 已补齐 `entities/user/*` 的资料编辑封装与 `features/profile-edit/*` 状态层
   - `widgets/profile/*` 已补齐资料编辑摘要、只读身份卡、头像/背景上传字段和资料表单区块
-- 当前遗留：
-  - `ProfilePage / UserFollowing / UserFollowers` 仍保持现有展示结构，尚未进一步模板化
-  - 根层旧资料编辑页与旧收藏夹页仍保留待下线：`EditProfile.vue`、`Nickname.vue`、`Signature.vue`、`FolderManagement.vue`
-- 下一阶段目标：
-  - 评估剩余 profile 展示链路是否需要继续 template 化
-  - 为步骤 5 的旧层下线准备资料编辑旧页清理清单
+  - 已新增 `features/relation/useUserRelationState.ts`，将 `followers / following` 的分页、权限态、关注切换和用户跳转收敛为通用状态
+  - `pages/profile/UserFollowingPage.vue`、`pages/profile/UserFollowersPage.vue` 已迁为真实页面实现，不再依赖根层旧 `pages`
+  - `useUserRelationModal` 已改为复用新的通用 relation state，弹层与独立页面共用同一套关系域逻辑
+  - `ProfileScene` 收藏 tab 已切换到新的嵌入式收藏面板，不再依赖 `components/FavoriteList.vue`
+  - 已删除根层旧 profile/account 页：`SettingsPage.vue`、`PrivacySettingsPage.vue`、`BlacklistManagement.vue`、`AccountSecurity.vue`、`EmailForm.vue`、`ChangePassword.vue`、`EditProfile.vue`、`Nickname.vue`、`Signature.vue`、`FolderManagement.vue`、`PersonalCenter.vue`、`PersonalCenter_PC.vue`、`UserFollowing.vue`、`UserFollowers.vue`
+- 收尾说明：
+  - `Login / Register / ForgotPassword` 根层壳层页仍保留，供 `pages/account/*` 低风险复用；后续可单独收口
 
 ### 5. [ ] 旧层下线与视觉验收
 - 待完成：
-  - 删除无引用旧页、旧 `components/common/*`、旧 `components/quote/*`、旧 `components/layout/*`
+  - 删除仍有依赖的旧 `components/layout/*` 及其兼容 wrapper，继续收敛根层旧页/旧组件
   - 收敛硬编码样式与英文占位文案
   - 做一次内容页与工作台页横向视觉验收
 
@@ -199,14 +200,37 @@
   - 执行静态检查：`rg "@/api|from '@/api'|from \"@/api\"" src/pages/profile src/features/profile-edit src/widgets/profile src/entities/user`，结果为空
   - 执行静态检查：`rg "@/pages/(EditProfile|Nickname|Signature|FolderManagement)\\.vue" src/pages/profile`，结果为空
   - 执行 `npm run build`，通过构建验证
+### 2026-04-24
+- 步骤 4
+  - 更新 `src/entities/relation/api.ts`
+  - 新增 `src/features/relation/useUserRelationState.ts`
+  - 更新 `src/features/relation/useUserRelationModal.ts`
+  - 新增 `src/widgets/relation/UserRelationPageScene.vue`
+  - 新增 `src/widgets/profile/ProfileFavoritePanel.vue`
+  - 更新 `src/widgets/profile/ProfileScene.vue`
+  - 更新 `src/pages/profile/UserFollowingPage.vue`
+  - 更新 `src/pages/profile/UserFollowersPage.vue`
+  - 删除 `src/pages/SettingsPage.vue`、`src/pages/PrivacySettingsPage.vue`、`src/pages/BlacklistManagement.vue`、`src/pages/AccountSecurity.vue`
+  - 删除 `src/pages/EmailForm.vue`、`src/pages/ChangePassword.vue`、`src/pages/EditProfile.vue`、`src/pages/Nickname.vue`
+  - 删除 `src/pages/Signature.vue`、`src/pages/FolderManagement.vue`、`src/pages/PersonalCenter.vue`、`src/pages/PersonalCenter_PC.vue`
+  - 删除 `src/pages/UserFollowing.vue`、`src/pages/UserFollowers.vue`
+  - 删除 `src/components/FavoriteList.vue`
+  - 删除 `src/components/common/*`
+  - 删除 `src/components/quote/*`
+  - 将 relation 独立页与关系弹层统一到同一套 state，停止在 `pages/profile/*` 直接依赖根层旧 `pages`
+  - 将 `ProfileScene` 的收藏 tab 迁移为新的嵌入式收藏面板，支持收藏夹切换、分页加载、取消收藏与收藏夹重命名
+  - 执行静态检查：`rg '@/pages/' src/pages/profile`，结果为空
+  - 执行静态检查：`rg "@/pages/(SettingsPage|PrivacySettingsPage|BlacklistManagement|AccountSecurity|EmailForm|ChangePassword|PersonalCenter(_PC)?|EditProfile|Nickname|Signature|FolderManagement|UserFollowing|UserFollowers)\\.vue" src`，结果为空
+  - 执行静态检查：`rg '@/components/FavoriteList\\.vue' src`，结果为空
+  - 执行静态检查：`rg '@/components/common/|@/components/quote/' src`，结果为空
+  - 执行 `npm run build`，通过构建验证
 
 ## Open Risks
-- 根层旧页仍然大量存在，但 `content` 根层旧页已完成清理；后续主要遗留在 `workspace / account / profile` 旧层文件与 wrapper。
+- 根层旧页仍然存在，但已主要收敛到 `account` 登录注册壳层与 `workspace` 旧页；后续可按低风险壳层清理和 layout 清理分别推进。
 - `content` 主线已迁到新实现，但 `QuoteDetailPage`、`FollowFeedScene` 仍复用 legacy `ShareLink` / `ReportFeature`。
 - `workspace` 主线已迁移到新分层，但工作台侧栏仍通过兼容 wrapper 复用 legacy `Sidebar`。
-- `workspace / settings / profile / chat` 仍存在 legacy 组件复用：`Sidebar`、`RightSidebar`、`LineChart`、`AccountSecurityModal`、`FavoriteList`、`Modal`、`CustomConfirmDialog`。
-- `WorkspaceFormTemplate` 已覆盖账户页与资料编辑链路，但 `ProfilePage / UserFollowing / UserFollowers` 仍保持现有展示结构。
-- 根层旧资料编辑页与旧收藏夹页仍保留，需在步骤 5 统一下线。
+- `workspace / settings / profile / chat` 仍存在 legacy 组件复用：`Sidebar`、`RightSidebar`、`LineChart`、`AccountSecurityModal`、`Modal`、`CustomConfirmDialog`。
+- `Login / Register / ForgotPassword` 仍通过根层壳层页复用 scene，实现风险低但尚未彻底收口。
 - 目前没有自动化静态门禁阻止新代码继续引用旧 `@/api/*` 或旧导航/侧栏组件。
 
 ## Acceptance Checklist
@@ -222,6 +246,7 @@
 - [x] `EditProfile / Nickname / Signature / FolderManagement` 已迁移为真实页面实现
 - [x] 根层旧内容页已全部清理或降级为 wrapper
 - [x] `workspace` 主线已迁移到新分层
-- [ ] `account/profile/form` 已统一到新模板
-- [ ] 旧 `components/common|quote|layout` 已下线
+- [x] `account/profile/form` 已统一到新模板
+- [x] 旧 `components/common|quote` 已下线
+- [ ] 旧 `components/layout` 已下线
 - [ ] 内容页与工作台页视觉验收完成

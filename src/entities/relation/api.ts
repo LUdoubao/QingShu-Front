@@ -1,6 +1,25 @@
 import { httpClient, unwrapResponseData } from "@/shared/api";
 import { normalizeRelationUser } from "./model";
 
+const normalizeRelationPagePayload = (payload: any) => {
+  const records = (
+    Array.isArray(payload?.records)
+      ? payload.records
+      : Array.isArray(payload?.list)
+        ? payload.list
+        : Array.isArray(payload?.items)
+          ? payload.items
+          : []
+  ).map(normalizeRelationUser);
+
+  return {
+    records,
+    total: Number(payload?.total || payload?.count || records.length),
+    current: Number(payload?.current || payload?.pageNo || payload?.page || 1),
+    size: Number(payload?.size || payload?.pageSize || payload?.limit || 20)
+  };
+};
+
 export const followUser = async (targetUserId: number | string) => {
   const response = await httpClient.post(`/user/relations/follow?targetUserId=${Number(targetUserId)}`);
   return unwrapResponseData<any>(response);
@@ -23,23 +42,27 @@ export const getFollowing = async (params: Record<string, unknown>) => {
 
 export const fetchFollowerPage = async (params: Record<string, unknown>) => {
   const payload = await getFollowers(params);
-  const records = (Array.isArray(payload?.records) ? payload.records : []).map(normalizeRelationUser);
+  const page = normalizeRelationPagePayload(payload);
   return {
-    records,
-    total: Number(payload?.total || records.length),
-    current: Number(payload?.current || payload?.pageNo || params?.pageNo || params?.page || 1),
-    size: Number(payload?.size || payload?.pageSize || params?.pageSize || params?.size || 20)
+    records: page.records,
+    total: page.total,
+    current: page.current || Number(params?.pageNo || params?.page || 1),
+    size: page.size || Number(params?.pageSize || params?.size || 20)
   };
 };
 
 export const fetchFollowingPage = async (params: Record<string, unknown>) => {
-  const payload = await getFollowing(params);
-  const records = (Array.isArray(payload?.records) ? payload.records : []).map(normalizeRelationUser);
+  const requestParams = {
+    ...params,
+    userId: params?.userId ?? params?.targetUserId
+  };
+  const payload = await getFollowing(requestParams);
+  const page = normalizeRelationPagePayload(payload);
   return {
-    records,
-    total: Number(payload?.total || records.length),
-    current: Number(payload?.current || payload?.pageNo || params?.pageNo || params?.page || 1),
-    size: Number(payload?.size || payload?.pageSize || params?.pageSize || params?.size || 20)
+    records: page.records,
+    total: page.total,
+    current: page.current || Number(params?.pageNo || params?.page || 1),
+    size: page.size || Number(params?.pageSize || params?.size || 20)
   };
 };
 
