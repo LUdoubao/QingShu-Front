@@ -1,7 +1,8 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { storeToRefs } from "pinia";
 import { useNotificationStore } from "@/store/notification";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
-import { useLegacyChatStore } from "@/shared/bridges/useLegacyChatStore";
+import { useDialogChatStore } from "@/features/chat-session/useDialogChatStore";
 import {
   clearAllDialogUnread,
   deleteDialogSession,
@@ -27,13 +28,13 @@ export const useChatSessions = (options: ChatSessionsOptions = {}) => {
   const pollIntervalMs = options.pollIntervalMs ?? 45000;
 
   const { user, authenticated } = useAuthSession();
-  const { sessions, commit, dispatch } = useLegacyChatStore();
   const notificationStore = useNotificationStore();
+  const dialogChatStore = useDialogChatStore();
+  const { sessions, currentSessionId } = storeToRefs(dialogChatStore);
 
   const loading = ref(false);
   const actionLoading = ref(false);
   const searchKeyword = ref("");
-  const selectedSessionId = ref<number | string | null>(null);
   const pollTimer = ref<ReturnType<typeof setInterval> | null>(null);
 
   const filteredSessions = computed(() => {
@@ -47,17 +48,25 @@ export const useChatSessions = (options: ChatSessionsOptions = {}) => {
     });
   });
 
+  const selectedSessionId = computed({
+    get: () => currentSessionId.value,
+    set: (value) => dialogChatStore.setCurrentSessionId(value)
+  });
+
   const selectedSession = computed<DialogSessionModel | null>(() => {
-    return (
-      sessions.value.find((item: DialogSessionModel) => String(item.id) === String(selectedSessionId.value)) || null
-    );
+    return sessions.value.find((item: DialogSessionModel) => String(item.id) === String(selectedSessionId.value)) || null;
   });
 
   const syncSessions = (records: DialogSessionModel[]) => {
-    commit("updateSessions", records);
-    if (!selectedSessionId.value && records.length > 0) {
-      selectedSessionId.value = records[0].id;
+    if (!records.length) {
+      dialogChatStore.replaceSessions([]);
+      if (selectedSessionId.value != null) {
+        dialogChatStore.setCurrentSessionId(null);
+      }
+      return;
     }
+
+    dialogChatStore.updateSessions(records);
   };
 
   const refreshUnreadState = async () => {
@@ -81,7 +90,7 @@ export const useChatSessions = (options: ChatSessionsOptions = {}) => {
 
   const loadSessions = async (extraParams: Record<string, unknown> = {}) => {
     if (!authenticated.value || !user.value?.id) {
-      commit("setSessions", []);
+      dialogChatStore.replaceSessions([]);
       return [];
     }
 
@@ -130,7 +139,7 @@ export const useChatSessions = (options: ChatSessionsOptions = {}) => {
   const markSessionRead = async (sessionId: number | string) => {
     try {
       await markDialogSessionRead(sessionId);
-      commit("markSessionAsRead", sessionId);
+      dialogChatStore.markSessionAsRead(sessionId);
       await refreshUnreadState();
       return true;
     } catch (error) {
@@ -142,17 +151,15 @@ export const useChatSessions = (options: ChatSessionsOptions = {}) => {
   const selectSession = async (session: DialogSessionModel | null) => {
     if (!session) return null;
 
-    selectedSessionId.value = session.id;
-    commit("clearCurrentSessionMessages");
-    commit("setCurrentSessionId", session.id);
-    commit("setChatting", true);
-    commit("clearSessionUnReadCount", session.id);
-
     if (session.unreadCount > 0) {
       await markSessionRead(session.id);
     }
 
-    dispatch("initWebSocket");
+    dialogChatStore.applySessionSelection(session.id, {
+      clearMessages: false,
+      syncUnread: true,
+      chatting: true
+    });
     return session;
   };
 
@@ -186,10 +193,11 @@ export const useChatSessions = (options: ChatSessionsOptions = {}) => {
         await unblockUser(session.targetUserId);
       }
 
-      const updated = sessions.value.map((item: DialogSessionModel) =>
-        String(item.id) === String(session.id) ? { ...item, blocked } : item
+      dialogChatStore.updateSessions(
+        sessions.value.map((item: DialogSessionModel) =>
+          String(item.id) === String(session.id) ? { ...item, blocked } : item
+        )
       );
-      syncSessions(updated as DialogSessionModel[]);
       showToast(blocked ? "已拉黑该用户" : "已解除拉黑");
       return true;
     } catch (error) {
@@ -213,10 +221,15 @@ export const useChatSessions = (options: ChatSessionsOptions = {}) => {
       }
 
       const updated = sessions.value.filter((item: DialogSessionModel) => String(item.id) !== String(session.id));
-      syncSessions(updated as DialogSessionModel[]);
+      dialogChatStore.replaceSessions(updated as DialogSessionModel[]);
+
       if (String(selectedSessionId.value) === String(session.id)) {
-        selectedSessionId.value = updated[0]?.id ?? null;
+        dialogChatStore.setCurrentSessionId(updated[0]?.id ?? null);
+        if (!updated.length) {
+          dialogChatStore.setChatting(false);
+        }
       }
+
       showToast(mode === "delete" ? "会话已删除" : "会话已隐藏");
       return true;
     } catch (error) {
@@ -235,7 +248,7 @@ export const useChatSessions = (options: ChatSessionsOptions = {}) => {
     try {
       await clearAllDialogUnread();
       notificationStore.setUnreadCountChat(0);
-      commit("markAllSessionsAsRead");
+      dialogChatStore.markAllSessionsAsRead();
       showToast("全部会话已标记为已读");
       return true;
     } catch (error) {
@@ -255,7 +268,7 @@ export const useChatSessions = (options: ChatSessionsOptions = {}) => {
       await Promise.all([markNotificationsBatchRead([]), clearAllDialogUnread()]);
       notificationStore.setUnreadCount(0);
       notificationStore.setUnreadCountChat(0);
-      commit("markAllSessionsAsRead");
+      dialogChatStore.markAllSessionsAsRead();
       showToast("全部消息已标记为已读");
       return true;
     } catch (error) {
@@ -269,11 +282,12 @@ export const useChatSessions = (options: ChatSessionsOptions = {}) => {
 
   const startPolling = () => {
     if (pollTimer.value || !authenticated.value || !user.value?.id) return;
-    loadSessions();
-    refreshUnreadState();
+    void dialogChatStore.handleLogin();
+    void loadSessions();
+    void refreshUnreadState();
     pollTimer.value = setInterval(() => {
-      loadSessions();
-      refreshUnreadState();
+      void loadSessions();
+      void refreshUnreadState();
     }, pollIntervalMs);
   };
 
@@ -291,8 +305,7 @@ export const useChatSessions = (options: ChatSessionsOptions = {}) => {
         startPolling();
       } else {
         stopPolling();
-        commit("setSessions", []);
-        selectedSessionId.value = null;
+        dialogChatStore.resetState();
         notificationStore.setUnreadCount(0);
         notificationStore.setUnreadCountChat(0);
       }

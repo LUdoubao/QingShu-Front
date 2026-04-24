@@ -2,40 +2,61 @@ import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import { fetchUserReportStatus } from "@/entities/report/api";
 import type { UserReportStatusModel } from "@/entities/report/model";
+import { isApiRequestError } from "@/shared/api";
 
 type PageState = "loading" | "empty" | "error" | "forbidden" | "disabled" | "ready";
 
 export const useUserReportDetailState = () => {
   const route = useRoute();
   const loading = ref(false);
-  const error = ref("");
   const detail = ref<UserReportStatusModel | null>(null);
+  const pageState = ref<PageState>("loading");
+  const stateTitle = ref("");
+  const stateDescription = ref("");
 
   const reportId = computed(() => route.params.id as string | undefined);
-  const pageState = computed<PageState>(() => {
-    if (loading.value) return "loading";
-    if (error.value) return "error";
-    if (!detail.value) return "empty";
-    return "ready";
-  });
 
-  const stateTitle = computed(() => (error.value ? error.value : "未找到举报详情"));
-  const stateDescription = computed(() => (error.value ? "请稍后重试。" : "当前举报记录不存在或已失效。"));
+  const setPageState = (nextState: PageState, title = "", description = "") => {
+    pageState.value = nextState;
+    stateTitle.value = title;
+    stateDescription.value = description;
+  };
+
+  const applyRequestError = (requestError: unknown) => {
+    if (isApiRequestError(requestError)) {
+      if (requestError.errorCode === "USER_REPORT_NOT_FOUND" || requestError.errorCode === "USER_032") {
+        setPageState("empty", "未找到举报详情", "当前举报记录不存在或已失效。");
+        return;
+      }
+
+      if (requestError.errorCode === "USER_REPORT_NOT_AUTHORIZED" || requestError.errorCode === "USER_033") {
+        setPageState("forbidden", "无权查看该举报", "当前账号无权查看这条举报详情。");
+        return;
+      }
+
+      setPageState("error", requestError.message || "举报详情加载失败", "请稍后重试。");
+      return;
+    }
+
+    setPageState("error", "举报详情加载失败", "请稍后重试。");
+  };
 
   const loadDetail = async () => {
     if (!reportId.value) {
-      error.value = "缺少举报 ID";
+      detail.value = null;
+      setPageState("error", "缺少举报 ID", "请返回列表后重试。");
       return;
     }
 
     loading.value = true;
-    error.value = "";
+    setPageState("loading");
 
     try {
       detail.value = await fetchUserReportStatus(reportId.value);
-    } catch (requestError: any) {
+      setPageState("ready");
+    } catch (requestError) {
       detail.value = null;
-      error.value = requestError?.message || "举报详情加载失败";
+      applyRequestError(requestError);
     } finally {
       loading.value = false;
     }

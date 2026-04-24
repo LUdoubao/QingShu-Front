@@ -68,7 +68,7 @@
 - 收尾说明：
   - `Login / Register / ForgotPassword` 已在步骤 5 收口为 `pages/account/*` 真实入口，根层壳层页已下线
 
-### 5. [~] 旧层下线与视觉验收
+### 5. [x] 旧层下线与视觉验收
 - 已完成：
   - `chat` 路由已归档到 `pages/chat/*`，通知/聊天链路不再直接依赖根层旧 `pages`
   - `public` 路由已归档到 `pages/public/*`，公开分享链路不再直接依赖 `components/card/ShareCard.vue`
@@ -87,11 +87,14 @@
   - 已删除剩余根层 legacy 组件与 API：`src/components/*.vue`、`src/components/assistant/*`、`src/components/card/*`、`src/api/*.js`
   - 已新增 `scripts/check-refactor-boundaries.mjs` 并串联到 `npm run build`，对已迁移区域执行升级后的边界门禁
   - 已回收一轮 settings、notification、chat、folder-management 与 workspace 页头英文文案
-- 当前遗留：
-  - `/user/reports/:id`、`/admin/reports/:id` 缺少真实举报数据，视觉验收仍受数据阻塞
+  - 已补齐举报详情错误态映射：`USER_032 / USER_033`（兼容 `USER_REPORT_NOT_FOUND / USER_REPORT_NOT_AUTHORIZED`）分别落到 `empty / forbidden`
+  - 已通过 `/auth/login` + `/user/report/submit` 生成最小举报数据，并完成 `/user/reports/:id`、`/admin/reports/:id` 详情链路复验
+- 收尾说明：
+  - 步骤 5 原有数据阻塞已解除，举报详情页与处理弹窗验收已完成
+  - `/api/user/report/category/tree` 在本地单体仍返回 500，保留为独立后端问题，不阻塞本轮 refactor 结项
 
 #### 视觉验收记录
-- 验收说明：本轮基于 `http://localhost/` + `http://localhost:1017` 本地服务、复用系统 Chrome 通道完成走查；普通场景因仅提供管理员账号，使用管理员账号覆盖验证。
+- 验收说明：本轮基于 `http://localhost/` + `http://localhost:1017` 本地服务完成走查；既有 content/workspace 页面沿用 Chrome 通道记录，本轮举报详情补充使用 Playwright Chromium headless 生成双视口截图并校验状态块文案。
 - `content | / | 普通 | 390x844 / 1440x900 | [x] | 登录态下按路由守卫重定向到 /quotes，页面表现正常`
 - `content | /quotes | 普通 | 390x844 / 1440x900 | [x] | 通过`
 - `content | /quoteRecommend | 普通 | 390x844 / 1440x900 | [x] | 首轮截图过早，复验后推荐流正常加载`
@@ -113,13 +116,16 @@
 - `workspace | /notifications/auditQuote/detail/:id | 管理员 | 390x844 / 1440x900 | [x] | 通过`
 - `workspace | /user/report/list | 普通 | 390x844 / 1440x900 | [x] | 空态、筛选 chips 与返回状态正常`
 - `workspace | /admin/report/list | 管理员 | 390x844 / 1440x900 | [x] | 已修复分类树接口 500 导致的整页空白，现回退为告警 + 无分类筛选模式`
-- `workspace | /user/reports/:id | 普通 | 390x844 / 1440x900 | [ ] | 数据阻塞，当前账号下无真实举报记录可进入详情`
-- `workspace | /admin/reports/:id | 管理员 | 390x844 / 1440x900 | [ ] | 数据阻塞，当前环境无真实管理员举报记录可进入详情`
+- `workspace | /user/reports/:id | 普通 | 390x844 / 1440x900 | [x] | 通过；基于新造 `reportId=10` 复验，详情摘要、描述、处理结果与证据空态均正常`
+- `workspace | /admin/reports/:id | 管理员 | 390x844 / 1440x900 | [x] | 通过；基于新造 `reportId=10` 复验，详情页渲染、底部操作区与证据空态均正常`
+- `workspace | /user/reports/:id | 缺失态 | 1440x900 | [x] | `reportId=999999` 正确落到“未找到举报详情”空态，重载按钮可见`
+- `workspace | /user/reports/:id | 无权限态 | 1440x900 | [x] | 管理员访问他人举报详情时正确落到 warning state block`
+- `workspace | /admin/reports/:id | 管理员处理弹窗 | 1440x900 | [x] | 基于 `reportId=9` 在详情页完成 `reviewResult=2` UI 提交，用户端与管理员端状态已同步回写`
 
 #### 阻塞项
-- `/user/reports/:id`：`/api/user/report/my` 返回空记录，无法构造真实详情页验收入口。
-- `/admin/reports/:id`：`/api/user/admin/report/query` 返回空记录，无法构造真实详情页验收入口。
-- 下一步动作：补充至少 1 条用户举报与 1 条管理员可处理举报数据后，复验上述两条 detail 路由，并据结果决定是否关闭步骤 5。
+- 已解除：通过 `/auth/login` 生成临时联调 token，使用 `/user/report/submit` 造出 `reportId=7~10` 真实举报数据。
+- 已完成：`reportId=10` 通过 API 先行完成管理员驳回复验，`reportId=9` 通过详情页处理弹窗完成 UI 提交流程复验。
+- 非阻塞问题：`/api/user/report/category/tree` 在本地单体仍返回 500，`ReportActionButton` 依赖后端修复；本轮为完成详情验收，使用 API 探测合法分类链（一级 `1`，二级 `12~15`）完成造数。
 
 ## Change Log
 ### 2026-04-23
@@ -407,9 +413,20 @@
   - 修复 `AdminReportListPage` 在举报分类树接口 500 时整页空白的问题，回退为“告警 + 无分类筛选模式”继续验收
   - 在步骤 5 下新增“视觉验收记录 / 阻塞项 / 下一步动作”区块
   - 执行 `npm run build`，通过构建验证
+  - 更新 `src/shared/api/httpClient.ts`
+  - 更新 `src/shared/api/unwrap.ts`
+  - 更新 `src/features/workspace-report/useUserReportDetailState.ts`
+  - 更新 `src/features/workspace-report/useAdminReportDetailState.ts`
+  - 引入统一前端错误对象 `ApiRequestError`，补齐 `status / errorCode / path` 并统一 HTTP/业务失败抛错
+  - 将举报详情错误态映射兼容到真实后端返回值 `USER_032 / USER_033`，同时保留计划内别名 `USER_REPORT_NOT_FOUND / USER_REPORT_NOT_AUTHORIZED`
+  - 使用 `/auth/login` 生成联调 token，并通过 `/user/report/submit` 造出 `reportId=7~10` 的真实内容举报数据
+  - 使用 Playwright Chromium headless 完成 `/user/reports/10` 与 `/admin/reports/10` 的双视口截图复验，并补测 `missing / forbidden` 状态块
+  - 通过 `/admin/reports/9` 详情页处理弹窗完成 `reviewResult=2` UI 提交流程，复验用户端与管理员端处理结果回写
+  - 执行 `npm run check:refactor-boundaries`，通过边界检查
+  - 执行 `npm run build`，通过构建验证
 
 ## Open Risks
-- `/user/reports/:id`、`/admin/reports/:id` 缺少真实举报数据，步骤 5 视觉验收仍未完全结项。
+- `/api/user/report/category/tree` 在本地单体仍返回 500，举报提交弹窗当前仍依赖后端修复；本轮通过 API 探测合法分类链完成详情验收造数。
 
 ## Acceptance Checklist
 - [x] 已存在执行文档并支持持续追加进度
@@ -432,4 +449,27 @@
 - [x] 旧 `components/layout` 已下线
 - [x] 剩余 legacy `components` 与 `src/api/*.js` 已下线
 - [x] 已建立最小静态门禁并串联到 `npm run build`
-- [ ] 内容页与工作台页视觉验收完成
+- [x] 内容页与工作台页视觉验收完成
+
+## Next Phase
+### [~] 下线聊天 Vuex 遗留
+- 已完成：
+  - 新增 `src/features/chat-session/useDialogChatStore.ts`，统一接管会话列表、线程消息、当前会话 ID、未读清理与聊天 WebSocket 生命周期
+  - `useChatSessions`、`useDialogThread` 已切换为直接消费新的 Pinia chat store，不再使用 `commit / dispatch`
+  - `useLoginState`、`useLogoutAction`、`src/main.js` 已切换为通过 Pinia 初始化/清理聊天状态，并复用统一的客户端 session 清理逻辑
+  - 已删除 `src/shared/bridges/useLegacyChatStore.ts` 与 `src/store/index.js`
+  - 已升级 `scripts/check-refactor-boundaries.mjs`，新增对 `vuex`、`vuex-persistedstate`、`@/shared/bridges/useLegacyChatStore` 与根 `@/store` 默认 store 的门禁
+  - `package.json`、`package-lock.json`、`yarn.lock` 已移除 `vuex` 与 `vuex-persistedstate`
+- 当前状态：
+  - 代码迁移、依赖清理、边界门禁和生产构建均已通过
+  - 原 `5-Step Roadmap` 历史记录保持不变，阶段 6 仅作为后续阶段增量追加
+- 待补验收：
+  - `/chats` 的会话列表加载、选中会话、未读清零与顶部聊天角标联动
+  - `/chat/detail` 的历史消息加载、发送、失败重试、清空、屏蔽/解除屏蔽、置顶/隐藏/删除会话
+  - `logout` 与 `AUTH_EXPIRED_EVENT` 下的聊天 socket 关闭与状态重置
+- 验证记录：
+  - 执行 `npm run check:refactor-boundaries`，通过
+  - 执行 `npm run build`，通过
+  - 执行静态检查：全仓已无 `vuex`、`vuex-persistedstate`、`useLegacyChatStore`、`import store from "@/store"`、`app.use(store)`
+- 残余风险：
+  - 聊天链路尚未完成一轮人工端到端回归，阶段 6 暂保留进行中状态，待聊天页面走查完成后关闭

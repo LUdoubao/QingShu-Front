@@ -54,6 +54,26 @@ const ruleDefinitions = [
     name: "legacy-assistant-store",
     message: "@/store/assistantStore imports are forbidden.",
     pattern: /@\/store\/assistantStore(?:\.[^"'`\s)]+)?/g
+  },
+  {
+    name: "legacy-root-store",
+    message: "@/store default store imports are forbidden. Use @/store/notification or feature stores.",
+    pattern: /@\/store(?!\/notification(?:\.[^"'`\s)]+)?)(?:\/[^"'`\s)]+)?/g
+  },
+  {
+    name: "legacy-chat-bridge",
+    message: "@/shared/bridges/useLegacyChatStore imports are forbidden.",
+    pattern: /@\/shared\/bridges\/useLegacyChatStore(?:\.[^"'`\s)]+)?/g
+  },
+  {
+    name: "vuex",
+    message: "vuex imports are forbidden.",
+    pattern: /["']vuex["']/g
+  },
+  {
+    name: "vuex-persistedstate",
+    message: "vuex-persistedstate imports are forbidden.",
+    pattern: /["']vuex-persistedstate["']/g
   }
 ];
 

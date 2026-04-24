@@ -1,6 +1,7 @@
 import axios from "axios";
 import { ENV } from "@/config/env";
 import { clearAuthSession, emitAuthExpired, getToken } from "@/shared/auth/session";
+import { toApiRequestError } from "./unwrap";
 
 const httpClient = axios.create({
   baseURL: `${ENV.API_FRONT}/api`,
@@ -20,16 +21,12 @@ httpClient.interceptors.request.use((config) => {
 httpClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.config?.skipErrorHandler) {
-      return Promise.reject(error);
-    }
-
-    if (error.response?.status === 401) {
+    if (!error.config?.skipErrorHandler && error.response?.status === 401) {
       clearAuthSession();
       emitAuthExpired();
     }
 
-    return Promise.reject(error);
+    return Promise.reject(toApiRequestError(error));
   }
 );
 

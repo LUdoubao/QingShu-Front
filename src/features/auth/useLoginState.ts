@@ -1,7 +1,7 @@
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import store from "@/store";
 import { loginUser } from "@/entities/auth/api";
+import { useDialogChatStore } from "@/features/chat-session/useDialogChatStore";
 import { setAuthSession, useAuthSession } from "@/shared/auth/useAuthSession";
 import { showToast } from "@/utils/toast";
 
@@ -9,6 +9,7 @@ export const useLoginState = () => {
   const router = useRouter();
   const route = useRoute();
   const { authenticated } = useAuthSession();
+  const dialogChatStore = useDialogChatStore();
 
   const username = ref("");
   const password = ref("");
@@ -36,7 +37,7 @@ export const useLoginState = () => {
         token: session.token,
         user: session
       });
-      await store.dispatch("login", session);
+      await dialogChatStore.handleLogin();
       const redirectTarget =
         typeof route.query.redirect === "string" && route.query.redirect ? route.query.redirect : "/quotes";
       await router.push(redirectTarget);

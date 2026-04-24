@@ -154,3 +154,9 @@ src/
 - 先用 design-system，再补局部样式
 - 新逻辑优先写到 `features` / `entities`
 - 不把大型逻辑继续堆进 `pages`
+
+## 13. Stage 6 Override
+- 自 `阶段 6：下线聊天 Vuex 遗留` 起，Vuex 不再作为前端运行时状态层保留。
+- 聊天会话、线程消息与 WebSocket 状态统一迁入 `features/chat-session/useDialogChatStore.ts`。
+- `src/store` 当前仅保留 `notification` Pinia store 的历史目录位，不再承载根默认 store。
+- 新状态默认归属局部状态或 Pinia；评审和实现均不再接受“Vuex 遗留层”作为默认落点。

@@ -118,3 +118,12 @@
 - Vuex 不强拆，避免聊天链路受影响。
 - Element Plus 不强替换，优先做包装层。
 - 旧 `pages` 和 `components` 目录继续运行，避免大面积回归风险。
+
+## 8. Stage 6 Override
+- 上述 “Vuex 不强拆” 仅适用于阶段 1-5 的渐进迁移背景。
+- 自阶段 6 起，聊天链路已进入 Pinia 收口阶段，后续实现不再保留 Vuex 默认前提。
+- 阶段 6 的完成定义新增：
+  - 删除 `src/store/index.js`
+  - 删除 `useLegacyChatStore`
+  - `package.json`、`package-lock.json`、`yarn.lock` 均无 `vuex` / `vuex-persistedstate`
+  - `npm run check:refactor-boundaries` 与 `npm run build` 通过

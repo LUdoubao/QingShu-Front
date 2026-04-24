@@ -50,3 +50,8 @@
 - API 归属
 - 是否新增 token
 - 是否涉及旧组件迁移
+
+## 7. Stage 6 Override
+- 新状态是否正确归属到局部状态或 Pinia；Vuex 不再是允许的默认选项。
+- 是否重新引入了 `vuex`、`vuex-persistedstate`、`useLegacyChatStore` 或根 `@/store` 默认 store。
+- 聊天相关改动是否继续落在 `features/chat-session/useDialogChatStore.ts`，而不是重新分散到页面或遗留桥接层。

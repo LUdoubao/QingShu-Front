@@ -1,7 +1,8 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { storeToRefs } from "pinia";
 import { useNotificationStore } from "@/store/notification";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
-import { useLegacyChatStore } from "@/shared/bridges/useLegacyChatStore";
+import { useDialogChatStore } from "@/features/chat-session/useDialogChatStore";
 import {
   clearDialogMessages,
   fetchDialogHistoryPage,
@@ -38,8 +39,9 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
   const pageSize = options.pageSize ?? 30;
 
   const { user, authenticated } = useAuthSession();
-  const { currentUser, store, sessions, commit, dispatch } = useLegacyChatStore();
   const notificationStore = useNotificationStore();
+  const dialogChatStore = useDialogChatStore();
+  const { sessions, messages, canSendWsMessage } = storeToRefs(dialogChatStore);
 
   const session = ref<DialogSessionModel | null>(null);
   const inputContent = ref("");
@@ -53,13 +55,7 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
   const typingTimer = ref<ReturnType<typeof setTimeout> | null>(null);
 
   const sessionId = computed(() => session.value?.id ?? null);
-  const currentUserAvatar = computed(() => currentUser.value?.avatarUrl || "/images/default-avatar.jpg");
-  const canSendWsMessage = computed(() => store.getters.canSendWsMessage);
-  const messages = computed<DialogMessageModel[]>(() => {
-    return [...(store.state.messages || [])]
-      .filter((message: DialogMessageModel) => String(message.sessionId ?? message.showSessionId) === String(sessionId.value))
-      .sort((left, right) => new Date(left.sendTime || 0).getTime() - new Date(right.sendTime || 0).getTime());
-  });
+  const currentUserAvatar = computed(() => user.value?.avatarUrl || "/images/default-avatar.jpg");
 
   const scrollToBottom = async () => {
     await nextTick();
@@ -78,7 +74,7 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
 
   const sendEnterConversationNotice = () => {
     if (!sessionId.value || !canSendWsMessage.value || !user.value?.id) return;
-    dispatch("sendWsMessage", {
+    dialogChatStore.sendWsMessage({
       msgType: "CONVERSATION_ENTER",
       data: {
         sessionId: sessionId.value,
@@ -90,7 +86,7 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
 
   const sendLeaveConversationNotice = () => {
     if (!sessionId.value || !canSendWsMessage.value || !user.value?.id) return;
-    dispatch("sendWsMessage", {
+    dialogChatStore.sendWsMessage({
       msgType: "CONVERSATION_LEAVE",
       data: {
         sessionId: sessionId.value,
@@ -101,7 +97,7 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
 
   const sendTypingStatus = (isTyping: boolean) => {
     if (!sessionId.value || !canSendWsMessage.value || !user.value?.id) return;
-    dispatch("sendWsMessage", {
+    dialogChatStore.sendWsMessage({
       msgType: "TYPING_STATUS",
       data: {
         sessionId: sessionId.value,
@@ -112,9 +108,9 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
   };
 
   const clearCurrentThreadState = () => {
-    commit("clearCurrentSessionMessages");
-    commit("setCurrentSessionId", null);
-    commit("clearChatting");
+    dialogChatStore.clearCurrentSessionMessages();
+    dialogChatStore.setCurrentSessionId(null);
+    dialogChatStore.setChatting(false);
     pageNo.value = 1;
     hasMore.value = true;
     inputContent.value = "";
@@ -131,7 +127,7 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
       loading.value = true;
       hasMore.value = true;
       pageNo.value = 1;
-      commit("clearCurrentSessionMessages");
+      dialogChatStore.clearCurrentSessionMessages();
     } else {
       loadingMore.value = true;
     }
@@ -146,15 +142,12 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
         user.value.id
       );
 
-      [...page.records].reverse().forEach((item) => {
-        commit("appendMessage", {
-          msgType: "PRIVATE_MSG",
-          data: {
-            ...item,
-            sendTimeFormatted: formatMessageTime(item.sendTime)
-          }
-        });
-      });
+      dialogChatStore.mergeMessages(
+        page.records.map((item) => ({
+          ...item,
+          sendTimeFormatted: formatMessageTime(item.sendTime)
+        }))
+      );
 
       hasMore.value = requestedPage * page.size < page.total;
       pageNo.value = requestedPage + 1;
@@ -189,11 +182,11 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
 
     session.value = nextSession;
     inputContent.value = defaultContent;
-    commit("clearCurrentSessionMessages");
-    commit("setCurrentSessionId", nextSession.id);
-    commit("setChatting", true);
-    commit("clearSessionUnReadCount", nextSession.id);
-    dispatch("initWebSocket");
+    dialogChatStore.applySessionSelection(nextSession.id, {
+      clearMessages: true,
+      syncUnread: true,
+      chatting: true
+    });
 
     if (nextSession.unreadCount > 0) {
       await refreshChatUnreadCount();
@@ -216,22 +209,19 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
   };
 
   const appendTempMessage = (tempId: string, content: string) => {
-    commit("appendMessage", {
-      msgType: "PRIVATE_MSG",
-      data: {
-        id: tempId,
-        sessionId: sessionId.value,
-        showSessionId: sessionId.value,
-        content,
-        contentType: "TEXT",
-        sendTime: new Date().toISOString(),
-        senderId: user.value?.id,
-        receiverId: session.value?.targetUserId,
-        status: "SENDING",
-        selfSend: true,
-        sendTimeFormatted: formatMessageTime(new Date().toISOString())
-      }
-    });
+    dialogChatStore.appendTempMessage({
+      id: tempId,
+      sessionId: sessionId.value,
+      showSessionId: sessionId.value,
+      content,
+      contentType: "TEXT",
+      sendTime: new Date().toISOString(),
+      senderId: user.value?.id,
+      receiverId: session.value?.targetUserId,
+      status: "SENDING",
+      selfSend: true,
+      sendTimeFormatted: formatMessageTime(new Date().toISOString())
+    } as DialogMessageModel);
   };
 
   const sendTextMessage = async (content = inputContent.value.trim()) => {
@@ -250,24 +240,18 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
         extInfo: JSON.stringify({ tempId })
       });
 
-      commit("updateMessage", {
-        msgType: "UPDATE_MSG",
-        data: {
-          id: tempId,
-          newId: payload?.id ?? tempId,
-          status: "SENT"
-        }
+      dialogChatStore.updateMessage({
+        id: tempId,
+        newId: payload?.id ?? tempId,
+        status: "SENT"
       });
 
       return true;
     } catch (error: any) {
       console.error("sendTextMessage failed", error);
-      commit("updateMessage", {
-        msgType: "UPDATE_MSG",
-        data: {
-          id: tempId,
-          status: "FAILED"
-        }
+      dialogChatStore.updateMessage({
+        id: tempId,
+        status: "FAILED"
       });
       showToast(error?.message || "消息发送失败");
       return false;
@@ -284,7 +268,7 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
 
     try {
       await clearDialogMessages(sessionId.value);
-      commit("clearCurrentSessionMessages");
+      dialogChatStore.clearCurrentSessionMessages();
       showClearConfirm.value = false;
       showToast("聊天记录已清空");
       return true;
@@ -304,8 +288,7 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
         ...session.value,
         blocked: false
       };
-      commit(
-        "updateSessions",
+      dialogChatStore.updateSessions(
         sessions.value.map((item: DialogSessionModel) =>
           String(item.id) === String(session.value?.id) ? { ...item, blocked: false } : item
         )
