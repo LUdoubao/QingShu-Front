@@ -2,16 +2,19 @@ import fs from "node:fs";
 import path from "node:path";
 
 const rootDir = process.cwd();
-const scanDirs = [
-  "src/app/router/routes",
+const scanPaths = [
+  "src/App.vue",
+  "src/app",
   "src/pages/account",
   "src/pages/profile",
   "src/pages/content",
   "src/pages/workspace",
   "src/pages/chat",
+  "src/pages/public",
   "src/features",
   "src/widgets",
-  "src/entities"
+  "src/entities",
+  "src/store"
 ];
 
 const sourceExtensions = new Set([".js", ".jsx", ".ts", ".tsx", ".vue", ".mjs", ".cjs"]);
@@ -19,8 +22,8 @@ const sourceExtensions = new Set([".js", ".jsx", ".ts", ".tsx", ".vue", ".mjs", 
 const ruleDefinitions = [
   {
     name: "legacy-root-pages",
-    message: "Root-level @/pages/* imports are forbidden. Use account|profile|content|workspace|chat pages only.",
-    pattern: /@\/pages\/(?!account\/|profile\/|content\/|workspace\/|chat\/)[^"'`\s)]+/g
+    message: "Root-level @/pages/* imports are forbidden. Use account|profile|content|workspace|chat|public pages only.",
+    pattern: /@\/pages\/(?!account\/|profile\/|content\/|workspace\/|chat\/|public\/)[^"'`\s)]+/g
   },
   {
     name: "views",
@@ -33,69 +36,24 @@ const ruleDefinitions = [
     pattern: /@\/api\/[^"'`\s)]+/g
   },
   {
-    name: "components-layout",
-    message: "Do not fall back to retired components/layout imports.",
-    pattern: /@\/components\/layout\/[^"'`\s)]+/g
+    name: "legacy-components",
+    message: "@/components/* imports are forbidden inside migrated areas.",
+    pattern: /@\/components\/[^"'`\s)]+/g
   },
   {
-    name: "components-article",
-    message: "Do not fall back to retired components/article imports.",
-    pattern: /@\/components\/article\/[^"'`\s)]+/g
+    name: "legacy-api-relative-parent",
+    message: "Relative imports into src/api/* are forbidden.",
+    pattern: /(?:\.\.\/)+api\/[^"'`\s)]+/g
   },
   {
-    name: "components-common",
-    message: "Do not fall back to retired components/common imports.",
-    pattern: /@\/components\/common\/[^"'`\s)]+/g
+    name: "legacy-api-relative-current",
+    message: "Relative imports into src/api/* are forbidden.",
+    pattern: /\.\/api\/[^"'`\s)]+/g
   },
   {
-    name: "components-quote",
-    message: "Do not fall back to retired components/quote imports.",
-    pattern: /@\/components\/quote\/[^"'`\s)]+/g
-  },
-  {
-    name: "favorite-list",
-    message: "Do not fall back to the retired FavoriteList component.",
-    pattern: /@\/components\/FavoriteList\.vue/g
-  },
-  {
-    name: "line-chart",
-    message: "Do not fall back to the retired LineChart component.",
-    pattern: /@\/components\/LineChart\.vue/g
-  },
-  {
-    name: "share-link",
-    message: "Do not fall back to the retired ShareLink component.",
-    pattern: /@\/components\/ShareLink\.vue/g
-  },
-  {
-    name: "report-feature",
-    message: "Do not fall back to the retired ReportFeature component.",
-    pattern: /@\/components\/ReportFeature\.vue/g
-  },
-  {
-    name: "account-security-modal",
-    message: "Do not fall back to the retired AccountSecurityModal component.",
-    pattern: /@\/components\/AccountSecurityModal\.vue/g
-  },
-  {
-    name: "modal",
-    message: "Do not fall back to the retired Modal component.",
-    pattern: /@\/components\/Modal\.vue/g
-  },
-  {
-    name: "custom-confirm-dialog",
-    message: "Do not fall back to the retired CustomConfirmDialog component.",
-    pattern: /@\/components\/CustomConfirmDialog\.vue/g
-  },
-  {
-    name: "content-data-modal",
-    message: "Do not fall back to the retired ContentDataModal component.",
-    pattern: /@\/components\/ContentDataModal\.vue/g
-  },
-  {
-    name: "edit-profile-modal",
-    message: "Do not fall back to the retired EditProfileModal component.",
-    pattern: /@\/components\/EditProfileModal\.vue/g
+    name: "legacy-assistant-store",
+    message: "@/store/assistantStore imports are forbidden.",
+    pattern: /@\/store\/assistantStore(?:\.[^"'`\s)]+)?/g
   }
 ];
 
@@ -104,16 +62,24 @@ const violations = [];
 
 const toPosix = (targetPath) => targetPath.split(path.sep).join("/");
 
-const walk = (relativeDir) => {
-  const absoluteDir = path.join(rootDir, relativeDir);
-  if (!fs.existsSync(absoluteDir)) {
+const collect = (relativePath) => {
+  const absolutePath = path.join(rootDir, relativePath);
+  if (!fs.existsSync(absolutePath)) {
     return;
   }
 
-  for (const entry of fs.readdirSync(absoluteDir, { withFileTypes: true })) {
-    const absolutePath = path.join(absoluteDir, entry.name);
+  const stat = fs.statSync(absolutePath);
+  if (stat.isFile()) {
+    if (sourceExtensions.has(path.extname(relativePath))) {
+      collectedFiles.push(path.relative(rootDir, absolutePath));
+    }
+    return;
+  }
+
+  for (const entry of fs.readdirSync(absolutePath, { withFileTypes: true })) {
+    const nextRelativePath = path.join(relativePath, entry.name);
     if (entry.isDirectory()) {
-      walk(path.join(relativeDir, entry.name));
+      collect(nextRelativePath);
       continue;
     }
 
@@ -121,12 +87,12 @@ const walk = (relativeDir) => {
       continue;
     }
 
-    collectedFiles.push(path.relative(rootDir, absolutePath));
+    collectedFiles.push(path.relative(rootDir, path.join(absolutePath, entry.name)));
   }
 };
 
-for (const dir of scanDirs) {
-  walk(dir);
+for (const targetPath of scanPaths) {
+  collect(targetPath);
 }
 
 for (const relativeFile of collectedFiles.sort()) {

@@ -1,7 +1,7 @@
 import { useRouter } from "vue-router";
 import store from "@/store";
 import { useNotificationStore } from "@/store/notification";
-import { useAssistantStore } from "@/store/assistantStore";
+import { useAssistantChatStore } from "@/features/assistant-chat/useAssistantChatStore";
 import { logoutUser } from "@/entities/auth/api";
 import { clearAuthSession } from "@/shared/auth/session";
 import { showToast } from "@/utils/toast";
@@ -9,7 +9,7 @@ import { showToast } from "@/utils/toast";
 export const useLogoutAction = () => {
   const router = useRouter();
   const notificationStore = useNotificationStore();
-  const assistantStore = useAssistantStore();
+  const assistantStore = useAssistantChatStore();
 
   const logout = async () => {
     try {
@@ -22,7 +22,7 @@ export const useLogoutAction = () => {
       clearAuthSession();
       notificationStore.setUnreadCount(0);
       notificationStore.setUnreadCountChat(0);
-      assistantStore.isVisible = false;
+      assistantStore.resetState();
       await store.dispatch("logout");
       await router.push("/");
     } catch (error) {

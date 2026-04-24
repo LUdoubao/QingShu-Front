@@ -8,10 +8,10 @@
 ## 5-Step Roadmap
 ### 1. [x] 冻结入口与兼容层
 - 已建立执行文档，并固定后续进度维护方式。
-- 已冻结页面入口规则：`app/router/routes/*.js` 只消费 `pages/content`、`pages/workspace`、`pages/account`、`pages/profile`、`pages/chat`。
+- 已冻结页面入口规则：`app/router/routes/*.js` 只消费 `pages/content`、`pages/workspace`、`pages/account`、`pages/profile`、`pages/chat`、`pages/public`。
 - 已完成第一轮入口归档：
   - `content` 路由不再直接指向 `views` 或根层旧 `pages`
-  - `account/profile/workspace/chat` 路由不再直接指向根层旧 `pages`
+  - `account/profile/workspace/chat/public` 路由不再直接指向根层旧 `pages`
 - 兼容策略已固定：
   - 新增子目录入口页作为 wrapper
   - 根层旧页暂时保留，供 wrapper 复用
@@ -71,10 +71,12 @@
 ### 5. [~] 旧层下线与视觉验收
 - 已完成：
   - `chat` 路由已归档到 `pages/chat/*`，通知/聊天链路不再直接依赖根层旧 `pages`
+  - `public` 路由已归档到 `pages/public/*`，公开分享链路不再直接依赖 `components/card/ShareCard.vue`
   - `WorkspaceSidebar.vue`、`WorkspaceRightRail.vue` 已改为真实实现，不再依赖 `components/layout/*`
   - `WorkspaceTrendChartPanel.vue` 已切到新的 `widgets/chart/TrendLineChart.vue`，不再依赖 `components/LineChart.vue`
   - `QuoteDetailPage`、`FollowFeedScene` 已切到新的分享/举报组件，不再依赖 `ShareLink`、`ReportFeature`
   - `SettingsScene` 已切到新的 `AccountSecurityDialog`；`FolderManagementScene`、`ChatWorkspaceScene`、`DialogDetailScene` 已切到统一确认弹窗
+  - `AssistantHost` 已切到 `widgets/assistant/*` 真正实现，并由 `features/assistant-chat/useAssistantChatStore.ts` 作为主状态层，不再依赖 `components/assistant/*` 与 `store/assistantStore.js`
   - 已删除旧 `components/layout/*`、旧 `components/article/*`、旧 `components/LineChart.vue`、旧 `components/ShareLink.vue`、旧 `components/ReportFeature.vue`
   - 已删除旧 `components/AccountSecurityModal.vue`、旧 `components/Modal.vue`、旧 `components/CustomConfirmDialog.vue`、旧 `components/ContentDataModal.vue`
   - 已删除无引用根层旧 workspace/chat 页：`CreatorCenter.vue`、`ContentData.vue`、`ArticleManagement.vue`、`QuoteManager.vue`、`QuoteVerify.vue`
@@ -82,7 +84,8 @@
   - 已删除无引用根层旧通知/聊天 wrapper：`NotificationList.vue`、`NotificationList_PC.vue`、`NotificationDetail.vue`、`SystemNotification.vue`、`LikeNotification.vue`、`CommentNotification.vue`、`ChatList.vue`、`DialogDetail.vue`
   - `pages/account/LoginPage.vue`、`RegisterPage.vue`、`ForgotPasswordPage.vue` 已改为真实页面实现，不再经过根层 `pages` 二次转发
   - 已删除无引用根层旧 auth/topic/hot 页与旧 `views` wrapper：`Login.vue`、`Register.vue`、`ForgotPassword.vue`、`TopicDetail.vue`、`TopicList.vue`、`QuoteHot.vue`、`views/QuoteListPage.vue`、`views/QuoteRecommendPage.vue`
-  - 已新增 `scripts/check-refactor-boundaries.mjs` 并串联到 `npm run build`，对已迁移区域执行最小边界门禁
+  - 已删除剩余根层 legacy 组件与 API：`src/components/*.vue`、`src/components/assistant/*`、`src/components/card/*`、`src/api/*.js`
+  - 已新增 `scripts/check-refactor-boundaries.mjs` 并串联到 `npm run build`，对已迁移区域执行升级后的边界门禁
   - 已回收一轮 settings、notification、chat、folder-management 与 workspace 页头英文文案
 - 当前遗留：
   - 内容页与工作台页横向视觉验收尚未人工完成
@@ -322,15 +325,46 @@
   - 执行静态检查：`rg -n '@/views/' src`，结果为空
   - 执行静态检查：`rg -n '@/api/' src/pages/content src/pages/workspace src/pages/account src/pages/profile src/pages/chat src/features src/widgets src/entities`，结果为空
   - 执行 `npm run build`，通过构建验证
+  - 更新 `src/app/router/routes/public.js`
+  - 更新 `scripts/check-refactor-boundaries.mjs`
+  - 更新 `src/features/auth/useLogoutAction.ts`
+  - 更新 `src/widgets/assistant/AssistantHost.vue`
+  - 更新 `src/entities/share/api.ts`
+  - 更新 `src/entities/quote/api.ts`
+  - 新增 `src/entities/assistant/api.ts`
+  - 新增 `src/features/assistant-chat/useAssistantChatStore.ts`
+  - 新增 `src/features/share-detail/usePublicShareState.ts`
+  - 新增 `src/pages/public/PublicSharePage.vue`
+  - 新增 `src/widgets/share/PublicShareScene.vue`
+  - 新增 `src/widgets/assistant/AssistantFloatingButton.vue`
+  - 新增 `src/widgets/assistant/AssistantChatWindow.vue`
+  - 新增 `src/widgets/assistant/AssistantHistoryPanel.vue`
+  - 新增 `src/widgets/assistant/AssistantMessageInput.vue`
+  - 新增 `src/widgets/assistant/AssistantMessageList.vue`
+  - 删除 `src/store/assistantStore.js`
+  - 删除 `src/components/assistant/*`、`src/components/card/*` 与剩余根层 legacy `src/components/*.vue`
+  - 删除 `src/api/index.js`、`src/api/quote.js`、`src/api/recommend.js`、`src/api/search.js`、`src/api/user.js`、`src/api/favorite.js`、`src/api/viewCount.js`、`src/api/assistant.js`
+  - 将 `/public/share/:type/:id/:hash` 收口为 `pages/public/*` 正式入口，停止直接消费 `components/card/ShareCard.vue`
+  - 将 Assistant 链路收口到 `entities/assistant`、`features/assistant-chat`、`widgets/assistant`，停止直接消费 `store/assistantStore.js` 与 `api/assistant.js`
+  - 将边界门禁升级为允许 `pages/public/*`，并拦截 `@/components/*`、`@/store/assistantStore` 与相对路径 legacy `src/api/*` 导入
+  - 执行静态检查：`rg -n '@/components/' src`，结果为空
+  - 执行静态检查：`rg -n '@/api/' src/app src/pages src/features src/widgets src/entities`，结果为空
+  - 执行静态检查：`rg -n '@/store/assistantStore' src`，结果为空
+  - 执行静态检查：`rg -n '\\.\\./api/|\\.\\/api/' src/app src/pages src/features src/widgets src/entities src/store`，结果为空
+  - 执行静态检查：`rg -n -P '@/pages/(?!account/|profile/|content/|workspace/|chat/|public/)' src`，结果为空
+  - 执行静态检查：`rg -n '@/views/' src`，结果为空
+  - 执行 `npm run build`，通过构建验证
 
 ## Open Risks
 - 内容页与工作台页横向视觉验收尚未人工完成，当前仅完成静态检查与构建验证。
 
 ## Acceptance Checklist
 - [x] 已存在执行文档并支持持续追加进度
-- [x] `app/router/routes/*.js` 仅指向 `pages/content|workspace|account|profile|chat`
+- [x] `app/router/routes/*.js` 仅指向 `pages/content|workspace|account|profile|chat|public`
 - [x] `npm run build` 通过
 - [x] `Login / Register / ForgotPassword` 已收口为 `pages/account/*` 真实入口
+- [x] Assistant 链路已迁移到 `entities/assistant`、`features/assistant-chat`、`widgets/assistant`
+- [x] 公开分享详情页已迁移到 `pages/public/*`
 - [x] `CreatorCenter / ContentData` 已迁移为真实页面实现
 - [x] `ArticleManagement / QuoteManager / QuoteVerify` 已迁移为真实页面实现
 - [x] `WorkspaceListTemplate` 已细分为真实列表模板
@@ -343,5 +377,6 @@
 - [x] `account/profile/form` 已统一到新模板
 - [x] 旧 `components/common|quote` 已下线
 - [x] 旧 `components/layout` 已下线
+- [x] 剩余 legacy `components` 与 `src/api/*.js` 已下线
 - [x] 已建立最小静态门禁并串联到 `npm run build`
 - [ ] 内容页与工作台页视觉验收完成

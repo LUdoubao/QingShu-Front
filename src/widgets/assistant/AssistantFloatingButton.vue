@@ -1,13 +1,13 @@
 <template>
   <div
-    class="assistant-icon"
+    class="assistant-floating-button"
     :style="{ bottom: `${position.bottom}px`, right: `${position.right}px` }"
     @mousedown="startDrag"
     @touchstart="startTouchDrag"
   >
-    <button type="button" class="assistant-icon__button" @click="handleClick">
+    <button type="button" class="assistant-floating-button__trigger" @click="handleClick">
       <i class="iconfont icon-zhinengzhushou text-2xl"></i>
-      <span v-if="unreadCount > 0" class="assistant-icon__badge">
+      <span v-if="unreadCount > 0" class="assistant-floating-button__badge">
         {{ unreadCount > 99 ? "99+" : unreadCount }}
       </span>
     </button>
@@ -17,13 +17,13 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
-import { useAssistantStore } from "@/store/assistantStore";
-import { getPosition, savePosition } from "@/utils/positionStorage";
+import { useAssistantChatStore } from "@/features/assistant-chat/useAssistantChatStore";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
+import { getPosition, savePosition } from "@/utils/positionStorage";
 import { showToast } from "@/utils/toast";
 
 const router = useRouter();
-const assistantStore = useAssistantStore();
+const assistantStore = useAssistantChatStore();
 const { authenticated } = useAuthSession();
 
 const position = ref(getPosition() || { bottom: 30, right: 30 });
@@ -80,17 +80,18 @@ const handleClick = () => {
     router.push("/login");
     return;
   }
+
   assistantStore.toggleChatWindow();
 };
 </script>
 
 <style scoped>
-.assistant-icon {
+.assistant-floating-button {
   position: fixed;
   z-index: 70;
 }
 
-.assistant-icon__button {
+.assistant-floating-button__trigger {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -104,7 +105,7 @@ const handleClick = () => {
   box-shadow: 0 20px 40px rgba(37, 99, 235, 0.35);
 }
 
-.assistant-icon__badge {
+.assistant-floating-button__badge {
   position: absolute;
   top: -0.25rem;
   right: -0.25rem;

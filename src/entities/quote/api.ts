@@ -108,8 +108,20 @@ export const fetchQuoteDetail = async (quoteId: number | string, skipErrorHandle
   return unwrapResponseData<any>(response);
 };
 
+export const fetchPublicQuoteDetail = async (quoteId: number | string, skipErrorHandler = false) => {
+  const response = await httpClient.get(`/public/quote/detail/${quoteId}`, {
+    skipErrorHandler
+  });
+  return unwrapResponseData<any>(response);
+};
+
 export const fetchQuoteDetailModel = async (quoteId: number | string, skipErrorHandler = false): Promise<QuoteDetailModel> =>
   normalizeQuoteDetail(await fetchQuoteDetail(quoteId, skipErrorHandler));
+
+export const fetchPublicQuoteDetailModel = async (
+  quoteId: number | string,
+  skipErrorHandler = false
+): Promise<QuoteDetailModel> => normalizeQuoteDetail(await fetchPublicQuoteDetail(quoteId, skipErrorHandler));
 
 export const fetchQuoteUpdateDetailModel = async (quoteId: number | string): Promise<QuoteDetailModel> =>
   normalizeQuoteDetail(await fetchQuoteUpdateDetail(quoteId));
