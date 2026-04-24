@@ -1,7 +1,11 @@
 <template>
-  <LegacyRegister />
+  <RegisterScene />
 </template>
 
 <script setup lang="ts">
-import LegacyRegister from "@/pages/Register.vue";
+import RegisterScene from "@/widgets/auth/RegisterScene.vue";
+
+defineOptions({
+  name: "RegisterPage"
+});
 </script>

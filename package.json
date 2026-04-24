@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "check:refactor-boundaries": "node scripts/check-refactor-boundaries.mjs",
+    "build": "npm run check:refactor-boundaries && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

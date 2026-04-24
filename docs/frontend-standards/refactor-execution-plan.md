@@ -66,7 +66,7 @@
   - `ProfileScene` 收藏 tab 已切换到新的嵌入式收藏面板，不再依赖 `components/FavoriteList.vue`
   - 已删除根层旧 profile/account 页：`SettingsPage.vue`、`PrivacySettingsPage.vue`、`BlacklistManagement.vue`、`AccountSecurity.vue`、`EmailForm.vue`、`ChangePassword.vue`、`EditProfile.vue`、`Nickname.vue`、`Signature.vue`、`FolderManagement.vue`、`PersonalCenter.vue`、`PersonalCenter_PC.vue`、`UserFollowing.vue`、`UserFollowers.vue`
 - 收尾说明：
-  - `Login / Register / ForgotPassword` 根层壳层页仍保留，供 `pages/account/*` 低风险复用；后续可单独收口
+  - `Login / Register / ForgotPassword` 已在步骤 5 收口为 `pages/account/*` 真实入口，根层壳层页已下线
 
 ### 5. [~] 旧层下线与视觉验收
 - 已完成：
@@ -80,10 +80,12 @@
   - 已删除无引用根层旧 workspace/chat 页：`CreatorCenter.vue`、`ContentData.vue`、`ArticleManagement.vue`、`QuoteManager.vue`、`QuoteVerify.vue`
   - 已删除无引用根层旧举报/通知/聊天页：`UserReportList.vue`、`UserReportDetail.vue`、`AdminReportList.vue`、`AdminReportDetail.vue`、`AuditQuoteDetail.vue`、`VerifyQuoteDetail.vue`、`VerifyQuoteDetail_PC.vue`
   - 已删除无引用根层旧通知/聊天 wrapper：`NotificationList.vue`、`NotificationList_PC.vue`、`NotificationDetail.vue`、`SystemNotification.vue`、`LikeNotification.vue`、`CommentNotification.vue`、`ChatList.vue`、`DialogDetail.vue`
+  - `pages/account/LoginPage.vue`、`RegisterPage.vue`、`ForgotPasswordPage.vue` 已改为真实页面实现，不再经过根层 `pages` 二次转发
+  - 已删除无引用根层旧 auth/topic/hot 页与旧 `views` wrapper：`Login.vue`、`Register.vue`、`ForgotPassword.vue`、`TopicDetail.vue`、`TopicList.vue`、`QuoteHot.vue`、`views/QuoteListPage.vue`、`views/QuoteRecommendPage.vue`
+  - 已新增 `scripts/check-refactor-boundaries.mjs` 并串联到 `npm run build`，对已迁移区域执行最小边界门禁
   - 已回收一轮 settings、notification、chat、folder-management 与 workspace 页头英文文案
 - 当前遗留：
   - 内容页与工作台页横向视觉验收尚未人工完成
-  - `Login / Register / ForgotPassword` 根层壳层页仍保留，作为低风险后续清理项
 
 ## Change Log
 ### 2026-04-23
@@ -304,17 +306,31 @@
   - 执行静态检查：`rg "@/components/article/|ContentDataModal" src`，结果为空
   - 执行静态检查：`src/app/router/routes/chat.js` 已切到 `pages/chat/*`
   - 执行 `npm run build`，通过构建验证
+  - 更新 `src/pages/account/LoginPage.vue`
+  - 更新 `src/pages/account/RegisterPage.vue`
+  - 更新 `src/pages/account/ForgotPasswordPage.vue`
+  - 新增 `scripts/check-refactor-boundaries.mjs`
+  - 更新 `package.json`
+  - 删除 `src/pages/Login.vue`、`src/pages/Register.vue`、`src/pages/ForgotPassword.vue`
+  - 删除 `src/pages/TopicDetail.vue`、`src/pages/TopicList.vue`、`src/pages/QuoteHot.vue`
+  - 删除 `src/views/QuoteListPage.vue`、`src/views/QuoteRecommendPage.vue`
+  - 将 `Login / Register / ForgotPassword` 收口为 `pages/account/*` 真实入口，停止通过根层 `pages` 二次转发
+  - 新增最小静态门禁脚本，扫描 `src/app/router/routes`、`src/pages/{account,profile,content,workspace,chat}`、`src/features`、`src/widgets`、`src/entities`
+  - 将 `npm run build` 调整为先执行 `npm run check:refactor-boundaries` 再执行 `vite build`
+  - 执行 `npm run check:refactor-boundaries`，通过边界检查
+  - 执行静态检查：`rg -n -P '@/pages/(?!account/|profile/|content/|workspace/|chat/)' src`，结果为空
+  - 执行静态检查：`rg -n '@/views/' src`，结果为空
+  - 执行静态检查：`rg -n '@/api/' src/pages/content src/pages/workspace src/pages/account src/pages/profile src/pages/chat src/features src/widgets src/entities`，结果为空
+  - 执行 `npm run build`，通过构建验证
 
 ## Open Risks
-- 根层旧页仍然存在，但已主要收敛到 `account` 登录注册壳层；后续可作为低风险壳层清理单独推进。
-- `Login / Register / ForgotPassword` 仍通过根层壳层页复用 scene，实现风险低但尚未彻底收口。
 - 内容页与工作台页横向视觉验收尚未人工完成，当前仅完成静态检查与构建验证。
-- 目前没有自动化静态门禁阻止新代码继续引用旧 `@/api/*` 或旧导航/侧栏组件。
 
 ## Acceptance Checklist
 - [x] 已存在执行文档并支持持续追加进度
 - [x] `app/router/routes/*.js` 仅指向 `pages/content|workspace|account|profile|chat`
 - [x] `npm run build` 通过
+- [x] `Login / Register / ForgotPassword` 已收口为 `pages/account/*` 真实入口
 - [x] `CreatorCenter / ContentData` 已迁移为真实页面实现
 - [x] `ArticleManagement / QuoteManager / QuoteVerify` 已迁移为真实页面实现
 - [x] `WorkspaceListTemplate` 已细分为真实列表模板
@@ -327,4 +343,5 @@
 - [x] `account/profile/form` 已统一到新模板
 - [x] 旧 `components/common|quote` 已下线
 - [x] 旧 `components/layout` 已下线
+- [x] 已建立最小静态门禁并串联到 `npm run build`
 - [ ] 内容页与工作台页视觉验收完成

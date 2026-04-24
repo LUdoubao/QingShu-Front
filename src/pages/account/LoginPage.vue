@@ -1,7 +1,11 @@
 <template>
-  <LegacyLogin />
+  <LoginScene />
 </template>
 
 <script setup lang="ts">
-import LegacyLogin from "@/pages/Login.vue";
+import LoginScene from "@/widgets/auth/LoginScene.vue";
+
+defineOptions({
+  name: "LoginPage"
+});
 </script>

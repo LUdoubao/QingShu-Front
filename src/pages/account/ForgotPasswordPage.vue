@@ -1,7 +1,11 @@
 <template>
-  <LegacyForgotPassword />
+  <ForgotPasswordScene />
 </template>
 
 <script setup lang="ts">
-import LegacyForgotPassword from "@/pages/ForgotPassword.vue";
+import ForgotPasswordScene from "@/widgets/auth/ForgotPasswordScene.vue";
+
+defineOptions({
+  name: "ForgotPasswordPage"
+});
 </script>
