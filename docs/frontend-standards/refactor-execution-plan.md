@@ -465,6 +465,18 @@
   - 建立统一的工程级商业标准 UI 主规范，承接 `content / workspace` 双子体系视觉、token、组件、模式、响应式和创新点设计
   - 将 `ui-optimization-plan.md` 收缩为专题实施计划，并改为引用主规范章节，不再重复承载规范本体
   - 在 token 层补充 dark mode 预留、布局容器、栅格、字重、字距和 z-index 运行时变量，为后续专题实施提供直接映射
+  - 更新 `src/design-system/shells/ContentShell.vue`
+  - 更新 `src/design-system/primitives/DsButton.vue`、`DsCard.vue`、`DsInput.vue`、`DsTag.vue`
+  - 更新 `src/widgets/navigation/GlobalTopNavigation.vue`
+  - 更新 `src/widgets/quote/FollowActionButton.vue`、`FavoriteEntryButton.vue`、`QuoteActionBar.vue`、`QuoteMetaCard.vue`
+  - 更新 `src/entities/quote/ui/QuoteCard.vue`
+  - 更新 `src/pages/content/SearchPage.vue`
+  - 更新 `src/pages/content/TopicDetailPage.vue`
+  - 按主规范完成内容线第一轮 UI 整改：统一顶部导航、引文卡、搜索页、话题详情页与基础 primitives 的视觉状态和 token 使用
+  - 在 `QuoteCard` 首轮落地“展开阅读”微交互，保留详情入口按钮，不改变现有路由协议
+  - 执行 `npm run check:refactor-boundaries`，通过
+  - 执行 `npm run build`，通过构建验证
+  - 基于本地管理员登录态完成内容线最小运行回归：`/quotes` 根容器与加载态正常、`/search` Hero 正常、`/topic/detail/1` Hero 与空态正常
 
 ## Open Risks
 - `/api/user/report/category/tree` 在本地单体仍返回 500，举报提交弹窗当前仍依赖后端修复；本轮通过 API 探测合法分类链完成详情验收造数。
@@ -526,6 +538,8 @@
   - 已建立主规范 `docs/frontend-standards/ui-engineering-standard.md`
   - 已同步更新 `ui-optimization-plan.md`、`design-tokens.md`、`page-templates.md`、`brand-and-principles.md`、`README.md`
   - 已补充运行时 token 预留：dark mode 维度、布局容器、栅格、字重、字距和 z-index
+  - 已完成内容线第一轮落地：导航、QuoteCard、SearchPage、TopicDetailPage 与相关 primitives 的视觉统一
 - 待推进：
-  - 按主规范分别落地 `content` 与 `workspace` 双线页面与组件优化
+  - 继续推进内容线第二轮：`QuoteList / QuoteRecommend / FollowFeed / QuoteDetail` 的页面级统一
+  - 启动 workspace 线第一轮：`CreatorCenter / ContentData / List Toolbar / Detail Summary / Form` 的模式统一
   - 将规范中的组件补齐项和页面模式决策逐轮实装，并继续回写本执行计划的阶段进度

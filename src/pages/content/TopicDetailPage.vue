@@ -1,16 +1,14 @@
 <template>
   <div class="topic-detail-page">
-    <AppTopNav v-if="!isMobile" class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur" />
+    <AppTopNav v-if="!isMobile" class="sticky top-0 z-30" />
 
     <header v-else class="topic-detail-page__mobile-header">
-      <div class="flex items-center justify-between gap-3 px-4">
-        <button class="flex h-9 w-9 items-center justify-center rounded-full text-slate-700" type="button" @click="goBack">
-          <i class="iconfont icon-fanhui1 text-xl"></i>
+      <div class="topic-detail-page__mobile-header-row">
+        <button class="topic-detail-page__back" type="button" @click="goBack">
+          <i class="iconfont icon-fanhui1"></i>
         </button>
-        <div class="min-w-0 flex-1 text-center">
-          <p class="truncate text-sm font-semibold text-slate-900">{{ topic?.name || "话题详情" }}</p>
-        </div>
-        <div class="w-9"></div>
+        <div class="topic-detail-page__mobile-title">{{ topic?.name || "话题详情" }}</div>
+        <div class="topic-detail-page__mobile-spacer"></div>
       </div>
     </header>
 
@@ -20,25 +18,37 @@
       :state-title="stateTitle"
       :state-description="stateDescription"
     >
-      <main class="px-4 pb-8 pt-20 md:pt-6" :class="{ 'pb-28': isMobile }">
-        <div class="mx-auto max-w-6xl space-y-6">
+      <main class="topic-detail-page__main" :class="{ 'topic-detail-page__main--mobile': isMobile }">
+        <div class="topic-detail-page__container">
           <section v-if="topic" class="topic-detail-page__hero">
             <div class="topic-detail-page__cover">
               <img :src="topic.coverUrl || fallbackCover" :alt="topic.name" @error="handleCoverError" />
+              <div class="topic-detail-page__cover-overlay"></div>
               <span v-if="topic.isRecommend === 1" class="topic-detail-page__badge">官方推荐</span>
             </div>
 
             <div class="topic-detail-page__hero-body">
-              <div>
-                <p class="text-xs uppercase tracking-[0.28em] text-slate-400">Topic Detail</p>
-                <h1 class="mt-2 text-3xl font-semibold text-slate-900">{{ topic.name }}</h1>
-                <p class="mt-3 text-sm leading-7 text-slate-600">{{ topic.description || "暂无话题描述" }}</p>
+              <div class="topic-detail-page__hero-copy">
+                <p class="topic-detail-page__eyebrow">Topic Chronicle</p>
+                <h1 class="topic-detail-page__title">{{ topic.name }}</h1>
+                <p class="topic-detail-page__description">
+                  {{ topic.description || "暂无话题描述" }}
+                </p>
               </div>
 
               <div class="topic-detail-page__stats">
-                <span class="topic-detail-page__pill">{{ formatCount(topic.quoteCount) }} 篇文案</span>
-                <span class="topic-detail-page__pill">{{ formatCount(topic.followCount) }} 人关注</span>
-                <span class="topic-detail-page__pill">{{ formatCount(topic.viewCount) }} 次浏览</span>
+                <article class="topic-detail-page__stat">
+                  <strong>{{ formatCount(topic.quoteCount) }}</strong>
+                  <span>篇文案</span>
+                </article>
+                <article class="topic-detail-page__stat">
+                  <strong>{{ formatCount(topic.followCount) }}</strong>
+                  <span>人关注</span>
+                </article>
+                <article class="topic-detail-page__stat">
+                  <strong>{{ formatCount(topic.viewCount) }}</strong>
+                  <span>次浏览</span>
+                </article>
               </div>
 
               <div class="topic-detail-page__actions">
@@ -48,18 +58,19 @@
                   :busy="topicFollowLoading"
                   @click="toggleTopicFollow"
                 />
-                <DsButton label="发布文案" variant="secondary" @click="goToPublish" />
+                <DsButton label="发布文案" variant="ghost" @click="goToPublish" />
               </div>
             </div>
           </section>
 
-          <section class="space-y-4">
-            <div class="flex items-center justify-between gap-4">
+          <section class="topic-detail-page__content-section">
+            <div class="topic-detail-page__section-head">
               <div>
-                <h2 class="text-xl font-semibold text-slate-900">话题内容</h2>
-                <p class="mt-1 text-sm text-slate-500">浏览该话题下的公开引文内容。</p>
+                <p class="topic-detail-page__section-eyebrow">Topic Feed</p>
+                <h2 class="topic-detail-page__section-title">话题内容</h2>
+                <p class="topic-detail-page__section-description">浏览该话题下的公开引文内容。</p>
               </div>
-              <DsButton label="返回话题列表" variant="ghost" size="sm" @click="goBack" />
+              <DsButton label="返回话题列表" variant="secondary" size="sm" @click="goBack" />
             </div>
 
             <DsCard v-if="quoteState === 'loading'">
@@ -107,9 +118,9 @@
               />
 
               <div class="topic-detail-page__load-state">
-                <p v-if="quoteLoadingMore" class="text-sm text-slate-500">正在加载更多内容...</p>
-                <p v-else-if="hasMoreQuotes" class="text-sm text-slate-400">继续下滑加载更多</p>
-                <p v-else class="text-sm text-slate-400">已经到底了</p>
+                <p v-if="quoteLoadingMore" class="topic-detail-page__load-hint">正在加载更多内容...</p>
+                <p v-else-if="hasMoreQuotes" class="topic-detail-page__load-hint">继续下滑加载更多</p>
+                <p v-else class="topic-detail-page__load-hint">已经到底了</p>
               </div>
             </template>
           </section>
@@ -117,11 +128,11 @@
       </main>
 
       <template #stateAction>
-        <DsButton label="重新加载" @click="refresh" />
+        <DsButton label="重新加载" variant="secondary" @click="refresh" />
       </template>
     </ContentDetailTemplate>
 
-    <AppBottomNav v-if="isMobile" class="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white" />
+    <AppBottomNav v-if="isMobile" class="fixed bottom-0 left-0 right-0 z-40" />
 
     <FavoriteFolderPanel
       ref="favoriteRef"
@@ -241,19 +252,68 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
   position: fixed;
   inset-inline: 0;
   top: 0;
-  z-index: 40;
-  padding-block: var(--ds-space-3);
-  border-bottom: 1px solid var(--ds-color-border-default);
-  background: color-mix(in srgb, var(--ds-color-bg-surface) 94%, white);
-  backdrop-filter: blur(12px);
+  z-index: var(--ds-z-nav);
+  border-bottom: 1px solid color-mix(in srgb, var(--ds-color-border-default) 84%, white);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ds-color-bg-surface) 96%, white) 0%,
+      color-mix(in srgb, var(--ds-color-bg-surface) 90%, var(--ds-color-bg-app)) 100%
+    );
+  backdrop-filter: blur(14px);
+}
+
+.topic-detail-page__mobile-header-row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: var(--ds-space-3);
+  min-height: 3.5rem;
+  padding-inline: var(--ds-layout-gutter-mobile);
+}
+
+.topic-detail-page__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 84%, white);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ds-color-bg-surface) 92%, white);
+  color: var(--ds-color-text-primary);
+}
+
+.topic-detail-page__mobile-title {
+  min-width: 0;
+  text-align: center;
+  color: var(--ds-color-text-primary);
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.topic-detail-page__main {
+  padding-top: var(--ds-space-6);
+}
+
+.topic-detail-page__main--mobile {
+  padding-top: 4.75rem;
+  padding-bottom: 6.5rem;
+}
+
+.topic-detail-page__container {
+  width: min(100%, var(--ds-layout-container-content-wide));
+  margin: 0 auto;
+  display: grid;
+  gap: var(--ds-space-6);
 }
 
 .topic-detail-page__hero {
   overflow: hidden;
-  border: 1px solid var(--ds-color-border-default);
+  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 84%, white);
   border-radius: var(--ds-radius-2xl);
   background: var(--ds-color-bg-surface);
-  box-shadow: var(--ds-shadow-sm);
+  box-shadow: var(--ds-shadow-md);
 }
 
 .topic-detail-page__cover {
@@ -268,16 +328,30 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
   object-fit: cover;
 }
 
+.topic-detail-page__cover-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(15, 23, 42, 0.04) 0%,
+      rgba(15, 23, 42, 0.34) 100%
+    );
+}
+
 .topic-detail-page__badge {
   position: absolute;
   left: var(--ds-space-4);
   top: var(--ds-space-4);
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
   padding: 0 var(--ds-space-3);
   border-radius: var(--ds-radius-pill);
-  background: color-mix(in srgb, var(--ds-color-danger) 92%, white);
+  background: color-mix(in srgb, var(--ds-color-brand-secondary) 82%, white);
   color: var(--ds-color-text-inverse);
   font-size: var(--ds-font-size-xs);
-  line-height: 2;
+  letter-spacing: var(--ds-letter-spacing-wide);
 }
 
 .topic-detail-page__hero-body {
@@ -286,20 +360,63 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
   padding: var(--ds-space-6);
 }
 
-.topic-detail-page__stats {
-  display: flex;
-  flex-wrap: wrap;
+.topic-detail-page__hero-copy {
+  display: grid;
   gap: var(--ds-space-2);
 }
 
-.topic-detail-page__pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2rem;
-  padding: 0 var(--ds-space-3);
-  border-radius: var(--ds-radius-pill);
-  background: var(--ds-color-bg-muted);
+.topic-detail-page__eyebrow,
+.topic-detail-page__section-eyebrow {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-xs);
+  letter-spacing: var(--ds-letter-spacing-eyebrow);
+  text-transform: uppercase;
+}
+
+.topic-detail-page__title {
+  margin: 0;
+  color: var(--ds-color-text-primary);
+  font-family: var(--ds-font-family-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: var(--ds-font-weight-bold);
+  letter-spacing: var(--ds-letter-spacing-tight);
+  line-height: 1.18;
+}
+
+.topic-detail-page__description,
+.topic-detail-page__section-description,
+.topic-detail-page__load-hint {
+  margin: 0;
   color: var(--ds-color-text-secondary);
+  font-size: var(--ds-font-size-sm);
+  line-height: var(--ds-line-height-lg);
+}
+
+.topic-detail-page__stats {
+  display: grid;
+  gap: var(--ds-space-3);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.topic-detail-page__stat {
+  display: grid;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-4);
+  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 84%, white);
+  border-radius: var(--ds-radius-xl);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 78%, white);
+}
+
+.topic-detail-page__stat strong {
+  color: var(--ds-color-text-primary);
+  font-size: var(--ds-font-size-2xl);
+  font-weight: var(--ds-font-weight-bold);
+  line-height: var(--ds-line-height-sm);
+}
+
+.topic-detail-page__stat span {
+  color: var(--ds-color-text-muted);
   font-size: var(--ds-font-size-sm);
 }
 
@@ -309,14 +426,45 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
   gap: var(--ds-space-3);
 }
 
-.topic-detail-page__loading {
+.topic-detail-page__content-section {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+
+.topic-detail-page__section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ds-space-4);
+}
+
+.topic-detail-page__section-title {
+  margin: var(--ds-space-1) 0 0;
+  color: var(--ds-color-text-primary);
+  font-size: var(--ds-font-size-2xl);
+  font-weight: var(--ds-font-weight-semibold);
+  letter-spacing: var(--ds-letter-spacing-tight);
+}
+
+.topic-detail-page__loading,
+.topic-detail-page__load-state {
   display: grid;
   gap: var(--ds-space-4);
 }
 
 .topic-detail-page__load-state {
-  display: flex;
-  justify-content: center;
-  padding-block: var(--ds-space-4);
+  justify-items: center;
+  padding-block: var(--ds-space-2);
+}
+
+@media (max-width: 767px) {
+  .topic-detail-page__stats {
+    grid-template-columns: 1fr;
+  }
+
+  .topic-detail-page__section-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 </style>

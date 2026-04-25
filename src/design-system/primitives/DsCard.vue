@@ -53,6 +53,11 @@ withDefaults(
   border-color: var(--ds-color-border-strong);
 }
 
+.ds-card:focus-within {
+  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 30%, var(--ds-color-border-default));
+  box-shadow: 0 0 0 4px var(--ds-color-focus-ring);
+}
+
 .ds-card__header,
 .ds-card__footer {
   display: flex;
@@ -64,12 +69,18 @@ withDefaults(
 .ds-card__title {
   margin: 0;
   font-size: var(--ds-font-size-lg);
-  font-weight: 700;
+  font-weight: var(--ds-font-weight-bold);
+  letter-spacing: var(--ds-letter-spacing-tight);
 }
 
 .ds-card__description {
   margin: var(--ds-space-1) 0 0;
   color: var(--ds-color-text-muted);
   font-size: var(--ds-font-size-sm);
+  line-height: var(--ds-line-height-md);
+}
+
+.ds-card__body {
+  min-width: 0;
 }
 </style>

@@ -73,6 +73,7 @@ withDefaults(
   height: 3rem;
   border-radius: 999px;
   object-fit: cover;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ds-color-bg-app) 72%, white);
 }
 
 .quote-meta-card__text {
@@ -87,15 +88,16 @@ withDefaults(
 
 .quote-meta-card__name {
   font-size: var(--ds-font-size-md);
-  font-weight: 600;
+  font-weight: var(--ds-font-weight-semibold);
   color: var(--ds-color-text-primary);
 }
 
 .quote-meta-card__badge {
+  min-height: 1.625rem;
   padding: 0 var(--ds-space-2);
   border-radius: var(--ds-radius-pill);
-  background: color-mix(in srgb, var(--ds-color-info) 12%, white);
-  color: var(--ds-color-info);
+  background: color-mix(in srgb, var(--ds-color-brand-secondary) 12%, white);
+  color: var(--ds-color-brand-secondary);
   font-size: var(--ds-font-size-xs);
 }
 
@@ -116,5 +118,6 @@ withDefaults(
   display: flex;
   align-items: center;
   gap: var(--ds-space-2);
+  flex-shrink: 0;
 }
 </style>

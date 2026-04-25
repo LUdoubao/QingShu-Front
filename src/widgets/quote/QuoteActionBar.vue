@@ -50,23 +50,37 @@ withDefaults(
 <style scoped>
 .quote-action-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--ds-space-5);
+  gap: var(--ds-space-3);
   padding-top: var(--ds-space-3);
-  border-top: 1px solid var(--ds-color-border-default);
+  border-top: 1px solid color-mix(in srgb, var(--ds-color-border-default) 88%, white);
 }
 
 .quote-action-bar__button {
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-2);
-  border: none;
+  min-height: 2.25rem;
+  padding: 0 var(--ds-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-pill);
   background: transparent;
   color: var(--ds-color-text-secondary);
   cursor: pointer;
+  transition:
+    background-color var(--ds-motion-fast) var(--ds-ease-standard),
+    color var(--ds-motion-fast) var(--ds-ease-standard),
+    border-color var(--ds-motion-fast) var(--ds-ease-standard);
+}
+
+.quote-action-bar__button:hover {
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 88%, white);
+  border-color: color-mix(in srgb, var(--ds-color-border-default) 84%, white);
 }
 
 .quote-action-bar__button--active {
   color: var(--ds-color-danger);
+  background: color-mix(in srgb, var(--ds-color-danger) 8%, white);
 }
 </style>

@@ -76,6 +76,10 @@ function onInput(event: Event) {
     background-color var(--ds-motion-normal) var(--ds-ease-standard);
 }
 
+.ds-input__field:hover {
+  border-color: color-mix(in srgb, var(--ds-color-border-strong) 74%, var(--ds-color-border-default));
+}
+
 .ds-input__field:focus-within {
   border-color: var(--ds-color-brand-primary);
   box-shadow: 0 0 0 4px var(--ds-color-focus-ring);
@@ -94,6 +98,10 @@ function onInput(event: Event) {
   color: var(--ds-color-text-muted);
 }
 
+.ds-input__field input:disabled {
+  cursor: not-allowed;
+}
+
 .ds-input__hint,
 .ds-input__error {
   font-size: var(--ds-font-size-sm);
@@ -109,5 +117,10 @@ function onInput(event: Event) {
 
 .ds-input--invalid .ds-input__field {
   border-color: var(--ds-color-danger);
+}
+
+.ds-input:has(input:disabled) .ds-input__field {
+  background: var(--ds-color-bg-muted);
+  color: var(--ds-color-text-muted);
 }
 </style>

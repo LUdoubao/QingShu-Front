@@ -8,9 +8,11 @@
       { 'ds-button--block': block, 'ds-button--busy': busy }
     ]"
     :disabled="isDisabled"
+    :aria-busy="busy ? 'true' : undefined"
     v-bind="linkAttrs"
   >
     <span class="ds-button__content">
+      <span v-if="busy" class="ds-button__spinner" aria-hidden="true"></span>
       <slot name="prefix" />
       <span>{{ label }}</span>
       <slot />
@@ -60,7 +62,8 @@ const linkAttrs = computed(() => (props.href ? { href: props.href } : { type: "b
   border-radius: var(--ds-radius-pill);
   border: 1px solid transparent;
   font-family: var(--ds-font-family-body);
-  font-weight: 600;
+  font-weight: var(--ds-font-weight-semibold);
+  letter-spacing: var(--ds-letter-spacing-base);
   cursor: pointer;
   transition:
     background-color var(--ds-motion-normal) var(--ds-ease-standard),
@@ -72,6 +75,10 @@ const linkAttrs = computed(() => (props.href ? { href: props.href } : { type: "b
 
 .ds-button:hover {
   transform: translateY(-1px);
+}
+
+.ds-button:active {
+  transform: translateY(0);
 }
 
 .ds-button:focus-visible {
@@ -104,6 +111,7 @@ const linkAttrs = computed(() => (props.href ? { href: props.href } : { type: "b
 .ds-button--primary {
   background: var(--ds-color-brand-primary);
   color: var(--ds-color-text-inverse);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--ds-color-brand-primary) 26%, transparent);
 }
 
 .ds-button--primary:hover {
@@ -124,10 +132,11 @@ const linkAttrs = computed(() => (props.href ? { href: props.href } : { type: "b
 .ds-button--ghost {
   background: transparent;
   color: var(--ds-color-brand-primary);
+  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 14%, transparent);
 }
 
 .ds-button--ghost:hover {
-  background: var(--ds-color-bg-muted);
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, var(--ds-color-bg-surface));
 }
 
 .ds-button--danger {
@@ -150,5 +159,24 @@ const linkAttrs = computed(() => (props.href ? { href: props.href } : { type: "b
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-2);
+}
+
+.ds-button__spinner {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 999px;
+  animation: ds-button-spin 0.7s linear infinite;
+}
+
+@keyframes ds-button-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 </style>

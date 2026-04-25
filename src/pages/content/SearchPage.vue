@@ -1,13 +1,13 @@
 <template>
-  <div class="min-h-screen bg-slate-50">
-    <AppTopNav v-if="!isMobile" class="sticky top-0 z-30 bg-white/95 shadow-none backdrop-blur" />
+  <div class="search-page">
+    <AppTopNav v-if="!isMobile" class="sticky top-0 z-30" />
 
-    <header v-else class="fixed left-0 right-0 top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div class="flex h-14 items-center px-4">
-        <button @click="goBack" class="flex h-9 w-9 items-center justify-center rounded-full text-slate-700">
-          <i class="iconfont icon-fanhui1 text-xl"></i>
+    <header v-else class="search-page__mobile-header">
+      <div class="search-page__mobile-header-row">
+        <button class="search-page__back" type="button" @click="goBack">
+          <i class="iconfont icon-fanhui1"></i>
         </button>
-        <div class="ml-3 text-base font-semibold text-slate-900">搜索</div>
+        <div class="search-page__mobile-title">搜索</div>
       </div>
     </header>
 
@@ -17,157 +17,171 @@
       :state-title="stateTitle"
       :state-description="stateDescription"
     >
-      <main class="px-4 pb-10 pt-20 md:pt-6">
-        <div class="mx-auto max-w-5xl">
-          <section class="mb-4 rounded-[28px] bg-white p-4 shadow-sm ring-1 ring-slate-100">
-            <div class="flex items-center gap-3">
-              <div class="relative flex-1">
-                <input
-                  v-model="inputKeyword"
-                  type="text"
-                  placeholder="请输入搜索内容"
-                  class="h-11 w-full rounded-full border border-slate-200 bg-slate-100 pl-10 pr-10 text-sm text-slate-900 outline-none transition focus:border-red-300 focus:bg-white focus:ring-4 focus:ring-red-50"
-                  @focus="showPanel = true"
-                  @input="handleInput"
-                  @keydown.enter="performSearch"
-                />
-                <i class="iconfont icon-sousuo absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"></i>
-                <button
-                  v-if="inputKeyword"
-                  class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500"
-                  @click="clearKeyword"
-                >
-                  <i class="iconfont icon-guanbi"></i>
-                </button>
+      <main class="search-page__main" :class="{ 'search-page__main--mobile': isMobile }">
+        <div class="search-page__container">
+          <DsCard class="search-page__hero">
+            <div class="search-page__hero-shell">
+              <div class="search-page__hero-copy">
+                <p class="search-page__eyebrow">Search Result</p>
+                <h1 class="search-page__title">在内容库里检索值得停留的句子</h1>
+                <p class="search-page__description">
+                  使用统一的阅读型搜索结果模式，在单一节奏里继续浏览、筛选和打开详情。
+                </p>
               </div>
-              <button class="shrink-0 text-sm font-semibold text-red-500" @click="performSearch">搜索</button>
-            </div>
 
-            <div v-if="searching" class="mt-4 border-t border-slate-100 pt-4">
-              <div class="flex items-center justify-between gap-4">
-                <div>
-                  <p class="text-xs uppercase tracking-[0.28em] text-slate-400">搜索结果</p>
-                  <h1 class="mt-2 text-lg font-semibold text-slate-900">“{{ keyword }}” 的搜索结果</h1>
-                  <p class="mt-2 text-sm text-slate-500">共找到 {{ searchResults.total }} 条相关内容</p>
+              <div class="search-page__field-row">
+                <div class="search-page__field">
+                  <i class="iconfont icon-sousuo search-page__field-icon"></i>
+                  <input
+                    v-model="inputKeyword"
+                    type="text"
+                    placeholder="请输入搜索内容"
+                    class="search-page__input"
+                    @focus="showPanel = true"
+                    @input="handleInput"
+                    @keydown.enter="performSearch"
+                  />
+                  <button
+                    v-if="inputKeyword"
+                    class="search-page__clear"
+                    type="button"
+                    @click="clearKeyword"
+                  >
+                    <i class="iconfont icon-guanbi"></i>
+                  </button>
                 </div>
-                <span class="rounded-full bg-slate-100 px-4 py-2 text-sm text-slate-500">
-                  第 {{ searchResults.current || 1 }}/{{ Math.max(searchResults.pages || 1, 1) }} 页
-                </span>
+
+                <DsButton
+                  label="搜索"
+                  size="sm"
+                  :busy="loadingResults"
+                  @click="performSearch"
+                />
               </div>
 
-              <div class="mt-5 flex gap-6">
-                <button
-                  class="border-b-2 pb-2 text-sm font-medium transition-colors"
-                  :class="currentType === 'quote' ? 'border-red-500 text-red-500' : 'border-transparent text-slate-500'"
-                  @click="changeType('quote')"
-                >
-                  文案
-                </button>
+              <div v-if="searching" class="search-page__summary">
+                <div>
+                  <p class="search-page__eyebrow search-page__eyebrow--summary">Result Snapshot</p>
+                  <h2 class="search-page__summary-title">“{{ keyword }}” 的搜索结果</h2>
+                  <p class="search-page__summary-description">
+                    共找到 {{ searchResults.total }} 条相关内容
+                  </p>
+                </div>
+
+                <div class="search-page__summary-pills">
+                  <span class="search-page__summary-pill">
+                    第 {{ searchResults.current || 1 }}/{{ Math.max(searchResults.pages || 1, 1) }} 页
+                  </span>
+                  <button
+                    class="search-page__type-switch"
+                    :class="{ 'search-page__type-switch--active': currentType === 'quote' }"
+                    type="button"
+                    @click="changeType('quote')"
+                  >
+                    文案
+                  </button>
+                </div>
               </div>
             </div>
-          </section>
+          </DsCard>
 
-          <GlobalSearchPanel
-            v-if="showPanel && !searching"
-            :show-history="!inputKeyword.trim()"
-            :show-suggestions="Boolean(inputKeyword.trim())"
-            :loading="suggestionLoading || historyLoading"
-            :history="searchHistory"
-            :suggestions="suggestions"
-            @clear-history="openClearHistoryModal"
-            @select-keyword="searchWithKeyword"
-          />
+          <div v-if="showPanel && !searching" class="search-page__panel">
+            <GlobalSearchPanel
+              :show-history="!inputKeyword.trim()"
+              :show-suggestions="Boolean(inputKeyword.trim())"
+              :loading="suggestionLoading || historyLoading"
+              :history="searchHistory"
+              :suggestions="suggestions"
+              @clear-history="openClearHistoryModal"
+              @select-keyword="searchWithKeyword"
+            />
+          </div>
 
-          <section v-if="searching && pageState === 'ready'" class="space-y-4">
+          <section v-if="searching && pageState === 'ready'" class="search-page__results">
             <article
               v-for="item in searchResults.records"
               :key="item.id"
-              class="overflow-hidden rounded-[28px] bg-white p-4 shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-0.5 hover:shadow-md md:p-6"
+              class="search-page__result-card"
               @click="goToQuoteDetail(item.id)"
             >
-              <div class="flex items-start gap-4">
+              <div class="search-page__result-row">
                 <img
                   :src="item.userInfo?.avatarUrl || defaultAvatar"
                   alt="用户头像"
-                  class="h-11 w-11 rounded-full object-cover ring-2 ring-slate-100 md:h-14 md:w-14"
+                  class="search-page__avatar"
                 />
 
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-start justify-between gap-4">
-                    <div class="min-w-0">
-                      <h3 class="truncate text-sm font-semibold text-slate-900 md:text-lg">{{ item.userInfo?.nickname || '未知用户' }}</h3>
-                      <p class="mt-1 text-xs text-slate-400 md:text-sm">{{ formatDateTime(item.createdTime) }}</p>
+                <div class="search-page__result-main">
+                  <div class="search-page__result-head">
+                    <div class="search-page__result-meta">
+                      <h3 class="search-page__result-name">
+                        {{ item.userInfo?.nickname || "未知用户" }}
+                      </h3>
+                      <p class="search-page__result-time">{{ formatDateTime(item.createdTime) }}</p>
                     </div>
 
-                    <button
+                    <FollowActionButton
                       v-if="currentUser && currentUser.id !== item.createdId"
-                      class="shrink-0 rounded-full px-3 py-1.5 text-xs font-medium text-white transition md:px-4 md:py-2 md:text-sm"
-                      :class="item.follow ? 'bg-slate-400 hover:bg-slate-500' : 'bg-amber-500 hover:bg-amber-600'"
-                      :disabled="followLoading[item.createdId]"
+                      :following="item.follow"
+                      :loading="followLoading[item.createdId]"
                       @click.stop="toggleFollow(item)"
-                    >
-                      <span v-if="followLoading[item.createdId]">
-                        <i class="iconfont icon-jiazai animate-spin mr-1 text-xs"></i>
-                      </span>
-                      <span v-else>{{ item.follow ? '已关注' : '关注' }}</span>
-                    </button>
+                    />
                   </div>
 
-                  <div v-if="item.content" class="mt-3 whitespace-pre-line text-sm leading-7 text-slate-700 md:text-base md:leading-8">
+                  <div v-if="item.content" class="search-page__result-content">
                     {{ item.content }}
                   </div>
 
-                  <div v-if="item.author || item.source" class="mt-4 inline-flex rounded-2xl bg-slate-50 px-4 py-2 text-xs text-slate-500 md:text-sm">
+                  <div v-if="item.author || item.source" class="search-page__source">
                     <span v-if="item.author">作者：{{ item.author }}</span>
                     <span v-if="item.author && item.source"> · </span>
                     <span v-if="item.source">来源：{{ item.source }}</span>
                   </div>
 
-                  <div class="mt-4 flex flex-wrap gap-2">
-                    <span v-if="item.categoryName" class="rounded-full bg-rose-50 px-3 py-1 text-xs text-rose-500 md:text-sm">
+                  <div class="search-page__tags">
+                    <DsTag
+                      v-if="item.categoryName"
+                      tone="brand"
+                      size="sm"
+                    >
                       {{ item.categoryName }}
-                    </span>
-                    <span
+                    </DsTag>
+                    <DsTag
                       v-for="tag in item.tags || []"
                       :key="tag.id"
-                      class="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600 md:text-sm"
+                      tone="neutral"
+                      size="sm"
                     >
                       # {{ tag.name }}
-                    </span>
+                    </DsTag>
                   </div>
                 </div>
               </div>
             </article>
 
-            <div v-if="hasMore && searchResults.records.length" class="pt-2 text-center">
-              <button
-                class="rounded-full border border-red-200 bg-white px-6 py-3 text-sm font-medium text-red-500 transition hover:bg-red-50"
-                :disabled="loadingMore"
+            <div v-if="hasMore && searchResults.records.length" class="search-page__load-more">
+              <DsButton
+                :label="loadingMore ? '加载中...' : '加载更多'"
+                variant="secondary"
+                :busy="loadingMore"
                 @click="loadMoreResults"
-              >
-                <span v-if="loadingMore">
-                  <i class="iconfont icon-jiazai animate-spin mr-1"></i> 加载中...
-                </span>
-                <span v-else>加载更多</span>
-              </button>
+              />
             </div>
           </section>
         </div>
       </main>
 
       <template #stateAction>
-        <button class="rounded-full bg-slate-900 px-5 py-2 text-sm font-medium text-white" @click="retrySearch">
-          重新加载
-        </button>
+        <DsButton label="重新加载" variant="secondary" @click="retrySearch" />
       </template>
     </SearchResultTemplate>
 
-    <AppBottomNav v-if="isMobile" class="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white" />
+    <AppBottomNav v-if="isMobile" class="fixed bottom-0 left-0 right-0 z-40" />
 
     <DsModal :open="showClearHistoryConfirm" title="清空搜索历史" @close="showClearHistoryConfirm = false">
-      <p class="text-sm text-slate-600">确定要清空全部搜索历史吗？</p>
+      <p class="search-page__modal-copy">确定要清空全部搜索历史吗？</p>
       <template #footer>
-        <div class="flex w-full justify-end gap-3">
+        <div class="search-page__modal-actions">
           <DsButton label="取消" variant="secondary" @click="showClearHistoryConfirm = false" />
           <DsButton label="清空" variant="danger" @click="confirmClearHistory" />
         </div>
@@ -180,11 +194,12 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ENV } from "@/config/env";
-import { DsButton, DsModal } from "@/design-system";
+import { DsButton, DsCard, DsModal, DsTag } from "@/design-system";
 import SearchResultTemplate from "@/widgets/layout/SearchResultTemplate.vue";
 import AppBottomNav from "@/widgets/navigation/AppBottomNav.vue";
 import AppTopNav from "@/widgets/navigation/AppTopNav.vue";
 import GlobalSearchPanel from "@/widgets/search/GlobalSearchPanel.vue";
+import FollowActionButton from "@/widgets/quote/FollowActionButton.vue";
 import { useSearchHistory } from "@/features/search-history/useSearchHistory";
 import { useSearchResults } from "@/features/search-query/useSearchResults";
 import { useSearchSuggest } from "@/features/search-suggest/useSearchSuggest";
@@ -325,3 +340,353 @@ onMounted(async () => {
   await syncFromRoute();
 });
 </script>
+
+<style scoped>
+.search-page {
+  min-height: 100vh;
+  background: var(--ds-color-bg-app);
+}
+
+.search-page__mobile-header {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: var(--ds-z-nav);
+  border-bottom: 1px solid color-mix(in srgb, var(--ds-color-border-default) 82%, white);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ds-color-bg-surface) 96%, white) 0%,
+      color-mix(in srgb, var(--ds-color-bg-surface) 90%, var(--ds-color-bg-app)) 100%
+    );
+  backdrop-filter: blur(14px);
+}
+
+.search-page__mobile-header-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  min-height: 3.5rem;
+  padding-inline: var(--ds-layout-gutter-mobile);
+}
+
+.search-page__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 84%, white);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ds-color-bg-surface) 92%, white);
+  color: var(--ds-color-text-primary);
+}
+
+.search-page__mobile-title {
+  font-size: var(--ds-font-size-md);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-text-primary);
+}
+
+.search-page__main {
+  padding-top: var(--ds-space-6);
+}
+
+.search-page__main--mobile {
+  padding-top: 4.75rem;
+  padding-bottom: 6.5rem;
+}
+
+.search-page__container {
+  width: min(100%, var(--ds-layout-container-content));
+  margin: 0 auto;
+  display: grid;
+  gap: var(--ds-space-5);
+}
+
+.search-page__hero {
+  overflow: hidden;
+  background:
+    radial-gradient(circle at top right, color-mix(in srgb, var(--ds-color-brand-secondary) 18%, transparent), transparent 30%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ds-color-bg-surface) 94%, white) 0%,
+      color-mix(in srgb, var(--ds-color-bg-muted) 64%, white) 100%
+    );
+}
+
+.search-page__hero-shell {
+  display: grid;
+  gap: var(--ds-space-5);
+}
+
+.search-page__hero-copy {
+  display: grid;
+  gap: var(--ds-space-2);
+}
+
+.search-page__eyebrow {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-xs);
+  letter-spacing: var(--ds-letter-spacing-eyebrow);
+  text-transform: uppercase;
+}
+
+.search-page__eyebrow--summary {
+  color: color-mix(in srgb, var(--ds-color-brand-primary) 72%, var(--ds-color-text-muted));
+}
+
+.search-page__title,
+.search-page__summary-title {
+  margin: 0;
+  color: var(--ds-color-text-primary);
+  letter-spacing: var(--ds-letter-spacing-tight);
+}
+
+.search-page__title {
+  font-family: var(--ds-font-family-display);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: var(--ds-font-weight-bold);
+  line-height: 1.2;
+}
+
+.search-page__summary-title {
+  font-size: var(--ds-font-size-xl);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.search-page__description,
+.search-page__summary-description,
+.search-page__modal-copy {
+  margin: 0;
+  color: var(--ds-color-text-secondary);
+  font-size: var(--ds-font-size-sm);
+  line-height: var(--ds-line-height-lg);
+}
+
+.search-page__field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+
+.search-page__field {
+  position: relative;
+  flex: 1 1 18rem;
+}
+
+.search-page__field-icon {
+  position: absolute;
+  left: var(--ds-space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ds-color-text-muted);
+}
+
+.search-page__input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 3.25rem 0 2.75rem;
+  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 88%, white);
+  border-radius: var(--ds-radius-pill);
+  background: color-mix(in srgb, var(--ds-color-bg-surface) 94%, white);
+  color: var(--ds-color-text-primary);
+  font-size: var(--ds-font-size-md);
+  transition:
+    border-color var(--ds-motion-fast) var(--ds-ease-standard),
+    box-shadow var(--ds-motion-fast) var(--ds-ease-standard),
+    background-color var(--ds-motion-fast) var(--ds-ease-standard);
+}
+
+.search-page__input::placeholder {
+  color: var(--ds-color-text-muted);
+}
+
+.search-page__input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 62%, white);
+  background: var(--ds-color-bg-surface);
+  box-shadow: 0 0 0 4px var(--ds-color-focus-ring);
+}
+
+.search-page__clear {
+  position: absolute;
+  right: var(--ds-space-3);
+  top: 50%;
+  border: none;
+  background: transparent;
+  color: var(--ds-color-text-muted);
+  transform: translateY(-50%);
+}
+
+.search-page__summary {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ds-space-4);
+  padding-top: var(--ds-space-4);
+  border-top: 1px solid color-mix(in srgb, var(--ds-color-border-default) 72%, white);
+}
+
+.search-page__summary-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+
+.search-page__summary-pill,
+.search-page__type-switch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0 var(--ds-space-3);
+  border-radius: var(--ds-radius-pill);
+  font-size: var(--ds-font-size-sm);
+}
+
+.search-page__summary-pill {
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 92%, white);
+  color: var(--ds-color-text-secondary);
+}
+
+.search-page__type-switch {
+  border: 1px solid color-mix(in srgb, var(--ds-color-brand-primary) 14%, transparent);
+  background: transparent;
+  color: var(--ds-color-text-secondary);
+}
+
+.search-page__type-switch--active {
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
+  color: var(--ds-color-brand-primary);
+}
+
+.search-page__panel {
+  overflow: hidden;
+  border-radius: var(--ds-radius-xl);
+  box-shadow: var(--ds-shadow-sm);
+}
+
+.search-page__results {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+
+.search-page__result-card {
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 82%, white);
+  border-radius: var(--ds-radius-2xl);
+  background: var(--ds-color-bg-surface);
+  box-shadow: var(--ds-shadow-sm);
+  transition:
+    transform var(--ds-motion-fast) var(--ds-ease-standard),
+    box-shadow var(--ds-motion-fast) var(--ds-ease-standard),
+    border-color var(--ds-motion-fast) var(--ds-ease-standard);
+  cursor: pointer;
+}
+
+.search-page__result-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ds-shadow-md);
+  border-color: color-mix(in srgb, var(--ds-color-border-strong) 70%, white);
+}
+
+.search-page__result-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ds-space-4);
+  padding: var(--ds-space-4);
+}
+
+.search-page__avatar {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ds-color-bg-app) 72%, white);
+}
+
+.search-page__result-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.search-page__result-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ds-space-4);
+}
+
+.search-page__result-meta {
+  min-width: 0;
+}
+
+.search-page__result-name {
+  margin: 0;
+  color: var(--ds-color-text-primary);
+  font-size: clamp(var(--ds-font-size-md), 1.6vw, var(--ds-font-size-lg));
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.search-page__result-time {
+  margin: var(--ds-space-1) 0 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}
+
+.search-page__result-content {
+  margin-top: var(--ds-space-4);
+  color: var(--ds-color-text-primary);
+  font-family: var(--ds-font-family-display);
+  font-size: clamp(1rem, 1.6vw, 1.15rem);
+  line-height: 1.9;
+  white-space: pre-line;
+}
+
+.search-page__source {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1);
+  margin-top: var(--ds-space-4);
+  padding: 0.55rem var(--ds-space-4);
+  border-radius: var(--ds-radius-pill);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 84%, white);
+  color: var(--ds-color-text-secondary);
+  font-size: var(--ds-font-size-sm);
+}
+
+.search-page__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  margin-top: var(--ds-space-4);
+}
+
+.search-page__load-more,
+.search-page__modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--ds-space-3);
+}
+
+.search-page__modal-actions {
+  width: 100%;
+  justify-content: flex-end;
+}
+
+@media (max-width: 767px) {
+  .search-page__result-row {
+    padding: var(--ds-space-4);
+  }
+
+  .search-page__result-head,
+  .search-page__summary {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+</style>

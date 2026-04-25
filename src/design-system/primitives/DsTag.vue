@@ -29,7 +29,8 @@ withDefaults(
   justify-content: center;
   border-radius: var(--ds-radius-pill);
   padding: 0 var(--ds-space-3);
-  font-weight: 600;
+  font-weight: var(--ds-font-weight-semibold);
+  letter-spacing: var(--ds-letter-spacing-base);
 }
 
 .ds-tag--sm {

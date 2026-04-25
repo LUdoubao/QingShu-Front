@@ -27,24 +27,46 @@ withDefaults(
 .content-shell {
   min-height: 100vh;
   background:
-    radial-gradient(circle at top left, rgba(176, 123, 45, 0.08), transparent 32%),
-    linear-gradient(180deg, #faf8f2 0%, #f5f1e7 100%);
+    radial-gradient(circle at top left, color-mix(in srgb, var(--ds-color-brand-secondary) 14%, transparent), transparent 34%),
+    radial-gradient(circle at top right, color-mix(in srgb, var(--ds-color-brand-primary) 10%, transparent), transparent 28%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ds-color-bg-app) 82%, white) 0%,
+      var(--ds-color-bg-app) 100%
+    );
 }
 
 .content-shell__header,
 .content-shell__footer {
   box-sizing: border-box;
-  padding: var(--ds-space-4) var(--ds-space-6);
+  padding:
+    var(--ds-space-4)
+    clamp(var(--ds-layout-gutter-mobile), 3vw, var(--ds-layout-gutter-desktop));
 }
 
 .content-shell__main {
   box-sizing: border-box;
-  width: min(100%, 1120px);
+  width: min(100%, var(--ds-layout-container-content));
   margin: 0 auto;
-  padding: var(--ds-space-6);
+  padding:
+    var(--ds-space-6)
+    clamp(var(--ds-layout-gutter-mobile), 3vw, var(--ds-layout-gutter-desktop))
+    var(--ds-space-10);
 }
 
 .content-shell__main--wide {
-  width: min(100%, 1280px);
+  width: min(100%, var(--ds-layout-container-content-wide));
+}
+
+@media (max-width: 767px) {
+  .content-shell__header,
+  .content-shell__footer {
+    padding-inline: var(--ds-layout-gutter-mobile);
+  }
+
+  .content-shell__main {
+    padding-inline: var(--ds-layout-gutter-mobile);
+    padding-bottom: var(--ds-space-8);
+  }
 }
 </style>
