@@ -1,5 +1,5 @@
 import { createResponsiveView } from "../responsive";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 export const chatRoutes = [
   {

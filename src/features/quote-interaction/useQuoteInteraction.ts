@@ -3,7 +3,7 @@ import { useRouter } from "vue-router";
 import { fetchLikeStatus, toggleEntityLike } from "@/entities/like/api";
 import { followUser, unfollowUser } from "@/entities/relation/api";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 export interface InteractiveQuote {
   id: number | string;

@@ -7,7 +7,7 @@ import {
   updateQuoteShelfStatus
 } from "@/entities/quote/api";
 import type { QuoteStatusFilterKey, QuoteStatusSummaryModel, WorkspaceManagedQuoteModel } from "@/entities/quote/model";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 type PageState = "loading" | "empty" | "error" | "forbidden" | "disabled" | "ready";
 type ConfirmAction = "delete" | "offline" | "online" | null;

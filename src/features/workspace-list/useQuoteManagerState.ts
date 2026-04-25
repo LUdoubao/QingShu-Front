@@ -7,7 +7,7 @@ import {
   fetchQuoteTagOptions
 } from "@/entities/quote/api";
 import type { QuoteCategoryOptionModel, QuoteTagModel, WorkspaceManagedQuoteModel } from "@/entities/quote/model";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 type PageState = "loading" | "empty" | "error" | "forbidden" | "disabled" | "ready";
 

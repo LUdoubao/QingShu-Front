@@ -3,7 +3,7 @@ import { useRoute, useRouter } from "vue-router";
 import { fetchEditableProfile, updateEditableProfile } from "@/entities/user/api";
 import type { EditableProfileModel } from "@/entities/user/model";
 import { patchAuthSessionUser, useAuthSession } from "@/shared/auth/useAuthSession";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 type PageState = "loading" | "empty" | "error" | "forbidden" | "disabled" | "ready";
 

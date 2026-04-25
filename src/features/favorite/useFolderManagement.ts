@@ -7,7 +7,7 @@ import {
   renameFavoriteFolder
 } from "@/entities/favorite/api";
 import type { FavoriteItemModel } from "@/entities/favorite/model";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 export const useFolderManagement = (folderIdSource: any) => {
   const folderId = computed(() => folderIdSource?.value ?? folderIdSource);

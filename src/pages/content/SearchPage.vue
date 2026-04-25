@@ -191,7 +191,7 @@ import { useSearchSuggest } from "@/features/search-suggest/useSearchSuggest";
 import { useUserFollow } from "@/features/user-follow/useUserFollow";
 import { useResponsiveDevice } from "@/shared/lib/device";
 import { formatDateTime } from "@/shared/lib/time";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
 
 const router = useRouter();

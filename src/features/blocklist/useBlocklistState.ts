@@ -1,6 +1,6 @@
 import { ref } from "vue";
 import { fetchBlockedUserPage, unblockUser } from "@/entities/block/api";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 export const useBlocklistState = (options: { pageSize?: number } = {}) => {
   const pageSize = options.pageSize ?? 10;

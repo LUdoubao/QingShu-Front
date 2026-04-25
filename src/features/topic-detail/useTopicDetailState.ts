@@ -1,6 +1,6 @@
 import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch, type Ref } from "vue";
 import { useRouter } from "vue-router";
-import { ActionType, Scene, recordBehavior, recordFavorite, recordLike } from "@/utils/behaviorTracker";
+import { ActionType, Scene, recordBehavior, recordFavorite, recordLike } from "@/shared/lib/behavior-tracker";
 import type { QuoteFeedItemModel } from "@/entities/quote/model";
 import { useFeedItemInteractions } from "@/features/quote-feed/useFeedItemInteractions";
 import { followTopic, unfollowTopic, fetchTopicDetailModel, fetchTopicQuoteFeedPage } from "@/entities/topic/api";
@@ -8,7 +8,7 @@ import type { TopicDetailModel } from "@/entities/topic/model";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
 import { mergeById } from "@/shared/lib/data";
 import { bindScrollListener, isScrolledToBottom, scrollToTop } from "@/shared/lib/scroll";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 const PAGE_SIZE = 10;
 

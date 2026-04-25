@@ -10,7 +10,7 @@
 
 ## 2. 前端实现 Checklist
 - 新组件是否明确所属层级：primitives / patterns / widgets / pages
-- 新状态是否正确归属到局部状态、Pinia 或 Vuex 遗留层
+- 新状态是否正确归属到局部状态或 Pinia
 - 页面是否避免直接操作底层 Axios client
 - 组件是否支持必要状态：loading / disabled / error
 - 是否避免重复复制大段 class 串

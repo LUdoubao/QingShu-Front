@@ -1,7 +1,7 @@
 import { computed, ref, watch } from "vue";
 import { fetchQuoteAnalyticsOverview, fetchQuoteAnalyticsTrend } from "@/entities/quote/api";
 import type { QuoteTrendMetric, QuoteTrendPointModel, QuoteWorkspaceOverviewModel } from "@/entities/quote/model";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 type PageState = "loading" | "empty" | "error" | "forbidden" | "disabled" | "ready";
 type RangeOption = 7 | 14 | 30;

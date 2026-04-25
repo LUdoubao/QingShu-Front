@@ -7,8 +7,8 @@ import {
   renameFavoriteFolder
 } from "@/entities/favorite/api";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
-import { recordBehavior, ActionType, Scene } from "@/utils/behaviorTracker";
-import { showToast } from "@/utils/toast";
+import { recordBehavior, ActionType, Scene } from "@/shared/lib/behavior-tracker";
+import { showToast } from "@/shared/lib/toast";
 
 export const useFavoriteLibrary = (targetUserIdSource: any, options: { initialFolderId?: any; scene?: string } = {}) => {
   const router = useRouter();

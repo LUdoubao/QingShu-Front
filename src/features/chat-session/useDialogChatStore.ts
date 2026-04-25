@@ -4,7 +4,7 @@ import { ENV } from "@/config/env";
 import { getToken, getUser } from "@/shared/auth/session";
 import { type DialogMessageModel, type DialogSessionModel, sortDialogSessions } from "@/entities/dialog/model";
 import { useNotificationStore } from "@/store/notification";
-import { isDeepEqual } from "@/utils/helper";
+import { isDeepEqual } from "@/shared/lib/data";
 
 type WsStatus = "closed" | "connecting" | "open" | "error";
 
@@ -174,19 +174,41 @@ export const useDialogChatStore = defineStore("dialogChat", () => {
     messages.value = sortMessages(Array.from(mergedMap.values()));
   };
 
-  const updateMessage = (payload: { id: number | string; newId?: number | string; status?: string; readTime?: string | null }) => {
-    messages.value = messages.value.map((message) => {
-      if (!sameId(message.id, payload.id)) {
-        return message;
-      }
+  const updateMessage = (
+    payload: {
+      id: number | string;
+      newId?: number | string;
+      status?: string;
+      readTime?: string | null;
+      content?: string;
+      sendTime?: string;
+      sendTimeFormatted?: string;
+      selfSend?: boolean;
+    }
+  ) => {
+    messages.value = sortMessages(
+      messages.value.map((message) => {
+        if (!sameId(message.id, payload.id)) {
+          return message;
+        }
 
-      return {
-        ...message,
-        id: payload.newId ?? message.id,
-        status: payload.status ?? message.status,
-        readTime: payload.readTime ?? message.readTime
-      };
-    });
+        const nextSendTime = payload.sendTime ?? message.sendTime;
+        const nextReadTime = "readTime" in payload ? payload.readTime : message.readTime;
+
+        return {
+          ...message,
+          id: payload.newId ?? message.id,
+          status: payload.status ?? message.status,
+          readTime: nextReadTime,
+          content: payload.content ?? message.content,
+          sendTime: nextSendTime,
+          selfSend: payload.selfSend ?? message.selfSend,
+          sendTimeFormatted:
+            payload.sendTimeFormatted ??
+            (payload.sendTime !== undefined ? formatMessageTime(nextSendTime) : message.sendTimeFormatted)
+        };
+      })
+    );
   };
 
   const appendTempMessage = (message: DialogMessageModel) => {

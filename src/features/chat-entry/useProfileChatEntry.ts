@@ -2,7 +2,7 @@ import { computed, unref } from "vue";
 import { useRouter } from "vue-router";
 import { createDialogSession } from "@/entities/dialog/api";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 export const useProfileChatEntry = (targetUserIdSource: any, targetUserSource: any) => {
   const router = useRouter();

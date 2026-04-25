@@ -1,7 +1,7 @@
 import { computed, reactive, ref } from "vue";
 import { updatePassword } from "@/entities/auth/api";
 import { useLogoutAction } from "@/features/auth/useLogoutAction";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 export const usePasswordChangeState = () => {
   const { logout } = useLogoutAction();

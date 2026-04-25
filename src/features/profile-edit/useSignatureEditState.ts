@@ -2,7 +2,7 @@ import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { fetchEditableProfile, updateEditableProfile } from "@/entities/user/api";
 import { patchAuthSessionUser, useAuthSession } from "@/shared/auth/useAuthSession";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 type PageState = "loading" | "empty" | "error" | "forbidden" | "disabled" | "ready";
 const SIGNATURE_LIMIT = 100;

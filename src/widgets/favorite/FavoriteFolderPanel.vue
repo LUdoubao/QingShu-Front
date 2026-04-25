@@ -62,7 +62,7 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { DsButton, DsEmptyState, DsInput, DsModal, DsStatusBlock } from "@/design-system";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 const props = withDefaults(
   defineProps<{

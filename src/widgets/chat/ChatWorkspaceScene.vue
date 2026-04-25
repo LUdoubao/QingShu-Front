@@ -33,6 +33,7 @@
             :loading-more="thread.loadingMore.value"
             :input-value="thread.inputContent.value"
             :current-user-avatar="thread.currentUserAvatar.value"
+            @bind-message-container="thread.bindMessageContainer"
             @update:input-value="thread.inputContent.value = $event"
             @send="thread.sendTextMessage()"
             @scroll="thread.handleScroll"
@@ -67,7 +68,7 @@ import DialogThreadPanel from "./DialogThreadPanel.vue";
 import { useChatSessions } from "@/features/chat-session/useChatSessions";
 import { useDialogThread } from "@/features/chat-message/useDialogThread";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 const props = defineProps<{
   shareSessionId?: string | number | null;

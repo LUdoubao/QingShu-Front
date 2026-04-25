@@ -167,7 +167,7 @@ import AppBottomNav from "@/widgets/navigation/AppBottomNav.vue";
 import { fetchHotRankings } from "@/entities/quote/api";
 import { useResponsiveDevice } from "@/shared/lib/device";
 import { formatDate } from "@/shared/lib/time";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 const router = useRouter();
 const { isMobile } = useResponsiveDevice();

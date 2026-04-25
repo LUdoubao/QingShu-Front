@@ -8,7 +8,7 @@ import {
   fetchNotificationUnreadSummary,
   markNotificationRead
 } from "@/entities/notification/api";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 export const useNotificationDetailState = (notificationIdSource: any) => {
   const router = useRouter();

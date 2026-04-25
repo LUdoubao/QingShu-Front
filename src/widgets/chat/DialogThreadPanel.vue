@@ -37,7 +37,7 @@
     </template>
 
     <template v-else>
-      <div class="dialog-thread-panel__messages" @scroll="$emit('scroll')">
+      <div :ref="handleMessageContainerRef" class="dialog-thread-panel__messages" @scroll="$emit('scroll')">
         <div v-if="loadingMore" class="dialog-thread-panel__loading">正在加载更早的消息...</div>
         <div v-if="loading" class="dialog-thread-panel__loading">正在加载聊天记录...</div>
 
@@ -121,6 +121,7 @@ withDefaults(
 
 const emit = defineEmits([
   "back",
+  "bind-message-container",
   "view-profile",
   "request-clear",
   "unblock",
@@ -141,6 +142,10 @@ const formatMessageTime = (value?: string) => {
 
 const handleInput = (event: Event) => {
   emit("update:input-value", (event.target as HTMLTextAreaElement)?.value || "");
+};
+
+const handleMessageContainerRef = (element: Element | null) => {
+  emit("bind-message-container", element instanceof HTMLElement ? element : null);
 };
 </script>
 

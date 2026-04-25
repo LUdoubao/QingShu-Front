@@ -1,7 +1,7 @@
 import { computed, ref } from "vue";
 import { fetchPrivacySettings, updatePrivacySettings } from "@/entities/privacy/api";
 import { fetchBlockedUserCount } from "@/entities/block/api";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 const COMMON_OPTIONS = [
   { value: 1, label: "Public" },

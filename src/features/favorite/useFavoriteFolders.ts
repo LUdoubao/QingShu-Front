@@ -9,7 +9,7 @@ import {
   removeFavorite
 } from "@/entities/favorite/api";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 export interface FavoriteTarget {
   id: number | string;

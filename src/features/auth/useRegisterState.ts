@@ -1,7 +1,7 @@
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { registerUser, requestRegistrationCode } from "@/entities/auth/api";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const usernameRegex = /^[a-zA-Z0-9_]+$/;

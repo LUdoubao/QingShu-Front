@@ -29,6 +29,7 @@ export interface DialogMessageModel {
   status: string;
   readTime?: string | null;
   selfSend: boolean;
+  sendTimeFormatted?: string;
   rawData?: any;
 }
 

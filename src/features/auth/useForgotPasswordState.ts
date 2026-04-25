@@ -5,7 +5,7 @@ import {
   resetPassword,
   verifyPasswordResetCode
 } from "@/entities/auth/api";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

@@ -52,6 +52,7 @@
 | [component-examples.md](./component-examples.md) | 组件示例和演示清单 |
 | [page-template-examples.md](./page-template-examples.md) | 页面模板示例和推荐拼装方式 |
 | [review-checklist.md](./review-checklist.md) | 开发完成定义、评审 checklist |
+| [ui-optimization-plan.md](./ui-optimization-plan.md) | `content + workspace` UI 专题优化双线方案 |
 
 ## 5. 代码资产
 本次规范同步配套落地了基础设计层目录：
@@ -86,3 +87,4 @@
 5. `frontend-architecture.md`
 6. `migration-roadmap.md`
 7. `review-checklist.md`
+8. `ui-optimization-plan.md`

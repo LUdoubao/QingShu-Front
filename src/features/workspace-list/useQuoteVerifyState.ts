@@ -1,7 +1,7 @@
 import { computed, onMounted, ref } from "vue";
 import { fetchVerifyQuotePage, verifyQuote } from "@/entities/quote/api";
 import type { VerifyQuoteRecordModel } from "@/entities/quote/model";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 type PageState = "loading" | "empty" | "error" | "forbidden" | "disabled" | "ready";
 

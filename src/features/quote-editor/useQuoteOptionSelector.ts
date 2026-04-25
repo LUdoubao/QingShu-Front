@@ -1,6 +1,6 @@
 import { computed, ref } from "vue";
 import type { QuoteTagModel } from "@/entities/quote/model";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 export interface QuoteOptionSelectorConfig {
   maxSelect: number;

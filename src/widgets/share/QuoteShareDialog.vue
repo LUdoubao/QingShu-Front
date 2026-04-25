@@ -114,8 +114,8 @@ import { createShareLink, fetchShareLinkByQuoteId } from "@/entities/share/api";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
 import { isMobile } from "@/shared/lib/device";
 import { copyToClipboard } from "@/shared/lib/clipboard";
-import { recordShare, Scene } from "@/utils/behaviorTracker";
-import { showToast } from "@/utils/toast";
+import { recordShare, Scene } from "@/shared/lib/behavior-tracker";
+import { showToast } from "@/shared/lib/toast";
 
 type ShareQuote = {
   id?: number | string;

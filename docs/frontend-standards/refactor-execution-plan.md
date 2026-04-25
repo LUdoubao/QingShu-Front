@@ -424,6 +424,36 @@
   - 通过 `/admin/reports/9` 详情页处理弹窗完成 `reviewResult=2` UI 提交流程，复验用户端与管理员端处理结果回写
   - 执行 `npm run check:refactor-boundaries`，通过边界检查
   - 执行 `npm run build`，通过构建验证
+### 2026-04-25
+- 阶段 6
+  - 更新 `src/entities/dialog/model.ts`
+  - 更新 `src/features/chat-session/useDialogChatStore.ts`
+  - 更新 `src/features/chat-message/useDialogThread.ts`
+  - 更新 `src/widgets/chat/DialogThreadPanel.vue`
+  - 更新 `src/widgets/chat/ChatWorkspaceScene.vue`
+  - 更新 `src/widgets/chat/DialogDetailScene.vue`
+  - 更新 `docs/frontend-standards/frontend-architecture.md`
+  - 更新 `docs/frontend-standards/migration-roadmap.md`
+  - 更新 `docs/frontend-standards/review-checklist.md`
+  - 更新 `docs/frontend-standards/refactor-execution-plan.md`
+  - 为 `DialogThreadPanel` 新增消息容器绑定接口，`useDialogThread` 统一接管真实滚动容器引用，修复聊天线程首次滚底、顶部加载更多与分页后滚动位置恢复链路
+  - 将失败发送重试改为复用原失败消息原地更新状态，不再追加第二条临时消息
+  - 执行 `npm run check:refactor-boundaries`，通过边界检查
+  - 执行 `npm run build`，通过构建验证
+  - 基于本地 `http://localhost/` 复用管理员登录态，使用 Playwright Chromium headless 完成 `/chats`、`/chat/detail`、`AUTH_EXPIRED_EVENT` 与退出登录链路验收；对发送/清空/屏蔽/置顶/隐藏/删除等写操作采用 route mock，避免污染共享联调数据
+- 阶段 7
+  - 新增 `src/shared/lib/toast.ts`、`src/shared/lib/behavior-tracker.ts`、`src/shared/lib/assistant-position.ts`
+  - 更新 `src/shared/lib/data.ts`、`src/shared/lib/index.ts`
+  - 更新 `src/App.vue`、`src/main.js`、`src/store/notification.js`
+  - 更新 `scripts/check-refactor-boundaries.mjs`、`vite.config.js`
+  - 更新 `docs/frontend-standards/README.md`、`frontend-architecture.md`、`refactor-execution-plan.md`
+  - 新增 `docs/frontend-standards/ui-optimization-plan.md`
+  - 删除历史桥接与死代码：`src/composables/*`、`src/utils/*`、`src/router/index.js`
+  - 删除空壳目录：`src/api`、`src/views`、`src/components/*` 及根 `src/components`
+  - 将活跃 bridge 工具正式迁入 `shared/lib`：toast、埋点、悬浮助手位置存储、深比较、设备/时间工具
+  - 升级边界门禁，新增对 `@/utils/*`、`@/composables/*`、`@/router` 的禁用规则，并扩大扫描范围到 `src/main.js`、`src/shared`、`src/design-system`
+  - 去除 `store/notification.js` 中无效的 `persist` 配置，避免误导后续实现
+  - 移除 `main.js` 中未消费的 `app.use(ElementPlus)` 全量运行时注册，并为 `vite build` 增加稳定 vendor 分包策略，收口 `vue-core`、`charting`、`content-rendering`、`networking`、`utility-vendor`
 
 ## Open Risks
 - `/api/user/report/category/tree` 在本地单体仍返回 500，举报提交弹窗当前仍依赖后端修复；本轮通过 API 探测合法分类链完成详情验收造数。
@@ -448,28 +478,40 @@
 - [x] 旧 `components/common|quote` 已下线
 - [x] 旧 `components/layout` 已下线
 - [x] 剩余 legacy `components` 与 `src/api/*.js` 已下线
+- [x] `src/utils|src/composables|src/router` 历史桥接已收口
+- [x] `src/api|src/views|src/components` 空壳目录已清理
 - [x] 已建立最小静态门禁并串联到 `npm run build`
+- [x] `vite build` 主 chunk 超限告警已消除
 - [x] 内容页与工作台页视觉验收完成
+- [x] 已建立 `docs/frontend-standards/ui-optimization-plan.md` 并纳入规范包目录
 
 ## Next Phase
-### [~] 下线聊天 Vuex 遗留
+### [x] 阶段 7：重构收尾与 UI 专题预备
 - 已完成：
-  - 新增 `src/features/chat-session/useDialogChatStore.ts`，统一接管会话列表、线程消息、当前会话 ID、未读清理与聊天 WebSocket 生命周期
-  - `useChatSessions`、`useDialogThread` 已切换为直接消费新的 Pinia chat store，不再使用 `commit / dispatch`
-  - `useLoginState`、`useLogoutAction`、`src/main.js` 已切换为通过 Pinia 初始化/清理聊天状态，并复用统一的客户端 session 清理逻辑
-  - 已删除 `src/shared/bridges/useLegacyChatStore.ts` 与 `src/store/index.js`
-  - 已升级 `scripts/check-refactor-boundaries.mjs`，新增对 `vuex`、`vuex-persistedstate`、`@/shared/bridges/useLegacyChatStore` 与根 `@/store` 默认 store 的门禁
-  - `package.json`、`package-lock.json`、`yarn.lock` 已移除 `vuex` 与 `vuex-persistedstate`
-- 当前状态：
-  - 代码迁移、依赖清理、边界门禁和生产构建均已通过
-  - 原 `5-Step Roadmap` 历史记录保持不变，阶段 6 仅作为后续阶段增量追加
-- 待补验收：
-  - `/chats` 的会话列表加载、选中会话、未读清零与顶部聊天角标联动
-  - `/chat/detail` 的历史消息加载、发送、失败重试、清空、屏蔽/解除屏蔽、置顶/隐藏/删除会话
-  - `logout` 与 `AUTH_EXPIRED_EVENT` 下的聊天 socket 关闭与状态重置
-- 验证记录：
+  - `toast`、`behavior-tracker`、`assistant-position`、`isDeepEqual`、设备/时间工具已统一迁入 `shared/lib` 正式落点
+  - `src/composables/*`、`src/utils/*`、`src/router/index.js` 已删除
+  - `src/api`、`src/views`、`src/components/*` 空壳目录已清理
+  - `store/notification.js` 已去除无效 `persist` 配置
+  - `check-refactor-boundaries` 已升级为拦截 `@/utils/*`、`@/composables/*`、`@/router` 导入
+  - `docs/frontend-standards/ui-optimization-plan.md` 已建立，后续 `content + workspace` UI 专题不再继续膨胀执行计划主文档
+- 验收记录：
   - 执行 `npm run check:refactor-boundaries`，通过
   - 执行 `npm run build`，通过
-  - 执行静态检查：全仓已无 `vuex`、`vuex-persistedstate`、`useLegacyChatStore`、`import store from "@/store"`、`app.use(store)`
-- 残余风险：
-  - 聊天链路尚未完成一轮人工端到端回归，阶段 6 暂保留进行中状态，待聊天页面走查完成后关闭
+  - 执行静态检查：全仓已无 `@/utils/*`、`@/composables/*`、`@/router`、`@/views/*`、`@/components/*`、`@/api/*`
+  - 执行静态检查：`src/api`、`src/views`、`src/components`、`src/composables`、`src/utils`、`src/router` 目录均已移除
+  - `vite build` 已不再出现主 chunk 超限 warning
+  - 基于本地 `http://localhost/` 完成最小运行回归：
+    - `content`：复用本地管理员登录态进入 `/quotes`，页面根容器正常渲染
+    - `workspace`：复用本地管理员登录态进入 `/creator/center`，总览页正常渲染
+    - `chat`：复用本地管理员登录态进入 `/chats`，会话面板正常渲染
+    - `public`：对分享详情接口做 route mock 后进入 `/public/share/quote/1/hash-demo`，公开分享页正常渲染
+- 风险结论：
+  - 阶段 7 已关闭；后续 UI 专题优化可直接围绕 `shared/lib`、`design-system` 和两套页面模板推进
+  - 非阻塞项仍为 `/api/user/report/category/tree` 后端返回 500；作为既有外部问题继续记录，不影响本轮重构收尾
+
+### [ ] 阶段 8：`content + workspace` UI 专题优化
+- 已准备：
+  - 已建立专题文档 `docs/frontend-standards/ui-optimization-plan.md`
+  - 结构层与边界门禁已清理到可直接承载专题视觉改造的状态
+- 下一步目标：
+  - 按专题文档分别推进 `content` 与 `workspace` 双线 UI 优化，并继续回写本执行计划的阶段进度

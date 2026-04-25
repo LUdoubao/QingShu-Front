@@ -9,6 +9,7 @@
       :current-user-avatar="thread.currentUserAvatar.value"
       show-back
       @back="router.back()"
+      @bind-message-container="thread.bindMessageContainer"
       @update:input-value="thread.inputContent.value = $event"
       @send="thread.sendTextMessage()"
       @scroll="thread.handleScroll"
@@ -37,7 +38,7 @@ import { DsConfirmDialog } from "@/design-system";
 import DialogThreadPanel from "./DialogThreadPanel.vue";
 import { useChatSessions } from "@/features/chat-session/useChatSessions";
 import { useDialogThread } from "@/features/chat-message/useDialogThread";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 const props = withDefaults(
   defineProps<{

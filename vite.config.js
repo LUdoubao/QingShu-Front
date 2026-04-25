@@ -2,6 +2,51 @@ import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import path from 'path'
 
+const resolveManualChunk = (id) => {
+    const normalizedId = id.replace(/\\/g, '/')
+
+    if (!normalizedId.includes('node_modules')) {
+        return undefined
+    }
+
+    if (
+        normalizedId.includes('/vue/') ||
+        normalizedId.includes('/vue-router/') ||
+        normalizedId.includes('/pinia/')
+    ) {
+        return 'vue-core'
+    }
+
+    if (normalizedId.includes('/element-plus/')) {
+        return 'element-plus'
+    }
+
+    if (
+        normalizedId.includes('/chart.js/') ||
+        normalizedId.includes('/vue-chartjs/')
+    ) {
+        return 'charting'
+    }
+
+    if (
+        normalizedId.includes('/marked/') ||
+        normalizedId.includes('/dompurify/') ||
+        normalizedId.includes('/html2canvas/')
+    ) {
+        return 'content-rendering'
+    }
+
+    if (normalizedId.includes('/axios/')) {
+        return 'networking'
+    }
+
+    if (normalizedId.includes('/lodash-es/')) {
+        return 'utility-vendor'
+    }
+
+    return 'vendor'
+}
+
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd())
     return {
@@ -9,6 +54,13 @@ export default defineConfig(({ mode }) => {
         resolve: {
             alias: {
                 '@': path.resolve(__dirname, 'src')
+            }
+        },
+        build: {
+            rollupOptions: {
+                output: {
+                    manualChunks: resolveManualChunk
+                }
             }
         },
         server: {

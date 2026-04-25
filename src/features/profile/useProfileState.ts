@@ -2,7 +2,7 @@ import { computed, ref, unref, watch } from "vue";
 import { fetchUserWithSignature } from "@/entities/user/api";
 import { fetchOriginalQuotes } from "@/entities/quote/api";
 import { fetchLikedList } from "@/entities/like/api";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 export const useProfileState = (targetUserIdSource: any) => {
   const loading = ref(true);

@@ -207,7 +207,7 @@ import { useCommentThread } from "@/features/comment-thread/useCommentThread";
 import { useQuoteInteraction } from "@/features/quote-interaction/useQuoteInteraction";
 import { useFavoriteFolders } from "@/features/favorite/useFavoriteFolders";
 import { formatDateTime } from "@/shared/lib/time";
-import { Scene } from "@/utils/behaviorTracker";
+import { Scene } from "@/shared/lib/behavior-tracker";
 import ReportActionButton from "@/widgets/report/ReportActionButton.vue";
 import QuoteShareDialog from "@/widgets/share/QuoteShareDialog.vue";
 

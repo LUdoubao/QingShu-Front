@@ -10,7 +10,7 @@ import {
 } from "@/entities/comment/api";
 import type { CommentItemModel, ReplyItemModel } from "@/entities/comment/model";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 export const useCommentThread = (postIdRef: Ref<number | string | null | undefined>, pageSize = 10) => {
   const router = useRouter();

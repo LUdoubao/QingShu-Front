@@ -16,7 +16,7 @@ import {
 import { blockUser, unblockUser } from "@/entities/relation/api";
 import { fetchNotificationUnreadSummary, markNotificationsBatchRead } from "@/entities/notification/api";
 import type { DialogSessionModel } from "@/entities/dialog/model";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 interface ChatSessionsOptions {
   pageSize?: number;

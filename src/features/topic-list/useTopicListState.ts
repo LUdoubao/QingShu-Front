@@ -4,7 +4,7 @@ import { followTopic, unfollowTopic, fetchTopicListPage } from "@/entities/topic
 import type { TopicListItemModel } from "@/entities/topic/model";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
 import { scrollToTop } from "@/shared/lib/scroll";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 const PAGE_SIZE = 6;
 

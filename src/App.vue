@@ -10,7 +10,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from "vue";
 import { useRouter } from "vue-router";
-import { isMobile } from "@/utils/device";
+import { isMobile } from "@/shared/lib/device";
 import AssistantHost from "@/widgets/assistant/AssistantHost.vue";
 
 const router = useRouter();

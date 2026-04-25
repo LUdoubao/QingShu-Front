@@ -239,9 +239,9 @@ import { useCommentThread } from "@/features/comment-thread/useCommentThread";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
 import ReportActionButton from "@/widgets/report/ReportActionButton.vue";
 import QuoteShareDialog from "@/widgets/share/QuoteShareDialog.vue";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 import { isPoetry } from "@/shared/lib/quote-format";
-import { Scene } from "@/utils/behaviorTracker";
+import { Scene } from "@/shared/lib/behavior-tracker";
 
 const route = useRoute();
 const router = useRouter();

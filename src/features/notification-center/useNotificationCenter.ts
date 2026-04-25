@@ -10,7 +10,7 @@ import {
 } from "@/entities/notification/api";
 import type { NotificationModel } from "@/entities/notification/model";
 import { buildNotificationTargetPath } from "@/entities/notification/view";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 interface NotificationCenterOptions {
   pageSize?: number;

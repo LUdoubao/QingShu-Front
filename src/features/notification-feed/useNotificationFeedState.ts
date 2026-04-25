@@ -8,7 +8,7 @@ import {
   markNotificationsBatchRead
 } from "@/entities/notification/api";
 import { buildNotificationTargetPath } from "@/entities/notification/view";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 export const useNotificationFeedState = (options: {
   notificationType: string;

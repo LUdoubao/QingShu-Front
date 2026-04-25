@@ -19,8 +19,8 @@ import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { useAssistantChatStore } from "@/features/assistant-chat/useAssistantChatStore";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
-import { getPosition, savePosition } from "@/utils/positionStorage";
-import { showToast } from "@/utils/toast";
+import { getPosition, savePosition } from "@/shared/lib/assistant-position";
+import { showToast } from "@/shared/lib/toast";
 
 const router = useRouter();
 const assistantStore = useAssistantChatStore();

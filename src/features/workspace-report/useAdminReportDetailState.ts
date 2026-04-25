@@ -4,7 +4,7 @@ import { handleAdminReportReview, fetchAdminReportDetail } from "@/entities/repo
 import type { ReportRecordModel } from "@/entities/report/model";
 import { isApiRequestError } from "@/shared/api";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 type PageState = "loading" | "empty" | "error" | "forbidden" | "disabled" | "ready";
 

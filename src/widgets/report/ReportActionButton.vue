@@ -68,7 +68,7 @@ import { DsButton, DsEmptyState, DsModal, DsSkeleton, DsTextarea } from "@/desig
 import { fetchReportCategoryTree, submitReport } from "@/entities/report/api";
 import type { ReportCategoryTreeNodeModel } from "@/entities/report/model";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 const props = defineProps<{
   targetType: "content" | "comment" | "user" | "dialog";

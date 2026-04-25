@@ -3,7 +3,7 @@ import { useRoute, useRouter } from "vue-router";
 import { loginUser } from "@/entities/auth/api";
 import { useDialogChatStore } from "@/features/chat-session/useDialogChatStore";
 import { setAuthSession, useAuthSession } from "@/shared/auth/useAuthSession";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 export const useLoginState = () => {
   const router = useRouter();

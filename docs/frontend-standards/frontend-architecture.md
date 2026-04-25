@@ -53,8 +53,10 @@ src/
 | `src/components/layout` | `widgets/navigation` / `widgets/layout` |
 | `src/components/quote` | `entities/quote/ui` + `features/quote-filter` |
 | `src/components/assistant` | `widgets/assistant` + `features/assistant` |
-| `src/composables` | `shared/hooks` 或 `features/*/model` |
-| `src/store` | Pinia 主状态层 + Vuex 遗留聊天状态层 |
+| `src/composables` | `shared/hooks`、`shared/lib` 或 `features/*/model` |
+| `src/utils` | `shared/lib` 或 feature-local utilities |
+| `src/router` | `app/router` |
+| `src/store` | Pinia 状态目录（当前仅保留 `notification` 等 Pinia store） |
 
 ## 4. 页面职责规则
 页面只负责：
@@ -79,15 +81,13 @@ src/
 - 工作台模块状态
 - 轻量业务状态
 
-### 5.2 Vuex
-当前仅作为遗留核心状态保留，主要集中于：
-- 聊天消息流
-- WebSocket 连接
-- 用户主登录态
+### 5.2 Vuex（阶段 1-5 历史背景）
+Vuex 仅作为阶段 1-5 渐进迁移时的历史背景说明保留，不再作为当前前端实现前提。
 
-规则：
+当前规则：
 - 新模块不新增 Vuex store。
-- 旧 Vuex 代码不强拆，但新能力优先向 Pinia 或局部状态迁移。
+- 新状态默认归属局部状态或 Pinia。
+- 聊天会话、线程消息与 WebSocket 生命周期已统一收口到 `features/chat-session/useDialogChatStore.ts`。
 
 ## 6. API 分层规则
 目标是让页面不再直接依赖底层 Axios。
@@ -108,6 +108,12 @@ src/
 - composable 命名统一使用 `useXxx`。
 - composable 内不定义视觉样式。
 - composable 不直接控制整个页面结构。
+- `src/composables` 已不再作为新增代码默认落点；通用逻辑优先进入 `shared/lib` 或 feature 内部状态模块。
+
+## 7.1 shared/lib 规则
+- `shared/lib` 是跨领域通用工具的正式落点。
+- 可放入：时间、设备、滚动、数据合并、剪贴板、toast、埋点、位置存储等无页面归属能力。
+- 不可放入：依赖单一页面上下文、依赖单一业务路由协议、带强业务语义的流程代码。
 
 ## 8. TypeScript 路线
 当前项目仍是 JS 主体，但新规范要求按 TS 友好方式演进。

@@ -93,7 +93,7 @@ import { fetchNotificationDetail } from "@/entities/notification/api";
 import { fetchQuoteDetail, fetchQuoteUpdateDetail, verifyQuote } from "@/entities/quote/api";
 import { useNotificationRead } from "@/features/notification-read/useNotificationRead";
 import { formatDateTime } from "@/shared/lib/time";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 const route = useRoute();
 const router = useRouter();

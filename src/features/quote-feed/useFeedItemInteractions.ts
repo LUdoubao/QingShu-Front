@@ -6,7 +6,7 @@ import type { QuoteFeedItemModel } from "@/entities/quote/model";
 import { useFavoriteFolders } from "@/features/favorite/useFavoriteFolders";
 import { useUserFollow } from "@/features/user-follow/useUserFollow";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 const getRecordKey = (id: number | string) => String(id);
 

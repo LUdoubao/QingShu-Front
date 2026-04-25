@@ -1,7 +1,7 @@
 import { computed, onBeforeUnmount, ref } from "vue";
 import { checkEmailAvailable, fetchEditableEmail, sendEmailVerificationCode, updateEmail } from "@/entities/auth/api";
 import { patchAuthSessionUser, useAuthSession } from "@/shared/auth/useAuthSession";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

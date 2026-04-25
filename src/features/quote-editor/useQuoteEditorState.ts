@@ -6,7 +6,7 @@ import { fetchTagOptionsByIds } from "@/entities/tag/api";
 import { fetchTopicByIds } from "@/entities/topic/api";
 import { formatDate } from "@/shared/lib/time";
 import { readJSON, removeStorage, writeJSON } from "@/shared/lib/storage";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 export const QUOTE_CREATE_DRAFT_STORAGE_KEY = "quoteDraftData";
 

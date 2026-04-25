@@ -1,7 +1,7 @@
 import { computed, onBeforeUnmount, ref, watch, type Ref } from "vue";
 import { uploadUserAvatar, uploadUserBackground } from "@/entities/user/api";
 import { patchAuthSessionUser } from "@/shared/auth/useAuthSession";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 type AssetKind = "avatar" | "background";
 

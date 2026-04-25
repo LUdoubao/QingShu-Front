@@ -10,7 +10,7 @@ import {
 import { buildNotificationTargetPath } from "@/entities/notification/view";
 import { useNotificationStore } from "@/store/notification";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 export const useNotificationBadge = (options: { pollIntervalMs?: number } = {}) => {
   const pollIntervalMs = options.pollIntervalMs ?? 60000;

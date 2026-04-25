@@ -9,7 +9,7 @@ import {
   unfollowUser
 } from "@/entities/relation/api";
 import type { RelationUserModel } from "@/entities/relation/model";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 export type RelationTab = "followers" | "following";
 

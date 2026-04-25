@@ -4,7 +4,9 @@ import path from "node:path";
 const rootDir = process.cwd();
 const scanPaths = [
   "src/App.vue",
+  "src/main.js",
   "src/app",
+  "src/design-system",
   "src/pages/account",
   "src/pages/profile",
   "src/pages/content",
@@ -14,6 +16,7 @@ const scanPaths = [
   "src/features",
   "src/widgets",
   "src/entities",
+  "src/shared",
   "src/store"
 ];
 
@@ -39,6 +42,21 @@ const ruleDefinitions = [
     name: "legacy-components",
     message: "@/components/* imports are forbidden inside migrated areas.",
     pattern: /@\/components\/[^"'`\s)]+/g
+  },
+  {
+    name: "legacy-utils",
+    message: "@/utils/* imports are forbidden. Use @/shared/lib/* or feature-local utilities.",
+    pattern: /@\/utils\/[^"'`\s)]+/g
+  },
+  {
+    name: "legacy-composables",
+    message: "@/composables/* imports are forbidden. Move shared logic to @/shared/lib or feature-local modules.",
+    pattern: /@\/composables\/[^"'`\s)]+/g
+  },
+  {
+    name: "legacy-router-bridge",
+    message: "@/router imports are forbidden. Use @/app/router instead.",
+    pattern: /@\/router(?:\/[^"'`\s)]+)?/g
   },
   {
     name: "legacy-api-relative-parent",

@@ -1,7 +1,7 @@
 import { useRouter } from "vue-router";
 import { logoutUser } from "@/entities/auth/api";
 import { resetClientSessionState } from "@/features/auth/clientSessionState";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 export const useLogoutAction = () => {
   const router = useRouter();

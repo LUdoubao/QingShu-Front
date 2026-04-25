@@ -75,7 +75,7 @@ import AccountSecurityDialog from "@/widgets/settings/AccountSecurityDialog.vue"
 import PrivacySettingsScene from "./PrivacySettingsScene.vue";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
 import { useLogoutAction } from "@/features/auth/useLogoutAction";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 const props = withDefaults(
   defineProps<{

@@ -12,10 +12,15 @@ import {
 import { fetchPrivacyProfile } from "@/entities/user/api";
 import { unblockUser } from "@/entities/relation/api";
 import type { DialogMessageModel, DialogSessionModel } from "@/entities/dialog/model";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 interface DialogThreadOptions {
   pageSize?: number;
+}
+
+interface SendTextMessageOptions {
+  retryMessageId?: number | string;
+  preserveInput?: boolean;
 }
 
 const formatMessageTime = (value?: string) => {
@@ -56,6 +61,10 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
 
   const sessionId = computed(() => session.value?.id ?? null);
   const currentUserAvatar = computed(() => user.value?.avatarUrl || "/images/default-avatar.jpg");
+
+  const bindMessageContainer = (element: HTMLElement | null) => {
+    messageContainer.value = element;
+  };
 
   const scrollToBottom = async () => {
     await nextTick();
@@ -208,28 +217,50 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
     }
   };
 
-  const appendTempMessage = (tempId: string, content: string) => {
+  const upsertPendingMessage = (content: string, retryMessageId?: number | string) => {
+    const messageId = retryMessageId ?? `temp-${Date.now()}`;
+    const sendTime = new Date().toISOString();
+    const sendTimeFormatted = formatMessageTime(sendTime);
+    const existingMessage = retryMessageId
+      ? messages.value.find((item) => String(item.id) === String(retryMessageId))
+      : null;
+
+    if (existingMessage) {
+      dialogChatStore.updateMessage({
+        id: existingMessage.id,
+        status: "SENDING",
+        readTime: null,
+        content,
+        sendTime,
+        sendTimeFormatted,
+        selfSend: true
+      });
+      return messageId;
+    }
+
     dialogChatStore.appendTempMessage({
-      id: tempId,
+      id: messageId,
       sessionId: sessionId.value,
       showSessionId: sessionId.value,
       content,
       contentType: "TEXT",
-      sendTime: new Date().toISOString(),
+      sendTime,
       senderId: user.value?.id,
       receiverId: session.value?.targetUserId,
       status: "SENDING",
       selfSend: true,
-      sendTimeFormatted: formatMessageTime(new Date().toISOString())
+      sendTimeFormatted
     } as DialogMessageModel);
+    return messageId;
   };
 
-  const sendTextMessage = async (content = inputContent.value.trim()) => {
+  const sendTextMessage = async (content = inputContent.value.trim(), options: SendTextMessageOptions = {}) => {
     if (!content || !sessionId.value || !user.value?.id) return false;
 
-    const tempId = `temp-${Date.now()}`;
-    appendTempMessage(tempId, content);
-    inputContent.value = "";
+    const messageId = upsertPendingMessage(content, options.retryMessageId);
+    if (!options.preserveInput) {
+      inputContent.value = "";
+    }
     await scrollToBottom();
 
     try {
@@ -237,12 +268,12 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
         sessionId: sessionId.value,
         contentType: "TEXT",
         content,
-        extInfo: JSON.stringify({ tempId })
+        extInfo: JSON.stringify({ tempId: String(messageId) })
       });
 
       dialogChatStore.updateMessage({
-        id: tempId,
-        newId: payload?.id ?? tempId,
+        id: messageId,
+        newId: payload?.id ?? messageId,
         status: "SENT"
       });
 
@@ -250,7 +281,7 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
     } catch (error: any) {
       console.error("sendTextMessage failed", error);
       dialogChatStore.updateMessage({
-        id: tempId,
+        id: messageId,
         status: "FAILED"
       });
       showToast(error?.message || "消息发送失败");
@@ -260,7 +291,10 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
 
   const retrySendMessage = async (message: DialogMessageModel) => {
     if (!message?.content || message.status !== "FAILED") return false;
-    return sendTextMessage(message.content);
+    return sendTextMessage(message.content, {
+      retryMessageId: message.id,
+      preserveInput: true
+    });
   };
 
   const clearMessages = async () => {
@@ -352,6 +386,7 @@ export const useDialogThread = (options: DialogThreadOptions = {}) => {
     showActionMenu,
     showClearConfirm,
     messageContainer,
+    bindMessageContainer,
     messages,
     currentUserAvatar,
     applySession,

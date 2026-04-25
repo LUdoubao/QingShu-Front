@@ -3,7 +3,7 @@ import { fetchFollowFeed } from "@/entities/feed/api";
 import { getFollowing, checkProfilePermission } from "@/entities/relation/api";
 import { fetchQuoteDetailModel } from "@/entities/quote/api";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
-import { showToast } from "@/utils/toast";
+import { showToast } from "@/shared/lib/toast";
 
 export const useFollowFeedState = () => {
   const { user } = useAuthSession();

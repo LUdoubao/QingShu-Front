@@ -32,15 +32,5 @@ export const useNotificationStore = defineStore('notification', {
     getters: {
         getUnreadCount: state => state.unreadCount,
         getUnreadCountChat: state => state.unreadChatCount
-    },
-    // 添加持久化配置（可选）
-    persist: {
-        enabled: true,
-        strategies: [
-            {
-                key: 'notification',
-                storage: localStorage
-            }
-        ]
     }
 })
