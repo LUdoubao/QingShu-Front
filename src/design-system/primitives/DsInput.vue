@@ -4,8 +4,11 @@
     <span class="ds-input__field">
       <slot name="prefix" />
       <input
+        :id="id"
         :value="modelValue"
+        :type="type"
         :placeholder="placeholder"
+        :autocomplete="autocomplete"
         :disabled="disabled"
         @input="onInput"
       >
@@ -19,18 +22,24 @@
 <script setup lang="ts">
 withDefaults(
   defineProps<{
+    id?: string;
     modelValue?: string;
+    type?: string;
     label?: string;
     placeholder?: string;
+    autocomplete?: string;
     hint?: string;
     errorText?: string;
     invalid?: boolean;
     disabled?: boolean;
   }>(),
   {
+    id: "",
     modelValue: "",
+    type: "text",
     label: "",
     placeholder: "",
+    autocomplete: "",
     hint: "",
     errorText: "",
     invalid: false,

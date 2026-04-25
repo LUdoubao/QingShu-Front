@@ -8,7 +8,7 @@
       <AuthField
         label="Username"
         v-model="state.username.value"
-        tone="dark"
+        tone="light"
         placeholder="Letters, numbers or underscore"
         autocomplete="username"
         hint="Only letters, numbers and underscore are supported."
@@ -17,7 +17,7 @@
       <AuthField
         label="Email"
         v-model="state.email.value"
-        tone="dark"
+        tone="light"
         placeholder="Enter your email"
         autocomplete="email"
       />
@@ -25,7 +25,7 @@
       <AuthField
         label="Password"
         v-model="state.password.value"
-        tone="dark"
+        tone="light"
         :type="state.showPassword.value ? 'text' : 'password'"
         placeholder="8-20 characters"
         autocomplete="new-password"
@@ -37,7 +37,7 @@
       <AuthField
         label="Confirm Password"
         v-model="state.confirmPassword.value"
-        tone="dark"
+        tone="light"
         :type="state.showConfirmPassword.value ? 'text' : 'password'"
         placeholder="Repeat the password"
         autocomplete="new-password"
@@ -50,7 +50,7 @@
         <AuthField
           label="Verification Code"
           v-model="state.verificationCode.value"
-          tone="dark"
+          tone="light"
           placeholder="Enter the code"
         />
         <DsButton
@@ -105,15 +105,15 @@ const state = useRegisterState();
   justify-content: space-between;
   gap: 1rem;
   font-size: 0.875rem;
-  color: rgba(226, 232, 240, 0.8);
+  color: var(--ds-color-text-secondary);
 }
 
 .auth-scene__row a {
-  color: rgba(125, 211, 252, 0.92);
+  color: var(--ds-color-brand-primary);
 }
 
 .auth-scene__error {
-  color: #fca5a5;
+  color: var(--ds-color-danger);
   font-size: 0.875rem;
 }
 

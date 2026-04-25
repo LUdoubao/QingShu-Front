@@ -72,26 +72,29 @@ const handleSend = () => {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: #334155;
+  color: var(--ds-color-text-secondary);
   font-size: 0.875rem;
 }
 
 .assistant-message-input__type select {
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--ds-color-border-default);
   border-radius: 0.625rem;
   padding: 0.375rem 0.625rem;
-  background: white;
+  background: var(--ds-color-bg-surface);
+  color: var(--ds-color-text-primary);
 }
 
 .assistant-message-input textarea {
   width: 100%;
   min-height: 6rem;
   resize: vertical;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--ds-color-border-default);
   border-radius: 0.875rem;
   padding: 0.875rem 1rem;
   font: inherit;
   line-height: 1.5;
+  background: var(--ds-color-bg-surface);
+  color: var(--ds-color-text-primary);
 }
 
 .assistant-message-input button {
@@ -101,8 +104,8 @@ const handleSend = () => {
   gap: 0.5rem;
   border: none;
   border-radius: 0.875rem;
-  background: #2563eb;
-  color: white;
+  background: var(--ds-color-brand-primary);
+  color: var(--ds-color-text-inverse);
   padding: 0.75rem 1rem;
 }
 

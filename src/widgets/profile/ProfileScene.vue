@@ -199,8 +199,8 @@ const goToFollowing = () => router.push(`/user/following/${user.value.id}`);
 }
 
 .profile-scene__main-panel {
-  background: white;
-  border-radius: var(--ds-radius-xl);
+  background: var(--ds-color-bg-surface);
+  border-radius: var(--ds-radius-2xl);
   padding: 1.5rem;
   box-shadow: var(--ds-shadow-sm);
 }
@@ -220,8 +220,8 @@ const goToFollowing = () => router.push(`/user/following/${user.value.id}`);
 }
 
 .profile-scene__tab--active {
-  color: var(--ds-color-danger);
-  border-bottom: 2px solid var(--ds-color-danger);
+  color: var(--ds-color-brand-primary);
+  border-bottom: 2px solid var(--ds-color-brand-primary);
 }
 
 .profile-scene__grid {
@@ -235,7 +235,7 @@ const goToFollowing = () => router.push(`/user/following/${user.value.id}`);
   aspect-ratio: 1;
   padding: 0.75rem;
   border: 1px solid var(--ds-color-border-default);
-  border-radius: 0.375rem;
+  border-radius: var(--ds-radius-lg);
   background: var(--ds-color-bg-surface);
   text-align: left;
 }
@@ -253,7 +253,7 @@ const goToFollowing = () => router.push(`/user/following/${user.value.id}`);
   position: absolute;
   right: 0.5rem;
   bottom: 0.5rem;
-  color: var(--ds-color-danger);
+  color: var(--ds-color-brand-primary);
   font-size: 0.75rem;
 }
 

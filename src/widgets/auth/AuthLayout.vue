@@ -1,5 +1,5 @@
 <template>
-  <div class="auth-layout">
+  <div class="auth-layout" data-ui-theme="content">
     <div class="auth-layout__bg auth-layout__bg--left"></div>
     <div class="auth-layout__bg auth-layout__bg--right"></div>
 
@@ -43,10 +43,14 @@ const router = useRouter();
   min-height: 100vh;
   overflow: hidden;
   background:
-    radial-gradient(circle at top left, rgba(56, 189, 248, 0.14), transparent 30%),
-    radial-gradient(circle at bottom right, rgba(234, 179, 8, 0.18), transparent 32%),
-    linear-gradient(160deg, #020617 0%, #0f172a 48%, #111827 100%);
-  color: white;
+    radial-gradient(circle at top left, color-mix(in srgb, var(--ds-color-brand-primary) 14%, transparent), transparent 30%),
+    radial-gradient(circle at bottom right, color-mix(in srgb, var(--ds-color-brand-secondary) 16%, transparent), transparent 32%),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--ds-color-bg-app) 88%, white) 0%,
+      var(--ds-color-bg-app) 100%
+    );
+  color: var(--ds-color-text-primary);
 }
 
 .auth-layout__bg {
@@ -61,7 +65,7 @@ const router = useRouter();
   height: 18rem;
   top: 4rem;
   left: -4rem;
-  background: rgba(56, 189, 248, 0.2);
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 18%, transparent);
 }
 
 .auth-layout__bg--right {
@@ -69,7 +73,7 @@ const router = useRouter();
   height: 24rem;
   right: -8rem;
   bottom: -4rem;
-  background: rgba(234, 179, 8, 0.16);
+  background: color-mix(in srgb, var(--ds-color-brand-secondary) 18%, transparent);
 }
 
 .auth-layout__container {
@@ -95,13 +99,13 @@ const router = useRouter();
   justify-content: center;
   width: 3rem;
   height: 3rem;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 90%, white);
   border-radius: 1rem;
-  background: rgba(255, 255, 255, 0.06);
-  color: #f8fafc;
+  background: color-mix(in srgb, var(--ds-color-bg-surface) 92%, white);
+  color: var(--ds-color-brand-primary);
   font-size: 1.25rem;
   font-weight: 700;
-  backdrop-filter: blur(16px);
+  box-shadow: var(--ds-shadow-sm);
 }
 
 .auth-layout__brand h1,
@@ -113,22 +117,22 @@ const router = useRouter();
 
 .auth-layout__brand h1 {
   font-size: 1.25rem;
+  font-family: var(--ds-font-family-display);
 }
 
 .auth-layout__brand p {
   margin-top: 0.25rem;
-  color: rgba(226, 232, 240, 0.8);
+  color: var(--ds-color-text-secondary);
   font-size: 0.875rem;
 }
 
 .auth-layout__panel {
   width: min(100%, 480px);
   padding: 1.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 90%, white);
   border-radius: 1.5rem;
-  background: rgba(15, 23, 42, 0.72);
-  box-shadow: 0 30px 80px rgba(2, 6, 23, 0.45);
-  backdrop-filter: blur(20px);
+  background: color-mix(in srgb, var(--ds-color-bg-surface) 94%, white);
+  box-shadow: var(--ds-shadow-lg);
 }
 
 .auth-layout__header {
@@ -141,7 +145,7 @@ const router = useRouter();
 
 .auth-layout__header p {
   margin-top: 0.5rem;
-  color: rgba(226, 232, 240, 0.8);
+  color: var(--ds-color-text-secondary);
   line-height: 1.6;
 }
 

@@ -1,12 +1,12 @@
 <template>
   <div class="quote-recommend-page">
-    <AppTopNav v-if="!isMobile" class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur" />
+    <AppTopNav v-if="!isMobile" class="sticky top-0 z-30" />
 
     <header v-else class="quote-recommend-page__mobile-header">
-        <div class="flex items-center justify-between gap-3 px-4">
-          <div>
-          <p class="text-[11px] uppercase tracking-[0.28em] text-slate-400">推荐内容流</p>
-          <h1 class="text-base font-semibold text-slate-900">为你推荐</h1>
+      <div class="quote-recommend-page__mobile-header-row">
+        <div>
+          <p class="quote-recommend-page__eyebrow">RECOMMENDATION</p>
+          <h1 class="quote-recommend-page__mobile-title">为你推荐</h1>
         </div>
         <DsButton label="刷新" variant="secondary" size="sm" @click="refreshFeed" />
       </div>
@@ -18,80 +18,76 @@
       :state-title="stateTitle"
       :state-description="stateDescription"
     >
-      <main class="px-4 pb-8 pt-20 md:pt-6" :class="{ 'pb-28': isMobile }">
-        <div class="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <section class="min-w-0">
-            <DsCard class="quote-recommend-page__hero">
-              <div class="quote-recommend-page__hero-head">
-                <div>
-                  <p class="text-xs uppercase tracking-[0.3em] text-white/70">轻书推荐流</p>
-                  <h2 class="mt-2 text-3xl font-semibold text-white">当前会话下为你挑选的内容</h2>
-                  <p class="mt-3 max-w-2xl text-sm leading-7 text-white/85">
-                    推荐流保持和主内容流一致的阅读组件，同时保留独立的刷新节奏和会话上下文。
-                  </p>
-                </div>
-                <DsButton label="刷新推荐" variant="secondary" size="sm" @click="refreshFeed" />
+      <template #hero>
+        <div class="quote-recommend-page__hero-shell" :class="{ 'quote-recommend-page__hero-shell--mobile': isMobile }">
+          <DsCard class="quote-recommend-page__hero" variant="content">
+            <div class="quote-recommend-page__hero-head">
+              <div>
+                <p class="quote-recommend-page__eyebrow">QINGSHU RECOMMEND FEED</p>
+                <h2 class="quote-recommend-page__hero-title">当前会话下为你挑选的内容</h2>
+                <p class="quote-recommend-page__hero-description">
+                  推荐流保持和主内容流一致的阅读组件，同时保留独立的刷新节奏和会话上下文。
+                </p>
               </div>
-
-              <div class="quote-recommend-page__hero-meta">
-                <span class="quote-recommend-page__hero-pill">已加载 {{ records.length }} 条推荐</span>
-                <span v-if="refreshedAt" class="quote-recommend-page__hero-pill">
-                  刷新于 {{ formatDateTime(refreshedAt) }}
-                </span>
-              </div>
-            </DsCard>
-
-            <div v-if="pageState === 'ready'" class="mt-6 space-y-4">
-              <QuoteCard
-                v-for="quote in records"
-                :key="quote.id"
-                :quote="quote"
-                :current-user-id="currentUserId"
-                :follow-loading="Boolean(followLoading[String(quote.createdId)])"
-                :favorite-loading="Boolean(folderLoading && String(activeQuoteId) === String(quote.id))"
-                @openDetail="openQuoteDetail(quote.id)"
-                @openTopic="openTopic"
-                @like="toggleLike(quote)"
-                @favorite="handleFavorite(quote)"
-                @follow="toggleFollow(quote)"
-              />
-
-              <div class="quote-recommend-page__load-state">
-                <p v-if="loadingMore" class="text-sm text-slate-500">正在加载更多推荐...</p>
-                <p v-else-if="hasMore" class="text-sm text-slate-400">继续向下浏览可获取更多推荐</p>
-                <p v-else class="text-sm text-slate-400">推荐内容已经全部看完</p>
-              </div>
+              <DsButton label="刷新推荐" variant="secondary" size="sm" @click="refreshFeed" />
             </div>
-          </section>
 
-          <aside class="hidden space-y-6 lg:block">
-            <DsCard>
-              <template #header>
-                <h3 class="text-lg font-semibold text-slate-900">推荐说明</h3>
-              </template>
-              <p class="text-sm leading-7 text-slate-500">
-                该页沿用主内容流的阅读组件，只保留用户需要感知的推荐结果，不暴露原始排序信号。
-              </p>
-            </DsCard>
-
-            <DsCard>
-              <template #header>
-                <h3 class="text-lg font-semibold text-slate-900">当前会话</h3>
-              </template>
-              <p class="text-sm leading-7 text-slate-500">
-                {{ sessionId ? `会话 ID：${sessionId}` : "首次请求后会自动创建新的推荐会话。" }}
-              </p>
-            </DsCard>
-          </aside>
+            <div class="quote-recommend-page__hero-meta">
+              <DsTag tone="brand" size="sm">已加载 {{ records.length }} 条推荐</DsTag>
+              <DsTag v-if="refreshedAt" tone="neutral" size="sm">刷新于 {{ formatDateTime(refreshedAt) }}</DsTag>
+            </div>
+          </DsCard>
         </div>
-      </main>
+      </template>
+
+      <template #sidebar>
+        <DsCard variant="content">
+          <template #header>
+            <h3 class="quote-recommend-page__aside-title">推荐说明</h3>
+          </template>
+          <p class="quote-recommend-page__aside-copy">
+            推荐页沿用主内容流的阅读组件，只保留用户需要感知的推荐结果，不暴露原始排序信号。
+          </p>
+        </DsCard>
+
+        <DsCard variant="content">
+          <template #header>
+            <h3 class="quote-recommend-page__aside-title">当前会话</h3>
+          </template>
+          <p class="quote-recommend-page__aside-copy">
+            {{ sessionId ? `会话 ID：${sessionId}` : "首次请求后会自动创建新的推荐会话。" }}
+          </p>
+        </DsCard>
+      </template>
+
+      <section v-if="pageState === 'ready'" class="quote-recommend-page__feed" :class="{ 'quote-recommend-page__feed--mobile': isMobile }">
+        <QuoteCard
+          v-for="quote in records"
+          :key="quote.id"
+          :quote="quote"
+          :current-user-id="currentUserId"
+          :follow-loading="Boolean(followLoading[String(quote.createdId)])"
+          :favorite-loading="Boolean(folderLoading && String(activeQuoteId) === String(quote.id))"
+          @openDetail="openQuoteDetail(quote.id)"
+          @openTopic="openTopic"
+          @like="toggleLike(quote)"
+          @favorite="handleFavorite(quote)"
+          @follow="toggleFollow(quote)"
+        />
+
+        <div class="quote-recommend-page__load-state">
+          <p v-if="loadingMore">正在加载更多推荐...</p>
+          <p v-else-if="hasMore">继续向下浏览可获取更多推荐</p>
+          <p v-else>推荐内容已经全部看完</p>
+        </div>
+      </section>
 
       <template #stateAction>
         <DsButton label="重新加载" @click="retry" />
       </template>
     </ContentFeedTemplate>
 
-    <AppBottomNav v-if="isMobile" class="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white" />
+    <AppBottomNav v-if="isMobile" class="fixed bottom-0 left-0 right-0 z-40" />
 
     <FavoriteFolderPanel
       ref="favoriteRef"
@@ -109,7 +105,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useRouter } from "vue-router";
-import { DsButton, DsCard } from "@/design-system";
+import { DsButton, DsCard, DsTag } from "@/design-system";
 import QuoteCard from "@/entities/quote/ui/QuoteCard.vue";
 import { useRecommendFeedState } from "@/features/recommend-feed/useRecommendFeedState";
 import { useResponsiveDevice } from "@/shared/lib/device";
@@ -181,48 +177,80 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
   position: fixed;
   inset-inline: 0;
   top: 0;
-  z-index: 40;
-  padding-block: var(--ds-space-3);
-  border-bottom: 1px solid var(--ds-color-border-default);
+  z-index: var(--ds-z-nav);
+  border-bottom: 1px solid color-mix(in srgb, var(--ds-color-border-default) 88%, white);
   background: color-mix(in srgb, var(--ds-color-bg-surface) 94%, white);
   backdrop-filter: blur(12px);
 }
 
-.quote-recommend-page__hero {
-  border: none;
-  background:
-    radial-gradient(circle at top left, rgba(255, 255, 255, 0.18), transparent 32%),
-    linear-gradient(135deg, #1f4f7b 0%, #40627f 52%, #b07b2d 100%);
-  box-shadow: 0 24px 60px rgba(31, 79, 123, 0.22);
+.quote-recommend-page__mobile-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  min-height: 4rem;
+  padding: 0 var(--ds-layout-gutter-mobile);
 }
 
-.quote-recommend-page__hero-head {
+.quote-recommend-page__eyebrow {
+  margin: 0;
+  font-size: var(--ds-font-size-xs);
+  letter-spacing: var(--ds-letter-spacing-eyebrow);
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+
+.quote-recommend-page__mobile-title,
+.quote-recommend-page__hero-title,
+.quote-recommend-page__aside-title {
+  margin: 0;
+  color: var(--ds-color-text-primary);
+}
+
+.quote-recommend-page__hero-shell--mobile,
+.quote-recommend-page__feed--mobile {
+  padding-top: 4.75rem;
+}
+
+.quote-recommend-page__hero {
+  background:
+    radial-gradient(circle at top left, color-mix(in srgb, var(--ds-color-brand-secondary) 18%, transparent), transparent 30%),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--ds-color-bg-surface) 94%, white) 0%,
+      color-mix(in srgb, var(--ds-color-brand-primary) 10%, white) 100%
+    );
+}
+
+.quote-recommend-page__hero-head,
+.quote-recommend-page__hero-meta,
+.quote-recommend-page__feed {
   display: grid;
   gap: var(--ds-space-4);
-  grid-template-columns: minmax(0, 1fr);
 }
 
-.quote-recommend-page__hero-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ds-space-2);
+.quote-recommend-page__hero-title {
+  margin-top: var(--ds-space-2);
+  font-size: clamp(2rem, 2.4vw, 2.6rem);
+  line-height: 1.1;
 }
 
-.quote-recommend-page__hero-pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2rem;
-  padding: 0 var(--ds-space-3);
-  border-radius: var(--ds-radius-pill);
-  background: rgba(255, 255, 255, 0.14);
-  color: white;
-  font-size: var(--ds-font-size-sm);
+.quote-recommend-page__hero-description,
+.quote-recommend-page__aside-copy {
+  margin: var(--ds-space-3) 0 0;
+  color: var(--ds-color-text-secondary);
+  line-height: var(--ds-line-height-lg);
 }
 
 .quote-recommend-page__load-state {
   display: flex;
   justify-content: center;
   padding-block: var(--ds-space-4);
+}
+
+.quote-recommend-page__load-state p {
+  margin: 0;
+  color: var(--ds-color-text-muted);
 }
 
 @media (min-width: 768px) {

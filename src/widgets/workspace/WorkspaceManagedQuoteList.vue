@@ -23,10 +23,8 @@
       >
         <div class="workspace-managed-quote-list__head">
           <div class="workspace-managed-quote-list__status-wrap">
-            <span class="workspace-managed-quote-list__status" :class="statusClass(quote.status)">
-              {{ statusLabel(quote.status) }}
-            </span>
-            <span v-if="quote.categoryName" class="workspace-managed-quote-list__category">{{ quote.categoryName }}</span>
+            <DsTag :tone="statusTone(quote.status)" size="sm">{{ statusLabel(quote.status) }}</DsTag>
+            <DsTag v-if="quote.categoryName" tone="neutral" size="sm">{{ quote.categoryName }}</DsTag>
           </div>
           <time class="workspace-managed-quote-list__time">{{ formatRecordTime(quote.createdTime) }}</time>
         </div>
@@ -44,7 +42,7 @@
         </p>
 
         <div v-if="quote.tags.length" class="workspace-managed-quote-list__tags">
-          <span v-for="tag in quote.tags" :key="tag.id"># {{ tag.name }}</span>
+          <DsTag v-for="tag in quote.tags" :key="tag.id" tone="neutral" size="sm"># {{ tag.name }}</DsTag>
         </div>
 
         <div class="workspace-managed-quote-list__stats">
@@ -70,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { DsButton, DsEmptyState, DsSkeleton } from "@/design-system";
+import { DsButton, DsEmptyState, DsSkeleton, DsTag } from "@/design-system";
 import type { WorkspaceManagedQuoteModel } from "@/entities/quote/model";
 import { formatDate } from "@/shared/lib/time";
 
@@ -129,18 +127,15 @@ const statusLabel = (status: number) => {
   return map[status] || "未知状态";
 };
 
-const statusClass = (status: number) => {
-  const map: Record<number, string> = {
-    0: "workspace-managed-quote-list__status--pending",
-    1: "workspace-managed-quote-list__status--success",
-    2: "workspace-managed-quote-list__status--muted",
-    3: "workspace-managed-quote-list__status--draft",
-    4: "workspace-managed-quote-list__status--danger",
-    5: "workspace-managed-quote-list__status--warning"
-  };
-
-  return map[status] || "workspace-managed-quote-list__status--muted";
-};
+const statusTone = (status: number): "neutral" | "info" | "success" | "warning" | "danger" =>
+  ({
+    0: "warning",
+    1: "success",
+    2: "neutral",
+    3: "info",
+    4: "danger",
+    5: "warning"
+  })[status] || "neutral";
 
 const isBusy = (quoteId: number | string, actionType: ActionType) =>
   String(props.pendingActionId) === String(quoteId) && props.pendingActionType === actionType;
@@ -194,7 +189,7 @@ const getActions = (quote: WorkspaceManagedQuoteModel) => {
   gap: var(--ds-space-3);
   padding: var(--ds-space-5);
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-xl);
+  border-radius: var(--ds-radius-lg);
   background: var(--ds-color-bg-surface);
   box-shadow: var(--ds-shadow-sm);
 }
@@ -212,53 +207,6 @@ const getActions = (quote: WorkspaceManagedQuoteModel) => {
 .workspace-managed-quote-list__head {
   align-items: center;
   justify-content: space-between;
-}
-
-.workspace-managed-quote-list__status,
-.workspace-managed-quote-list__category,
-.workspace-managed-quote-list__tags span {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.75rem;
-  padding: 0 var(--ds-space-3);
-  border-radius: var(--ds-radius-pill);
-  font-size: var(--ds-font-size-xs);
-}
-
-.workspace-managed-quote-list__status--pending {
-  background: color-mix(in srgb, var(--ds-color-warning) 14%, white);
-  color: #9a6700;
-}
-
-.workspace-managed-quote-list__status--success {
-  background: color-mix(in srgb, var(--ds-color-success) 12%, white);
-  color: var(--ds-color-success);
-}
-
-.workspace-managed-quote-list__status--muted {
-  background: var(--ds-color-bg-muted);
-  color: var(--ds-color-text-secondary);
-}
-
-.workspace-managed-quote-list__status--draft {
-  background: color-mix(in srgb, var(--ds-color-info) 12%, white);
-  color: var(--ds-color-info);
-}
-
-.workspace-managed-quote-list__status--danger {
-  background: color-mix(in srgb, var(--ds-color-danger) 12%, white);
-  color: var(--ds-color-danger);
-}
-
-.workspace-managed-quote-list__status--warning {
-  background: color-mix(in srgb, var(--ds-color-warning) 12%, white);
-  color: #a16207;
-}
-
-.workspace-managed-quote-list__category,
-.workspace-managed-quote-list__tags span {
-  background: var(--ds-color-bg-muted);
-  color: var(--ds-color-text-secondary);
 }
 
 .workspace-managed-quote-list__title,

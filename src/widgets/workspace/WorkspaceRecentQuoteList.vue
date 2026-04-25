@@ -1,12 +1,10 @@
 <template>
-  <DsCard title="近期发布" description="最近 5 条内容会在这里汇总展示，便于快速查看当前发布节奏。">
+  <DsCard title="近期发布" description="最近 5 条内容会在这里汇总展示，便于快速查看当前发布节奏。" variant="workspace">
     <div v-if="records.length" class="workspace-recent-quote-list">
       <article v-for="record in records" :key="record.id" class="workspace-recent-quote-list__item">
         <div class="workspace-recent-quote-list__head">
           <div class="workspace-recent-quote-list__title-wrap">
-            <span class="workspace-recent-quote-list__status" :class="statusClass(record.status)">
-              {{ statusLabel(record.status) }}
-            </span>
+            <DsTag :tone="statusTone(record.status)" size="sm">{{ statusLabel(record.status) }}</DsTag>
             <h3 class="workspace-recent-quote-list__title">{{ record.title || "未命名内容" }}</h3>
           </div>
           <time class="workspace-recent-quote-list__time">
@@ -35,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-import { DsCard, DsEmptyState } from "@/design-system";
+import { DsCard, DsEmptyState, DsTag } from "@/design-system";
 import type { CreatorQuoteRecordModel } from "@/entities/quote/model";
 import { formatDate } from "@/shared/lib/time";
 
@@ -63,18 +61,15 @@ const statusLabel = (status: number) => {
   return map[status] || "未知状态";
 };
 
-const statusClass = (status: number) => {
-  const map: Record<number, string> = {
-    0: "workspace-recent-quote-list__status--pending",
-    1: "workspace-recent-quote-list__status--success",
-    2: "workspace-recent-quote-list__status--muted",
-    3: "workspace-recent-quote-list__status--draft",
-    4: "workspace-recent-quote-list__status--danger",
-    5: "workspace-recent-quote-list__status--warning"
-  };
-
-  return map[status] || "workspace-recent-quote-list__status--muted";
-};
+const statusTone = (status: number): "neutral" | "info" | "success" | "warning" | "danger" =>
+  ({
+    0: "warning",
+    1: "success",
+    2: "neutral",
+    3: "info",
+    4: "danger",
+    5: "warning"
+  })[status] || "neutral";
 </script>
 
 <style scoped>
@@ -88,7 +83,7 @@ const statusClass = (status: number) => {
   gap: var(--ds-space-3);
   padding: var(--ds-space-4);
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-xl);
+  border-radius: var(--ds-radius-lg);
   background: color-mix(in srgb, var(--ds-color-bg-surface) 92%, white);
 }
 
@@ -106,46 +101,6 @@ const statusClass = (status: number) => {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ds-space-2);
-}
-
-.workspace-recent-quote-list__status {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.75rem;
-  padding: 0 var(--ds-space-3);
-  border-radius: var(--ds-radius-pill);
-  font-size: var(--ds-font-size-xs);
-  font-weight: 600;
-}
-
-.workspace-recent-quote-list__status--pending {
-  background: color-mix(in srgb, var(--ds-color-warning) 12%, white);
-  color: #9a6700;
-}
-
-.workspace-recent-quote-list__status--success {
-  background: color-mix(in srgb, var(--ds-color-success) 12%, white);
-  color: var(--ds-color-success);
-}
-
-.workspace-recent-quote-list__status--muted {
-  background: var(--ds-color-bg-muted);
-  color: var(--ds-color-text-secondary);
-}
-
-.workspace-recent-quote-list__status--draft {
-  background: color-mix(in srgb, var(--ds-color-info) 12%, white);
-  color: var(--ds-color-info);
-}
-
-.workspace-recent-quote-list__status--danger {
-  background: color-mix(in srgb, var(--ds-color-danger) 12%, white);
-  color: var(--ds-color-danger);
-}
-
-.workspace-recent-quote-list__status--warning {
-  background: color-mix(in srgb, var(--ds-color-warning) 16%, white);
-  color: #a16207;
 }
 
 .workspace-recent-quote-list__title,

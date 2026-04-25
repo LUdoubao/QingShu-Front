@@ -17,6 +17,10 @@
         <slot />
       </div>
 
+      <div v-if="$slots.danger" class="workspace-form-template__danger">
+        <slot name="danger" />
+      </div>
+
       <div v-if="$slots.footer" class="workspace-form-template__footer">
         <slot name="footer" />
       </div>
@@ -58,6 +62,7 @@ withDefaults(
 }
 
 .workspace-form-template__summary,
+.workspace-form-template__danger,
 .workspace-form-template__footer {
   display: grid;
   gap: var(--ds-space-4);

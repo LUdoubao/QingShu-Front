@@ -19,8 +19,8 @@
       >
         <div class="workspace-verify-quote-list__head">
           <div class="workspace-verify-quote-list__badges">
-            <span v-if="quote.categoryName" class="workspace-verify-quote-list__badge">{{ quote.categoryName }}</span>
-            <span class="workspace-verify-quote-list__badge workspace-verify-quote-list__badge--warning">待审核</span>
+            <DsTag v-if="quote.categoryName" tone="neutral" size="sm">{{ quote.categoryName }}</DsTag>
+            <DsTag tone="warning" size="sm">待审核</DsTag>
           </div>
           <time class="workspace-verify-quote-list__time">{{ formatRecordTime(quote.createdTime) }}</time>
         </div>
@@ -33,7 +33,7 @@
         </p>
 
         <div v-if="quote.tags.length" class="workspace-verify-quote-list__tags">
-          <span v-for="tag in quote.tags" :key="tag.id"># {{ tag.name }}</span>
+          <DsTag v-for="tag in quote.tags" :key="tag.id" tone="neutral" size="sm"># {{ tag.name }}</DsTag>
         </div>
 
         <div class="workspace-verify-quote-list__actions">
@@ -57,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import { DsButton, DsEmptyState, DsSkeleton } from "@/design-system";
+import { DsButton, DsEmptyState, DsSkeleton, DsTag } from "@/design-system";
 import type { VerifyQuoteRecordModel } from "@/entities/quote/model";
 import { formatDate } from "@/shared/lib/time";
 
@@ -101,7 +101,7 @@ const isBusy = (quoteId: number | string, action: "approve" | "reject") =>
   gap: var(--ds-space-3);
   padding: var(--ds-space-5);
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-xl);
+  border-radius: var(--ds-radius-lg);
   background: var(--ds-color-bg-surface);
   box-shadow: var(--ds-shadow-sm);
 }
@@ -118,23 +118,6 @@ const isBusy = (quoteId: number | string, action: "approve" | "reject") =>
 .workspace-verify-quote-list__head {
   align-items: center;
   justify-content: space-between;
-}
-
-.workspace-verify-quote-list__badge,
-.workspace-verify-quote-list__tags span {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.75rem;
-  padding: 0 var(--ds-space-3);
-  border-radius: var(--ds-radius-pill);
-  font-size: var(--ds-font-size-xs);
-  background: var(--ds-color-bg-muted);
-  color: var(--ds-color-text-secondary);
-}
-
-.workspace-verify-quote-list__badge--warning {
-  background: color-mix(in srgb, var(--ds-color-warning) 14%, white);
-  color: #9a6700;
 }
 
 .workspace-verify-quote-list__content,

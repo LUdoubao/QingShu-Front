@@ -3,6 +3,15 @@
     <template v-if="$slots.header" #header>
       <slot name="header" />
     </template>
+    <template v-if="$slots.hero" #hero>
+      <slot name="hero" />
+    </template>
+    <template v-if="$slots.sidebar" #sidebar>
+      <slot name="sidebar" />
+    </template>
+    <template v-if="$slots.summary" #summary>
+      <slot name="summary" />
+    </template>
     <slot />
     <template v-if="$slots.footer" #footer>
       <slot name="footer" />

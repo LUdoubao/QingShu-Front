@@ -170,7 +170,7 @@ const formatTime = (value?: string) => {
   padding: 1.5rem;
   border: 1px solid var(--ds-color-border-default);
   border-radius: var(--ds-radius-2xl);
-  background: white;
+  background: var(--ds-color-bg-surface);
   box-shadow: var(--ds-shadow-sm);
 }
 

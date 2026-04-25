@@ -1,12 +1,12 @@
 <template>
   <div class="quote-list-page">
-    <AppTopNav v-if="!isMobile" class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur" />
+    <AppTopNav v-if="!isMobile" class="sticky top-0 z-30" />
 
     <header v-else class="quote-list-page__mobile-header">
-        <div class="flex items-center justify-between gap-3 px-4">
-          <div>
-          <p class="text-[11px] uppercase tracking-[0.28em] text-slate-400">轻书内容流</p>
-          <h1 class="text-base font-semibold text-slate-900">全部引文</h1>
+      <div class="quote-list-page__mobile-header-row">
+        <div>
+          <p class="quote-list-page__eyebrow">QINGSHU FEED</p>
+          <h1 class="quote-list-page__mobile-title">全部引文</h1>
         </div>
         <DsButton
           :label="selectedTags.length ? `筛选 ${selectedTags.length}` : '筛选'"
@@ -23,93 +23,87 @@
       :state-title="stateTitle"
       :state-description="stateDescription"
     >
-      <main class="px-4 pb-8 pt-20 md:pt-6" :class="{ 'pb-28': isMobile }">
-        <div class="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <aside class="hidden lg:block">
-            <div class="sticky top-[88px]">
-              <QuoteFilterPanel
-                :search-keyword="tagSearch"
-                :tags="availableTags"
-                :selected-tags="selectedTags"
-                :loading="tagsLoading"
-                @update:searchKeyword="tagSearch = $event"
-                @toggleTag="toggleTag"
-                @clearTags="clearTags"
+      <template #sidebar>
+        <QuoteFilterPanel
+          :search-keyword="tagSearch"
+          :tags="availableTags"
+          :selected-tags="selectedTags"
+          :loading="tagsLoading"
+          @update:searchKeyword="tagSearch = $event"
+          @toggleTag="toggleTag"
+          @clearTags="clearTags"
+        />
+      </template>
+
+      <template #summary>
+        <div class="quote-list-page__summary-shell" :class="{ 'quote-list-page__summary-shell--mobile': isMobile }">
+          <DsCard class="quote-list-page__intro" variant="content">
+            <div class="quote-list-page__intro-head">
+              <div>
+                <p class="quote-list-page__eyebrow">QINGSHU CONTENT</p>
+                <h2 class="quote-list-page__title">按话题和标签浏览今天的内容流</h2>
+                <p class="quote-list-page__description">
+                  使用标签缩小结果范围，在统一的阅读节奏里继续浏览、收藏和打开详情。
+                </p>
+              </div>
+              <DsButton
+                v-if="isMobile"
+                :label="selectedTags.length ? `标签筛选 ${selectedTags.length}` : '标签筛选'"
+                variant="secondary"
+                size="sm"
+                @click="openFilter"
               />
             </div>
-          </aside>
 
-          <section class="min-w-0">
-            <DsCard class="quote-list-page__intro">
-              <div class="quote-list-page__intro-head">
-                <div>
-                  <p class="text-xs uppercase tracking-[0.3em] text-slate-400">轻书内容库</p>
-                  <h2 class="mt-2 text-2xl font-semibold text-slate-900">按话题和标签浏览今天的内容流</h2>
-                  <p class="mt-2 text-sm leading-6 text-slate-500">
-                    使用标签缩小结果范围，在统一的阅读节奏里继续浏览、收藏和打开详情。
-                  </p>
-                </div>
-                <DsButton
-                  v-if="isMobile"
-                  :label="selectedTags.length ? `筛选 ${selectedTags.length}` : '标签筛选'"
-                  variant="secondary"
-                  size="sm"
-                  @click="openFilter"
-                />
-              </div>
-
-              <div class="quote-list-page__summary">
-                <span class="quote-list-page__pill">共 {{ total }} 条内容</span>
-                <span v-if="selectedTags.length" class="quote-list-page__pill">
-                  {{ selectedTags.length }} 个生效标签
-                </span>
-              </div>
-
-              <div v-if="selectedTags.length" class="quote-list-page__selected-tags">
-                <button
-                  v-for="tag in selectedTags"
-                  :key="`chip-${tag.id}`"
-                  class="quote-list-page__selected-chip"
-                  type="button"
-                  @click="removeTag(tag.id)"
-                >
-                  # {{ tag.name }}
-                </button>
-                <button class="quote-list-page__clear" type="button" @click="clearTags">清空筛选</button>
-              </div>
-            </DsCard>
-
-            <div v-if="pageState === 'ready'" class="mt-6 space-y-4">
-              <QuoteCard
-                v-for="quote in records"
-                :key="quote.id"
-                :quote="quote"
-                :current-user-id="currentUserId"
-                :follow-loading="Boolean(followLoading[String(quote.createdId)])"
-                :favorite-loading="Boolean(folderLoading && String(activeQuoteId) === String(quote.id))"
-                @openDetail="openQuoteDetail(quote.id)"
-                @openTopic="openTopic"
-                @like="toggleLike(quote)"
-                @favorite="handleFavorite(quote)"
-                @follow="toggleFollow(quote)"
-              />
-
-              <div class="quote-list-page__load-state">
-                <p v-if="loadingMore" class="text-sm text-slate-500">正在加载更多内容...</p>
-                <p v-else-if="hasMore" class="text-sm text-slate-400">继续向下浏览可加载更多内容</p>
-                <p v-else class="text-sm text-slate-400">已经看到最后一条了</p>
-              </div>
+            <div class="quote-list-page__summary-row">
+              <DsTag tone="neutral" size="sm">共 {{ total }} 条内容</DsTag>
+              <DsTag v-if="selectedTags.length" tone="brand" size="sm">{{ selectedTags.length }} 个生效标签</DsTag>
             </div>
-          </section>
+
+            <div v-if="selectedTags.length" class="quote-list-page__selected-tags">
+              <button
+                v-for="tag in selectedTags"
+                :key="`chip-${tag.id}`"
+                class="quote-list-page__selected-chip"
+                type="button"
+                @click="removeTag(tag.id)"
+              >
+                # {{ tag.name }}
+              </button>
+              <button class="quote-list-page__clear" type="button" @click="clearTags">清空筛选</button>
+            </div>
+          </DsCard>
         </div>
-      </main>
+      </template>
+
+      <section v-if="pageState === 'ready'" class="quote-list-page__feed" :class="{ 'quote-list-page__feed--mobile': isMobile }">
+        <QuoteCard
+          v-for="quote in records"
+          :key="quote.id"
+          :quote="quote"
+          :current-user-id="currentUserId"
+          :follow-loading="Boolean(followLoading[String(quote.createdId)])"
+          :favorite-loading="Boolean(folderLoading && String(activeQuoteId) === String(quote.id))"
+          @openDetail="openQuoteDetail(quote.id)"
+          @openTopic="openTopic"
+          @like="toggleLike(quote)"
+          @favorite="handleFavorite(quote)"
+          @follow="toggleFollow(quote)"
+        />
+
+        <div class="quote-list-page__load-state">
+          <p v-if="loadingMore">正在加载更多内容...</p>
+          <p v-else-if="hasMore">继续向下浏览可加载更多内容</p>
+          <p v-else>已经看到最后一条了</p>
+        </div>
+      </section>
 
       <template #stateAction>
         <DsButton :label="stateActionLabel" @click="handleStateAction" />
       </template>
     </ContentFeedTemplate>
 
-    <AppBottomNav v-if="isMobile" class="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white" />
+    <AppBottomNav v-if="isMobile" class="fixed bottom-0 left-0 right-0 z-40" />
 
     <DsModal :open="filterOpen" title="标签筛选" @close="closeFilter">
       <QuoteFilterPanel
@@ -141,7 +135,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
-import { DsButton, DsCard, DsModal } from "@/design-system";
+import { DsButton, DsCard, DsModal, DsTag } from "@/design-system";
 import QuoteCard from "@/entities/quote/ui/QuoteCard.vue";
 import QuoteFilterPanel from "@/features/quote-filter/ui/QuoteFilterPanel.vue";
 import { useQuoteFeedState } from "@/features/quote-feed/useQuoteFeedState";
@@ -241,45 +235,76 @@ const handleStateAction = async () => {
   position: fixed;
   inset-inline: 0;
   top: 0;
-  z-index: 40;
-  padding-block: var(--ds-space-3);
-  border-bottom: 1px solid var(--ds-color-border-default);
+  z-index: var(--ds-z-nav);
+  border-bottom: 1px solid color-mix(in srgb, var(--ds-color-border-default) 88%, white);
   background: color-mix(in srgb, var(--ds-color-bg-surface) 94%, white);
   backdrop-filter: blur(12px);
 }
 
+.quote-list-page__mobile-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  min-height: 4rem;
+  padding: 0 var(--ds-layout-gutter-mobile);
+}
+
+.quote-list-page__eyebrow {
+  margin: 0;
+  font-size: var(--ds-font-size-xs);
+  letter-spacing: var(--ds-letter-spacing-eyebrow);
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+
+.quote-list-page__mobile-title,
+.quote-list-page__title {
+  margin: 0;
+  color: var(--ds-color-text-primary);
+}
+
+.quote-list-page__mobile-title {
+  font-size: var(--ds-font-size-md);
+}
+
+.quote-list-page__title {
+  margin-top: var(--ds-space-2);
+  font-size: clamp(1.75rem, 2vw, 2.25rem);
+  line-height: 1.15;
+}
+
+.quote-list-page__description {
+  margin: var(--ds-space-3) 0 0;
+  color: var(--ds-color-text-secondary);
+  line-height: var(--ds-line-height-lg);
+}
+
+.quote-list-page__summary-shell--mobile,
+.quote-list-page__feed--mobile {
+  padding-top: 4.75rem;
+}
+
 .quote-list-page__intro,
-.quote-list-page__intro-head {
+.quote-list-page__intro-head,
+.quote-list-page__feed {
   display: grid;
   gap: var(--ds-space-4);
 }
 
-.quote-list-page__intro-head {
-  align-items: start;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.quote-list-page__summary,
+.quote-list-page__summary-row,
 .quote-list-page__selected-tags {
   display: flex;
   flex-wrap: wrap;
   gap: var(--ds-space-2);
 }
 
-.quote-list-page__pill,
 .quote-list-page__selected-chip {
-  display: inline-flex;
-  align-items: center;
   min-height: 2rem;
   padding: 0 var(--ds-space-3);
-  border-radius: var(--ds-radius-pill);
-  background: var(--ds-color-bg-muted);
-  color: var(--ds-color-text-secondary);
-  font-size: var(--ds-font-size-sm);
-}
-
-.quote-list-page__selected-chip {
   border: 1px solid color-mix(in srgb, var(--ds-color-brand-primary) 20%, white);
+  border-radius: var(--ds-radius-pill);
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
   color: var(--ds-color-brand-primary);
   cursor: pointer;
 }
@@ -288,8 +313,8 @@ const handleStateAction = async () => {
   border: none;
   background: transparent;
   color: var(--ds-color-brand-primary);
-  cursor: pointer;
   font-size: var(--ds-font-size-sm);
+  cursor: pointer;
 }
 
 .quote-list-page__load-state {
@@ -298,9 +323,15 @@ const handleStateAction = async () => {
   padding-block: var(--ds-space-4);
 }
 
+.quote-list-page__load-state p {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+}
+
 @media (min-width: 768px) {
   .quote-list-page__intro-head {
     grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
   }
 }
 </style>

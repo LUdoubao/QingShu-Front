@@ -150,9 +150,9 @@ onBeforeUnmount(() => {
   height: min(42rem, calc(100vh - 7rem));
   overflow: hidden;
   border-radius: 1.5rem;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  background: white;
-  box-shadow: 0 30px 80px rgba(15, 23, 42, 0.22);
+  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 88%, white);
+  background: var(--ds-color-bg-surface);
+  box-shadow: var(--ds-shadow-lg);
 }
 
 .assistant-chat-window--mobile {
@@ -169,8 +169,8 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem 1.25rem;
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  color: white;
+  background: linear-gradient(135deg, var(--ds-color-brand-primary), var(--ds-color-brand-secondary));
+  color: var(--ds-color-text-inverse);
 }
 
 .assistant-chat-window__eyebrow {
@@ -201,8 +201,8 @@ onBeforeUnmount(() => {
   height: 2.5rem;
   border: none;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  color: white;
+  background: color-mix(in srgb, var(--ds-color-bg-surface) 18%, transparent);
+  color: var(--ds-color-text-inverse);
 }
 
 .assistant-chat-window__body {
@@ -226,8 +226,8 @@ onBeforeUnmount(() => {
 }
 
 .assistant-chat-window__composer {
-  border-top: 1px solid #e2e8f0;
-  background: white;
+  border-top: 1px solid var(--ds-color-border-default);
+  background: var(--ds-color-bg-surface);
   padding: 1rem;
 }
 </style>

@@ -199,7 +199,7 @@ const handleToggleBlock = async (session: any) => {
   gap: 0.75rem;
   padding: 0.875rem 1rem;
   border-bottom: 1px solid var(--ds-color-border-default);
-  background: white;
+  background: var(--ds-color-bg-surface);
 }
 
 .notification-center-scene__mobile-head h1 {
@@ -227,7 +227,7 @@ const handleToggleBlock = async (session: any) => {
   padding: 1rem;
   border: 1px solid var(--ds-color-border-default);
   border-radius: var(--ds-radius-2xl);
-  background: white;
+  background: var(--ds-color-bg-surface);
   box-shadow: var(--ds-shadow-sm);
 }
 
@@ -282,7 +282,7 @@ const handleToggleBlock = async (session: any) => {
   padding: 0 0.25rem;
   border-radius: 999px;
   background: var(--ds-color-danger);
-  color: white;
+  color: var(--ds-color-text-inverse);
   font-style: normal;
   font-size: 0.75rem;
 }

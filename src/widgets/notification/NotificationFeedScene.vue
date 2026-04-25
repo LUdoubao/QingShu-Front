@@ -172,7 +172,7 @@ const readPreview = (content: any) => {
   padding: 0.625rem 0.875rem;
   border: 1px solid var(--ds-color-border-default);
   border-radius: 999px;
-  background: white;
+  background: var(--ds-color-bg-surface);
   color: var(--ds-color-text-secondary);
 }
 
@@ -197,7 +197,7 @@ const readPreview = (content: any) => {
 .notification-feed-scene__card {
   border: 1px solid var(--ds-color-border-default);
   border-radius: var(--ds-radius-xl);
-  background: white;
+  background: var(--ds-color-bg-surface);
   box-shadow: var(--ds-shadow-sm);
 }
 

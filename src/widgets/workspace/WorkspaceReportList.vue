@@ -19,13 +19,9 @@
       >
         <div class="workspace-report-list__head">
           <div class="workspace-report-list__badges">
-            <span class="workspace-report-list__status" :class="statusClass(record.status)">
-              {{ record.statusDesc || getStatusLabel(record.status) }}
-            </span>
-            <span class="workspace-report-list__type">{{ record.reportedTypeName || getTypeLabel(record.reportedType) }}</span>
-            <span v-if="showRisk && record.riskLevelName" class="workspace-report-list__risk">
-              {{ record.riskLevelName }}
-            </span>
+            <DsTag :tone="statusTone(record.status)" size="sm">{{ record.statusDesc || getStatusLabel(record.status) }}</DsTag>
+            <DsTag tone="neutral" size="sm">{{ record.reportedTypeName || getTypeLabel(record.reportedType) }}</DsTag>
+            <DsTag v-if="showRisk && record.riskLevelName" tone="brand" size="sm">{{ record.riskLevelName }}</DsTag>
           </div>
           <time class="workspace-report-list__time">{{ formatTime(record.createdTime) }}</time>
         </div>
@@ -58,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-import { DsButton, DsEmptyState, DsSkeleton } from "@/design-system";
+import { DsButton, DsEmptyState, DsSkeleton, DsTag } from "@/design-system";
 import type { ReportRecordModel } from "@/entities/report/model";
 import { formatDate } from "@/shared/lib/time";
 
@@ -118,16 +114,14 @@ const getStatusLabel = (value: number) => {
   return map[value] || "未知状态";
 };
 
-const statusClass = (value: number) => {
-  const map: Record<number, string> = {
-    0: "workspace-report-list__status--pending",
-    1: "workspace-report-list__status--processing",
-    2: "workspace-report-list__status--approved",
-    3: "workspace-report-list__status--rejected",
-    4: "workspace-report-list__status--review"
-  };
-  return map[value] || "";
-};
+const statusTone = (value: number): "neutral" | "info" | "success" | "warning" | "danger" | "brand" =>
+  ({
+    0: "warning",
+    1: "info",
+    2: "success",
+    3: "danger",
+    4: "brand"
+  })[value] || "neutral";
 </script>
 
 <style scoped>
@@ -142,7 +136,7 @@ const statusClass = (value: number) => {
   gap: var(--ds-space-3);
   padding: var(--ds-space-5);
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-xl);
+  border-radius: var(--ds-radius-lg);
   background: var(--ds-color-bg-surface);
   box-shadow: var(--ds-shadow-sm);
 }
@@ -159,44 +153,6 @@ const statusClass = (value: number) => {
 .workspace-report-list__head {
   align-items: center;
   justify-content: space-between;
-}
-
-.workspace-report-list__status,
-.workspace-report-list__type,
-.workspace-report-list__risk {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.75rem;
-  padding: 0 var(--ds-space-3);
-  border-radius: var(--ds-radius-pill);
-  font-size: var(--ds-font-size-xs);
-  background: var(--ds-color-bg-muted);
-  color: var(--ds-color-text-secondary);
-}
-
-.workspace-report-list__status--pending {
-  background: color-mix(in srgb, var(--ds-color-warning) 14%, white);
-  color: #9a6700;
-}
-
-.workspace-report-list__status--processing {
-  background: color-mix(in srgb, var(--ds-color-info) 12%, white);
-  color: var(--ds-color-info);
-}
-
-.workspace-report-list__status--approved {
-  background: color-mix(in srgb, var(--ds-color-success) 12%, white);
-  color: var(--ds-color-success);
-}
-
-.workspace-report-list__status--rejected {
-  background: color-mix(in srgb, var(--ds-color-danger) 12%, white);
-  color: var(--ds-color-danger);
-}
-
-.workspace-report-list__status--review {
-  background: color-mix(in srgb, #7c3aed 12%, white);
-  color: #7c3aed;
 }
 
 .workspace-report-list__title,

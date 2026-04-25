@@ -8,7 +8,14 @@
         <slot name="stateAction" />
       </template>
     </PageStateBlock>
-    <slot v-else />
+    <template v-else>
+      <section v-if="$slots.hero" class="content-landing-template__hero">
+        <slot name="hero" />
+      </section>
+      <section class="content-landing-template__body">
+        <slot />
+      </section>
+    </template>
     <template v-if="$slots.footer" #footer>
       <slot name="footer" />
     </template>
@@ -34,3 +41,11 @@ withDefaults(
   }
 );
 </script>
+
+<style scoped>
+.content-landing-template__hero,
+.content-landing-template__body {
+  display: grid;
+  gap: var(--ds-space-6);
+}
+</style>

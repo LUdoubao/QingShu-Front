@@ -57,13 +57,13 @@ const handleInput = (event: Event) => {
 <style scoped>
 .auth-field {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--ds-space-2);
 }
 
 .auth-field__label {
-  color: rgba(226, 232, 240, 0.92);
-  font-size: 0.875rem;
-  font-weight: 600;
+  color: var(--ds-color-text-primary);
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-semibold);
 }
 
 .auth-field__label--light {
@@ -76,29 +76,34 @@ const handleInput = (event: Event) => {
 
 .auth-field__control input {
   width: 100%;
-  min-height: 3rem;
-  padding: 0 0.875rem;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  border-radius: 0.875rem;
+  min-height: 2.875rem;
+  padding: 0 var(--ds-space-4);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-lg);
+  font: inherit;
+  transition:
+    border-color var(--ds-motion-normal) var(--ds-ease-standard),
+    box-shadow var(--ds-motion-normal) var(--ds-ease-standard),
+    background-color var(--ds-motion-normal) var(--ds-ease-standard);
 }
 
 .auth-field__control input::placeholder {
-  color: rgba(148, 163, 184, 0.78);
+  color: var(--ds-color-text-muted);
 }
 
 .auth-field__control input:focus {
   outline: none;
-  border-color: rgba(56, 189, 248, 0.72);
-  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.14);
+  border-color: var(--ds-color-brand-primary);
+  box-shadow: 0 0 0 4px var(--ds-color-focus-ring);
 }
 
 .auth-field__input--dark {
-  background: rgba(255, 255, 255, 0.06);
-  color: #f8fafc;
+  background: color-mix(in srgb, var(--ds-color-bg-elevated) 96%, white);
+  color: var(--ds-color-text-primary);
 }
 
 .auth-field__input--light {
-  background: white;
+  background: var(--ds-color-bg-surface);
   color: var(--ds-color-text-primary);
   border-color: var(--ds-color-border-default);
 }
@@ -110,20 +115,20 @@ const handleInput = (event: Event) => {
   transform: translateY(-50%);
   border: none;
   background: transparent;
-  color: rgba(226, 232, 240, 0.78);
+  color: var(--ds-color-text-secondary);
   font-size: 0.8125rem;
 }
 
 .auth-field__hint,
 .auth-field__error {
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-xs);
 }
 
 .auth-field__hint {
-  color: rgba(148, 163, 184, 0.88);
+  color: var(--ds-color-text-muted);
 }
 
 .auth-field__error {
-  color: #fca5a5;
+  color: var(--ds-color-danger);
 }
 </style>

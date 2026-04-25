@@ -121,10 +121,10 @@ const handleSubmit = async () => {
 }
 
 .auth-panel__strength--medium {
-  color: #d97706;
+  color: var(--ds-color-warning);
 }
 
 .auth-panel__strength--strong {
-  color: #16a34a;
+  color: var(--ds-color-success);
 }
 </style>

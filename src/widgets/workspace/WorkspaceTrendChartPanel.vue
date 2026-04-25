@@ -82,6 +82,11 @@ const rangeOptions = [7, 14, 30];
 
 const selectedMetricSet = computed(() => new Set(props.selectedMetrics));
 
+const getCssColor = (token: string, fallback: string) => {
+  if (typeof window === "undefined") return fallback;
+  return getComputedStyle(document.documentElement).getPropertyValue(token).trim() || fallback;
+};
+
 const toRgba = (hex: string, alpha: number) => {
   const sanitized = hex.replace("#", "");
   if (sanitized.length !== 6) return `rgba(15, 23, 42, ${alpha})`;
@@ -127,10 +132,10 @@ const chartOptions = computed(() => ({
     },
     tooltip: {
       padding: 10,
-      backgroundColor: "rgba(255, 255, 255, 0.94)",
-      titleColor: "#0f172a",
-      bodyColor: "#475569",
-      borderColor: "#e2e8f0",
+      backgroundColor: getCssColor("--ds-color-bg-surface", "#ffffff"),
+      titleColor: getCssColor("--ds-color-text-primary", "#0f172a"),
+      bodyColor: getCssColor("--ds-color-text-secondary", "#475569"),
+      borderColor: getCssColor("--ds-color-border-default", "#d9e2ec"),
       borderWidth: 1,
       boxPadding: 4,
       usePointStyle: true
@@ -143,7 +148,7 @@ const chartOptions = computed(() => ({
         display: false
       },
       ticks: {
-        color: "#64748b"
+        color: getCssColor("--ds-color-text-muted", "#64748b")
       }
     },
     y: {
@@ -153,7 +158,7 @@ const chartOptions = computed(() => ({
         color: "rgba(148, 163, 184, 0.18)"
       },
       ticks: {
-        color: "#64748b",
+        color: getCssColor("--ds-color-text-muted", "#64748b"),
         precision: 0
       }
     }

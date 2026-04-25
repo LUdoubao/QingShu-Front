@@ -170,7 +170,7 @@ const handleMessageContainerRef = (element: Element | null) => {
   justify-content: space-between;
   padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--ds-color-border-default);
-  background: white;
+  background: var(--ds-color-bg-surface);
 }
 
 .dialog-thread-panel__header-main {
@@ -238,7 +238,7 @@ const handleMessageContainerRef = (element: Element | null) => {
 .dialog-thread-panel__bubble {
   padding: 0.75rem 0.875rem;
   border-radius: 1rem 1rem 1rem 0.25rem;
-  background: white;
+  background: var(--ds-color-bg-surface);
   box-shadow: var(--ds-shadow-sm);
   color: var(--ds-color-text-primary);
   white-space: pre-wrap;
@@ -248,7 +248,7 @@ const handleMessageContainerRef = (element: Element | null) => {
 .dialog-thread-panel__bubble--self {
   border-radius: 1rem 1rem 0.25rem 1rem;
   background: var(--ds-color-brand-primary);
-  color: white;
+  color: var(--ds-color-text-inverse);
 }
 
 .dialog-thread-panel__bubble--failed {
@@ -282,7 +282,7 @@ const handleMessageContainerRef = (element: Element | null) => {
   gap: 0.75rem;
   padding: 1rem 1.25rem;
   border-top: 1px solid var(--ds-color-border-default);
-  background: white;
+  background: var(--ds-color-bg-surface);
 }
 
 .dialog-thread-panel__composer textarea {

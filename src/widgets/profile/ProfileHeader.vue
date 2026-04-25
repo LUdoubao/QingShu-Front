@@ -53,7 +53,7 @@ withDefaults(
 
 <style scoped>
 .profile-header {
-  background: white;
+  background: var(--ds-color-bg-surface);
   border-radius: var(--ds-radius-xl);
   overflow: hidden;
   box-shadow: var(--ds-shadow-sm);
@@ -78,8 +78,8 @@ withDefaults(
   height: 2rem;
   border: none;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.28);
-  color: white;
+  background: color-mix(in srgb, var(--ds-color-bg-overlay) 60%, transparent);
+  color: var(--ds-color-text-inverse);
 }
 
 .profile-header__back { left: 1rem; }
@@ -99,7 +99,7 @@ withDefaults(
   width: 6rem;
   height: 6rem;
   border-radius: 999px;
-  border: 4px solid white;
+  border: 4px solid var(--ds-color-bg-surface);
   object-fit: cover;
   box-shadow: var(--ds-shadow-sm);
 }

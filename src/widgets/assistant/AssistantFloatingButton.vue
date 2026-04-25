@@ -100,9 +100,9 @@ const handleClick = () => {
   height: 3.5rem;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  color: white;
-  box-shadow: 0 20px 40px rgba(37, 99, 235, 0.35);
+  background: linear-gradient(135deg, var(--ds-color-brand-primary), var(--ds-color-brand-secondary));
+  color: var(--ds-color-text-inverse);
+  box-shadow: var(--ds-shadow-lg);
 }
 
 .assistant-floating-button__badge {
@@ -113,8 +113,8 @@ const handleClick = () => {
   height: 1.25rem;
   padding: 0 0.25rem;
   border-radius: 999px;
-  background: #ef4444;
-  color: white;
+  background: var(--ds-color-danger);
+  color: var(--ds-color-text-inverse);
   font-size: 0.75rem;
   display: inline-flex;
   align-items: center;

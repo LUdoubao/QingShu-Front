@@ -115,7 +115,7 @@ watch(
   height: 100%;
   overflow-y: auto;
   padding: 1rem;
-  background: #f8fafc;
+  background: var(--ds-color-bg-app);
 }
 
 .assistant-message-list__welcome,
@@ -144,8 +144,8 @@ watch(
 }
 
 .assistant-message-list__avatar--assistant {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  color: white;
+  background: linear-gradient(135deg, var(--ds-color-brand-primary), var(--ds-color-brand-secondary));
+  color: var(--ds-color-text-inverse);
 }
 
 .assistant-message-list__avatar--self {
@@ -161,19 +161,19 @@ watch(
 }
 
 .assistant-message-list__bubble--assistant {
-  background: white;
-  border: 1px solid #e2e8f0;
-  color: #0f172a;
+  background: var(--ds-color-bg-surface);
+  border: 1px solid var(--ds-color-border-default);
+  color: var(--ds-color-text-primary);
 }
 
 .assistant-message-list__bubble--self {
-  background: #dbeafe;
-  color: #0f172a;
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 10%, white);
+  color: var(--ds-color-text-primary);
 }
 
 .assistant-message-list__time {
   margin-top: 0.375rem;
-  color: #64748b;
+  color: var(--ds-color-text-muted);
   font-size: 0.75rem;
 }
 
@@ -181,8 +181,8 @@ watch(
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background: white;
-  border: 1px solid #e2e8f0;
+  background: var(--ds-color-bg-surface);
+  border: 1px solid var(--ds-color-border-default);
   border-radius: 999px;
   padding: 0.85rem 1rem;
 }
@@ -191,7 +191,7 @@ watch(
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 999px;
-  background: #64748b;
+  background: var(--ds-color-text-muted);
   animation: assistant-bounce 1.2s infinite ease-in-out;
 }
 

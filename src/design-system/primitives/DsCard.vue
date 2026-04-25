@@ -1,5 +1,12 @@
 <template>
-  <section class="ds-card" :class="{ 'ds-card--interactive': interactive }">
+  <section
+    class="ds-card"
+    :class="[
+      `ds-card--${variant}`,
+      `ds-card--${density}`,
+      { 'ds-card--interactive': interactive }
+    ]"
+  >
     <header v-if="$slots.header || title" class="ds-card__header">
       <div>
         <h3 v-if="title" class="ds-card__title">{{ title }}</h3>
@@ -22,11 +29,15 @@ withDefaults(
     title?: string;
     description?: string;
     interactive?: boolean;
+    variant?: "content" | "workspace";
+    density?: "comfortable" | "compact";
   }>(),
   {
     title: "",
     description: "",
-    interactive: false
+    interactive: false,
+    variant: "content",
+    density: "comfortable"
   }
 );
 </script>
@@ -35,16 +46,32 @@ withDefaults(
 .ds-card {
   display: grid;
   gap: var(--ds-space-4);
-  padding: var(--ds-space-5);
   background: var(--ds-color-bg-surface);
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-xl);
-  box-shadow: var(--ds-shadow-sm);
   color: var(--ds-color-text-primary);
   transition:
     transform var(--ds-motion-normal) var(--ds-ease-standard),
     box-shadow var(--ds-motion-normal) var(--ds-ease-standard),
     border-color var(--ds-motion-normal) var(--ds-ease-standard);
+}
+
+.ds-card--content {
+  border-radius: var(--ds-radius-xl);
+  box-shadow: var(--ds-shadow-sm);
+}
+
+.ds-card--workspace {
+  border-radius: var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-sm);
+}
+
+.ds-card--comfortable {
+  padding: var(--ds-space-5);
+}
+
+.ds-card--compact {
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4);
 }
 
 .ds-card--interactive:hover {
@@ -64,6 +91,11 @@ withDefaults(
   align-items: center;
   justify-content: space-between;
   gap: var(--ds-space-4);
+}
+
+.ds-card--compact .ds-card__header,
+.ds-card--compact .ds-card__footer {
+  gap: var(--ds-space-3);
 }
 
 .ds-card__title {

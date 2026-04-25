@@ -1,5 +1,5 @@
 <template>
-  <div v-if="shouldShow" class="global-bottom-nav" :class="{ 'global-bottom-nav--dark': darkBackground }">
+  <div v-if="shouldShow" class="global-bottom-nav">
     <router-link to="/quotes" class="global-bottom-nav__item">
       <i class="iconfont icon-faxian1"></i>
       <span>发现</span>
@@ -34,7 +34,6 @@ const route = useRoute();
 const { currentUserId, notificationBadge } = useGlobalNavigationState();
 
 const shouldShow = computed(() => route.path !== "/");
-const darkBackground = computed(() => route.path === "/followFeed");
 </script>
 
 <style scoped>
@@ -48,13 +47,9 @@ const darkBackground = computed(() => route.path === "/followFeed");
   align-items: center;
   justify-content: space-around;
   height: 4rem;
-  border-top: 1px solid #e5e7eb;
-  background: white;
-}
-
-.global-bottom-nav--dark {
-  background: #111827;
-  color: white;
+  border-top: 1px solid color-mix(in srgb, var(--ds-color-border-default) 88%, white);
+  background: color-mix(in srgb, var(--ds-color-bg-surface) 94%, white);
+  backdrop-filter: blur(12px);
 }
 
 .global-bottom-nav__item {
@@ -64,8 +59,12 @@ const darkBackground = computed(() => route.path === "/followFeed");
   align-items: center;
   justify-content: center;
   gap: 0.125rem;
-  color: inherit;
-  font-size: 0.75rem;
+  color: var(--ds-color-text-secondary);
+  font-size: var(--ds-font-size-xs);
+}
+
+.global-bottom-nav__item.router-link-active {
+  color: var(--ds-color-brand-primary);
 }
 
 .global-bottom-nav__create {
@@ -89,8 +88,8 @@ const darkBackground = computed(() => route.path === "/followFeed");
   height: 1.25rem;
   padding: 0 0.25rem;
   border-radius: 999px;
-  background: #ef4444;
-  color: white;
+  background: var(--ds-color-danger);
+  color: var(--ds-color-text-inverse);
   font-size: 0.625rem;
   display: inline-flex;
   align-items: center;

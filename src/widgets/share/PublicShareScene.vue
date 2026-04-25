@@ -1,8 +1,32 @@
 <template>
   <ContentDetailTemplate :wide="true" :page-state="pageState" :state-title="stateTitle" :state-description="stateDescription">
-    <main class="public-share-scene">
+    <template v-if="viewMode === 'ready' && quote" #hero>
+      <DsCard class="public-share-scene__hero" variant="content">
+        <div class="public-share-scene__meta">
+          <div class="public-share-scene__author">
+            <img
+              :src="quote.userInfo?.avatarUrl || '/images/default-avatar.jpg'"
+              :alt="quote.userInfo?.nickname || 'Shared author'"
+            />
+            <div>
+              <p class="public-share-scene__eyebrow">{{ accessLabel }}</p>
+              <h1>{{ quote.title || "Shared quote" }}</h1>
+              <p class="public-share-scene__description">
+                Shared by {{ quote.userInfo?.nickname || "Anonymous" }}
+              </p>
+            </div>
+          </div>
+
+          <span class="public-share-scene__pill">
+            {{ quote.createdTime ? formatDateTime(quote.createdTime) : "No publish time" }}
+          </span>
+        </div>
+      </DsCard>
+    </template>
+
+    <div class="public-share-scene">
       <div class="public-share-scene__inner">
-        <DsCard v-if="viewMode === 'password'" class="public-share-scene__card">
+        <DsCard v-if="viewMode === 'password'" class="public-share-scene__card" variant="content">
           <div class="public-share-scene__stack">
             <div>
               <p class="public-share-scene__eyebrow">{{ accessLabel }}</p>
@@ -13,13 +37,14 @@
             </div>
 
             <div class="public-share-scene__stack">
-              <label class="public-share-scene__label" for="share-password">Password</label>
-              <input
+              <DsInput
                 id="share-password"
                 v-model="password"
-                class="public-share-scene__input"
+                label="Password"
                 type="password"
                 placeholder="Enter the share password"
+                :error-text="passwordError"
+                :invalid="Boolean(passwordError)"
               />
               <p v-if="passwordError" class="public-share-scene__error">{{ passwordError }}</p>
             </div>
@@ -30,7 +55,7 @@
           </div>
         </DsCard>
 
-        <DsCard v-else-if="viewMode === 'login'" class="public-share-scene__card">
+        <DsCard v-else-if="viewMode === 'login'" class="public-share-scene__card" variant="content">
           <div class="public-share-scene__stack">
             <div>
               <p class="public-share-scene__eyebrow">{{ accessLabel }}</p>
@@ -46,7 +71,7 @@
           </div>
         </DsCard>
 
-        <DsCard v-else-if="viewMode === 'forbidden'" class="public-share-scene__card">
+        <DsCard v-else-if="viewMode === 'forbidden'" class="public-share-scene__card" variant="content">
           <DsStatusBlock
             title="Access denied"
             description="Your account is not included in the authorized users for this shared quote."
@@ -55,29 +80,7 @@
         </DsCard>
 
         <template v-else-if="viewMode === 'ready' && quote">
-          <DsCard class="public-share-scene__hero">
-            <div class="public-share-scene__meta">
-              <div class="public-share-scene__author">
-                <img
-                  :src="quote.userInfo?.avatarUrl || '/images/default-avatar.jpg'"
-                  :alt="quote.userInfo?.nickname || 'Shared author'"
-                />
-                <div>
-                  <p class="public-share-scene__eyebrow">{{ accessLabel }}</p>
-                  <h1>{{ quote.title || "Shared quote" }}</h1>
-                  <p class="public-share-scene__description">
-                    Shared by {{ quote.userInfo?.nickname || "Anonymous" }}
-                  </p>
-                </div>
-              </div>
-
-              <span class="public-share-scene__pill">
-                {{ quote.createdTime ? formatDateTime(quote.createdTime) : "No publish time" }}
-              </span>
-            </div>
-          </DsCard>
-
-          <DsCard class="public-share-scene__content-card">
+          <DsCard class="public-share-scene__content-card" variant="content">
             <blockquote class="public-share-scene__quote">{{ quote.content }}</blockquote>
 
             <p class="public-share-scene__source">
@@ -87,17 +90,17 @@
             </p>
 
             <div v-if="quote.tags.length || quote.topics.length" class="public-share-scene__chips">
-              <span v-for="tag in quote.tags" :key="`tag-${tag.id}`" class="public-share-scene__chip">
+              <DsTag v-for="tag in quote.tags" :key="`tag-${tag.id}`" tone="brand" size="sm">
                 # {{ tag.name }}
-              </span>
-              <span v-for="topic in quote.topics" :key="`topic-${topic.id}`" class="public-share-scene__chip">
+              </DsTag>
+              <DsTag v-for="topic in quote.topics" :key="`topic-${topic.id}`" tone="neutral" size="sm">
                 # {{ topic.name }}
-              </span>
+              </DsTag>
             </div>
           </DsCard>
         </template>
       </div>
-    </main>
+    </div>
 
     <template #stateAction>
       <DsButton label="Retry" @click="reload" />
@@ -106,7 +109,7 @@
 </template>
 
 <script setup lang="ts">
-import { DsButton, DsCard, DsStatusBlock } from "@/design-system";
+import { DsButton, DsCard, DsInput, DsStatusBlock, DsTag } from "@/design-system";
 import { formatDateTime } from "@/shared/lib/time";
 import ContentDetailTemplate from "@/widgets/layout/ContentDetailTemplate.vue";
 import { usePublicShareState } from "@/features/share-detail/usePublicShareState";
@@ -142,7 +145,7 @@ const {
 .public-share-scene__card,
 .public-share-scene__hero,
 .public-share-scene__content-card {
-  border-radius: 1.5rem;
+  border-radius: var(--ds-radius-xl);
 }
 
 .public-share-scene__stack {
@@ -152,36 +155,22 @@ const {
 
 .public-share-scene__eyebrow {
   margin: 0;
-  color: #2563eb;
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
+  color: var(--ds-color-brand-primary);
+  font-size: var(--ds-font-size-xs);
+  letter-spacing: var(--ds-letter-spacing-eyebrow);
   text-transform: uppercase;
 }
 
 .public-share-scene__description {
   margin: 0.5rem 0 0;
-  color: #64748b;
-  line-height: 1.6;
-}
-
-.public-share-scene__label {
-  display: block;
-  font-size: 0.875rem;
-  color: #334155;
-}
-
-.public-share-scene__input {
-  width: 100%;
-  border: 1px solid #cbd5e1;
-  border-radius: 0.875rem;
-  padding: 0.875rem 1rem;
-  font: inherit;
+  color: var(--ds-color-text-secondary);
+  line-height: var(--ds-line-height-md);
 }
 
 .public-share-scene__error {
   margin: 0;
-  color: #dc2626;
-  font-size: 0.875rem;
+  color: var(--ds-color-danger);
+  font-size: var(--ds-font-size-sm);
 }
 
 .public-share-scene__actions {
@@ -218,11 +207,11 @@ const {
 .public-share-scene__pill {
   display: inline-flex;
   align-items: center;
-  border-radius: 999px;
-  background: #eff6ff;
-  color: #1d4ed8;
+  border-radius: var(--ds-radius-pill);
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 10%, white);
+  color: var(--ds-color-brand-primary);
   padding: 0.5rem 0.875rem;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-sm);
   white-space: nowrap;
 }
 
@@ -230,13 +219,14 @@ const {
   margin: 0;
   font-size: clamp(1.4rem, 3vw, 2.2rem);
   line-height: 1.65;
-  color: #0f172a;
+  color: var(--ds-color-text-primary);
+  font-family: var(--ds-font-family-display);
 }
 
 .public-share-scene__source {
   margin: 1rem 0 0;
-  color: #475569;
-  font-size: 1rem;
+  color: var(--ds-color-text-secondary);
+  font-size: var(--ds-font-size-md);
 }
 
 .public-share-scene__chips {
@@ -244,16 +234,6 @@ const {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 1.25rem;
-}
-
-.public-share-scene__chip {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  background: #f8fafc;
-  color: #475569;
-  padding: 0.4rem 0.75rem;
-  font-size: 0.8125rem;
 }
 
 @media (max-width: 767px) {

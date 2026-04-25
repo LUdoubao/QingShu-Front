@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-type TagTone = "neutral" | "brand" | "success" | "warning" | "danger";
+type TagTone = "neutral" | "brand" | "info" | "success" | "warning" | "danger";
 type TagSize = "sm" | "md";
 
 withDefaults(
@@ -51,6 +51,11 @@ withDefaults(
 .ds-tag--brand {
   background: color-mix(in srgb, var(--ds-color-brand-primary) 12%, white);
   color: var(--ds-color-brand-primary);
+}
+
+.ds-tag--info {
+  background: color-mix(in srgb, var(--ds-color-info) 12%, white);
+  color: var(--ds-color-info);
 }
 
 .ds-tag--success {

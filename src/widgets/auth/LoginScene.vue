@@ -8,7 +8,7 @@
       <AuthField
         label="Username"
         v-model="state.username.value"
-        tone="dark"
+        tone="light"
         placeholder="Enter your username"
         autocomplete="username"
         :error="state.error.value"
@@ -18,7 +18,7 @@
       <AuthField
         label="Password"
         v-model="state.password.value"
-        tone="dark"
+        tone="light"
         :type="state.showPassword.value ? 'text' : 'password'"
         placeholder="Enter your password"
         autocomplete="current-password"
@@ -66,6 +66,6 @@ const state = useLoginState();
 }
 
 .auth-scene__row a {
-  color: rgba(125, 211, 252, 0.92);
+  color: var(--ds-color-brand-primary);
 }
 </style>

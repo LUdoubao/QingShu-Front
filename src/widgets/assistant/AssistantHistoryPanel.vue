@@ -77,8 +77,8 @@ const formatTime = (value?: string) => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  border-right: 1px solid #e2e8f0;
-  background: white;
+  border-right: 1px solid var(--ds-color-border-default);
+  background: var(--ds-color-bg-surface);
 }
 
 .assistant-history-panel__header {
@@ -86,7 +86,7 @@ const formatTime = (value?: string) => {
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--ds-color-border-default);
 }
 
 .assistant-history-panel__header h3 {
@@ -98,22 +98,24 @@ const formatTime = (value?: string) => {
 .assistant-history-panel__header button {
   border: none;
   border-radius: 0.5rem;
-  background: #2563eb;
-  color: white;
+  background: var(--ds-color-brand-primary);
+  color: var(--ds-color-text-inverse);
   padding: 0.375rem 0.5rem;
 }
 
 .assistant-history-panel__search {
   padding: 0.75rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--ds-color-border-default);
 }
 
 .assistant-history-panel__search input {
   width: 100%;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--ds-color-border-default);
   border-radius: 0.75rem;
   padding: 0.625rem 0.75rem;
   font-size: 0.875rem;
+  background: var(--ds-color-bg-surface);
+  color: var(--ds-color-text-primary);
 }
 
 .assistant-history-panel__list {
@@ -128,12 +130,12 @@ const formatTime = (value?: string) => {
   background: transparent;
   padding: 0.875rem;
   text-align: left;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid color-mix(in srgb, var(--ds-color-border-default) 60%, white);
 }
 
 .assistant-history-panel__item--active {
-  border-left-color: #2563eb;
-  background: #eff6ff;
+  border-left-color: var(--ds-color-brand-primary);
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
 }
 
 .assistant-history-panel__row {
@@ -151,7 +153,7 @@ const formatTime = (value?: string) => {
 .assistant-history-panel__row span,
 .assistant-history-panel__item p {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--ds-color-text-muted);
 }
 
 .assistant-history-panel__item p {
@@ -165,15 +167,15 @@ const formatTime = (value?: string) => {
 .assistant-history-panel__empty {
   padding: 1.25rem;
   text-align: center;
-  color: #64748b;
+  color: var(--ds-color-text-muted);
 }
 
 .assistant-history-panel__empty button {
   margin-top: 0.75rem;
   border: none;
   border-radius: 0.75rem;
-  background: #2563eb;
-  color: white;
+  background: var(--ds-color-brand-primary);
+  color: var(--ds-color-text-inverse);
   padding: 0.625rem 0.875rem;
 }
 </style>

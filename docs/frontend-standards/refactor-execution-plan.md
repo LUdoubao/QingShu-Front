@@ -539,7 +539,19 @@
   - 已同步更新 `ui-optimization-plan.md`、`design-tokens.md`、`page-templates.md`、`brand-and-principles.md`、`README.md`
   - 已补充运行时 token 预留：dark mode 维度、布局容器、栅格、字重、字距和 z-index
   - 已完成内容线第一轮落地：导航、QuoteCard、SearchPage、TopicDetailPage 与相关 primitives 的视觉统一
+  - 已补充第二轮共享层接口：`DsCard` 新增 `variant / density`，`DsTag` 新增 `info` tone，`DsSearchField` 新增 `size / clearable / leading / suffix`
+  - 已扩展模板槽位：`ContentLandingTemplate` 新增 `hero`，`ContentFeed/SearchResult/ContentDetail` 已支持 `hero / summary / sidebar`，`WorkspaceListTemplate` 已支持 `summary + stickyToolbar`，`WorkspaceFormTemplate` 已支持 `danger`
+  - 已完成内容线第二轮首批页面：`HomePageRoute`、`QuoteListPage`、`QuoteRecommendPage`、`TopicListPage`、`SearchPage`、`PublicShareScene`
+  - 已完成首批边界统一：`AuthLayout`、`AuthField`、`Login/Register/ForgotPassword`、`GlobalBottomNavigation`、`ProfileScene`、`NotificationCenterScene`、`NotificationFeedScene`、`NotificationDetailScene`
+  - 已完成首批 workspace 组件统一：`WorkspaceStatusSearchToolbar`、`WorkspaceManagedQuoteList`、`WorkspaceReportList`、`WorkspaceReportSummaryBlock`、`WorkspaceVerifyQuoteList`、`WorkspaceRecentQuoteList`、`WorkspaceTrendChartPanel`
 - 待推进：
   - 继续推进内容线第二轮：`QuoteList / QuoteRecommend / FollowFeed / QuoteDetail` 的页面级统一
   - 启动 workspace 线第一轮：`CreatorCenter / ContentData / List Toolbar / Detail Summary / Form` 的模式统一
   - 将规范中的组件补齐项和页面模式决策逐轮实装，并继续回写本执行计划的阶段进度
+ - 本轮验收记录：
+   - 执行 `npm run build` 三次，均通过
+   - 使用 Edge headless CLI 基于本地 `http://localhost/` 生成截图：
+     - `/.tmp/ui-check-home-wait.png`：首页首屏结构、Hero、导航和卡片层级正常
+     - `/.tmp/ui-check-quotes-wait.png`：当前 headless 通道未复用登录态，`/quotes` 按路由守卫回落到首页；已确认前端可访问，但受本地会话隔离限制，不能作为登录态页面的最终 UI 结论
+   - `http://localhost/` 可用；`http://localhost:1017/` 在线但当前直接请求返回 `401`，说明联调后端存在且需要鉴权
+   - 本机未安装 `playwright` 包，本轮浏览器观察改走 `msedge.exe --headless --screenshot`

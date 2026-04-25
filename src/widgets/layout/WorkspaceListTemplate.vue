@@ -9,8 +9,16 @@
     </template>
 
     <section class="workspace-list-template">
-      <div v-if="$slots.toolbar" class="workspace-list-template__toolbar">
+      <div
+        v-if="$slots.toolbar"
+        class="workspace-list-template__toolbar"
+        :class="{ 'workspace-list-template__toolbar--sticky': stickyToolbar }"
+      >
         <slot name="toolbar" />
+      </div>
+
+      <div v-if="$slots.summary" class="workspace-list-template__summary">
+        <slot name="summary" />
       </div>
 
       <div class="workspace-list-template__content">
@@ -40,11 +48,13 @@ withDefaults(
     pageState?: "loading" | "empty" | "error" | "forbidden" | "disabled" | "ready";
     stateTitle?: string;
     stateDescription?: string;
+    stickyToolbar?: boolean;
   }>(),
   {
     pageState: "ready",
     stateTitle: "",
-    stateDescription: ""
+    stateDescription: "",
+    stickyToolbar: true
   }
 );
 </script>
@@ -58,9 +68,16 @@ withDefaults(
 }
 
 .workspace-list-template__toolbar,
+.workspace-list-template__summary,
 .workspace-list-template__footer {
   display: grid;
   gap: var(--ds-space-4);
+}
+
+.workspace-list-template__toolbar--sticky {
+  position: sticky;
+  top: var(--ds-space-4);
+  z-index: 1;
 }
 
 .workspace-list-template__content {
