@@ -454,6 +454,17 @@
   - 升级边界门禁，新增对 `@/utils/*`、`@/composables/*`、`@/router` 的禁用规则，并扩大扫描范围到 `src/main.js`、`src/shared`、`src/design-system`
   - 去除 `store/notification.js` 中无效的 `persist` 配置，避免误导后续实现
   - 移除 `main.js` 中未消费的 `app.use(ElementPlus)` 全量运行时注册，并为 `vite build` 增加稳定 vendor 分包策略，收口 `vue-core`、`charting`、`content-rendering`、`networking`、`utility-vendor`
+- 阶段 8
+  - 新增 `docs/frontend-standards/ui-engineering-standard.md`
+  - 更新 `docs/frontend-standards/ui-optimization-plan.md`
+  - 更新 `docs/frontend-standards/design-tokens.md`
+  - 更新 `docs/frontend-standards/page-templates.md`
+  - 更新 `docs/frontend-standards/brand-and-principles.md`
+  - 更新 `docs/frontend-standards/README.md`
+  - 更新 `src/design-system/tokens.css`、`src/design-system/tokens.ts`
+  - 建立统一的工程级商业标准 UI 主规范，承接 `content / workspace` 双子体系视觉、token、组件、模式、响应式和创新点设计
+  - 将 `ui-optimization-plan.md` 收缩为专题实施计划，并改为引用主规范章节，不再重复承载规范本体
+  - 在 token 层补充 dark mode 预留、布局容器、栅格、字重、字距和 z-index 运行时变量，为后续专题实施提供直接映射
 
 ## Open Risks
 - `/api/user/report/category/tree` 在本地单体仍返回 500，举报提交弹窗当前仍依赖后端修复；本轮通过 API 探测合法分类链完成详情验收造数。
@@ -484,6 +495,7 @@
 - [x] `vite build` 主 chunk 超限告警已消除
 - [x] 内容页与工作台页视觉验收完成
 - [x] 已建立 `docs/frontend-standards/ui-optimization-plan.md` 并纳入规范包目录
+- [x] 已建立 `docs/frontend-standards/ui-engineering-standard.md` 作为 UI 主规范
 
 ## Next Phase
 ### [x] 阶段 7：重构收尾与 UI 专题预备
@@ -509,9 +521,11 @@
   - 阶段 7 已关闭；后续 UI 专题优化可直接围绕 `shared/lib`、`design-system` 和两套页面模板推进
   - 非阻塞项仍为 `/api/user/report/category/tree` 后端返回 500；作为既有外部问题继续记录，不影响本轮重构收尾
 
-### [ ] 阶段 8：`content + workspace` UI 专题优化
-- 已准备：
-  - 已建立专题文档 `docs/frontend-standards/ui-optimization-plan.md`
-  - 结构层与边界门禁已清理到可直接承载专题视觉改造的状态
-- 下一步目标：
-  - 按专题文档分别推进 `content` 与 `workspace` 双线 UI 优化，并继续回写本执行计划的阶段进度
+### [~] 阶段 8：`content + workspace` UI 专题优化
+- 已完成：
+  - 已建立主规范 `docs/frontend-standards/ui-engineering-standard.md`
+  - 已同步更新 `ui-optimization-plan.md`、`design-tokens.md`、`page-templates.md`、`brand-and-principles.md`、`README.md`
+  - 已补充运行时 token 预留：dark mode 维度、布局容器、栅格、字重、字距和 z-index
+- 待推进：
+  - 按主规范分别落地 `content` 与 `workspace` 双线页面与组件优化
+  - 将规范中的组件补齐项和页面模式决策逐轮实装，并继续回写本执行计划的阶段进度

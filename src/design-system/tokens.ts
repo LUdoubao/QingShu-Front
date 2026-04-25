@@ -17,6 +17,11 @@ export const tokenCategories: TokenCategoryDescriptor[] = [
     description: "Shared spacing rhythm for component padding, layout gaps and page sections."
   },
   {
+    id: "layout",
+    label: "Layout",
+    description: "Container width, gutters, sidebar width and grid columns for content and workspace shells."
+  },
+  {
     id: "radius",
     label: "Radius",
     description: "Corner radius presets for cards, controls, dialogs and shells."
@@ -60,6 +65,13 @@ export const tokenRegistry = {
   typography: {
     fontBody: "--ds-font-family-body",
     fontDisplay: "--ds-font-family-display",
+    fontMono: "--ds-font-family-mono",
+    fontWeightRegular: "--ds-font-weight-regular",
+    fontWeightMedium: "--ds-font-weight-medium",
+    fontWeightSemibold: "--ds-font-weight-semibold",
+    fontWeightBold: "--ds-font-weight-bold",
+    letterSpacingTight: "--ds-letter-spacing-tight",
+    letterSpacingEyebrow: "--ds-letter-spacing-eyebrow",
     textSm: "--ds-font-size-sm",
     textMd: "--ds-font-size-md",
     textLg: "--ds-font-size-lg",
@@ -71,6 +83,19 @@ export const tokenRegistry = {
     md: "--ds-space-4",
     lg: "--ds-space-6",
     xl: "--ds-space-8"
+  },
+  layout: {
+    gutterMobile: "--ds-layout-gutter-mobile",
+    gutterTablet: "--ds-layout-gutter-tablet",
+    gutterDesktop: "--ds-layout-gutter-desktop",
+    containerContent: "--ds-layout-container-content",
+    containerContentWide: "--ds-layout-container-content-wide",
+    containerWorkspace: "--ds-layout-container-workspace",
+    sidebarContent: "--ds-layout-sidebar-content",
+    sidebarWorkspace: "--ds-layout-sidebar-workspace",
+    gridColumnsMobile: "--ds-grid-columns-mobile",
+    gridColumnsTablet: "--ds-grid-columns-tablet",
+    gridColumnsDesktop: "--ds-grid-columns-desktop"
   },
   radius: {
     sm: "--ds-radius-sm",
@@ -98,10 +123,10 @@ export const tokenRegistry = {
     xxl: "1440px"
   },
   zIndex: {
-    nav: 40,
-    dropdown: 50,
-    drawer: 60,
-    modal: 70,
-    toast: 80
+    nav: "--ds-z-nav",
+    dropdown: "--ds-z-dropdown",
+    drawer: "--ds-z-drawer",
+    modal: "--ds-z-modal",
+    toast: "--ds-z-toast"
   }
 } as const;
