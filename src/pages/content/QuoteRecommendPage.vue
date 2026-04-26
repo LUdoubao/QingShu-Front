@@ -1,16 +1,7 @@
 <template>
   <div class="quote-recommend-page">
     <AppTopNav v-if="!isMobile" class="sticky top-0 z-30" />
-
-    <header v-else class="quote-recommend-page__mobile-header">
-      <div class="quote-recommend-page__mobile-header-row">
-        <div>
-          <p class="quote-recommend-page__eyebrow">RECOMMENDATION</p>
-          <h1 class="quote-recommend-page__mobile-title">为你推荐</h1>
-        </div>
-        <DsButton label="刷新" variant="secondary" size="sm" @click="refreshFeed" />
-      </div>
-    </header>
+    <AppTopNav v-else class="fixed top-0 left-0 right-0 z-40" />
 
     <ContentFeedTemplate
       :wide="true"
@@ -171,40 +162,6 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 .quote-recommend-page {
   min-height: 100vh;
   background: var(--ds-color-bg-app);
-}
-
-.quote-recommend-page__mobile-header {
-  position: fixed;
-  inset-inline: 0;
-  top: 0;
-  z-index: var(--ds-z-nav);
-  border-bottom: 1px solid color-mix(in srgb, var(--ds-color-border-default) 88%, white);
-  background: color-mix(in srgb, var(--ds-color-bg-surface) 94%, white);
-  backdrop-filter: blur(12px);
-}
-
-.quote-recommend-page__mobile-header-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ds-space-3);
-  min-height: 4rem;
-  padding: 0 var(--ds-layout-gutter-mobile);
-}
-
-.quote-recommend-page__eyebrow {
-  margin: 0;
-  font-size: var(--ds-font-size-xs);
-  letter-spacing: var(--ds-letter-spacing-eyebrow);
-  text-transform: uppercase;
-  color: var(--ds-color-text-muted);
-}
-
-.quote-recommend-page__mobile-title,
-.quote-recommend-page__hero-title,
-.quote-recommend-page__aside-title {
-  margin: 0;
-  color: var(--ds-color-text-primary);
 }
 
 .quote-recommend-page__hero-shell--mobile,

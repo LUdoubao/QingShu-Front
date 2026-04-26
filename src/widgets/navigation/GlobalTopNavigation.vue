@@ -82,7 +82,7 @@
                 @click="notificationBadge.viewNotification(notification)"
               >
                 <div class="global-top-nav__notification-title">{{ notification.title }}</div>
-                <div class="global-top-nav__notification-time">{{ $formatDateTime(notification.createdTime) }}</div>
+                <div class="global-top-nav__notification-time">{{ formatDateTime(notification.createdTime) }}</div>
               </button>
               <router-link class="global-top-nav__notifications-footer" to="/notifications" @click="notificationBadge.showNotifications.value = false">
                 查看所有通知
@@ -91,7 +91,7 @@
           </div>
 
           <router-link to="/chats" class="global-top-nav__icon-btn">
-            <i class="iconfont icon-sixin1"></i>
+            <i class="iconfont icon-sixin"></i>
             <span v-if="notificationBadge.unreadChatCount.value > 0" class="global-top-nav__badge">
               {{ notificationBadge.unreadChatCount.value > 99 ? "99+" : notificationBadge.unreadChatCount.value }}
             </span>
@@ -121,10 +121,32 @@
         <button class="global-top-nav__icon-btn" type="button" @click="toggleMobileMenu">
           <i class="iconfont icon-liebiao"></i>
         </button>
-        <router-link to="/" class="global-top-nav__mobile-logo">青书</router-link>
-        <button class="global-top-nav__icon-btn" type="button" @click="goToSearch">
+        
+        <div class="global-top-nav__mobile-center">
+          <router-link to="/" class="global-top-nav__mobile-logo">青书</router-link>
+        </div>
+
+        <button class="global-top-nav__mobile-search-trigger" type="button" @click="goToSearch">
           <i class="iconfont icon-sousuo"></i>
+          <span>搜索内容</span>
         </button>
+
+        <div class="global-top-nav__action-group">
+          <button class="global-top-nav__user-btn" type="button" @click="toggleUserMenu">
+            <img :src="userAvatar" alt="用户头像" />
+          </button>
+          <div v-if="showUserMenu" class="global-top-nav__user-menu">
+            <div class="global-top-nav__user-info">
+              <img :src="userAvatar" alt="用户头像" />
+              <div>
+                <div>{{ displayName || "未命名用户" }}</div>
+                <div>{{ email }}</div>
+              </div>
+            </div>
+            <button type="button" @click="toPersonalCenter(currentUserId)">个人主页</button>
+            <button type="button" @click="logout">退出登录</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -173,6 +195,7 @@ import { onMounted, onUnmounted } from "vue";
 import { DsButton, DsModal } from "@/design-system";
 import GlobalSearchPanel from "@/widgets/search/GlobalSearchPanel.vue";
 import { useGlobalNavigationState } from "@/features/global-navigation/useGlobalNavigationState";
+import { formatDateTime } from "@/shared/lib/time";
 
 const props = withDefaults(
   defineProps<{
@@ -217,23 +240,25 @@ onUnmounted(() => {
 
 <style scoped>
 .global-top-nav {
-  position: relative;
-  z-index: var(--ds-z-dropdown);
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--ds-color-bg-surface) 96%, white) 0%,
-      color-mix(in srgb, var(--ds-color-bg-surface) 90%, var(--ds-color-bg-app)) 100%
-    );
-  border-bottom: 1px solid color-mix(in srgb, var(--ds-color-border-default) 84%, white);
-  box-shadow: var(--ds-shadow-sm);
-  backdrop-filter: blur(14px);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--ds-z-nav);
+  background: color-mix(in srgb, var(--ds-color-bg-surface) 85%, white);
+  border-bottom: 1px solid color-mix(in srgb, var(--ds-color-border-default) 60%, transparent);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  backdrop-filter: blur(16px) saturate(180%);
+  transition: all var(--ds-motion-normal) var(--ds-ease-standard);
 }
 
 .global-top-nav__container {
   max-width: var(--ds-layout-container-content-wide);
   margin: 0 auto;
   padding: 0 clamp(var(--ds-layout-gutter-mobile), 3vw, var(--ds-layout-gutter-desktop));
+  height: 4rem;
+  display: flex;
+  align-items: center;
 }
 
 .global-top-nav__desktop,
@@ -241,12 +266,22 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 3.75rem;
-  gap: 1rem;
+  width: 100%;
+  gap: 1.5rem;
 }
 
-.global-top-nav__brand,
-.global-top-nav__links,
+.global-top-nav__brand {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.global-top-nav__links {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .global-top-nav__actions {
   display: flex;
   align-items: center;
@@ -255,10 +290,12 @@ onUnmounted(() => {
 
 .global-top-nav__logo,
 .global-top-nav__mobile-logo {
-  font-size: 1.25rem;
+  font-family: var(--ds-font-family-display);
+  font-size: 1.5rem;
   font-weight: var(--ds-font-weight-bold);
   letter-spacing: var(--ds-letter-spacing-tight);
   color: var(--ds-color-brand-primary);
+  text-decoration: none;
 }
 
 .global-top-nav__logo {
@@ -272,7 +309,7 @@ onUnmounted(() => {
   top: 50%;
   right: 0;
   width: 1px;
-  height: 1rem;
+  height: 1.25rem;
   background: color-mix(in srgb, var(--ds-color-border-default) 72%, white);
   transform: translateY(-50%);
 }
@@ -285,26 +322,27 @@ onUnmounted(() => {
   padding: 0 var(--ds-space-3);
   border-radius: var(--ds-radius-pill);
   color: var(--ds-color-text-secondary);
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-medium);
   transition:
     background-color var(--ds-motion-fast) var(--ds-ease-standard),
-    color var(--ds-motion-fast) var(--ds-ease-standard),
-    transform var(--ds-motion-fast) var(--ds-ease-standard);
+    color var(--ds-motion-fast) var(--ds-ease-standard);
 }
 
 .global-top-nav__link:hover {
-  background: color-mix(in srgb, var(--ds-color-bg-muted) 88%, white);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 60%, white);
   color: var(--ds-color-text-primary);
 }
 
 .global-top-nav__link--active {
   color: var(--ds-color-brand-primary);
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 10%, white);
 }
 
 .global-top-nav__search {
   position: relative;
   flex: 1;
-  max-width: 42rem;
+  max-width: 40rem;
 }
 
 .global-top-nav__search-box {
@@ -313,12 +351,13 @@ onUnmounted(() => {
 
 .global-top-nav__search-box input {
   width: 100%;
-  min-height: 3rem;
-  padding: 0 4.75rem 0 1.125rem;
-  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 88%, white);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ds-color-bg-muted) 72%, white);
+  min-height: 2.5rem;
+  padding: 0 4.5rem 0 1rem;
+  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 80%, white);
+  border-radius: var(--ds-radius-pill);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 50%, white);
   color: var(--ds-color-text-primary);
+  font-size: var(--ds-font-size-sm);
   transition:
     border-color var(--ds-motion-fast) var(--ds-ease-standard),
     box-shadow var(--ds-motion-fast) var(--ds-ease-standard),
@@ -331,9 +370,9 @@ onUnmounted(() => {
 
 .global-top-nav__search-box input:focus {
   outline: none;
-  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 62%, white);
+  border-color: var(--ds-color-brand-primary);
   background: var(--ds-color-bg-surface);
-  box-shadow: 0 0 0 4px var(--ds-color-focus-ring);
+  box-shadow: 0 0 0 3px var(--ds-color-focus-ring);
 }
 
 .global-top-nav__search-box button {
@@ -344,27 +383,31 @@ onUnmounted(() => {
   background: transparent;
   color: var(--ds-color-text-muted);
   cursor: pointer;
+  padding: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .global-top-nav__search-box button:first-of-type {
-  right: 2.5rem;
+  right: 2.25rem;
 }
 
 .global-top-nav__search-box button:last-of-type {
-  right: 0.75rem;
+  right: 0.5rem;
 }
 
 .global-top-nav__search-panel,
 .global-top-nav__notifications,
 .global-top-nav__user-menu {
   position: absolute;
-  top: calc(100% + 0.5rem);
+  top: calc(100% + 0.75rem);
   right: 0;
   width: 22rem;
   background: var(--ds-color-bg-surface);
   border: 1px solid var(--ds-color-border-default);
   border-radius: var(--ds-radius-xl);
-  box-shadow: var(--ds-shadow-md);
+  box-shadow: var(--ds-shadow-lg);
   overflow: hidden;
   z-index: var(--ds-z-dropdown);
 }
@@ -380,23 +423,21 @@ onUnmounted(() => {
   min-width: 2.5rem;
   padding: 0 0.75rem;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--ds-radius-pill);
   background: transparent;
   color: var(--ds-color-text-secondary);
   cursor: pointer;
   transition:
     background-color var(--ds-motion-fast) var(--ds-ease-standard),
     border-color var(--ds-motion-fast) var(--ds-ease-standard),
-    color var(--ds-motion-fast) var(--ds-ease-standard),
-    transform var(--ds-motion-fast) var(--ds-ease-standard);
+    color var(--ds-motion-fast) var(--ds-ease-standard);
 }
 
 .global-top-nav__icon-btn:hover,
 .global-top-nav__user-btn:hover {
-  background: color-mix(in srgb, var(--ds-color-bg-muted) 88%, white);
-  border-color: color-mix(in srgb, var(--ds-color-border-default) 88%, white);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 60%, white);
+  border-color: color-mix(in srgb, var(--ds-color-border-default) 60%, white);
   color: var(--ds-color-text-primary);
-  transform: translateY(-1px);
 }
 
 .global-top-nav__user-btn img,
@@ -405,19 +446,21 @@ onUnmounted(() => {
   height: 2rem;
   border-radius: 999px;
   object-fit: cover;
+  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 50%, white);
 }
 
 .global-top-nav__badge {
   position: absolute;
-  top: -0.25rem;
-  right: -0.25rem;
-  min-width: 1.25rem;
-  height: 1.25rem;
+  top: -0.125rem;
+  right: -0.125rem;
+  min-width: 1.125rem;
+  height: 1.125rem;
   padding: 0 0.25rem;
   border-radius: 999px;
   background: var(--ds-color-danger);
   color: var(--ds-color-text-inverse);
   font-size: 0.625rem;
+  font-weight: var(--ds-font-weight-bold);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -433,6 +476,9 @@ onUnmounted(() => {
   width: 100%;
   padding: 0.875rem 1rem;
   text-align: left;
+  border: none;
+  background: transparent;
+  cursor: pointer;
 }
 
 .global-top-nav__notifications-head,
@@ -444,28 +490,62 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: color-mix(in srgb, var(--ds-color-bg-muted) 90%, white);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 50%, white);
 }
 
 .global-top-nav__notification-item--unread {
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 6%, white);
 }
 
 .global-top-nav__notification-title {
   color: var(--ds-color-text-primary);
   font-weight: 600;
+  font-size: var(--ds-font-size-sm);
 }
 
 .global-top-nav__notification-time,
 .global-top-nav__empty,
 .global-top-nav__user-info div:last-child {
   color: var(--ds-color-text-muted);
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-xs);
 }
 
 .global-top-nav__empty {
-  padding: 1rem;
+  padding: 1.5rem;
   text-align: center;
+}
+
+/* Mobile Top Navigation Styles */
+.global-top-nav__mobile {
+  justify-content: space-between;
+}
+
+.global-top-nav__mobile-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.global-top-nav__mobile-search-trigger {
+  flex: 1;
+  max-width: 20rem;
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 50%, white);
+  border-radius: var(--ds-radius-pill);
+  padding: 0.5rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all var(--ds-motion-fast) var(--ds-ease-standard);
+}
+
+.global-top-nav__mobile-search-trigger:hover {
+  background: var(--ds-color-bg-surface);
+  border-color: color-mix(in srgb, var(--ds-color-border-default) 60%, white);
 }
 
 .global-top-nav__mobile-overlay {
@@ -474,7 +554,7 @@ onUnmounted(() => {
   background: rgba(0, 0, 0, 0.45);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--ds-motion-normal) var(--ds-ease-standard);
 }
 
 .global-top-nav__mobile-overlay--open {
@@ -488,10 +568,10 @@ onUnmounted(() => {
   left: 0;
   width: min(80vw, 320px);
   height: 100vh;
-  padding: 1rem;
+  padding: 1.5rem;
   background: var(--ds-color-bg-surface);
   transform: translateX(-100%);
-  transition: transform 0.2s ease;
+  transition: transform var(--ds-motion-slow) var(--ds-ease-standard);
   z-index: var(--ds-z-modal);
   box-shadow: var(--ds-shadow-lg);
 }
@@ -506,11 +586,12 @@ onUnmounted(() => {
   gap: 0.75rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--ds-color-border-default);
+  margin-bottom: 1rem;
 }
 
 .global-top-nav__mobile-user div:last-child {
   color: var(--ds-color-text-muted);
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-xs);
 }
 
 .global-top-nav__mobile-link {
@@ -521,7 +602,14 @@ onUnmounted(() => {
   background: transparent;
   text-align: left;
   color: var(--ds-color-text-primary);
+  font-size: var(--ds-font-size-md);
   cursor: pointer;
+  border-radius: var(--ds-radius-md);
+  transition: background-color var(--ds-motion-fast) var(--ds-ease-standard);
+}
+
+.global-top-nav__mobile-link:hover {
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 50%, white);
 }
 
 .global-top-nav__modal-actions {

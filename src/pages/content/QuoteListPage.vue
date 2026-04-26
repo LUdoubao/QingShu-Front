@@ -1,21 +1,7 @@
 <template>
   <div class="quote-list-page">
     <AppTopNav v-if="!isMobile" class="sticky top-0 z-30" />
-
-    <header v-else class="quote-list-page__mobile-header">
-      <div class="quote-list-page__mobile-header-row">
-        <div>
-          <p class="quote-list-page__eyebrow">QINGSHU FEED</p>
-          <h1 class="quote-list-page__mobile-title">全部引文</h1>
-        </div>
-        <DsButton
-          :label="selectedTags.length ? `筛选 ${selectedTags.length}` : '筛选'"
-          variant="secondary"
-          size="sm"
-          @click="openFilter"
-        />
-      </div>
-    </header>
+    <AppTopNav v-else class="fixed top-0 left-0 right-0 z-40" />
 
     <ContentFeedTemplate
       :wide="true"
@@ -229,55 +215,6 @@ const handleStateAction = async () => {
 .quote-list-page {
   min-height: 100vh;
   background: var(--ds-color-bg-app);
-}
-
-.quote-list-page__mobile-header {
-  position: fixed;
-  inset-inline: 0;
-  top: 0;
-  z-index: var(--ds-z-nav);
-  border-bottom: 1px solid color-mix(in srgb, var(--ds-color-border-default) 88%, white);
-  background: color-mix(in srgb, var(--ds-color-bg-surface) 94%, white);
-  backdrop-filter: blur(12px);
-}
-
-.quote-list-page__mobile-header-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ds-space-3);
-  min-height: 4rem;
-  padding: 0 var(--ds-layout-gutter-mobile);
-}
-
-.quote-list-page__eyebrow {
-  margin: 0;
-  font-size: var(--ds-font-size-xs);
-  letter-spacing: var(--ds-letter-spacing-eyebrow);
-  text-transform: uppercase;
-  color: var(--ds-color-text-muted);
-}
-
-.quote-list-page__mobile-title,
-.quote-list-page__title {
-  margin: 0;
-  color: var(--ds-color-text-primary);
-}
-
-.quote-list-page__mobile-title {
-  font-size: var(--ds-font-size-md);
-}
-
-.quote-list-page__title {
-  margin-top: var(--ds-space-2);
-  font-size: clamp(1.75rem, 2vw, 2.25rem);
-  line-height: 1.15;
-}
-
-.quote-list-page__description {
-  margin: var(--ds-space-3) 0 0;
-  color: var(--ds-color-text-secondary);
-  line-height: var(--ds-line-height-lg);
 }
 
 .quote-list-page__summary-shell--mobile,
