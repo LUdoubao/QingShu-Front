@@ -1,18 +1,5 @@
 <template>
   <DsCard class="quote-feed-card" density="compact">
-    <template #header>
-      <QuoteMetaCard
-        :quote="quote"
-        :author="Boolean(quote.original)"
-        :show-follow="Boolean(currentUserId && String(currentUserId) !== String(quote.createdId))"
-        :follow-loading="followLoading"
-        :created-time="formatDateTime(quote.createdTime)"
-        :default-avatar="defaultAvatar"
-        from-list
-        @follow="emit('follow')"
-      />
-    </template>
-
     <div class="quote-feed-card__body">
       <div class="quote-feed-card__content-shell" @click="handleOpenDetail">
         <div class="quote-feed-card__content" :class="{ 'quote-feed-card__content--poetry': isPoetry(quote.content) }">
@@ -44,6 +31,19 @@
         >
           # {{ topic.name }}
         </button>
+      </div>
+
+      <div class="quote-feed-card__meta">
+        <QuoteMetaCard
+          :quote="quote"
+          :author="Boolean(quote.original)"
+          :show-follow="Boolean(currentUserId && String(currentUserId) !== String(quote.createdId))"
+          :follow-loading="followLoading"
+          :created-time="formatDateTime(quote.createdTime)"
+          :default-avatar="defaultAvatar"
+          from-list
+          @follow="emit('follow')"
+        />
       </div>
     </div>
 
@@ -135,7 +135,6 @@ const toggleExpanded = () => {
 <style scoped>
 .quote-feed-card {
   gap: 1.125rem;
-  border-radius: 1rem;
   border-color: var(--ds-feed-border);
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--ds-feed-surface-strong) 98%, white) 0%, var(--ds-feed-surface-strong) 100%);
@@ -227,6 +226,10 @@ const toggleExpanded = () => {
   gap: 0.5rem;
 }
 
+.quote-feed-card__meta {
+  min-width: 0;
+}
+
 .quote-feed-card__tag,
 .quote-feed-card__topic {
   display: inline-flex;
@@ -290,7 +293,6 @@ const toggleExpanded = () => {
 
 @media (max-width: 767px) {
   .quote-feed-card {
-    border-radius: 0.875rem;
     box-shadow: 0 14px 30px rgba(15, 23, 42, 0.05), 0 2px 6px rgba(15, 23, 42, 0.04);
   }
 

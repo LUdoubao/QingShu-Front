@@ -7,28 +7,6 @@
         <div class="quote-detail-page__layout">
           <section class="quote-detail-page__main">
             <DsCard v-if="quote">
-              <template #header>
-                <QuoteMetaCard
-                  :quote="quote"
-                  :author="isAuthor"
-                  :show-follow="Boolean(currentUserId && currentUserId !== quote?.createdId)"
-                  :follow-loading="Boolean(followLoading[quote?.createdId])"
-                  :created-time="formatDateTime(quote.createdTime)"
-                  :default-avatar="defaultAvatar"
-                  @follow="toggleFollow(quote)"
-                >
-                  <template #report>
-                    <ReportActionButton
-                      targetType="content"
-                      :targetInfo="{
-                        id: quote?.id,
-                        title: quote?.content?.length > 20 ? `${quote.content.slice(0, 20)}...` : quote?.content || '未知内容'
-                      }"
-                    />
-                  </template>
-                </QuoteMetaCard>
-              </template>
-
               <div class="quote-detail-page__content">
                 <div class="quote-detail-page__content-body" :class="{ 'quote-detail-page__content-body--poetry': isPoetry(quote.content) }">
                   <p class="quote-detail-page__quote-text">{{ quote.content }}</p>
@@ -52,15 +30,39 @@
                   </button>
                 </div>
 
-                <QuoteActionBar
-                  :quote="quote"
-                  :comment-count="totalCommentCount"
-                  :favorite-loading="folderLoading"
-                  @like="toggleLike"
-                  @favorite="handleFavoriteClick"
-                  @comment="scrollToComments"
-                  @share="showShareModal = true"
-                />
+                <div class="quote-detail-page__meta">
+                  <QuoteMetaCard
+                    :quote="quote"
+                    :author="isAuthor"
+                    :show-follow="Boolean(currentUserId && currentUserId !== quote?.createdId)"
+                    :follow-loading="Boolean(followLoading[quote?.createdId])"
+                    :created-time="formatDateTime(quote.createdTime)"
+                    :default-avatar="defaultAvatar"
+                    @follow="toggleFollow(quote)"
+                  >
+                    <template #report>
+                      <ReportActionButton
+                        targetType="content"
+                        :targetInfo="{
+                          id: quote?.id,
+                          title: quote?.content?.length > 20 ? `${quote.content.slice(0, 20)}...` : quote?.content || '未知内容'
+                        }"
+                      />
+                    </template>
+                  </QuoteMetaCard>
+                </div>
+
+                <div class="quote-detail-page__actions">
+                  <QuoteActionBar
+                    :quote="quote"
+                    :comment-count="totalCommentCount"
+                    :favorite-loading="folderLoading"
+                    @like="toggleLike"
+                    @favorite="handleFavoriteClick"
+                    @comment="scrollToComments"
+                    @share="showShareModal = true"
+                  />
+                </div>
               </div>
             </DsCard>
 
@@ -396,6 +398,15 @@ onMounted(async () => {
 .quote-detail-page__content {
   display: grid;
   gap: var(--ds-space-5);
+}
+
+.quote-detail-page__meta {
+  min-width: 0;
+}
+
+.quote-detail-page__actions {
+  padding-top: var(--ds-space-4);
+  border-top: 1px solid color-mix(in srgb, var(--ds-feed-border) 92%, white);
 }
 
 .quote-detail-page__content-body {

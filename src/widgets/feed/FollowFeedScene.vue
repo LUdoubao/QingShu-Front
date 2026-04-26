@@ -27,28 +27,6 @@
 
         <section class="follow-feed-scene__main">
           <DsCard v-if="currentQuote" class="follow-feed-scene__quote-card">
-            <template #header>
-              <QuoteMetaCard
-                :quote="currentQuote"
-                :author="false"
-                :show-follow="Boolean(currentUserId && currentUserId !== currentQuote?.createdId)"
-                :follow-loading="Boolean(followLoading[currentQuote?.createdId])"
-                :created-time="formatDateTime(activeDynamic?.eventTime || currentQuote?.createdTime)"
-                :default-avatar="defaultAvatar"
-                @follow="toggleFollow(currentQuote)"
-              >
-                <template #report>
-                  <ReportActionButton
-                    targetType="content"
-                    :targetInfo="{
-                      id: currentQuote?.id,
-                      title: currentQuote?.content?.length > 20 ? `${currentQuote.content.slice(0, 20)}...` : currentQuote?.content || '未知内容'
-                    }"
-                  />
-                </template>
-              </QuoteMetaCard>
-            </template>
-
             <div class="follow-feed-scene__quote-content">
               <p class="follow-feed-scene__quote-text">{{ currentQuote?.content }}</p>
               <p class="follow-feed-scene__quote-source">
@@ -61,17 +39,41 @@
                 <span v-for="tag in currentQuote?.tags || []" :key="tag.id" class="follow-feed-scene__tag"># {{ tag.name }}</span>
                 <span v-for="topic in currentQuote?.topics || []" :key="`topic-${topic.id}`" class="follow-feed-scene__topic"># {{ topic.name }}</span>
               </div>
-            </div>
 
-            <QuoteActionBar
-              :quote="currentQuote"
-              :comment-count="totalCommentCount"
-              :favorite-loading="folderLoading"
-              @like="toggleLike"
-              @favorite="handleFavoriteClick"
-              @comment="showComments = true"
-              @share="showShareModal = true"
-            />
+              <div class="follow-feed-scene__quote-meta">
+                <QuoteMetaCard
+                  :quote="currentQuote"
+                  :author="false"
+                  :show-follow="Boolean(currentUserId && currentUserId !== currentQuote?.createdId)"
+                  :follow-loading="Boolean(followLoading[currentQuote?.createdId])"
+                  :created-time="formatDateTime(activeDynamic?.eventTime || currentQuote?.createdTime)"
+                  :default-avatar="defaultAvatar"
+                  @follow="toggleFollow(currentQuote)"
+                >
+                  <template #report>
+                    <ReportActionButton
+                      targetType="content"
+                      :targetInfo="{
+                        id: currentQuote?.id,
+                        title: currentQuote?.content?.length > 20 ? `${currentQuote.content.slice(0, 20)}...` : currentQuote?.content || '未知内容'
+                      }"
+                    />
+                  </template>
+                </QuoteMetaCard>
+              </div>
+
+              <div class="follow-feed-scene__quote-actions">
+                <QuoteActionBar
+                  :quote="currentQuote"
+                  :comment-count="totalCommentCount"
+                  :favorite-loading="folderLoading"
+                  @like="toggleLike"
+                  @favorite="handleFavoriteClick"
+                  @comment="showComments = true"
+                  @share="showShareModal = true"
+                />
+              </div>
+            </div>
           </DsCard>
 
           <DsCard v-else-if="loadingQuoteDetail" title="加载中">
@@ -345,7 +347,7 @@ onMounted(async () => {
 .follow-feed-scene__sidebar-card {
   padding: var(--ds-space-4);
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-xl);
+  border-radius: 0;
   background: var(--ds-color-bg-surface);
 }
 
@@ -374,7 +376,7 @@ onMounted(async () => {
   width: 100%;
   padding: var(--ds-space-3);
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-lg);
+  border-radius: 0;
   background: var(--ds-color-bg-surface);
   text-align: left;
   cursor: pointer;
@@ -401,6 +403,15 @@ onMounted(async () => {
 .follow-feed-scene__quote-content {
   display: grid;
   gap: var(--ds-space-4);
+}
+
+.follow-feed-scene__quote-meta {
+  min-width: 0;
+}
+
+.follow-feed-scene__quote-actions {
+  padding-top: var(--ds-space-4);
+  border-top: 1px solid color-mix(in srgb, var(--ds-feed-border) 92%, white);
 }
 
 .follow-feed-scene__quote-text {

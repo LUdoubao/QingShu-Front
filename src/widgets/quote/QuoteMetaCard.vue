@@ -60,31 +60,32 @@ withDefaults(
 <style scoped>
 .quote-meta-card {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-}
-
-.quote-meta-card__user {
-  display: flex;
-  align-items: flex-start;
   gap: 0.875rem;
   min-width: 0;
 }
 
+.quote-meta-card__user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+}
+
 .quote-meta-card__avatar {
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 999px;
   object-fit: cover;
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--ds-feed-border) 92%, white),
-    0 8px 18px rgba(15, 23, 42, 0.08);
+    0 6px 14px rgba(15, 23, 42, 0.06);
 }
 
 .quote-meta-card__text {
   min-width: 0;
-  padding-top: 0.125rem;
 }
 
 .quote-meta-card__name-row {
@@ -103,7 +104,7 @@ withDefaults(
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: var(--ds-font-weight-semibold);
   color: var(--ds-color-text-primary);
 }
@@ -123,10 +124,10 @@ withDefaults(
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.3rem;
-  margin-top: 0.25rem;
+  gap: 0.25rem;
+  margin-top: 0.2rem;
   color: var(--ds-color-text-muted);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
 }
 
 .quote-meta-card__meta-separator {
@@ -135,14 +136,24 @@ withDefaults(
 
 .quote-meta-card__actions {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.625rem;
   flex-shrink: 0;
 }
 
 @media (max-width: 767px) {
+  .quote-meta-card {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .quote-meta-card__user {
+    width: 100%;
+  }
+
   .quote-meta-card__actions {
-    padding-top: 0.125rem;
+    width: 100%;
+    justify-content: flex-end;
   }
 }
 </style>

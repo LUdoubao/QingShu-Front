@@ -173,7 +173,7 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 .quote-recommend-page__hero {
   position: relative;
   overflow: hidden;
-  border-radius: 1rem;
+  border-radius: 0;
   border-color: var(--ds-feed-border);
   background: linear-gradient(180deg, var(--ds-feed-surface-strong) 0%, rgba(255, 255, 255, 0.9) 100%);
   box-shadow: var(--ds-feed-shadow);

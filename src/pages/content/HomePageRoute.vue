@@ -532,7 +532,7 @@ onUnmounted(() => {
 
 .homepage__featured-card {
   padding: var(--ds-space-6);
-  border-radius: var(--ds-radius-xl);
+  border-radius: 0;
   border: 1px solid var(--ds-color-border-default);
   background: var(--ds-color-bg-surface);
   transition: all var(--ds-motion-normal) var(--ds-ease-standard);
@@ -598,7 +598,7 @@ onUnmounted(() => {
   gap: var(--ds-space-3);
   padding: var(--ds-space-6);
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-xl);
+  border-radius: 0;
   background: var(--ds-color-bg-surface);
   cursor: pointer;
   transition: all var(--ds-motion-normal) var(--ds-ease-standard);
@@ -631,7 +631,7 @@ onUnmounted(() => {
    ============================================ */
 .homepage__stats-panel {
   background: linear-gradient(135deg, var(--ds-color-brand-primary) 0%, #1a3a5c 100%);
-  border-radius: var(--ds-radius-2xl);
+  border-radius: 0;
   padding: var(--ds-space-12) var(--ds-space-6);
   color: white;
 }

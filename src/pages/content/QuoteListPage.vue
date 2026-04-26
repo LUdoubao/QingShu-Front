@@ -298,7 +298,7 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 .quote-list-page__summary-card,
 .quote-list-page__state-card,
 .quote-list-page__skeleton-card {
-  border-radius: 1rem;
+  border-radius: 0;
   border-color: var(--ds-feed-border);
   background: var(--ds-feed-surface-strong);
   box-shadow: var(--ds-feed-shadow);
@@ -484,7 +484,7 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
   .quote-list-page__summary-card,
   .quote-list-page__state-card,
   .quote-list-page__skeleton-card {
-    border-radius: 0.875rem;
+    border-radius: 0;
     box-shadow: var(--ds-feed-shadow);
   }
 

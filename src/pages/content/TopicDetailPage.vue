@@ -255,7 +255,7 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 .topic-detail-page__hero {
   overflow: hidden;
   border: 1px solid var(--ds-feed-border);
-  border-radius: 1rem;
+  border-radius: 0;
   background: var(--ds-feed-surface-strong);
   box-shadow: var(--ds-feed-shadow);
 }
@@ -348,7 +348,7 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
   gap: var(--ds-space-1);
   padding: var(--ds-space-4);
   border: 1px solid var(--ds-feed-border);
-  border-radius: 0.875rem;
+  border-radius: 0;
   background: color-mix(in srgb, var(--ds-color-bg-muted) 72%, white);
 }
 

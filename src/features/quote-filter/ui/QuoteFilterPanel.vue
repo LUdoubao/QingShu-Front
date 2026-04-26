@@ -88,7 +88,7 @@ const selectedTagMap = computed(() => new Set(props.selectedTags.map((tag) => St
 <style scoped>
 .quote-filter-panel {
   gap: 1rem;
-  border-radius: 1rem;
+  border-radius: 0;
   border-color: var(--ds-feed-border);
   background: color-mix(in srgb, var(--ds-feed-panel-surface) 92%, white);
   box-shadow: var(--ds-feed-shadow);
@@ -144,7 +144,7 @@ const selectedTagMap = computed(() => new Set(props.selectedTags.map((tag) => St
   display: grid;
   gap: 0.75rem;
   padding: 0.875rem;
-  border-radius: 0.875rem;
+  border-radius: 0;
   background: color-mix(in srgb, var(--ds-color-brand-primary) 5%, white);
   border: 1px solid color-mix(in srgb, var(--ds-feed-border-strong) 74%, white);
 }

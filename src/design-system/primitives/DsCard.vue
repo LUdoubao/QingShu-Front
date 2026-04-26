@@ -56,12 +56,12 @@ withDefaults(
 }
 
 .ds-card--content {
-  border-radius: var(--ds-radius-xl);
+  border-radius: 0;
   box-shadow: var(--ds-shadow-sm);
 }
 
 .ds-card--workspace {
-  border-radius: var(--ds-radius-lg);
+  border-radius: 0;
   box-shadow: var(--ds-shadow-sm);
 }
 

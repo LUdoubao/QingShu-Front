@@ -378,7 +378,7 @@ onMounted(async () => {
 .search-page__panel,
 .search-page__result-card {
   border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 88%, white);
-  border-radius: var(--ds-radius-xl);
+  border-radius: 0;
   background: var(--ds-color-bg-surface);
   box-shadow: var(--ds-shadow-sm);
 }
