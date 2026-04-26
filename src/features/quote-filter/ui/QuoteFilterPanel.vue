@@ -1,10 +1,10 @@
 <template>
-  <DsCard class="quote-filter-panel">
+  <DsCard class="quote-filter-panel" density="compact">
     <template #header>
       <div class="quote-filter-panel__head">
         <div>
-          <h3 class="quote-filter-panel__title">Tag filter</h3>
-          <p class="quote-filter-panel__description">Narrow the feed with tags that match the current topic.</p>
+          <h3 class="quote-filter-panel__title">标签筛选</h3>
+          <p class="quote-filter-panel__description">用更少的标签，找到更贴近当下心境的文案。</p>
         </div>
         <button v-if="closable" class="quote-filter-panel__close" type="button" @click="$emit('close')">
           <i class="iconfont icon-guanbi"></i>
@@ -14,15 +14,15 @@
 
     <DsInput
       :model-value="searchKeyword"
-      label="Search tags"
-      placeholder="Type a tag name"
+      label="搜索标签"
+      placeholder="输入标签关键词"
       @update:modelValue="$emit('update:searchKeyword', $event)"
     />
 
     <div v-if="selectedTags.length" class="quote-filter-panel__selected">
       <div class="quote-filter-panel__selected-head">
-        <span>Selected {{ selectedTags.length }}</span>
-        <button class="quote-filter-panel__clear" type="button" @click="$emit('clearTags')">Clear</button>
+        <span>已选 {{ selectedTags.length }}</span>
+        <button class="quote-filter-panel__clear" type="button" @click="$emit('clearTags')">清空</button>
       </div>
       <div class="quote-filter-panel__tag-list">
         <button
@@ -37,30 +37,30 @@
       </div>
     </div>
 
-    <div v-if="loading" class="quote-filter-panel__loading">Loading tags...</div>
-    <DsEmptyState
-      v-else-if="!tags.length"
-      title="No tags found"
-      description="Try a different keyword or clear the current search."
-    />
-    <div v-else class="quote-filter-panel__tag-list">
-      <button
-        v-for="tag in tags"
-        :key="tag.id"
-        class="quote-filter-panel__tag"
-        :class="{ 'quote-filter-panel__tag--selected': selectedTagMap.has(String(tag.id)) }"
-        type="button"
-        @click="$emit('toggleTag', tag)"
-      >
-        # {{ tag.name }}
-      </button>
+    <div class="quote-filter-panel__group">
+      <div class="quote-filter-panel__group-title">可选标签</div>
+
+      <div v-if="loading" class="quote-filter-panel__loading">正在加载标签...</div>
+      <div v-else-if="!tags.length" class="quote-filter-panel__empty">没有匹配的标签，换个关键词试试。</div>
+      <div v-else class="quote-filter-panel__tag-list">
+        <button
+          v-for="tag in tags"
+          :key="tag.id"
+          class="quote-filter-panel__tag"
+          :class="{ 'quote-filter-panel__tag--selected': selectedTagMap.has(String(tag.id)) }"
+          type="button"
+          @click="$emit('toggleTag', tag)"
+        >
+          # {{ tag.name }}
+        </button>
+      </div>
     </div>
   </DsCard>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { DsCard, DsEmptyState, DsInput } from "@/design-system";
+import { DsCard, DsInput } from "@/design-system";
 import type { QuoteTagModel } from "@/entities/quote/model";
 
 const props = withDefaults(
@@ -87,7 +87,12 @@ const selectedTagMap = computed(() => new Set(props.selectedTags.map((tag) => St
 
 <style scoped>
 .quote-filter-panel {
-  gap: var(--ds-space-4);
+  gap: 1rem;
+  border-radius: 1rem;
+  border-color: color-mix(in srgb, var(--ds-color-border-default) 70%, white);
+  box-shadow:
+    0 8px 24px rgba(15, 23, 42, 0.04),
+    0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .quote-filter-panel__head,
@@ -95,20 +100,22 @@ const selectedTagMap = computed(() => new Set(props.selectedTags.map((tag) => St
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--ds-space-3);
+  gap: 0.75rem;
 }
 
 .quote-filter-panel__title {
   margin: 0;
-  font-size: var(--ds-font-size-lg);
+  font-size: 1rem;
   color: var(--ds-color-text-primary);
 }
 
 .quote-filter-panel__description,
-.quote-filter-panel__loading {
-  margin: var(--ds-space-1) 0 0;
+.quote-filter-panel__loading,
+.quote-filter-panel__empty {
+  margin: 0.25rem 0 0;
   color: var(--ds-color-text-muted);
-  font-size: var(--ds-font-size-sm);
+  font-size: 0.8125rem;
+  line-height: 1.6;
 }
 
 .quote-filter-panel__close,
@@ -117,41 +124,63 @@ const selectedTagMap = computed(() => new Set(props.selectedTags.map((tag) => St
   background: transparent;
   color: var(--ds-color-brand-primary);
   cursor: pointer;
-  font-size: var(--ds-font-size-sm);
+  font-size: 0.8125rem;
+  font-weight: var(--ds-font-weight-medium);
+}
+
+.quote-filter-panel__group {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.quote-filter-panel__group-title,
+.quote-filter-panel__selected-head span {
+  color: var(--ds-color-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: var(--ds-font-weight-semibold);
 }
 
 .quote-filter-panel__selected {
   display: grid;
-  gap: var(--ds-space-3);
-  padding: var(--ds-space-3);
-  border-radius: var(--ds-radius-lg);
-  background: var(--ds-color-bg-muted);
+  gap: 0.75rem;
+  padding: 0.875rem;
+  border-radius: 0.875rem;
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 5%, white);
+  border: 1px solid color-mix(in srgb, var(--ds-color-brand-primary) 10%, var(--ds-color-border-default));
 }
 
 .quote-filter-panel__tag-list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ds-space-2);
+  gap: 0.5rem;
 }
 
 .quote-filter-panel__tag {
   display: inline-flex;
   align-items: center;
-  min-height: 2rem;
-  padding: 0 var(--ds-space-3);
-  border: 1px solid var(--ds-color-border-default);
+  min-height: 1.875rem;
+  padding: 0 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 84%, white);
   border-radius: var(--ds-radius-pill);
-  background: var(--ds-color-bg-surface);
+  background: color-mix(in srgb, var(--ds-color-bg-surface) 98%, white);
   color: var(--ds-color-text-secondary);
   cursor: pointer;
+  font-size: 0.8125rem;
   transition:
+    transform var(--ds-motion-fast) var(--ds-ease-standard),
     border-color var(--ds-motion-fast) var(--ds-ease-standard),
     background-color var(--ds-motion-fast) var(--ds-ease-standard),
     color var(--ds-motion-fast) var(--ds-ease-standard);
 }
 
+.quote-filter-panel__tag:hover {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 4%, white);
+  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 14%, var(--ds-color-border-default));
+}
+
 .quote-filter-panel__tag--selected {
-  border-color: var(--ds-color-brand-primary);
+  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 22%, var(--ds-color-border-default));
   background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
   color: var(--ds-color-brand-primary);
 }

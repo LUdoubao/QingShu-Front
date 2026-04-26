@@ -98,6 +98,7 @@
                 :quote="item"
                 :current-user-id="currentUserId"
                 :follow-loading="Boolean(followLoading[String(item.createdId)])"
+                :like-loading="Boolean(likeLoading[String(item.id)])"
                 :favorite-loading="Boolean(folderLoading && String(activeQuoteId) === String(item.id))"
                 detail-label="查看引文"
                 @openDetail="openQuoteDetail(item.id)"
@@ -172,6 +173,7 @@ const {
   topicFollowLoading,
   currentUserId,
   activeQuoteId,
+  likeLoading,
   followLoading,
   favoriteFolders,
   selectedFolderId,

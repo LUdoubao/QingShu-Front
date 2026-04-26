@@ -2,12 +2,7 @@
   <div class="quote-list-page">
     <AppTopNav />
 
-    <ContentFeedTemplate
-      :wide="true"
-      :page-state="pageState"
-      :state-title="stateTitle"
-      :state-description="stateDescription"
-    >
+    <ContentFeedTemplate :wide="true">
       <template #sidebar>
         <QuoteFilterPanel
           :search-keyword="tagSearch"
@@ -21,28 +16,31 @@
       </template>
 
       <template #summary>
-        <div class="quote-list-page__summary-shell" :class="{ 'quote-list-page__summary-shell--mobile': isMobile }">
-          <DsCard class="quote-list-page__intro" variant="content">
-            <div class="quote-list-page__intro-head">
-              <div>
-                <p class="quote-list-page__eyebrow">QINGSHU CONTENT</p>
-                <h2 class="quote-list-page__title">按话题和标签浏览今天的内容流</h2>
-                <p class="quote-list-page__description">
-                  使用标签缩小结果范围，在统一的阅读节奏里继续浏览、收藏和打开详情。
-                </p>
+        <div class="quote-list-page__summary-shell">
+          <DsCard class="quote-list-page__summary-card" density="compact">
+            <div class="quote-list-page__summary-head">
+              <div class="quote-list-page__summary-copy">
+                <p class="quote-list-page__eyebrow">QINGSHU FEED</p>
+                <h1 class="quote-list-page__title">发现值得停留的句子</h1>
+                <p class="quote-list-page__description">在更轻的阅读节奏里浏览、点赞、收藏与评论。</p>
               </div>
-              <DsButton
-                v-if="isMobile"
-                :label="selectedTags.length ? `标签筛选 ${selectedTags.length}` : '标签筛选'"
-                variant="secondary"
-                size="sm"
-                @click="openFilter"
-              />
+
+              <div class="quote-list-page__summary-actions">
+                <DsButton
+                  v-if="isMobile"
+                  :label="selectedTags.length ? `筛选 ${selectedTags.length}` : '筛选标签'"
+                  variant="secondary"
+                  size="sm"
+                  @click="openFilter"
+                />
+                <DsButton v-else label="刷新列表" variant="ghost" size="sm" @click="retry" />
+              </div>
             </div>
 
-            <div class="quote-list-page__summary-row">
-              <DsTag tone="neutral" size="sm">共 {{ total }} 条内容</DsTag>
-              <DsTag v-if="selectedTags.length" tone="brand" size="sm">{{ selectedTags.length }} 个生效标签</DsTag>
+            <div class="quote-list-page__summary-meta">
+              <DsTag tone="neutral" size="sm">共 {{ total }} 条文案</DsTag>
+              <DsTag v-if="selectedTags.length" tone="brand" size="sm">{{ selectedTags.length }} 个筛选生效中</DsTag>
+              <span v-if="isRefreshing" class="quote-list-page__refreshing">正在更新内容...</span>
             </div>
 
             <div v-if="selectedTags.length" class="quote-list-page__selected-tags">
@@ -61,31 +59,80 @@
         </div>
       </template>
 
-      <section v-if="pageState === 'ready'" class="quote-list-page__feed" :class="{ 'quote-list-page__feed--mobile': isMobile }">
-        <QuoteCard
-          v-for="quote in records"
-          :key="quote.id"
-          :quote="quote"
-          :current-user-id="currentUserId"
-          :follow-loading="Boolean(followLoading[String(quote.createdId)])"
-          :favorite-loading="Boolean(folderLoading && String(activeQuoteId) === String(quote.id))"
-          @openDetail="openQuoteDetail(quote.id)"
-          @openTopic="openTopic"
-          @like="toggleLike(quote)"
-          @favorite="handleFavorite(quote)"
-          @follow="toggleFollow(quote)"
-        />
+      <section class="quote-list-page__feed-column">
+        <div v-if="showInitialLoading" class="quote-list-page__skeleton-list">
+          <DsCard v-for="key in skeletonKeys" :key="key" class="quote-list-page__skeleton-card" density="compact">
+            <div class="quote-list-page__skeleton-head">
+              <DsSkeleton height="2.625rem" width="2.625rem" />
+              <div class="quote-list-page__skeleton-copy">
+                <DsSkeleton height="0.875rem" width="7rem" />
+                <DsSkeleton height="0.75rem" width="11rem" />
+              </div>
+            </div>
+            <div class="quote-list-page__skeleton-body">
+              <DsSkeleton height="1rem" width="92%" />
+              <DsSkeleton height="1rem" width="100%" />
+              <DsSkeleton height="1rem" width="84%" />
+            </div>
+            <div class="quote-list-page__skeleton-actions">
+              <DsSkeleton height="2.25rem" width="4.5rem" />
+              <DsSkeleton height="2.25rem" width="4.5rem" />
+              <DsSkeleton height="2.25rem" width="4.5rem" />
+            </div>
+          </DsCard>
+        </div>
 
-        <div class="quote-list-page__load-state">
-          <p v-if="loadingMore">正在加载更多内容...</p>
-          <p v-else-if="hasMore">继续向下浏览可加载更多内容</p>
-          <p v-else>已经看到最后一条了</p>
+        <DsCard v-else-if="showErrorState" class="quote-list-page__state-card" density="compact">
+          <div class="quote-list-page__state-copy">
+            <p class="quote-list-page__state-eyebrow">加载失败</p>
+            <h2 class="quote-list-page__state-title">{{ stateTitle || "文案列表暂时不可用" }}</h2>
+            <p class="quote-list-page__state-description">{{ stateDescription || "请稍后重试" }}</p>
+          </div>
+          <div class="quote-list-page__state-actions">
+            <DsButton label="重新加载" size="sm" @click="retry" />
+          </div>
+        </DsCard>
+
+        <DsCard v-else-if="showEmptyState" class="quote-list-page__state-card" density="compact">
+          <div class="quote-list-page__state-copy">
+            <p class="quote-list-page__state-eyebrow">暂无结果</p>
+            <h2 class="quote-list-page__state-title">{{ emptyTitle }}</h2>
+            <p class="quote-list-page__state-description">{{ emptyDescription }}</p>
+          </div>
+          <div class="quote-list-page__state-actions">
+            <DsButton
+              :label="selectedTags.length ? '清空筛选' : '刷新列表'"
+              size="sm"
+              @click="selectedTags.length ? clearTags() : retry()"
+            />
+          </div>
+        </DsCard>
+
+        <div v-else class="quote-list-page__feed">
+          <QuoteCard
+            v-for="quote in records"
+            :key="quote.id"
+            :quote="quote"
+            :current-user-id="currentUserId"
+            :follow-loading="Boolean(followLoading[String(quote.createdId)])"
+            :like-loading="Boolean(likeLoading[String(quote.id)])"
+            :favorite-loading="Boolean(folderLoading && String(activeQuoteId) === String(quote.id))"
+            show-comment
+            @openDetail="openQuoteDetail(quote.id)"
+            @openTopic="openTopic"
+            @like="toggleLike(quote)"
+            @favorite="handleFavorite(quote)"
+            @comment="openQuoteDetail(quote.id)"
+            @follow="toggleFollow(quote)"
+          />
+
+          <div class="quote-list-page__load-state">
+            <p v-if="loadingMore">正在加载更多内容...</p>
+            <p v-else-if="hasMore">继续下滑，发现更多文案</p>
+            <p v-else>已经看到最后一条了</p>
+          </div>
         </div>
       </section>
-
-      <template #stateAction>
-        <DsButton :label="stateActionLabel" @click="handleStateAction" />
-      </template>
     </ContentFeedTemplate>
 
     <AppBottomNav v-if="isMobile" class="fixed bottom-0 left-0 right-0 z-40" />
@@ -120,7 +167,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
-import { DsButton, DsCard, DsModal, DsTag } from "@/design-system";
+import { DsButton, DsCard, DsModal, DsSkeleton, DsTag } from "@/design-system";
 import QuoteCard from "@/entities/quote/ui/QuoteCard.vue";
 import QuoteFilterPanel from "@/features/quote-filter/ui/QuoteFilterPanel.vue";
 import { useQuoteFeedState } from "@/features/quote-feed/useQuoteFeedState";
@@ -134,6 +181,7 @@ defineOptions({
   name: "QuoteListPage"
 });
 
+const skeletonKeys = [1, 2, 3, 4];
 const router = useRouter();
 const { isMobile } = useResponsiveDevice();
 const favoriteRef = ref<any>(null);
@@ -152,6 +200,7 @@ const {
   selectedTags,
   currentUserId,
   activeQuoteId,
+  likeLoading,
   followLoading,
   favoriteFolders,
   selectedFolderId,
@@ -172,13 +221,23 @@ const {
   closeFavoritePanel
 } = useQuoteFeedState();
 
-const stateActionLabel = computed(() => {
-  if (pageState.value === "error") return "重新加载";
-  if (selectedTags.value.length) return "清空筛选";
-  return "刷新列表";
-});
+const showInitialLoading = computed(() => pageState.value === "loading" && !records.value.length);
+const showErrorState = computed(() => pageState.value === "error" && !records.value.length);
+const showEmptyState = computed(() => pageState.value === "empty");
+const isRefreshing = computed(() => pageState.value === "loading" && records.value.length > 0);
+const emptyTitle = computed(() => (selectedTags.value.length ? "没有匹配的文案" : "这里还没有公开文案"));
+const emptyDescription = computed(() =>
+  selectedTags.value.length
+    ? "试试减少筛选标签，或者清空后继续浏览。"
+    : "稍后再来看看，也可以先从其他专题开始阅读。"
+);
 
 const openQuoteDetail = (quoteId: number | string) => {
+  if (isMobile.value) {
+    router.push(`/quotes/${quoteId}`);
+    return;
+  }
+
   const target = router.resolve({
     name: "QuoteDetail",
     params: { id: quoteId }
@@ -194,80 +253,205 @@ const openTopic = (topicId: number | string) => {
 const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
   await handleFavoriteFolderCreate(folderName, favoriteRef);
 };
-
-const handleStateAction = async () => {
-  if (pageState.value === "error") {
-    await retry();
-    return;
-  }
-
-  if (selectedTags.value.length) {
-    await clearTags();
-    return;
-  }
-
-  await retry();
-};
 </script>
 
 <style scoped>
 .quote-list-page {
   min-height: 100vh;
-  background: var(--ds-color-bg-app);
+  background:
+    linear-gradient(180deg, #f8fafc 0%, #f3f6f8 18%, #f5f7fa 100%);
 }
 
-.quote-list-page__summary-shell--mobile,
-.quote-list-page__feed--mobile {
-  padding-top: 0;
+.quote-list-page__summary-shell,
+.quote-list-page__feed-column {
+  width: min(100%, 46rem);
+  margin: 0 auto;
 }
 
-.quote-list-page__intro,
-.quote-list-page__intro-head,
-.quote-list-page__feed {
-  display: grid;
-  gap: var(--ds-space-4);
+.quote-list-page__summary-card,
+.quote-list-page__state-card,
+.quote-list-page__skeleton-card {
+  border-radius: 1rem;
+  border-color: rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 10px 30px rgba(15, 23, 42, 0.05),
+    0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
-.quote-list-page__summary-row,
-.quote-list-page__selected-tags {
+.quote-list-page__summary-head,
+.quote-list-page__summary-actions,
+.quote-list-page__summary-meta,
+.quote-list-page__selected-tags,
+.quote-list-page__state-actions,
+.quote-list-page__skeleton-head,
+.quote-list-page__skeleton-actions {
   display: flex;
+  align-items: center;
+}
+
+.quote-list-page__summary-head {
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.quote-list-page__summary-copy {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.quote-list-page__eyebrow,
+.quote-list-page__state-eyebrow {
+  margin: 0;
+  color: var(--ds-color-brand-primary);
+  font-size: 0.75rem;
+  font-weight: var(--ds-font-weight-semibold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.quote-list-page__title,
+.quote-list-page__state-title {
+  margin: 0;
+  color: #18212f;
+  letter-spacing: -0.02em;
+}
+
+.quote-list-page__title {
+  font-size: clamp(1.5rem, 2vw, 2rem);
+  line-height: 1.15;
+}
+
+.quote-list-page__description,
+.quote-list-page__state-description {
+  margin: 0;
+  color: #5b6678;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.quote-list-page__summary-actions,
+.quote-list-page__summary-meta,
+.quote-list-page__selected-tags,
+.quote-list-page__state-actions,
+.quote-list-page__skeleton-actions {
   flex-wrap: wrap;
-  gap: var(--ds-space-2);
+  gap: 0.625rem;
+}
+
+.quote-list-page__summary-meta {
+  margin-top: 0.25rem;
+}
+
+.quote-list-page__refreshing {
+  color: #5b6678;
+  font-size: 0.8125rem;
+}
+
+.quote-list-page__selected-tags {
+  overflow-x: auto;
+  padding-bottom: 0.125rem;
 }
 
 .quote-list-page__selected-chip {
-  min-height: 2rem;
-  padding: 0 var(--ds-space-3);
-  border: 1px solid color-mix(in srgb, var(--ds-color-brand-primary) 20%, white);
-  border-radius: var(--ds-radius-pill);
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
-  color: var(--ds-color-brand-primary);
+  flex-shrink: 0;
+  min-height: 1.875rem;
+  padding: 0 0.75rem;
+  border: 1px solid rgba(23, 113, 248, 0.16);
+  border-radius: 999px;
+  background: rgba(23, 113, 248, 0.08);
+  color: #1771f8;
   cursor: pointer;
+  font-size: 0.8125rem;
 }
 
 .quote-list-page__clear {
+  flex-shrink: 0;
   border: none;
   background: transparent;
-  color: var(--ds-color-brand-primary);
-  font-size: var(--ds-font-size-sm);
+  color: #1771f8;
   cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.quote-list-page__feed-column {
+  display: grid;
+  gap: 1rem;
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px) + var(--ds-space-6));
+}
+
+.quote-list-page__skeleton-list,
+.quote-list-page__feed {
+  display: grid;
+  gap: 1rem;
+}
+
+.quote-list-page__skeleton-head {
+  gap: 0.75rem;
+}
+
+.quote-list-page__skeleton-copy {
+  display: grid;
+  gap: 0.375rem;
+  flex: 1;
+}
+
+.quote-list-page__skeleton-body {
+  display: grid;
+  gap: 0.625rem;
+  padding-left: 0.25rem;
+}
+
+.quote-list-page__state-card {
+  display: grid;
+  gap: 1rem;
 }
 
 .quote-list-page__load-state {
   display: flex;
   justify-content: center;
-  padding-block: var(--ds-space-4);
+  padding: 0.5rem 0 0.75rem;
 }
 
 .quote-list-page__load-state p {
   margin: 0;
-  color: var(--ds-color-text-muted);
+  color: #6b7280;
+  font-size: 0.8125rem;
 }
 
-@media (min-width: 768px) {
-  .quote-list-page__intro-head {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
+@media (max-width: 1023px) {
+  .quote-list-page__summary-shell,
+  .quote-list-page__feed-column {
+    width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .quote-list-page__summary-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .quote-list-page__summary-actions {
+    width: 100%;
+  }
+
+  .quote-list-page__summary-card,
+  .quote-list-page__state-card,
+  .quote-list-page__skeleton-card {
+    border-radius: 0.875rem;
+    box-shadow:
+      0 8px 24px rgba(15, 23, 42, 0.05),
+      0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  .quote-list-page__title {
+    font-size: 1.375rem;
+  }
+
+  .quote-list-page__description {
+    font-size: 0.875rem;
   }
 }
 </style>

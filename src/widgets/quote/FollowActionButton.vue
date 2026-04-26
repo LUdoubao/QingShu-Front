@@ -38,40 +38,41 @@ withDefaults(
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--ds-space-2);
-  min-height: 2.25rem;
-  padding: 0 var(--ds-space-4);
-  border: 1px solid transparent;
+  gap: 0.375rem;
+  min-height: 2.125rem;
+  padding: 0 0.875rem;
+  border: 1px solid color-mix(in srgb, var(--ds-color-brand-primary) 20%, white);
   border-radius: var(--ds-radius-pill);
-  background: var(--ds-color-brand-primary);
-  color: var(--ds-color-text-inverse);
-  font-size: var(--ds-font-size-sm);
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
+  color: var(--ds-color-brand-primary);
+  font-size: 0.8125rem;
   font-weight: var(--ds-font-weight-semibold);
   cursor: pointer;
   transition:
+    transform var(--ds-motion-fast) var(--ds-ease-standard),
     background-color var(--ds-motion-fast) var(--ds-ease-standard),
     border-color var(--ds-motion-fast) var(--ds-ease-standard),
-    color var(--ds-motion-fast) var(--ds-ease-standard),
-    transform var(--ds-motion-fast) var(--ds-ease-standard);
+    color var(--ds-motion-fast) var(--ds-ease-standard);
 }
 
 .follow-action-button:hover {
   transform: translateY(-1px);
-  background: var(--ds-color-brand-primary-hover);
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 12%, white);
+  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 30%, white);
 }
 
 .follow-action-button--active {
-  border-color: color-mix(in srgb, var(--ds-color-border-default) 88%, white);
-  background: color-mix(in srgb, var(--ds-color-bg-muted) 92%, white);
-  color: var(--ds-color-text-secondary);
+  border-color: color-mix(in srgb, var(--ds-color-border-default) 92%, white);
+  background: color-mix(in srgb, var(--ds-color-bg-surface) 98%, white);
+  color: var(--ds-color-text-muted);
 }
 
 .follow-action-button--active:hover {
-  background: color-mix(in srgb, var(--ds-color-bg-muted) 78%, white);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 48%, white);
 }
 
 .follow-action-button:disabled {
-  opacity: 0.6;
+  opacity: 0.7;
   cursor: not-allowed;
   transform: none;
 }

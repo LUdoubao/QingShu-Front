@@ -57,6 +57,7 @@
           :quote="quote"
           :current-user-id="currentUserId"
           :follow-loading="Boolean(followLoading[String(quote.createdId)])"
+          :like-loading="Boolean(likeLoading[String(quote.id)])"
           :favorite-loading="Boolean(folderLoading && String(activeQuoteId) === String(quote.id))"
           @openDetail="openQuoteDetail(quote.id)"
           @openTopic="openTopic"
@@ -123,6 +124,7 @@ const {
   stateDescription,
   currentUserId,
   activeQuoteId,
+  likeLoading,
   followLoading,
   favoriteFolders,
   selectedFolderId,

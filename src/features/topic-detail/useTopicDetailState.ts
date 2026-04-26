@@ -30,6 +30,7 @@ export const useTopicDetailState = (topicId: Ref<string | number | undefined>) =
   const {
     currentUserId,
     activeQuoteId,
+    likeLoading,
     followLoading,
     favoriteFolders,
     selectedFolderId,
@@ -299,6 +300,7 @@ export const useTopicDetailState = (topicId: Ref<string | number | undefined>) =
     topicFollowLoading,
     currentUserId,
     activeQuoteId,
+    likeLoading,
     followLoading,
     favoriteFolders,
     selectedFolderId,
