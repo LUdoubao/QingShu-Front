@@ -1,936 +1,744 @@
 <template>
-  <div class="home-page" data-ui-theme="content">
-    <ContentLandingTemplate wide>
-      <template #hero>
-        <!-- 英雄区 - 强化品牌叙事 -->
-        <section id="hero" class="home-page__hero">
-          <!-- 固定导航栏 - 玻璃态效果 -->
-          <header class="home-page__nav-shell" :class="{ 'home-page__nav-shell--scrolled': isScrolled }">
-            <!-- 品牌Logo -->
-            <button type="button" class="home-page__brand" @click="scrollTo('hero')" aria-label="返回首页">
-              <span class="home-page__brand-mark" aria-hidden="true">
-                <span class="home-page__brand-outline"></span>
-                <span class="home-page__brand-core"></span>
-              </span>
-              <div class="home-page__brand-copy">
-                <strong>青书</strong>
-                <span>专注阅读、摘录与内容创作</span>
-              </div>
-            </button>
+  <div class="homepage" data-ui-theme="content">
+    <!-- 全局导航 -->
+    <header class="homepage__nav">
+      <div class="homepage__nav-inner">
+        <button class="homepage__brand" @click="scrollToTop" aria-label="青书首页">
+          <span class="homepage__brand-icon" aria-hidden="true">青</span>
+          <span class="homepage__brand-text">青书</span>
+        </button>
 
-            <!-- 导航菜单 -->
-            <nav class="home-page__nav" aria-label="主导航">
-              <button type="button" @click="scrollTo('edition')">本期内容</button>
-              <button type="button" @click="scrollTo('positioning')">品牌理念</button>
-              <button type="button" @click="scrollTo('entry')">立即体验</button>
-            </nav>
+        <nav class="homepage__menu" aria-label="主导航">
+          <button class="homepage__menu-item" @click="scrollToSection('featured')">精选</button>
+          <button class="homepage__menu-item" @click="scrollToSection('categories')">分类</button>
+          <button class="homepage__menu-item" @click="scrollToSection('community')">社区</button>
+        </nav>
 
-            <!-- 操作按钮 -->
-            <div class="home-page__actions">
-              <template v-if="authenticated">
-                <DsButton label="进入内容流" variant="secondary" @click="router.push('/quotes')" />
-                <DsButton label="退出登录" @click="logout" />
-              </template>
-              <template v-else>
-                <DsButton label="登录" variant="secondary" @click="router.push('/login')" />
-                <DsButton label="注册账号" @click="router.push('/register')" />
-              </template>
-            </div>
-          </header>
+        <div class="homepage__actions">
+          <template v-if="!authenticated">
+            <DsButton label="登录" variant="ghost" size="sm" @click="router.push('/login')" />
+            <DsButton label="注册" variant="primary" size="sm" @click="router.push('/register')" />
+          </template>
+          <template v-else>
+            <DsButton label="进入书房" variant="primary" size="sm" @click="router.push('/quotes')" />
+          </template>
+        </div>
+      </div>
+    </header>
 
-          <!-- 英雄区内容布局 - 双列结构 -->
-          <div class="home-page__hero-layout">
-            <!-- 左侧文案区 -->
-            <div class="home-page__hero-copy">
-              <p class="home-page__eyebrow">青书 · 正式版</p>
-              <h1>
-                <span>为隽永文字，</span>
-                <br />
-                <span>构建秩序化阅读空间</span>
-              </h1>
-              <p class="home-page__hero-description">
-                青书秉持极简克制的设计理念，以稳定的结构、静谧的交互体验，承载阅读、摘录、整理、发布与回顾等核心行为。
-                我们致力于让每一段文字脱离快餐式消费，获得妥善保存、正式陈列与长久价值。
-              </p>
-
-              <!-- 行动按钮 - 主次分明 -->
-              <div class="home-page__cta-row">
-                <DsButton label="立即注册" size="lg" variant="primary" @click="router.push('/register')" />
-                <DsButton label="账号登录" size="lg" variant="secondary" @click="router.push('/login')" />
-              </div>
-
-              <!-- 数据展示 - 增强可信度 -->
-              <div class="home-page__metric-strip">
-                <div v-for="metric in heroMetrics" :key="metric.label" class="home-page__metric-item">
-                  <span>{{ metric.label }}</span>
-                  <strong>{{ metric.value }}</strong>
-                </div>
-              </div>
-            </div>
-
-            <!-- 右侧内容卡片展示区 - 视觉焦点 -->
-            <aside class="home-page__poster-stage" aria-label="本期策展预览">
-              <div class="home-page__poster-shadow"></div>
-              <div class="home-page__poster-sheet"></div>
-
-              <article class="home-page__poster-card">
-                <div class="home-page__poster-head">
-                  <span class="home-page__poster-badge">本期策展</span>
-                  <span class="home-page__poster-issue">ISSUE 07</span>
-                </div>
-
-                <blockquote class="home-page__poster-quote">
-                  <p>真正值得留存的语句，从不喧哗夺目，却能在岁月沉寂后，精准触碰内心深处的共鸣。</p>
-                </blockquote>
-
-                <footer class="home-page__poster-footer">
-                  <div class="home-page__poster-author">
-                    <strong>青书编辑部</strong>
-                    <span>《夜读札记》精选段落</span>
-                  </div>
-                  <em class="home-page__poster-stats">2.3k 人收藏</em>
-                </footer>
-              </article>
-
-              <article class="home-page__curatorial-note">
-                <span class="home-page__curatorial-label">策展理念</span>
-                <strong>内容价值优先于功能展示，极简而不失温度</strong>
-              </article>
-            </aside>
-          </div>
-        </section>
-      </template>
-
-      <!-- 本期内容区 - 三大核心线索 -->
-      <section id="edition" class="home-page__section home-page__section--edition">
-        <header class="home-page__section-head">
-          <p class="home-page__eyebrow">内容矩阵</p>
-          <h2>三大核心内容线索<br />打造可持续阅读的首页生态</h2>
-          <p>
-            青书首页摒弃传统功能堆砌与营销橱窗模式，以内容刊物为设计蓝本，用极简入口传递平台核心气质，
-            让用户第一眼感知内容的力量，而非繁杂的功能干扰。
+    <!-- Hero 区：全屏沉浸式引用 -->
+    <section class="homepage__hero" id="hero">
+      <div class="homepage__hero-content">
+        <p class="homepage__eyebrow">每日精选</p>
+        
+        <blockquote class="homepage__quote">
+          <p class="homepage__quote-text">
+            阅读不是为了逃避生活，而是为了更深刻地理解它。
           </p>
-        </header>
+          <footer class="homepage__quote-source">
+            <cite>赫尔曼·黑塞</cite>
+            <span class="homepage__quote-meta">《德米安》</span>
+          </footer>
+        </blockquote>
 
-        <div class="home-page__lane-grid">
-          <article 
-            v-for="(lane, index) in lanes" 
-            :key="lane.title" 
-            class="home-page__lane-card" 
-            :class="`home-page__lane-card--${lane.tone}`"
-            :style="{ animationDelay: `${200 + index * 100}ms` }"
-          >
-            <header class="home-page__lane-head">
-              <span class="home-page__lane-eyebrow">{{ lane.eyebrow }}</span>
-              <em class="home-page__lane-meta">{{ lane.meta }}</em>
-            </header>
-            <h3>{{ lane.title }}</h3>
-            <p>{{ lane.description }}</p>
-          </article>
+        <div class="homepage__hero-actions">
+          <DsButton 
+            label="开始阅读" 
+            variant="primary" 
+            size="lg"
+            @click="router.push('/quotes')" 
+          />
+          <DsButton 
+            label="浏览专题" 
+            variant="secondary" 
+            size="lg"
+            @click="scrollToSection('categories')" 
+          />
         </div>
-      </section>
+      </div>
 
-      <!-- 品牌理念区 - 深色背景强调 -->
-      <section id="positioning" class="home-page__section home-page__section--manifesto">
-        <div class="home-page__manifesto-shell">
-          <div class="home-page__manifesto-copy">
-            <p class="home-page__eyebrow home-page__eyebrow--inverse">品牌理念</p>
-            <h2>我们坚信，文本的核心价值不在于瞬时消费，而在于秩序中理解、保存与永续重温</h2>
+      <!-- 滚动提示 -->
+      <button 
+        class="homepage__scroll-hint" 
+        @click="scrollToSection('featured')"
+        aria-label="向下滚动查看精选内容"
+      >
+        <span>向下探索</span>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 5V19M12 19L5 12M12 19L19 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </section>
+
+    <!-- 精选内容流 -->
+    <section class="homepage__section" id="featured">
+      <header class="homepage__section-header">
+        <h2 class="homepage__section-title">本周精选</h2>
+        <p class="homepage__section-desc">编辑团队精心挑选的深度阅读内容</p>
+      </header>
+
+      <div class="homepage__featured-grid">
+        <article 
+          v-for="(item, index) in featuredItems" 
+          :key="index"
+          class="homepage__featured-card"
+          :class="`homepage__featured-card--${item.tone}`"
+        >
+          <div class="homepage__featured-tag">{{ item.category }}</div>
+          <h3 class="homepage__featured-title">{{ item.title }}</h3>
+          <p class="homepage__featured-excerpt">{{ item.excerpt }}</p>
+          <footer class="homepage__featured-footer">
+            <span class="homepage__featured-author">{{ item.author }}</span>
+            <span class="homepage__featured-stats">{{ item.reads }} 次阅读</span>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+    <!-- 内容分类 -->
+    <section class="homepage__section homepage__section--alt" id="categories">
+      <header class="homepage__section-header">
+        <h2 class="homepage__section-title">探索主题</h2>
+        <p class="homepage__section-desc">按兴趣发现属于你的阅读空间</p>
+      </header>
+
+      <div class="homepage__categories-grid">
+        <button 
+          v-for="category in categories" 
+          :key="category.name"
+          class="homepage__category-card"
+          @click="navigateToCategory(category.slug)"
+        >
+          <span class="homepage__category-icon" aria-hidden="true">{{ category.icon }}</span>
+          <strong class="homepage__category-name">{{ category.name }}</strong>
+          <span class="homepage__category-count">{{ category.count }} 篇内容</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 社区数据 -->
+    <section class="homepage__section" id="community">
+      <div class="homepage__stats-panel">
+        <div class="homepage__stats-content">
+          <h2 class="homepage__stats-title">加入阅读社区</h2>
+          <p class="homepage__stats-desc">与数千名热爱文字的人一起，构建深度阅读的习惯</p>
+          
+          <div class="homepage__stats-grid">
+            <div v-for="stat in communityStats" :key="stat.label" class="homepage__stat-item">
+              <strong class="homepage__stat-value">{{ stat.value }}</strong>
+              <span class="homepage__stat-label">{{ stat.label }}</span>
+            </div>
           </div>
 
-          <div class="home-page__manifesto-grid">
-            <article 
-              v-for="(principle, index) in principles" 
-              :key="principle.index" 
-              class="home-page__manifesto-card"
-              :style="{ animationDelay: `${200 + index * 100}ms` }"
-            >
-              <span class="home-page__manifesto-index">{{ principle.index }}</span>
-              <strong>{{ principle.title }}</strong>
-              <p>{{ principle.description }}</p>
-            </article>
+          <div class="homepage__stats-actions">
+            <DsButton 
+              label="立即加入" 
+              variant="primary" 
+              size="lg"
+              @click="router.push('/register')" 
+            />
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- 行动入口区 - 最终转化 -->
-      <section id="entry" class="home-page__section home-page__section--cta">
-        <div class="home-page__cta-panel">
-          <div class="home-page__cta-copy">
-            <p class="home-page__eyebrow home-page__eyebrow--inverse">即刻启程</p>
-            <h2>若你珍视文字的力量<br />青书将为你提供专属的内容栖息地</h2>
-            <p>在这里，摘录、创作与回顾拥有正式的结构、稳定的表达与长久的记忆，让每一段文字都被温柔以待。</p>
-          </div>
-
-          <div class="home-page__cta-actions">
-            <DsButton label="注册新账号" size="lg" variant="primary" @click="router.push('/register')" />
-            <DsButton label="登录已有账号" size="lg" variant="secondary" @click="router.push('/login')" />
-          </div>
-        </div>
-      </section>
-    </ContentLandingTemplate>
+    <!-- 页脚 -->
+    <footer class="homepage__footer">
+      <div class="homepage__footer-content">
+        <p class="homepage__footer-brand">青书 · 专注阅读与创作</p>
+        <nav class="homepage__footer-links" aria-label="页脚导航">
+          <a href="/about">关于</a>
+          <a href="/privacy">隐私</a>
+          <a href="/terms">条款</a>
+          <a href="/contact">联系</a>
+        </nav>
+        <p class="homepage__footer-copy">© 2026 青书. All rights reserved.</p>
+      </div>
+    </footer>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from "vue";
+import { onMounted, onUnmounted } from "vue";
 import { useRouter } from "vue-router";
 import { DsButton } from "@/design-system";
-import ContentLandingTemplate from "@/widgets/layout/ContentLandingTemplate.vue";
-import { useLogoutAction } from "@/features/auth/useLogoutAction";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
 
 const router = useRouter();
 const { authenticated } = useAuthSession();
-const { logout } = useLogoutAction();
-const isScrolled = ref(false);
 
-// 监听滚动事件，实现导航栏样式变化
-const handleScroll = () => {
-  isScrolled.value = window.scrollY > 50;
+// 平滑滚动到顶部
+const scrollToTop = () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
-onMounted(() => {
-  window.addEventListener("scroll", handleScroll);
-});
-
-onUnmounted(() => {
-  window.removeEventListener("scroll", handleScroll);
-});
-
-// 数据定义 - 增强语义化
-const heroMetrics = [
-  { label: "精选引文", value: "10k+" },
-  { label: "活跃创作者", value: "5k+" },
-  { label: "主题分类", value: "24" }
-];
-
-const lanes = [
-  {
-    eyebrow: "阅读札记",
-    title: "让摘录与批注形成连贯的阅读轨迹",
-    description: "围绕阅读札记、引文摘录与反复回看，构建适合长期沉淀的内容结构与使用路径，记录每一次深度思考。",
-    meta: "长期更新",
-    tone: "warm"
-  },
-  {
-    eyebrow: "思想随笔",
-    title: "将日常感悟沉淀为可反复品读的文字片段",
-    description: "挣脱碎片化消费的束缚，让生活感悟与思想碎片成为可整理、保存与翻阅的个人专属内容库。",
-    meta: "每日发布",
-    tone: "light"
-  },
-  {
-    eyebrow: "深度评论",
-    title: "为长文、深思与观点表达保留专属空间",
-    description: "赋予思考型文本更长的生命周期，搭配稳定的版式、舒缓的节奏与沉浸式表达氛围。",
-    meta: "策展精选",
-    tone: "deep"
-  }
-];
-
-const principles = [
-  { 
-    index: "01", 
-    title: "内容至上", 
-    description: "用户核心感知应为内容价值，而非冗余功能干扰，回归文字本身的力量。"
-  },
-  { 
-    index: "02", 
-    title: "秩序恒久", 
-    description: "高级感源于可复用的排版秩序与稳定结构，拒绝昙花一现的视觉堆砌。"
-  },
-  { 
-    index: "03", 
-    title: "气质独特", 
-    description: "打造辨识度极高的品牌视觉，在同质化产品中形成独树一帜的风格印记。"
-  }
-];
-
-// 平滑滚动
-const scrollTo = (id: string) => {
+// 平滑滚动到指定区域
+const scrollToSection = (id: string) => {
   document.getElementById(id)?.scrollIntoView({ 
     behavior: "smooth", 
     block: "start" 
   });
 };
+
+// 导航到分类
+const navigateToCategory = (slug: string) => {
+  router.push(`/quotes?category=${slug}`);
+};
+
+// 精选内容数据
+const featuredItems = [
+  {
+    category: "文学",
+    title: "在孤独中寻找自由",
+    excerpt: "真正的自由不是逃离束缚，而是在内心建立秩序。当我们学会与自己相处，才能找到真正的平静。",
+    author: "林清玄",
+    reads: "3.2k",
+    tone: "warm"
+  },
+  {
+    category: "哲学",
+    title: "存在的勇气",
+    excerpt: "面对虚无的勇气，恰恰是生命最深刻的肯定。每一次选择，都是对存在意义的重新确认。",
+    author: "保罗·蒂利希",
+    reads: "2.8k",
+    tone: "deep"
+  },
+  {
+    category: "生活",
+    title: "慢下来的艺术",
+    excerpt: "在快节奏的时代，慢下来成为一种反抗。给自己留白，让思考有空间生长。",
+    author: "卡尔·奥诺雷",
+    reads: "4.1k",
+    tone: "light"
+  }
+];
+
+// 分类数据
+const categories = [
+  { name: "文学随笔", slug: "literature", icon: "📖", count: "1,234" },
+  { name: "哲学思考", slug: "philosophy", icon: "💭", count: "856" },
+  { name: "生活感悟", slug: "life", icon: "🌱", count: "2,103" },
+  { name: "读书笔记", slug: "reading", icon: "📚", count: "1,567" },
+  { name: "诗歌散文", slug: "poetry", icon: "✍️", count: "923" },
+  { name: "历史人文", slug: "history", icon: "🏛️", count: "678" }
+];
+
+// 社区统计数据
+const communityStats = [
+  { label: "活跃读者", value: "12,000+" },
+  { label: "精选内容", value: "8,500+" },
+  { label: "创作者", value: "3,200+" },
+  { label: "每日新增", value: "150+" }
+];
+
+// 监听滚动，添加导航栏样式
+let lastScrollY = 0;
+const handleScroll = () => {
+  const nav = document.querySelector(".homepage__nav");
+  if (!nav) return;
+
+  const currentScrollY = window.scrollY;
+  
+  if (currentScrollY > 100) {
+    nav.classList.add("homepage__nav--scrolled");
+  } else {
+    nav.classList.remove("homepage__nav--scrolled");
+  }
+
+  lastScrollY = currentScrollY;
+};
+
+onMounted(() => {
+  window.addEventListener("scroll", handleScroll, { passive: true });
+});
+
+onUnmounted(() => {
+  window.removeEventListener("scroll", handleScroll);
+});
 </script>
 
 <style scoped>
 /* ============================================
-   基础样式与背景 - 遵循 content 主题规范
+   基础布局
    ============================================ */
-.home-page {
-  position: relative;
+.homepage {
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 12% 12%, color-mix(in srgb, var(--ds-color-brand-secondary) 16%, transparent), transparent 28%),
-    radial-gradient(circle at 86% 12%, color-mix(in srgb, var(--ds-color-brand-primary) 12%, transparent), transparent 26%),
-    linear-gradient(180deg,
-      color-mix(in srgb, var(--ds-color-bg-app) 85%, white) 0%,
-      var(--ds-color-bg-app) 100%
-    );
-  overflow-x: hidden;
-}
-
-/* 网格背景动画 - 增强书卷感 */
-.home-page::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, rgba(186, 169, 141, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(186, 169, 141, 0.03) 1px, transparent 1px);
-  background-size: 88px 88px;
-  mask-image: radial-gradient(circle at center, black 28%, transparent 80%);
-  opacity: 0.4;
-  animation: home-grid-drift 20s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-/* ============================================
-   内容层级管理
-   ============================================ */
-.home-page__hero,
-.home-page__section {
-  position: relative;
-  z-index: 1;
-}
-
-/* ============================================
-   英雄区基础布局
-   ============================================ */
-.home-page__hero {
-  display: grid;
-  gap: clamp(var(--ds-space-6), 5vw, var(--ds-space-10));
-}
-
-/* ============================================
-   导航栏 - 玻璃态悬浮效果（核心高级感组件）
-   ============================================ */
-.home-page__nav-shell {
-  position: fixed;
-  top: var(--ds-space-4);
-  left: 50%;
-  z-index: var(--ds-z-nav);
-  width: min(calc(100vw - 2rem), var(--ds-layout-container-content-wide));
-  transform: translateX(-50%);
-  display: grid;
-  gap: var(--ds-space-4);
-  align-items: center;
-  padding: var(--ds-space-4) var(--ds-space-5);
-  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 88%, white);
-  border-radius: var(--ds-radius-2xl);
-  background: color-mix(in srgb, var(--ds-color-bg-surface) 90%, white);
-  box-shadow: 0 12px 32px rgba(23, 32, 51, 0.06);
-  backdrop-filter: blur(20px) saturate(180%);
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  animation: home-fade-up 800ms var(--ds-ease-standard) both;
-}
-
-/* 滚动后导航栏样式 - 更紧凑 */
-.home-page__nav-shell--scrolled {
-  top: var(--ds-space-2);
-  padding: calc(var(--ds-space-3)) var(--ds-space-5);
-  box-shadow: 0 20px 40px rgba(23, 32, 51, 0.1);
-  border-color: color-mix(in srgb, var(--ds-color-border-default) 92%, white);
-}
-
-/* ============================================
-   英雄区内容布局 - 双列结构
-   ============================================ */
-.home-page__hero-layout {
-  display: grid;
-  gap: clamp(var(--ds-space-6), 5vw, var(--ds-space-10));
-  align-items: start;
-  padding-top: clamp(8rem, 12vw, 9.5rem);
-}
-
-/* ============================================
-   品牌Logo样式 - 强化识别度
-   ============================================ */
-.home-page__brand,
-.home-page__nav button {
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.home-page__brand {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ds-space-3);
+  background: var(--ds-color-bg-app);
   color: var(--ds-color-text-primary);
-  text-align: left;
-}
-
-.home-page__brand:hover {
-  opacity: 0.9;
-}
-
-.home-page__brand-mark {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 85%, white);
-  border-radius: 1.1rem;
-  background:
-    linear-gradient(145deg,
-      color-mix(in srgb, var(--ds-color-bg-surface) 75%, white) 0%,
-      color-mix(in srgb, var(--ds-color-brand-primary) 8%, white) 100%
-    );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  transition: transform 0.3s ease;
-}
-
-.home-page__brand:hover .home-page__brand-mark {
-  transform: scale(1.03);
-}
-
-.home-page__brand-outline,
-.home-page__brand-core {
-  position: absolute;
-  border-radius: 999px;
-  transition: all 0.3s ease;
-}
-
-.home-page__brand-outline {
-  inset: 0.42rem;
-  border: 1px solid color-mix(in srgb, var(--ds-color-brand-primary) 22%, transparent);
-}
-
-.home-page__brand-core {
-  inset: 1.02rem;
-  background: var(--ds-color-brand-primary);
 }
 
 /* ============================================
-   品牌文字与标题排版
+   导航栏 - 极简透明风格
    ============================================ */
-.home-page__brand-copy strong,
-.home-page__brand-copy span,
-.home-page__hero-copy h1,
-.home-page__hero-description,
-.home-page__poster-quote p,
-.home-page__section-head h2 {
-  margin: 0;
-  line-height: 1.3;
-}
-
-.home-page__brand-copy span {
-  display: block;
-  margin-top: 0.15rem;
-  color: var(--ds-color-text-secondary);
-  font-size: var(--ds-font-size-sm);
-}
-
-/* ============================================
-   导航菜单样式 - 下划线动效
-   ============================================ */
-.home-page__nav,
-.home-page__actions,
-.home-page__cta-row,
-.home-page__cta-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ds-space-3);
-}
-
-.home-page__nav {
-  justify-content: center;
-}
-
-.home-page__nav button {
-  position: relative;
-  padding: 0.4rem 0;
-  color: var(--ds-color-text-secondary);
-  font-size: var(--ds-font-size-sm);
-  font-weight: 500;
-}
-
-/* 导航下划线动效 - 优雅展开 */
-.home-page__nav button::after {
-  content: "";
-  position: absolute;
+.homepage__nav {
+  position: fixed;
+  top: 0;
   left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 1.5px;
-  background: var(--ds-color-brand-primary);
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  right: 0;
+  z-index: var(--ds-z-nav);
+  padding: var(--ds-space-4) var(--ds-space-6);
+  transition: all var(--ds-motion-normal) var(--ds-ease-standard);
+  background: transparent;
 }
 
-.home-page__nav button:hover::after {
-  transform: scaleX(1);
+.homepage__nav--scrolled {
+  background: color-mix(in srgb, var(--ds-color-bg-surface) 95%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 var(--ds-color-border-default);
 }
 
-.home-page__nav button:hover {
-  color: var(--ds-color-text-primary);
-}
-
-/* ============================================
-   英雄区文案 - 层次分明
-   ============================================ */
-.home-page__hero-copy {
-  display: grid;
-  gap: var(--ds-space-5);
-  animation: home-fade-up 900ms 100ms var(--ds-ease-standard) both;
-}
-
-/* 小标题样式 - Eyebrow */
-.home-page__eyebrow {
-  margin: 0;
-  color: var(--ds-color-text-muted);
-  font-size: var(--ds-font-size-xs);
-  letter-spacing: var(--ds-letter-spacing-eyebrow);
-  text-transform: uppercase;
-  font-weight: 500;
-}
-
-.home-page__eyebrow--inverse {
-  color: rgba(248, 250, 252, 0.75);
-}
-
-/* 主标题样式 - 使用 Display Font */
-.home-page__hero-copy h1,
-.home-page__section-head h2,
-.home-page__manifesto-copy h2,
-.home-page__cta-copy h2 {
-  font-family: var(--ds-font-family-display);
-  color: var(--ds-color-text-primary);
-  letter-spacing: var(--ds-letter-spacing-tight);
-  font-weight: 600;
-}
-
-.home-page__hero-copy h1 {
-  max-width: 11ch;
-  font-size: clamp(3.2rem, 5.8vw, 5.6rem);
-  line-height: 0.95;
-}
-
-/* 描述文本 - 良好可读性 */
-.home-page__hero-description,
-.home-page__section-head p,
-.home-page__lane-card p {
-  color: var(--ds-color-text-secondary);
-  font-size: 1rem;
-  line-height: 1.8;
-  max-width: 60ch;
-}
-
-/* ============================================
-   数据展示区 - 增强可信度
-   ============================================ */
-.home-page__metric-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ds-space-5);
-  padding-top: var(--ds-space-2);
-  border-top: 1px solid color-mix(in srgb, var(--ds-color-border-default) 85%, white);
-}
-
-.home-page__metric-item {
-  display: grid;
-  gap: 0.2rem;
-}
-
-.home-page__metric-item span {
-  color: var(--ds-color-text-muted);
-  font-size: var(--ds-font-size-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.home-page__metric-item strong {
-  color: var(--ds-color-text-primary);
-  font-size: clamp(1.3rem, 2vw, 1.8rem);
-  line-height: 1;
-  font-weight: 600;
-}
-
-/* ============================================
-   内容卡片展示区 - 视觉焦点（核心创新点）
-   ============================================ */
-.home-page__poster-stage {
-  position: relative;
-  min-height: 36rem;
-  margin-top: var(--ds-space-4);
-  animation: home-fade-up 900ms 200ms var(--ds-ease-standard) both;
-}
-
-.home-page__poster-shadow,
-.home-page__poster-sheet,
-.home-page__poster-card,
-.home-page__curatorial-note {
-  position: absolute;
-  border-radius: 2rem;
-}
-
-.home-page__poster-shadow,
-.home-page__poster-sheet {
-  inset: 0;
-  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 88%, white);
-  background: color-mix(in srgb, var(--ds-color-bg-surface) 78%, white);
-  box-shadow: var(--ds-shadow-sm);
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.home-page__poster-shadow {
-  transform: rotate(-6deg) translate(-1.8rem, 1rem);
-}
-
-.home-page__poster-sheet {
-  transform: rotate(4deg) translate(1.2rem, -0.6rem);
-}
-
-/* 核心卡片 - 深墨蓝背景，强化品牌感 */
-.home-page__poster-card {
-  inset: 0;
-  display: grid;
-  gap: var(--ds-space-5);
-  padding: clamp(var(--ds-space-5), 4vw, var(--ds-space-8));
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--ds-color-brand-primary) 22%, white);
-  background:
-    radial-gradient(circle at top right, rgba(176, 123, 45, 0.12), transparent 25%),
-    linear-gradient(155deg, #192743 0%, #22324f 54%, #2a3a58 100%);
-  box-shadow: 0 28px 70px rgba(18, 28, 46, 0.22);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
-              box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
-}
-
-/* 卡片悬浮高级动效 - 微上浮效果 */
-.home-page__poster-stage:hover .home-page__poster-card {
-  transform: translateY(-0.4rem) rotate(-0.3deg) scale(1.01);
-  box-shadow: 0 38px 90px rgba(18, 28, 46, 0.28);
-}
-
-.home-page__poster-stage:hover .home-page__poster-shadow {
-  transform: rotate(-6.5deg) translate(-2rem, 1.2rem);
-}
-
-.home-page__poster-stage:hover .home-page__poster-sheet {
-  transform: rotate(4.5deg) translate(1.4rem, -0.8rem);
-}
-
-.home-page__poster-card::before {
-  content: "";
-  position: absolute;
-  inset: 1.1rem;
-  border: 1px solid rgba(248, 250, 252, 0.08);
-  border-radius: 1.6rem;
-}
-
-.home-page__poster-card::after {
-  content: "07";
-  position: absolute;
-  right: 1.8rem;
-  top: 1.2rem;
-  color: rgba(248, 250, 252, 0.06);
-  font-family: var(--ds-font-family-mono);
-  font-size: clamp(5.2rem, 10vw, 8.2rem);
-  font-weight: var(--ds-font-weight-bold);
-  line-height: 1;
-}
-
-/* ============================================
-   卡片头部与底部 - 清晰信息层级
-   ============================================ */
-.home-page__poster-head,
-.home-page__poster-footer {
-  position: relative;
+.homepage__nav-inner {
+  max-width: var(--ds-layout-container-content-wide);
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--ds-space-4);
+}
+
+/* 品牌标识 */
+.homepage__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.homepage__brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  background: var(--ds-color-brand-primary);
+  color: white;
+  border-radius: var(--ds-radius-sm);
+  font-family: var(--ds-font-family-display);
+  font-size: var(--ds-font-size-lg);
+  font-weight: var(--ds-font-weight-bold);
+}
+
+.homepage__brand-text {
+  font-family: var(--ds-font-family-display);
+  font-size: var(--ds-font-size-xl);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-text-primary);
+}
+
+/* 导航菜单 */
+.homepage__menu {
+  display: flex;
+  gap: var(--ds-space-6);
+}
+
+.homepage__menu-item {
+  border: none;
+  background: transparent;
+  color: var(--ds-color-text-secondary);
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-medium);
+  cursor: pointer;
+  padding: var(--ds-space-2) 0;
+  position: relative;
+  transition: color var(--ds-motion-fast) var(--ds-ease-standard);
+}
+
+.homepage__menu-item::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--ds-color-brand-primary);
+  transform: scaleX(0);
+  transition: transform var(--ds-motion-normal) var(--ds-ease-standard);
+}
+
+.homepage__menu-item:hover {
+  color: var(--ds-color-text-primary);
+}
+
+.homepage__menu-item:hover::after {
+  transform: scaleX(1);
+}
+
+.homepage__actions {
+  display: flex;
   gap: var(--ds-space-3);
 }
 
-.home-page__poster-badge {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2rem;
-  padding: 0 var(--ds-space-3);
-  border: 1px solid rgba(248, 250, 252, 0.14);
-  border-radius: var(--ds-radius-pill);
-  background: rgba(248, 250, 252, 0.08);
-  color: rgba(248, 250, 252, 0.9);
-  font-size: var(--ds-font-size-sm);
-  font-weight: 500;
-}
-
-.home-page__poster-issue,
-.home-page__poster-footer span,
-.home-page__poster-stats {
-  color: rgba(248, 250, 252, 0.75);
-}
-
-/* 引用文本 - 使用 blockquote 语义化 */
-.home-page__poster-quote p {
-  position: relative;
-  color: rgba(248, 250, 252, 0.98);
-  font-family: var(--ds-font-family-display);
-  font-size: clamp(2rem, 2.8vw, 3.2rem);
-  line-height: 1.5;
-  font-weight: 500;
-  margin: 0;
-}
-
-.home-page__poster-author strong {
-  display: block;
-  color: #f8fafc;
-  font-size: 1.05rem;
-  font-weight: 600;
-}
-
-.home-page__poster-author span {
-  display: block;
-  margin-top: 0.25rem;
-}
-
-.home-page__poster-stats {
-  font-style: normal;
-  white-space: nowrap;
-}
-
 /* ============================================
-   策展说明标签 - 浮动便签效果
+   Hero 区 - 全屏沉浸式引用
    ============================================ */
-.home-page__curatorial-note {
-  top: -0.85rem;
-  right: -1.2rem;
-  width: 15rem;
-  display: grid;
-  gap: 0.35rem;
-  padding: var(--ds-space-4);
-  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 88%, white);
-  background: color-mix(in srgb, var(--ds-color-bg-surface) 96%, white);
-  box-shadow: var(--ds-shadow-md);
-  transform: rotate(5deg);
-  transition: transform 0.3s ease;
+.homepage__hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ds-space-16) var(--ds-space-6);
+  position: relative;
+  background: 
+    radial-gradient(circle at 20% 50%, color-mix(in srgb, var(--ds-color-brand-primary) 8%, transparent), transparent 50%),
+    radial-gradient(circle at 80% 80%, color-mix(in srgb, var(--ds-color-brand-secondary) 6%, transparent), transparent 50%);
 }
 
-.home-page__curatorial-note:hover {
-  transform: rotate(3deg) scale(1.02);
+.homepage__hero-content {
+  max-width: 800px;
+  text-align: center;
+  animation: fadeInUp 800ms var(--ds-ease-standard) both;
 }
 
-.home-page__curatorial-label {
+.homepage__eyebrow {
+  font-size: var(--ds-font-size-xs);
+  letter-spacing: var(--ds-letter-spacing-eyebrow);
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+  margin-bottom: var(--ds-space-6);
+}
+
+/* 引用块 - 核心视觉焦点 */
+.homepage__quote {
+  margin: 0 0 var(--ds-space-8);
+  padding: 0;
+  border: none;
+}
+
+.homepage__quote-text {
+  font-family: var(--ds-font-family-display);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.4;
+  color: var(--ds-color-text-primary);
+  font-weight: var(--ds-font-weight-medium);
+  margin: 0 0 var(--ds-space-4);
+}
+
+.homepage__quote-source {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  font-size: var(--ds-font-size-md);
+  color: var(--ds-color-text-secondary);
+}
+
+.homepage__quote-source cite {
+  font-style: normal;
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.homepage__quote-meta {
+  font-size: var(--ds-font-size-sm);
+  color: var(--ds-color-text-muted);
+}
+
+/* Hero 操作按钮 */
+.homepage__hero-actions {
+  display: flex;
+  gap: var(--ds-space-4);
+  justify-content: center;
+  margin-top: var(--ds-space-8);
+}
+
+/* 滚动提示 */
+.homepage__scroll-hint {
+  position: absolute;
+  bottom: var(--ds-space-8);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-space-2);
   color: var(--ds-color-text-muted);
   font-size: var(--ds-font-size-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: var(--ds-space-3);
+  border-radius: var(--ds-radius-pill);
+  transition: all var(--ds-motion-normal) var(--ds-ease-standard);
+  animation: bounce 2s infinite;
 }
 
-.home-page__curatorial-note strong {
-  color: var(--ds-color-text-primary);
-  font-size: 1rem;
-  line-height: 1.5;
-  font-weight: 500;
+.homepage__scroll-hint:hover {
+  color: var(--ds-color-brand-primary);
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, transparent);
+  animation-play-state: paused;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-8px); }
 }
 
 /* ============================================
    通用区块样式
    ============================================ */
-.home-page__section {
-  display: grid;
-  gap: var(--ds-space-8);
-  padding: var(--ds-space-12) 0;
+.homepage__section {
+  padding: var(--ds-space-16) var(--ds-space-6);
+  max-width: var(--ds-layout-container-content-wide);
+  margin: 0 auto;
 }
 
-.home-page__section-head {
-  display: grid;
-  gap: var(--ds-space-4);
-  max-width: 800px;
+.homepage__section--alt {
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 50%, transparent);
+  max-width: 100%;
+  padding-left: 0;
+  padding-right: 0;
 }
 
-.home-page__section-head h2 {
-  max-width: 16ch;
-  font-size: clamp(2.4rem, 4.2vw, 4rem);
-  line-height: 1.05;
+.homepage__section--alt > * {
+  max-width: var(--ds-layout-container-content-wide);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--ds-space-6);
+  padding-right: var(--ds-space-6);
 }
 
-/* ============================================
-   内容卡片网格 - 三种风格变体
-   ============================================ */
-.home-page__lane-grid {
-  display: grid;
-  gap: var(--ds-space-5);
+.homepage__section-header {
+  text-align: center;
+  margin-bottom: var(--ds-space-10);
 }
 
-.home-page__lane-card {
-  display: grid;
-  gap: var(--ds-space-4);
-  min-height: 18rem;
-  padding: clamp(var(--ds-space-5), 3vw, var(--ds-space-6));
-  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 88%, white);
-  border-radius: var(--ds-radius-2xl);
-  background: color-mix(in srgb, var(--ds-color-bg-surface) 92%, white);
-  box-shadow: var(--ds-shadow-sm);
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  animation: home-fade-up 800ms var(--ds-ease-standard) both;
-  will-change: transform;
-}
-
-/* 卡片悬浮效果 - 微上浮 */
-.home-page__lane-card:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--ds-shadow-md);
-  border-color: color-mix(in srgb, var(--ds-color-border-default) 95%, white);
-}
-
-/* 三种风格卡片 - warm/light/deep */
-.home-page__lane-card--warm {
-  background:
-    radial-gradient(circle at top right, rgba(176, 123, 45, 0.12), transparent 28%),
-    color-mix(in srgb, var(--ds-color-bg-surface) 90%, white);
-}
-
-.home-page__lane-card--light {
-  background:
-    radial-gradient(circle at bottom left, rgba(35, 79, 125, 0.08), transparent 28%),
-    color-mix(in srgb, var(--ds-color-bg-surface) 94%, white);
-}
-
-.home-page__lane-card--deep {
-  background: linear-gradient(150deg, #162338 0%, #22324d 100%);
-  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 24%, white);
-}
-
-.home-page__lane-card--deep h3,
-.home-page__lane-card--deep p,
-.home-page__lane-card--deep .home-page__lane-eyebrow {
-  color: rgba(248, 250, 252, 0.95);
-}
-
-.home-page__lane-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ds-space-3);
-}
-
-.home-page__lane-eyebrow,
-.home-page__lane-meta {
-  color: var(--ds-color-text-muted);
-  font-size: var(--ds-font-size-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-style: normal;
-  font-weight: 500;
-}
-
-.home-page__lane-card h3 {
+.homepage__section-title {
+  font-family: var(--ds-font-family-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: var(--ds-font-weight-semibold);
   color: var(--ds-color-text-primary);
-  font-size: clamp(1.8rem, 2.2vw, 2.3rem);
-  line-height: 1.2;
-  font-weight: 600;
+  margin: 0 0 var(--ds-space-3);
+  letter-spacing: var(--ds-letter-spacing-tight);
+}
+
+.homepage__section-desc {
+  font-size: var(--ds-font-size-md);
+  color: var(--ds-color-text-secondary);
+  line-height: 1.6;
+  max-width: 600px;
+  margin: 0 auto;
 }
 
 /* ============================================
-   品牌理念区块 - 深色背景强调
+   精选内容网格
    ============================================ */
-.home-page__section--manifesto {
-  padding-top: var(--ds-space-4);
-}
-
-.home-page__manifesto-shell {
+.homepage__featured-grid {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: var(--ds-space-6);
-  padding: clamp(var(--ds-space-6), 4vw, var(--ds-space-9));
-  border-radius: 2rem;
-  background:
-    radial-gradient(circle at top right, rgba(176, 123, 45, 0.14), transparent 28%),
-    linear-gradient(150deg, #131f36 0%, #1d2942 54%, #243149 100%);
-  box-shadow: var(--ds-shadow-lg);
 }
 
-.home-page__manifesto-copy h2,
-.home-page__manifesto-card strong,
-.home-page__manifesto-card p {
-  color: #f8fafc;
-}
-
-.home-page__manifesto-grid {
-  display: grid;
-  gap: var(--ds-space-4);
-}
-
-.home-page__manifesto-card {
-  display: grid;
-  gap: var(--ds-space-2);
-  padding: var(--ds-space-5);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+.homepage__featured-card {
+  padding: var(--ds-space-6);
   border-radius: var(--ds-radius-xl);
-  background: rgba(255, 255, 255, 0.05);
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  animation: home-fade-up 800ms var(--ds-ease-standard) both;
+  border: 1px solid var(--ds-color-border-default);
+  background: var(--ds-color-bg-surface);
+  transition: all var(--ds-motion-normal) var(--ds-ease-standard);
+  cursor: pointer;
 }
 
-.home-page__manifesto-card:hover {
-  background: rgba(255, 255, 255, 0.08);
+.homepage__featured-card:hover {
   transform: translateY(-4px);
+  box-shadow: var(--ds-shadow-md);
+  border-color: var(--ds-color-border-strong);
 }
 
-.home-page__manifesto-index {
-  color: rgba(248, 250, 252, 0.7);
+.homepage__featured-tag {
+  display: inline-block;
+  padding: var(--ds-space-1) var(--ds-space-3);
+  background: var(--ds-color-bg-muted);
+  color: var(--ds-color-text-secondary);
   font-size: var(--ds-font-size-xs);
-  font-weight: var(--ds-font-weight-bold);
-  letter-spacing: var(--ds-letter-spacing-eyebrow);
-  text-transform: uppercase;
+  border-radius: var(--ds-radius-pill);
+  margin-bottom: var(--ds-space-4);
+}
+
+.homepage__featured-title {
+  font-size: var(--ds-font-size-lg);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-text-primary);
+  margin: 0 0 var(--ds-space-3);
+  line-height: 1.4;
+}
+
+.homepage__featured-excerpt {
+  font-size: var(--ds-font-size-sm);
+  color: var(--ds-color-text-secondary);
+  line-height: 1.7;
+  margin: 0 0 var(--ds-space-4);
+}
+
+.homepage__featured-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--ds-font-size-xs);
+  color: var(--ds-color-text-muted);
+}
+
+.homepage__featured-author {
+  font-weight: var(--ds-font-weight-medium);
 }
 
 /* ============================================
-   行动入口区块 - 最终转化区
+   分类网格
    ============================================ */
-.home-page__section--cta {
-  padding-bottom: var(--ds-space-8);
-}
-
-.home-page__cta-panel {
+.homepage__categories-grid {
   display: grid;
-  gap: var(--ds-space-6);
-  padding: clamp(var(--ds-space-6), 4vw, var(--ds-space-9));
-  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 80%, white);
-  border-radius: 2rem;
-  background:
-    radial-gradient(circle at left center, color-mix(in srgb, var(--ds-color-brand-secondary) 12%, transparent), transparent 28%),
-    linear-gradient(145deg, #162338 0%, #1f2d47 52%, #283651 100%);
-  box-shadow: var(--ds-shadow-lg);
-  animation: home-fade-up 800ms 200ms var(--ds-ease-standard) both;
-}
-
-.home-page__cta-copy {
-  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: var(--ds-space-4);
 }
 
-.home-page__cta-copy h2 {
-  max-width: 18ch;
-  font-size: clamp(2.2rem, 4vw, 3.8rem);
-  line-height: 1.05;
+.homepage__category-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-6);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-xl);
+  background: var(--ds-color-bg-surface);
+  cursor: pointer;
+  transition: all var(--ds-motion-normal) var(--ds-ease-standard);
 }
 
-.home-page__cta-copy p {
-  color: rgba(248, 250, 252, 0.85);
-  font-size: 1rem;
-  line-height: 1.8;
-  max-width: 55ch;
+.homepage__category-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--ds-shadow-md);
+  border-color: var(--ds-color-brand-primary);
+}
+
+.homepage__category-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.homepage__category-name {
+  font-size: var(--ds-font-size-md);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-text-primary);
+}
+
+.homepage__category-count {
+  font-size: var(--ds-font-size-xs);
+  color: var(--ds-color-text-muted);
 }
 
 /* ============================================
-   核心动画 - fade-up 入场效果
+   社区统计面板
    ============================================ */
-@keyframes home-fade-up {
+.homepage__stats-panel {
+  background: linear-gradient(135deg, var(--ds-color-brand-primary) 0%, #1a3a5c 100%);
+  border-radius: var(--ds-radius-2xl);
+  padding: var(--ds-space-12) var(--ds-space-6);
+  color: white;
+}
+
+.homepage__stats-content {
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.homepage__stats-title {
+  font-family: var(--ds-font-family-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: var(--ds-font-weight-semibold);
+  margin: 0 0 var(--ds-space-3);
+}
+
+.homepage__stats-desc {
+  font-size: var(--ds-font-size-md);
+  opacity: 0.9;
+  line-height: 1.6;
+  margin: 0 0 var(--ds-space-8);
+}
+
+.homepage__stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--ds-space-6);
+  margin-bottom: var(--ds-space-8);
+}
+
+.homepage__stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+}
+
+.homepage__stat-value {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: var(--ds-font-weight-bold);
+  line-height: 1;
+}
+
+.homepage__stat-label {
+  font-size: var(--ds-font-size-sm);
+  opacity: 0.8;
+}
+
+.homepage__stats-actions {
+  display: flex;
+  justify-content: center;
+}
+
+/* ============================================
+   页脚
+   ============================================ */
+.homepage__footer {
+  padding: var(--ds-space-10) var(--ds-space-6);
+  border-top: 1px solid var(--ds-color-border-default);
+  background: var(--ds-color-bg-surface);
+}
+
+.homepage__footer-content {
+  max-width: var(--ds-layout-container-content-wide);
+  margin: 0 auto;
+  text-align: center;
+}
+
+.homepage__footer-brand {
+  font-family: var(--ds-font-family-display);
+  font-size: var(--ds-font-size-lg);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-text-primary);
+  margin: 0 0 var(--ds-space-4);
+}
+
+.homepage__footer-links {
+  display: flex;
+  justify-content: center;
+  gap: var(--ds-space-6);
+  margin-bottom: var(--ds-space-4);
+}
+
+.homepage__footer-links a {
+  color: var(--ds-color-text-secondary);
+  text-decoration: none;
+  font-size: var(--ds-font-size-sm);
+  transition: color var(--ds-motion-fast) var(--ds-ease-standard);
+}
+
+.homepage__footer-links a:hover {
+  color: var(--ds-color-text-primary);
+}
+
+.homepage__footer-copy {
+  font-size: var(--ds-font-size-xs);
+  color: var(--ds-color-text-muted);
+  margin: 0;
+}
+
+/* ============================================
+   动画
+   ============================================ */
+@keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(1.5rem);
+    transform: translateY(20px);
   }
   to {
     opacity: 1;
@@ -938,102 +746,61 @@ const scrollTo = (id: string) => {
   }
 }
 
-/* 网格背景漂移动画 */
-@keyframes home-grid-drift {
-  from {
-    transform: translate3d(0, 0, 0);
+/* ============================================
+   响应式设计
+   ============================================ */
+@media (max-width: 768px) {
+  .homepage__nav {
+    padding: var(--ds-space-3) var(--ds-space-4);
   }
-  to {
-    transform: translate3d(0, -1.2rem, 0);
+
+  .homepage__menu {
+    display: none; /* 移动端可改为汉堡菜单 */
+  }
+
+  .homepage__hero {
+    padding: var(--ds-space-12) var(--ds-space-4);
+    min-height: 90vh;
+  }
+
+  .homepage__hero-actions {
+    flex-direction: column;
+    width: 100%;
+    max-width: 300px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .homepage__section {
+    padding: var(--ds-space-10) var(--ds-space-4);
+  }
+
+  .homepage__featured-grid,
+  .homepage__categories-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .homepage__stats-panel {
+    padding: var(--ds-space-8) var(--ds-space-4);
+  }
+
+  .homepage__stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .homepage__footer-links {
+    flex-wrap: wrap;
+    gap: var(--ds-space-3);
   }
 }
 
-/* ============================================
-   响应式适配 - 移动端 (< 960px)
-   ============================================ */
-@media (max-width: 959px) {
-  .home-page__nav-shell {
-    position: fixed;
-    width: calc(100vw - 1rem);
-    top: 0.5rem;
-    padding: var(--ds-space-3);
-  }
-
-  .home-page__hero-layout {
-    padding-top: 9rem;
-  }
-
-  .home-page__hero-copy h1 {
-    max-width: none;
-    font-size: clamp(2.6rem, 10vw, 4rem);
-    line-height: 1.05;
-  }
-
-  .home-page__poster-stage {
-    min-height: 26rem;
-    margin-top: 0;
-  }
-
-  /* 移动端隐藏策展说明标签，减少复杂度 */
-  .home-page__curatorial-note {
-    display: none;
-  }
-
-  .home-page__section {
-    padding: var(--ds-space-10) 0;
-  }
-}
-
-/* ============================================
-   响应式适配 - 桌面端 (≥ 960px)
-   ============================================ */
-@media (min-width: 960px) {
-  .home-page__nav-shell {
-    grid-template-columns: auto 1fr auto;
-  }
-
-  .home-page__hero-layout {
-    grid-template-columns: minmax(0, 0.95fr) minmax(28rem, 1.05fr);
-  }
-
-  .home-page__lane-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .home-page__manifesto-shell {
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-    align-items: start;
-  }
-
-  .home-page__manifesto-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .home-page__cta-panel {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-  }
-}
-
-/* ============================================
-   减少动画模式适配 - 无障碍支持
-   ============================================ */
+/* 减少动画模式 */
 @media (prefers-reduced-motion: reduce) {
-  .home-page::before,
-  .home-page__nav-shell,
-  .home-page__hero-copy,
-  .home-page__poster-stage,
-  .home-page__lane-card,
-  .home-page__manifesto-card,
-  .home-page__cta-panel {
+  .homepage__scroll-hint,
+  .homepage__featured-card,
+  .homepage__category-card {
     animation: none;
     transition: none;
-  }
-
-  .home-page__poster-stage:hover .home-page__poster-card,
-  .home-page__lane-card:hover,
-  .home-page__manifesto-card:hover {
-    transform: none;
   }
 }
 </style>

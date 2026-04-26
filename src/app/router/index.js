@@ -28,6 +28,7 @@ router.beforeEach((to, from, next) => {
   const hasSession = Boolean(token && user);
   const isAuthRoute = ["/login", "/register", "/forgot-password"].includes(to.path);
 
+  // 已登录用户访问认证页面，重定向到首页
   if (isAuthRoute) {
     if (hasSession) {
       next("/quotes");
@@ -38,20 +39,24 @@ router.beforeEach((to, from, next) => {
     return;
   }
 
+  // 未登录用户访问首页，正常显示；已登录用户访问首页，重定向到内容流
   if (to.path === "/" && hasSession) {
     next("/quotes");
     return;
   }
 
+  // 检查是否为受保护路由（需要登录）
   const isProtectedRoute = to.matched.some((record) => record.meta.requiresAuth || record.meta.requireAuth);
   if (isProtectedRoute && !token) {
+    // 保存用户想要访问的页面，登录后跳转回去
     next({
-      path: "/",
+      path: "/login",
       query: { redirect: to.fullPath }
     });
     return;
   }
 
+  // 管理员路由检查
   if (to.meta.requiresAdmin) {
     if (user?.id === 1 && user?.username === "admin") {
       next();
