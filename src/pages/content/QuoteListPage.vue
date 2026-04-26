@@ -259,7 +259,6 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 .quote-list-page {
   min-height: 100vh;
   position: relative;
-  isolation: isolate;
   background: var(--ds-feed-page-background);
 }
 
@@ -294,6 +293,18 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
   width: min(100%, var(--ds-feed-main-width));
   margin: 0 auto;
 }
+
+/* 
+ * 注意：右侧筛选区域的固定定位由 ContentFeedTemplate 组件的 .content-feed-template__sidebar 实现
+ * 它使用了 position: sticky 和 top: calc(var(--ds-top-nav-height) + 1rem)
+ * 在桌面端（≥1024px）会自动生效，移动端则通过模态框展示
+ *
+ * 粘性定位修复措施：
+ * - ContentFeedTemplate.vue: sticky 定位、z-index、max-height、align-items: start、min-height: 100%
+ * - ContentLandingTemplate.vue: overflow: visible、align-items: start、min-height: 100%
+ * - ContentShell.vue: overflow: visible、display: block、min-height: 100%
+ * - QuoteFilterPanel.vue: 背景色、阴影、毛玻璃效果、悬停效果、transition
+ */
 
 .quote-list-page__summary-card,
 .quote-list-page__state-card,

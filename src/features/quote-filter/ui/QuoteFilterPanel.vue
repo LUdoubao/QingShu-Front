@@ -90,9 +90,42 @@ const selectedTagMap = computed(() => new Set(props.selectedTags.map((tag) => St
   gap: 1rem;
   border-radius: 0;
   border-color: var(--ds-feed-border);
-  background: color-mix(in srgb, var(--ds-feed-panel-surface) 92%, white);
-  box-shadow: var(--ds-feed-shadow);
-  backdrop-filter: blur(18px);
+  /* 使用更强的背景色，确保在滚动时有良好的视觉层次 */
+  background: color-mix(in srgb, var(--ds-feed-surface-strong) 98%, white);
+  box-shadow: 
+    0 4px 6px -1px rgba(15, 23, 42, 0.08),
+    0 12px 24px -4px rgba(15, 23, 42, 0.12);
+  backdrop-filter: blur(20px) saturate(160%);
+  /* 确保在 sticky 定位时有足够的层级 */
+  z-index: 10;
+  /* 添加过渡效果，使固定定位更平滑 */
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+/* 当侧边栏滚动时，为筛选面板添加平滑滚动效果 */
+.quote-filter-panel::-webkit-scrollbar {
+  width: 4px;
+}
+
+.quote-filter-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.quote-filter-panel::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ds-color-border-default) 50%, transparent);
+  border-radius: 2px;
+}
+
+.quote-filter-panel::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--ds-color-border-default) 70%, transparent);
+}
+
+/* 悬停时增强阴影，提供更好的视觉反馈 */
+.quote-filter-panel:hover {
+  box-shadow: 
+    0 8px 12px -2px rgba(15, 23, 42, 0.1),
+    0 16px 32px -6px rgba(15, 23, 42, 0.15);
+  transform: translateY(-1px);
 }
 
 .quote-filter-panel__head,

@@ -47,5 +47,11 @@ withDefaults(
 .content-landing-template__body {
   display: grid;
   gap: var(--ds-space-6);
+  /* 确保不阻止子元素的 sticky 定位 */
+  overflow: visible;
+  /* 确保 Grid 子元素可以正确进行 sticky 定位 */
+  align-items: start;
+  /* 确保有足够的高度让 sticky 生效 */
+  min-height: 100%;
 }
 </style>

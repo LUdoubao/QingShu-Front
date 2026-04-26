@@ -1,4 +1,4 @@
-import { computed, ref, watch } from "vue";
+import { computed, ref, watch, onMounted, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
 import { useNotificationBadge } from "@/features/notification-badge/useNotificationBadge";
@@ -96,6 +96,53 @@ export const useGlobalNavigationState = () => {
       activeTab.value = matched.key;
     }
   };
+
+  // 点击外部区域关闭菜单的逻辑
+  const handleClickOutside = (event: MouseEvent) => {
+    const target = event.target as HTMLElement;
+    
+    // 如果移动端抽屉已打开，不处理其他菜单的点击外部关闭
+    if (mobileMenuOpen.value) {
+      return;
+    }
+    
+    // 检查是否点击了通知面板或其触发按钮
+    const notificationPanel = document.querySelector('.global-top-nav__notifications');
+    const notificationBtn = target.closest('.global-top-nav__icon-btn');
+    if (notificationBadge.showNotifications.value && 
+        !notificationPanel?.contains(target) && 
+        !notificationBtn) {
+      notificationBadge.showNotifications.value = false;
+    }
+
+    // 检查是否点击了用户菜单或其触发按钮
+    const userMenu = document.querySelector('.global-top-nav__user-menu');
+    const userBtn = target.closest('.global-top-nav__user-btn');
+    if (showUserMenu.value && 
+        !userMenu?.contains(target) && 
+        !userBtn) {
+      showUserMenu.value = false;
+    }
+
+    // 检查是否点击了搜索面板或其触发区域
+    const searchPanelEl = document.querySelector('.global-top-nav__search-panel');
+    const searchBox = target.closest('.global-top-nav__search-box');
+    if (searchPanel.panelOpen.value && 
+        !searchPanelEl?.contains(target) && 
+        !searchBox) {
+      searchPanel.panelOpen.value = false;
+    }
+  };
+
+  // 在组件挂载时添加全局点击监听
+  onMounted(() => {
+    document.addEventListener('click', handleClickOutside, true);
+  });
+
+  // 在组件卸载时移除监听
+  onUnmounted(() => {
+    document.removeEventListener('click', handleClickOutside, true);
+  });
 
   watch(
     () => route.fullPath,

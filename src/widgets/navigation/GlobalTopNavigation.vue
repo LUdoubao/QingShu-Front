@@ -48,7 +48,7 @@
             </button>
           </div>
 
-          <div v-if="searchPanel.panelOpen.value" class="global-top-nav__search-panel">
+          <div v-if="searchPanel.panelOpen.value" class="global-top-nav__search-panel" @click.stop>
             <GlobalSearchPanel
               :show-history="!searchPanel.searching.value && !searchPanel.hasSuggestions.value"
               :show-suggestions="!searchPanel.searching.value && searchPanel.hasSuggestions.value"
@@ -69,7 +69,7 @@
                 {{ notificationBadge.totalUnreadCount.value > 99 ? "99+" : notificationBadge.totalUnreadCount.value }}
               </span>
             </button>
-            <div v-if="notificationBadge.showNotifications.value" class="global-top-nav__notifications">
+            <div v-if="notificationBadge.showNotifications.value" class="global-top-nav__notifications" @click.stop>
               <div class="global-top-nav__notifications-head">
                 <h3>通知</h3>
                 <button type="button" @click="notificationBadge.markAllAsRead">全部标记为已读</button>
@@ -105,7 +105,7 @@
               <img :src="userAvatar" alt="用户头像" />
               <span>{{ displayName || "用户" }}</span>
             </button>
-            <div v-if="showUserMenu" class="global-top-nav__user-menu">
+            <div v-if="showUserMenu" class="global-top-nav__user-menu" @click.stop>
               <button type="button" @click="toPersonalCenter(currentUserId)">个人主页</button>
               <button type="button" @click="logout">退出登录</button>
             </div>
@@ -147,7 +147,7 @@
       @click="toggleMobileMenu"
     ></div>
 
-    <aside v-if="isMobile" class="global-top-nav__mobile-drawer" :class="{ 'global-top-nav__mobile-drawer--open': mobileMenuOpen }">
+    <aside v-if="isMobile" class="global-top-nav__mobile-drawer" :class="{ 'global-top-nav__mobile-drawer--open': mobileMenuOpen }" @click.stop>
       <div class="global-top-nav__mobile-user">
         <img :src="userAvatar" alt="用户头像" />
         <div>
@@ -419,9 +419,23 @@ onUnmounted(() => {
   backdrop-filter: blur(20px) saturate(160%);
   overflow: hidden;
   z-index: var(--ds-z-dropdown);
-  animation: menu-fade-in 0.15s ease-out;
   /* 防止菜单溢出视口 */
   max-width: calc(100vw - 2rem);
+  /* 进入和离开动画 */
+  animation: menu-fade-in 0.15s ease-out;
+  transition:
+    opacity 0.15s ease-out,
+    transform 0.15s ease-out,
+    visibility 0.15s;
+}
+
+/* 当菜单被隐藏时的状态（通过 v-if 控制，这里为未来可能的 v-show 做准备） */
+.global-top-nav__search-panel.is-closing,
+.global-top-nav__notifications.is-closing,
+.global-top-nav__user-menu.is-closing {
+  opacity: 0;
+  transform: translateY(-0.5rem);
+  pointer-events: none;
 }
 
 @keyframes menu-fade-in {

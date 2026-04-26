@@ -52,6 +52,12 @@ withDefaults(
     var(--ds-space-6)
     clamp(var(--ds-layout-gutter-mobile), 3vw, var(--ds-layout-gutter-desktop))
     var(--ds-space-10);
+  /* 确保不阻止子元素的 sticky 定位 */
+  overflow: visible;
+  /* 确保 Grid/Flex 子元素可以正确进行 sticky 定位 */
+  display: block;
+  /* 确保有足够的高度让 sticky 生效 */
+  min-height: 100%;
 }
 
 .content-shell__main--wide {
