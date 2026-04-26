@@ -9,7 +9,9 @@
 
     <section class="content-feed-template" :class="{ 'content-feed-template--stacked': !$slots.sidebar }">
       <aside v-if="$slots.sidebar" class="content-feed-template__sidebar">
-        <slot name="sidebar" />
+        <div class="content-feed-template__sidebar-sticky">
+          <slot name="sidebar" />
+        </div>
       </aside>
 
       <div class="content-feed-template__main">
@@ -85,12 +87,18 @@ withDefaults(
   }
 
   .content-feed-template__sidebar {
+    min-width: 0;
+    min-height: 0;
+    align-self: start;
+  }
+
+  .content-feed-template__sidebar-sticky {
     position: sticky;
     top: calc(var(--ds-top-nav-height) + 1rem);
     max-height: calc(100vh - var(--ds-top-nav-height) - 2rem);
     overflow-y: auto;
     /* 确保 sticky 元素能够正确工作 */
-    align-self: start;
+    min-height: 0;
     /* 增强视觉层次，确保在滚动时有明显的分隔 */
     z-index: 5;
     /* 添加内边距，确保内容不会紧贴边缘 */
