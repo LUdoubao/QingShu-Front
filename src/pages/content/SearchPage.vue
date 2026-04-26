@@ -1,15 +1,7 @@
 <template>
   <div class="search-page">
     <AppTopNav v-if="!isMobile" class="sticky top-0 z-30" />
-
-    <header v-else class="search-page__mobile-header">
-      <div class="search-page__mobile-header-row">
-        <button class="search-page__back" type="button" @click="goBack">
-          <i class="iconfont icon-fanhui1"></i>
-        </button>
-        <div class="search-page__mobile-title">搜索</div>
-      </div>
-    </header>
+    <AppTopNav v-else class="fixed top-0 left-0 right-0 z-40" />
 
     <SearchResultTemplate
       :wide="true"
@@ -321,45 +313,9 @@ onMounted(async () => {
   background: var(--ds-color-bg-app);
 }
 
-.search-page__mobile-header {
-  position: fixed;
-  inset-inline: 0;
-  top: 0;
-  z-index: var(--ds-z-nav);
-  border-bottom: 1px solid color-mix(in srgb, var(--ds-color-border-default) 82%, white);
-  background: color-mix(in srgb, var(--ds-color-bg-surface) 94%, white);
-  backdrop-filter: blur(14px);
-}
-
-.search-page__mobile-header-row {
-  display: grid;
-  grid-template-columns: 2.5rem 1fr;
-  align-items: center;
-  gap: var(--ds-space-3);
-  min-height: 3.75rem;
-  padding-inline: var(--ds-layout-gutter-mobile);
-}
-
-.search-page__back {
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 88%, white);
-  border-radius: var(--ds-radius-pill);
-  background: var(--ds-color-bg-surface);
-  color: var(--ds-color-text-primary);
-}
-
-.search-page__mobile-title,
-.search-page__title,
-.search-page__summary-title,
-.search-page__result-name {
-  margin: 0;
-  color: var(--ds-color-text-primary);
-}
-
 .search-page__hero-shell--mobile,
 .search-page__results {
-  padding-top: 4.75rem;
+  padding-top: 0;
 }
 
 .search-page__hero,

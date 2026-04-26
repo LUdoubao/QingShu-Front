@@ -65,6 +65,7 @@ withDefaults(
   }
 
   .content-shell__main {
+    padding-top: 5rem;
     padding-inline: var(--ds-layout-gutter-mobile);
     padding-bottom: var(--ds-space-8);
   }

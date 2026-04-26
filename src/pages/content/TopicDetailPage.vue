@@ -1,16 +1,7 @@
 <template>
   <div class="topic-detail-page">
     <AppTopNav v-if="!isMobile" class="sticky top-0 z-30" />
-
-    <header v-else class="topic-detail-page__mobile-header">
-      <div class="topic-detail-page__mobile-header-row">
-        <button class="topic-detail-page__back" type="button" @click="goBack">
-          <i class="iconfont icon-fanhui1"></i>
-        </button>
-        <div class="topic-detail-page__mobile-title">{{ topic?.name || "话题详情" }}</div>
-        <div class="topic-detail-page__mobile-spacer"></div>
-      </div>
-    </header>
+    <AppTopNav v-else class="fixed top-0 left-0 right-0 z-40" />
 
     <ContentDetailTemplate
       :wide="true"
@@ -248,56 +239,8 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
   background: var(--ds-color-bg-app);
 }
 
-.topic-detail-page__mobile-header {
-  position: fixed;
-  inset-inline: 0;
-  top: 0;
-  z-index: var(--ds-z-nav);
-  border-bottom: 1px solid color-mix(in srgb, var(--ds-color-border-default) 84%, white);
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--ds-color-bg-surface) 96%, white) 0%,
-      color-mix(in srgb, var(--ds-color-bg-surface) 90%, var(--ds-color-bg-app)) 100%
-    );
-  backdrop-filter: blur(14px);
-}
-
-.topic-detail-page__mobile-header-row {
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
-  align-items: center;
-  gap: var(--ds-space-3);
-  min-height: 3.5rem;
-  padding-inline: var(--ds-layout-gutter-mobile);
-}
-
-.topic-detail-page__back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 84%, white);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ds-color-bg-surface) 92%, white);
-  color: var(--ds-color-text-primary);
-}
-
-.topic-detail-page__mobile-title {
-  min-width: 0;
-  text-align: center;
-  color: var(--ds-color-text-primary);
-  font-size: var(--ds-font-size-sm);
-  font-weight: var(--ds-font-weight-semibold);
-}
-
-.topic-detail-page__main {
-  padding-top: var(--ds-space-6);
-}
-
 .topic-detail-page__main--mobile {
-  padding-top: 4.75rem;
+  padding-top: 0;
   padding-bottom: 6.5rem;
 }
 

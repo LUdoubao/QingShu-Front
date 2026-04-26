@@ -170,10 +170,8 @@ onMounted(() => {
 .topic-list-page__summary-shell--mobile,
 .topic-list-page__grid--mobile,
 .topic-list-page__empty {
-  padding-top: 4.75rem;
+  padding-top: 0;
 }
-
-.topic-list-page__intro,
 .topic-list-page__intro-head {
   display: grid;
   gap: var(--ds-space-4);

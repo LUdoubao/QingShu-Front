@@ -219,7 +219,7 @@ const handleStateAction = async () => {
 
 .quote-list-page__summary-shell--mobile,
 .quote-list-page__feed--mobile {
-  padding-top: 4.75rem;
+  padding-top: 0;
 }
 
 .quote-list-page__intro,

@@ -166,7 +166,7 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 
 .quote-recommend-page__hero-shell--mobile,
 .quote-recommend-page__feed--mobile {
-  padding-top: 4.75rem;
+  padding-top: 0;
 }
 
 .quote-recommend-page__hero {

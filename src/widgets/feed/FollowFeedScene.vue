@@ -327,11 +327,14 @@ onMounted(async () => {
 .follow-feed-scene__layout {
   display: grid;
   gap: var(--ds-space-5);
+  padding-top: 0;
 }
 
-.follow-feed-scene__layout--desktop {
-  grid-template-columns: 240px minmax(0, 1fr) 360px;
-  align-items: start;
+@media (min-width: 1280px) {
+  .follow-feed-scene__layout--desktop {
+    grid-template-columns: 240px minmax(0, 1fr) 360px;
+    align-items: start;
+  }
 }
 
 .follow-feed-scene__sidebar,

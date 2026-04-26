@@ -1,19 +1,7 @@
 <template>
   <div class="quote-detail-page">
     <AppTopNav v-if="!isMobile" class="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-sm" />
-
-    <header v-else class="sticky top-0 z-30 border-b border-slate-200 bg-white px-4 py-3">
-      <div class="flex items-center justify-between gap-3">
-        <button class="flex items-center gap-1 text-slate-700" type="button" @click="goBack">
-          <i class="iconfont icon-fanhui1 text-lg"></i>
-          <span class="text-sm font-medium">返回</span>
-        </button>
-        <div class="min-w-0 flex-1 text-center">
-          <div class="truncate text-sm font-semibold text-slate-900">{{ quote?.userInfo?.nickname || "引文详情" }}</div>
-        </div>
-        <div class="w-10"></div>
-      </div>
-    </header>
+    <AppTopNav v-else class="fixed top-0 left-0 right-0 z-40" />
 
     <ContentDetailTemplate :wide="true" :page-state="pageState" :state-title="stateTitle" :state-description="stateDescription">
       <main class="mx-auto max-w-7xl px-4 py-6" :class="{ 'pb-32': isMobile }">
@@ -399,6 +387,7 @@ onMounted(async () => {
 .quote-detail-page__layout {
   display: grid;
   gap: var(--ds-space-5);
+  padding-top: 0;
 }
 
 .quote-detail-page__main {
