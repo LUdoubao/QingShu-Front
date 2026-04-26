@@ -208,7 +208,7 @@ const {
 
   .quote-manager-page__sidebar-sticky {
     position: sticky;
-    top: 5.5rem;
+    top: var(--ds-top-nav-offset);
   }
 
   .quote-manager-page__drawer-trigger {

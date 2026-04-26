@@ -1,6 +1,6 @@
 <template>
   <div class="quote-editor-page">
-    <AppTopNav v-if="!isMobile" class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur" />
+    <AppTopNav v-if="!isMobile" />
 
     <header v-else class="quote-editor-page__mobile-header">
       <button class="quote-editor-page__ghost-button" type="button" @click="handleCancel">取消</button>
@@ -504,7 +504,7 @@ const {
 
   .quote-editor-page__aside {
     position: sticky;
-    top: 5.5rem;
+    top: var(--ds-top-nav-offset);
     display: grid;
     gap: var(--ds-space-4);
   }

@@ -1,7 +1,6 @@
 <template>
   <div class="quote-detail-page">
-    <AppTopNav v-if="!isMobile" class="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-sm" />
-    <AppTopNav v-else class="fixed top-0 left-0 right-0 z-40" />
+    <AppTopNav />
 
     <ContentDetailTemplate :wide="true" :page-state="pageState" :state-title="stateTitle" :state-description="stateDescription">
       <main class="mx-auto max-w-7xl px-4 py-6" :class="{ 'pb-32': isMobile }">
@@ -512,7 +511,7 @@ onMounted(async () => {
 
   .quote-detail-page__aside {
     position: sticky;
-    top: 5.5rem;
+    top: var(--ds-top-nav-offset);
   }
 }
 </style>

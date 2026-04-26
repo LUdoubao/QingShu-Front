@@ -240,10 +240,8 @@ onUnmounted(() => {
 
 <style scoped>
 .global-top-nav {
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
-  right: 0;
   z-index: var(--ds-z-nav);
   background: color-mix(in srgb, var(--ds-color-bg-surface) 85%, white);
   border-bottom: 1px solid color-mix(in srgb, var(--ds-color-border-default) 60%, transparent);
@@ -256,7 +254,7 @@ onUnmounted(() => {
   max-width: var(--ds-layout-container-content-wide);
   margin: 0 auto;
   padding: 0 clamp(var(--ds-layout-gutter-mobile), 3vw, var(--ds-layout-gutter-desktop));
-  height: 4rem;
+  height: var(--ds-top-nav-height);
   display: flex;
   align-items: center;
 }

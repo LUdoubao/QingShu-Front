@@ -48,11 +48,4 @@ withDefaults(
   display: grid;
   gap: var(--ds-space-6);
 }
-
-@media (max-width: 767px) {
-  .content-landing-template__hero,
-  .content-landing-template__body {
-    padding-top: 5rem;
-  }
-}
 </style>

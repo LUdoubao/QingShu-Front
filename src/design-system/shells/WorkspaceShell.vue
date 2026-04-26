@@ -4,9 +4,7 @@
       <slot name="sidebar" />
     </aside>
     <div class="workspace-shell__body">
-      <header v-if="$slots.header" class="workspace-shell__header">
-        <slot name="header" />
-      </header>
+      <slot v-if="$slots.header" name="header" />
       <main class="workspace-shell__main">
         <slot />
       </main>
@@ -45,15 +43,6 @@ const hasSidebar = computed(() => Boolean(slots.sidebar));
   display: grid;
   grid-template-rows: auto 1fr;
   min-width: 0;
-}
-
-.workspace-shell__header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  border-bottom: 1px solid var(--ds-color-border-default);
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(12px);
 }
 
 .workspace-shell__main {

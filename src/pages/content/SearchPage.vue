@@ -1,7 +1,6 @@
 <template>
   <div class="search-page">
-    <AppTopNav v-if="!isMobile" class="sticky top-0 z-30" />
-    <AppTopNav v-else class="fixed top-0 left-0 right-0 z-40" />
+    <AppTopNav />
 
     <SearchResultTemplate
       :wide="true"

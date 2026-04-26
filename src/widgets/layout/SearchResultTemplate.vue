@@ -40,11 +40,3 @@ withDefaults(
   }
 );
 </script>
-
-<style scoped>
-@media (max-width: 767px) {
-  :deep(.content-feed-template__main) {
-    padding-top: 5rem;
-  }
-}
-</style>

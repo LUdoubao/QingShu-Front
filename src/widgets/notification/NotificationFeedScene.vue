@@ -1,6 +1,6 @@
 <template>
   <div class="notification-feed-scene">
-    <AppTopNav class="sticky top-0 z-30 bg-white shadow-sm" />
+    <AppTopNav />
 
     <main class="notification-feed-scene__main">
       <header class="notification-feed-scene__header">

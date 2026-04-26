@@ -1,6 +1,6 @@
 <template>
   <div class="notification-detail-scene">
-    <AppTopNav class="sticky top-0 z-30 bg-white shadow-sm" />
+    <AppTopNav />
 
     <main class="notification-detail-scene__main">
       <div class="notification-detail-scene__header">

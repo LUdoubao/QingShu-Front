@@ -1,6 +1,6 @@
 <template>
   <div class="tag-selector-page">
-    <AppTopNav v-if="!isMobile" class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur" />
+    <AppTopNav v-if="!isMobile" />
 
     <header v-else class="tag-selector-page__mobile-header">
       <button class="tag-selector-page__ghost-button" type="button" @click="handleClose">返回</button>

@@ -76,7 +76,7 @@ withDefaults(
 
   .content-feed-template__sidebar {
     position: sticky;
-    top: calc(var(--ds-space-6) + 4.5rem);
+    top: var(--ds-top-nav-offset);
   }
 }
 </style>

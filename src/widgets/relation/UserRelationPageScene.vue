@@ -1,6 +1,6 @@
 <template>
   <div class="user-relation-page">
-    <AppTopNav v-if="!isMobile" class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur" />
+    <AppTopNav v-if="!isMobile" />
 
     <header v-else class="user-relation-page__mobile-header">
       <button class="user-relation-page__back" type="button" @click="router.back()">

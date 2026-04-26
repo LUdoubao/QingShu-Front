@@ -1,6 +1,6 @@
 <template>
   <div class="notification-center-scene">
-    <AppTopNav v-if="desktop" class="sticky top-0 z-30 bg-white shadow-sm" />
+    <AppTopNav v-if="desktop" />
 
     <header v-else class="notification-center-scene__mobile-head">
       <button type="button" @click="router.back()">
@@ -348,7 +348,7 @@ const handleToggleBlock = async (session: any) => {
 
   .notification-center-scene__sidebar {
     position: sticky;
-    top: 5.5rem;
+    top: var(--ds-top-nav-offset);
     align-self: start;
   }
 }

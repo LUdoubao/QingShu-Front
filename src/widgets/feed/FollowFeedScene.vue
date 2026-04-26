@@ -1,7 +1,6 @@
 <template>
   <div class="follow-feed-scene">
-    <AppTopNav v-if="desktop" class="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-sm" />
-    <AppTopNav v-else class="fixed top-0 left-0 right-0 z-40" />
+    <AppTopNav />
 
     <main class="mx-auto max-w-7xl px-4 py-6" :class="{ 'pb-24': !desktop }">
       <div class="follow-feed-scene__layout" :class="{ 'follow-feed-scene__layout--desktop': desktop }">
@@ -340,7 +339,7 @@ onMounted(async () => {
 .follow-feed-scene__sidebar,
 .follow-feed-scene__comments {
   position: sticky;
-  top: 5.5rem;
+  top: var(--ds-top-nav-offset);
 }
 
 .follow-feed-scene__sidebar-card {

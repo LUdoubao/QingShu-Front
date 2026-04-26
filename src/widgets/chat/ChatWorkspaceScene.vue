@@ -1,6 +1,6 @@
 <template>
   <div class="chat-workspace-scene">
-    <AppTopNav class="sticky top-0 z-30 bg-white shadow-sm" />
+    <AppTopNav />
 
     <main class="chat-workspace-scene__main">
       <div class="chat-workspace-scene__layout">

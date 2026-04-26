@@ -76,7 +76,7 @@ withDefaults(
 
 .workspace-list-template__toolbar--sticky {
   position: sticky;
-  top: var(--ds-space-4);
+  top: var(--ds-top-nav-offset-compact);
   z-index: 1;
 }
 

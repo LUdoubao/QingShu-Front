@@ -48,6 +48,9 @@
   --ds-layout-container-workspace: 90rem;
   --ds-layout-sidebar-content: 17.5rem;
   --ds-layout-sidebar-workspace: 16rem;
+  --ds-top-nav-height: 4rem;
+  --ds-top-nav-offset: calc(var(--ds-top-nav-height) + var(--ds-space-6));
+  --ds-top-nav-offset-compact: calc(var(--ds-top-nav-height) + var(--ds-space-4));
   --ds-grid-columns-mobile: 4;
   --ds-grid-columns-tablet: 8;
   --ds-grid-columns-desktop: 12;

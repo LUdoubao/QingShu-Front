@@ -1,6 +1,6 @@
 <template>
   <div class="profile-scene">
-    <AppTopNav v-if="desktop" class="sticky top-0 z-30 bg-white shadow-sm" />
+    <AppTopNav v-if="desktop" />
 
     <main class="profile-scene__main">
       <div class="profile-scene__container">
@@ -280,7 +280,7 @@ const goToFollowing = () => router.push(`/user/following/${user.value.id}`);
 
   .profile-scene__aside {
     position: sticky;
-    top: 5.5rem;
+    top: var(--ds-top-nav-offset);
   }
 
   .profile-scene__grid {
