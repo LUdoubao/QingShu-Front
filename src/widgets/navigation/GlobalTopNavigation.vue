@@ -1,6 +1,9 @@
 <template>
-  <nav v-if="visible" class="global-top-nav">
-    <div class="global-top-nav__container">
+  <div v-if="visible" class="global-top-nav-shell">
+    <div class="global-top-nav-shell__spacer"></div>
+
+    <nav class="global-top-nav">
+      <div class="global-top-nav__container">
       <div v-if="!isMobile" class="global-top-nav__desktop">
         <div class="global-top-nav__brand">
           <router-link to="/" class="global-top-nav__logo">青书</router-link>
@@ -148,7 +151,8 @@
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </nav>
 
     <div
       v-if="isMobile"
@@ -187,7 +191,7 @@
         </div>
       </template>
     </DsModal>
-  </nav>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -239,9 +243,19 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.global-top-nav-shell {
+  position: relative;
+}
+
+.global-top-nav-shell__spacer {
+  height: var(--ds-top-nav-height);
+}
+
 .global-top-nav {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: var(--ds-z-nav);
   background: color-mix(in srgb, var(--ds-feed-surface) 92%, white);
   border-bottom: 1px solid var(--ds-feed-border);
@@ -552,6 +566,7 @@ onUnmounted(() => {
 .global-top-nav__mobile-overlay {
   position: fixed;
   inset: 0;
+  z-index: calc(var(--ds-z-nav) - 1);
   background: rgba(0, 0, 0, 0.45);
   opacity: 0;
   pointer-events: none;
