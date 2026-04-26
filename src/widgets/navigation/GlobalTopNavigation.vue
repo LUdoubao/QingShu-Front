@@ -106,13 +106,6 @@
               <span>{{ displayName || "用户" }}</span>
             </button>
             <div v-if="showUserMenu" class="global-top-nav__user-menu">
-              <div class="global-top-nav__user-info">
-                <img :src="userAvatar" alt="用户头像" />
-                <div>
-                  <div>{{ displayName || "未命名用户" }}</div>
-                  <div>{{ email }}</div>
-                </div>
-              </div>
               <button type="button" @click="toPersonalCenter(currentUserId)">个人主页</button>
               <button type="button" @click="logout">退出登录</button>
             </div>
@@ -135,17 +128,10 @@
         </button>
 
         <div class="global-top-nav__action-group">
-          <button class="global-top-nav__user-btn" type="button" @click="toggleUserMenu">
+          <button class="global-top-nav__user-btn" type="button" @click="isMobile ? toggleMobileMenu() : toggleUserMenu()">
             <img :src="userAvatar" alt="用户头像" />
           </button>
-          <div v-if="showUserMenu" class="global-top-nav__user-menu">
-            <div class="global-top-nav__user-info">
-              <img :src="userAvatar" alt="用户头像" />
-              <div>
-                <div>{{ displayName || "未命名用户" }}</div>
-                <div>{{ email }}</div>
-              </div>
-            </div>
+          <div v-if="showUserMenu && !isMobile" class="global-top-nav__user-menu">
             <button type="button" @click="toPersonalCenter(currentUserId)">个人主页</button>
             <button type="button" @click="logout">退出登录</button>
           </div>
@@ -302,6 +288,10 @@ onUnmounted(() => {
   gap: 0.75rem;
 }
 
+.global-top-nav__action-group {
+  position: relative;
+}
+
 .global-top-nav__logo,
 .global-top-nav__mobile-logo {
   font-family: var(--ds-font-family-body);
@@ -415,16 +405,34 @@ onUnmounted(() => {
 .global-top-nav__notifications,
 .global-top-nav__user-menu {
   position: absolute;
-  top: calc(100% + 0.75rem);
+  top: calc(100% + 0.5rem);
   right: 0;
-  width: 22rem;
-  background: color-mix(in srgb, var(--ds-feed-surface-strong) 94%, white);
+  min-width: 12rem;
+  padding: 0.5rem 0;
+  background: color-mix(in srgb, var(--ds-feed-surface-strong) 96%, white);
   border: 1px solid var(--ds-feed-border);
-  border-radius: 1rem;
-  box-shadow: var(--ds-feed-shadow-hover);
-  backdrop-filter: blur(18px);
+  border-radius: var(--ds-radius-xl);
+  box-shadow:
+    0 4px 6px -1px rgba(15, 23, 42, 0.08),
+    0 12px 24px -4px rgba(15, 23, 42, 0.12),
+    0 0 0 1px rgba(15, 23, 42, 0.04);
+  backdrop-filter: blur(20px) saturate(160%);
   overflow: hidden;
   z-index: var(--ds-z-dropdown);
+  animation: menu-fade-in 0.15s ease-out;
+  /* 防止菜单溢出视口 */
+  max-width: calc(100vw - 2rem);
+}
+
+@keyframes menu-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .global-top-nav__icon-btn,
@@ -483,22 +491,28 @@ onUnmounted(() => {
 }
 
 .global-top-nav__notifications-head,
-.global-top-nav__user-info,
 .global-top-nav__notification-item,
 .global-top-nav__notifications-footer,
 .global-top-nav__user-menu button {
   display: block;
   width: 100%;
-  padding: 0.875rem 1rem;
+  padding: 0.75rem 1.25rem;
   text-align: left;
   border: none;
   background: transparent;
   cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: var(--ds-font-weight-medium);
+  color: var(--ds-color-text-primary);
+  line-height: 1.5;
+  transition:
+    background-color var(--ds-motion-fast) var(--ds-ease-standard),
+    color var(--ds-motion-fast) var(--ds-ease-standard);
 }
 
-.global-top-nav__notifications-head,
-.global-top-nav__user-info {
-  border-bottom: 1px solid var(--ds-feed-border);
+.global-top-nav__user-menu button:hover {
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
+  color: var(--ds-color-brand-primary);
 }
 
 .global-top-nav__notifications-head {
@@ -519,8 +533,7 @@ onUnmounted(() => {
 }
 
 .global-top-nav__notification-time,
-.global-top-nav__empty,
-.global-top-nav__user-info div:last-child {
+.global-top-nav__empty {
   color: var(--ds-color-text-muted);
   font-size: var(--ds-font-size-xs);
 }
@@ -601,8 +614,9 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--ds-feed-border);
+  padding: 1rem;
+  border-radius: var(--ds-radius-lg);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 60%, white);
   margin-bottom: 1rem;
 }
 
@@ -614,7 +628,7 @@ onUnmounted(() => {
 .global-top-nav__mobile-link {
   display: block;
   width: 100%;
-  padding: 0.875rem 0;
+  padding: 0.875rem 1rem;
   border: none;
   background: transparent;
   text-align: left;

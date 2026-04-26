@@ -1,6 +1,10 @@
 <template>
   <div class="min-h-screen bg-slate-50">
-    <header class="fixed left-0 right-0 top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <!-- Web 端使用全局导航 -->
+    <AppTopNav v-if="!isMobile" />
+
+    <!-- 移动端保留自定义头部 -->
+    <header v-else class="fixed left-0 right-0 top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div class="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
         <button class="flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100" @click="goBack">
           <i class="iconfont icon-fanhui1 text-lg"></i>
@@ -16,7 +20,7 @@
     </header>
 
     <ContentFeedTemplate :wide="true" :page-state="pageState" :state-title="stateTitle" :state-description="stateDescription">
-      <main class="pb-8 pt-20 sm:px-4">
+      <main class="pb-8 pt-20 sm:px-4" :class="{ 'md:pt-6': !isMobile }">
         <div class="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div class="min-w-0">
             <section class="overflow-hidden rounded-[28px] bg-gradient-to-br from-orange-500 via-rose-500 to-red-600 px-5 pb-6 pt-5 text-white shadow-lg shadow-orange-200/70">
@@ -164,6 +168,7 @@ import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import ContentFeedTemplate from "@/widgets/layout/ContentFeedTemplate.vue";
 import AppBottomNav from "@/widgets/navigation/AppBottomNav.vue";
+import AppTopNav from "@/widgets/navigation/AppTopNav.vue";
 import { fetchHotRankings } from "@/entities/quote/api";
 import { useResponsiveDevice } from "@/shared/lib/device";
 import { formatDate } from "@/shared/lib/time";
