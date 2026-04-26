@@ -134,13 +134,12 @@ const toggleExpanded = () => {
 
 <style scoped>
 .quote-feed-card {
-  gap: 1rem;
+  gap: 1.125rem;
   border-radius: 1rem;
-  border-color: color-mix(in srgb, var(--ds-color-border-default) 68%, white);
-  background: color-mix(in srgb, var(--ds-color-bg-surface) 98%, white);
-  box-shadow:
-    0 8px 24px rgba(15, 23, 42, 0.04),
-    0 1px 2px rgba(15, 23, 42, 0.04);
+  border-color: var(--ds-feed-border);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-feed-surface-strong) 98%, white) 0%, var(--ds-feed-surface-strong) 100%);
+  box-shadow: var(--ds-feed-shadow);
   transition:
     transform var(--ds-motion-fast) var(--ds-ease-standard),
     box-shadow var(--ds-motion-fast) var(--ds-ease-standard),
@@ -148,16 +147,14 @@ const toggleExpanded = () => {
 }
 
 .quote-feed-card:hover {
-  transform: translateY(-1px);
-  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 16%, var(--ds-color-border-default));
-  box-shadow:
-    0 14px 32px rgba(15, 23, 42, 0.07),
-    0 2px 6px rgba(15, 23, 42, 0.05);
+  transform: translateY(-2px);
+  border-color: var(--ds-feed-border-strong);
+  box-shadow: var(--ds-feed-shadow-hover);
 }
 
 .quote-feed-card__body {
   display: grid;
-  gap: 0.875rem;
+  gap: 1rem;
 }
 
 .quote-feed-card__content-shell {
@@ -165,35 +162,14 @@ const toggleExpanded = () => {
 }
 
 .quote-feed-card__content {
-  position: relative;
   display: grid;
-  gap: 0.75rem;
-  padding: 0.25rem 0 0;
-}
-
-.quote-feed-card__content::before {
-  content: "";
-  position: absolute;
-  top: 0.375rem;
-  left: -0.875rem;
-  bottom: 0.375rem;
-  width: 3px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 20%, white);
+  gap: 0.875rem;
+  padding: 0.125rem 0 0;
 }
 
 .quote-feed-card__content--poetry {
   justify-items: center;
   text-align: center;
-}
-
-.quote-feed-card__content--poetry::before {
-  left: 50%;
-  top: -0.625rem;
-  bottom: auto;
-  width: 2rem;
-  height: 2px;
-  transform: translateX(-50%);
 }
 
 .quote-feed-card__text-wrap {
@@ -210,9 +186,9 @@ const toggleExpanded = () => {
   white-space: pre-wrap;
   color: var(--ds-color-text-primary);
   font-family: var(--ds-font-family-body);
-  font-size: clamp(1rem, 1.2vw + 0.8rem, 1.125rem);
+  font-size: clamp(1.04rem, 1.15vw + 0.84rem, 1.22rem);
   font-weight: var(--ds-font-weight-regular);
-  line-height: 1.9;
+  line-height: 1.88;
   letter-spacing: 0;
   transition: max-height var(--ds-motion-normal) var(--ds-ease-standard);
   max-height: none;
@@ -222,16 +198,17 @@ const toggleExpanded = () => {
   font-family: var(--ds-font-family-display);
   font-weight: var(--ds-font-weight-medium);
   letter-spacing: var(--ds-letter-spacing-tight);
+  max-width: 30rem;
 }
 
 .quote-feed-card__text-wrap:not(.quote-feed-card__text-wrap--expanded) .quote-feed-card__text {
-  max-height: 8.75rem;
+  max-height: 8.25rem;
 }
 
 .quote-feed-card__source {
   margin: 0;
   color: var(--ds-color-text-muted);
-  font-size: 0.8125rem;
+  font-size: 0.8rem;
   line-height: 1.6;
 }
 
@@ -239,8 +216,8 @@ const toggleExpanded = () => {
   position: absolute;
   inset-inline: 0;
   bottom: 0;
-  height: 4rem;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, var(--ds-color-bg-surface) 100%);
+  height: 4.5rem;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, var(--ds-feed-surface-strong) 100%);
   pointer-events: none;
 }
 
@@ -259,12 +236,13 @@ const toggleExpanded = () => {
 
 .quote-feed-card__topic {
   padding: 0 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--ds-color-brand-primary) 14%, var(--ds-color-border-default));
+  border: 1px solid color-mix(in srgb, var(--ds-feed-border-strong) 74%, white);
   border-radius: var(--ds-radius-pill);
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 6%, white);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 78%, white);
   cursor: pointer;
-  color: var(--ds-color-brand-primary);
-  font-size: 0.8125rem;
+  color: var(--ds-color-text-secondary);
+  font-size: 0.78rem;
+  font-weight: var(--ds-font-weight-medium);
   transition:
     transform var(--ds-motion-fast) var(--ds-ease-standard),
     background-color var(--ds-motion-fast) var(--ds-ease-standard),
@@ -273,15 +251,16 @@ const toggleExpanded = () => {
 
 .quote-feed-card__topic:hover {
   transform: translateY(-1px);
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 10%, white);
-  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 22%, var(--ds-color-border-default));
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
+  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 18%, var(--ds-color-border-default));
+  color: var(--ds-color-brand-primary);
 }
 
 .quote-feed-card__footer {
   display: grid;
-  gap: 0.875rem;
+  gap: 0.75rem;
   padding-top: 0.875rem;
-  border-top: 1px solid color-mix(in srgb, var(--ds-color-border-default) 74%, white);
+  border-top: 1px solid color-mix(in srgb, var(--ds-feed-border) 92%, white);
 }
 
 .quote-feed-card__footer-actions {
@@ -297,7 +276,7 @@ const toggleExpanded = () => {
   border: none;
   background: transparent;
   cursor: pointer;
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
   font-weight: var(--ds-font-weight-semibold);
 }
 
@@ -312,18 +291,11 @@ const toggleExpanded = () => {
 @media (max-width: 767px) {
   .quote-feed-card {
     border-radius: 0.875rem;
-    box-shadow:
-      0 6px 18px rgba(15, 23, 42, 0.05),
-      0 1px 2px rgba(15, 23, 42, 0.04);
-  }
-
-  .quote-feed-card__content::before {
-    left: -0.625rem;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.05), 0 2px 6px rgba(15, 23, 42, 0.04);
   }
 
   .quote-feed-card__footer-actions {
-    align-items: flex-start;
-    flex-direction: column;
+    justify-content: space-between;
   }
 }
 </style>

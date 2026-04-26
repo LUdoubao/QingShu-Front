@@ -63,7 +63,7 @@ withDefaults(
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.5rem;
 }
 
 .quote-action-bar__button {
@@ -71,26 +71,26 @@ withDefaults(
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  min-height: 2.25rem;
-  padding: 0 0.875rem;
-  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 78%, white);
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border: 1px solid transparent;
   border-radius: var(--ds-radius-pill);
-  background: color-mix(in srgb, var(--ds-color-bg-surface) 96%, white);
+  background: transparent;
   color: var(--ds-color-text-muted);
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
   font-weight: var(--ds-font-weight-medium);
   cursor: pointer;
   transition:
-    transform var(--ds-motion-fast) var(--ds-ease-standard),
     background-color var(--ds-motion-fast) var(--ds-ease-standard),
     color var(--ds-motion-fast) var(--ds-ease-standard),
-    border-color var(--ds-motion-fast) var(--ds-ease-standard);
+    border-color var(--ds-motion-fast) var(--ds-ease-standard),
+    transform var(--ds-motion-fast) var(--ds-ease-standard);
 }
 
 .quote-action-bar__button:hover {
   transform: translateY(-1px);
   background: color-mix(in srgb, var(--ds-color-brand-primary) 5%, white);
-  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 14%, var(--ds-color-border-default));
+  border-color: color-mix(in srgb, var(--ds-feed-border-strong) 80%, white);
   color: var(--ds-color-text-secondary);
 }
 

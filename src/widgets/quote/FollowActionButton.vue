@@ -39,13 +39,13 @@ withDefaults(
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  min-height: 2.125rem;
-  padding: 0 0.875rem;
-  border: 1px solid color-mix(in srgb, var(--ds-color-brand-primary) 20%, white);
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--ds-color-brand-primary) 22%, white);
   border-radius: var(--ds-radius-pill);
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 7%, white);
   color: var(--ds-color-brand-primary);
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
   font-weight: var(--ds-font-weight-semibold);
   cursor: pointer;
   transition:
@@ -57,14 +57,14 @@ withDefaults(
 
 .follow-action-button:hover {
   transform: translateY(-1px);
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 12%, white);
-  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 30%, white);
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 10%, white);
+  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 34%, white);
 }
 
 .follow-action-button--active {
-  border-color: color-mix(in srgb, var(--ds-color-border-default) 92%, white);
-  background: color-mix(in srgb, var(--ds-color-bg-surface) 98%, white);
-  color: var(--ds-color-text-muted);
+  border-color: color-mix(in srgb, var(--ds-feed-border-strong) 88%, white);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 54%, white);
+  color: var(--ds-color-text-secondary);
 }
 
 .follow-action-button--active:hover {

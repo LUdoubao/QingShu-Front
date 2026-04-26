@@ -136,7 +136,9 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 0.25rem;
   color: var(--ds-color-text-muted);
-  font-size: var(--ds-font-size-sm);
+  font-size: 0.75rem;
+  line-height: 1;
+  opacity: 0.88;
 }
 
 .view-count-badge__spinner {

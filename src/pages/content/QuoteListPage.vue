@@ -258,13 +258,40 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 <style scoped>
 .quote-list-page {
   min-height: 100vh;
-  background:
-    linear-gradient(180deg, #f8fafc 0%, #f3f6f8 18%, #f5f7fa 100%);
+  position: relative;
+  isolation: isolate;
+  background: var(--ds-feed-page-background);
+}
+
+.quote-list-page::before,
+.quote-list-page::after {
+  content: "";
+  position: fixed;
+  inset: auto;
+  width: 26rem;
+  height: 26rem;
+  border-radius: 999px;
+  pointer-events: none;
+  filter: blur(56px);
+  opacity: 0.42;
+  z-index: -1;
+}
+
+.quote-list-page::before {
+  top: 5rem;
+  left: -10rem;
+  background: rgba(23, 104, 255, 0.14);
+}
+
+.quote-list-page::after {
+  top: 10rem;
+  right: -12rem;
+  background: rgba(15, 23, 42, 0.08);
 }
 
 .quote-list-page__summary-shell,
 .quote-list-page__feed-column {
-  width: min(100%, 46rem);
+  width: min(100%, var(--ds-feed-main-width));
   margin: 0 auto;
 }
 
@@ -272,11 +299,19 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 .quote-list-page__state-card,
 .quote-list-page__skeleton-card {
   border-radius: 1rem;
-  border-color: rgba(15, 23, 42, 0.08);
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow:
-    0 10px 30px rgba(15, 23, 42, 0.05),
-    0 1px 2px rgba(15, 23, 42, 0.04);
+  border-color: var(--ds-feed-border);
+  background: var(--ds-feed-surface-strong);
+  box-shadow: var(--ds-feed-shadow);
+}
+
+.quote-list-page__summary-card {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+:deep(.quote-list-page__summary-card .ds-card__body) {
+  padding: 0;
 }
 
 .quote-list-page__summary-head,
@@ -292,42 +327,43 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 
 .quote-list-page__summary-head {
   justify-content: space-between;
-  gap: 1rem;
+  gap: 1.5rem;
 }
 
 .quote-list-page__summary-copy {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.625rem;
+  max-width: 38rem;
 }
 
 .quote-list-page__eyebrow,
 .quote-list-page__state-eyebrow {
   margin: 0;
   color: var(--ds-color-brand-primary);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: var(--ds-font-weight-semibold);
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .quote-list-page__title,
 .quote-list-page__state-title {
   margin: 0;
-  color: #18212f;
+  color: var(--ds-color-text-primary);
   letter-spacing: -0.02em;
 }
 
 .quote-list-page__title {
-  font-size: clamp(1.5rem, 2vw, 2rem);
-  line-height: 1.15;
+  font-size: clamp(1.8rem, 2vw + 0.4rem, 2.5rem);
+  line-height: 1.06;
 }
 
 .quote-list-page__description,
 .quote-list-page__state-description {
   margin: 0;
-  color: #5b6678;
-  font-size: 0.9375rem;
-  line-height: 1.7;
+  color: var(--ds-color-text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.75;
 }
 
 .quote-list-page__summary-actions,
@@ -340,12 +376,12 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 }
 
 .quote-list-page__summary-meta {
-  margin-top: 0.25rem;
+  margin-top: 0.125rem;
 }
 
 .quote-list-page__refreshing {
-  color: #5b6678;
-  font-size: 0.8125rem;
+  color: var(--ds-color-text-muted);
+  font-size: 0.78rem;
 }
 
 .quote-list-page__selected-tags {
@@ -357,34 +393,34 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
   flex-shrink: 0;
   min-height: 1.875rem;
   padding: 0 0.75rem;
-  border: 1px solid rgba(23, 113, 248, 0.16);
+  border: 1px solid color-mix(in srgb, var(--ds-color-brand-primary) 16%, white);
   border-radius: 999px;
-  background: rgba(23, 113, 248, 0.08);
-  color: #1771f8;
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
+  color: var(--ds-color-brand-primary);
   cursor: pointer;
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
 }
 
 .quote-list-page__clear {
   flex-shrink: 0;
   border: none;
   background: transparent;
-  color: #1771f8;
+  color: var(--ds-color-brand-primary);
   cursor: pointer;
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
   font-weight: var(--ds-font-weight-semibold);
 }
 
 .quote-list-page__feed-column {
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
   padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px) + var(--ds-space-6));
 }
 
 .quote-list-page__skeleton-list,
 .quote-list-page__feed {
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .quote-list-page__skeleton-head {
@@ -400,24 +436,25 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 .quote-list-page__skeleton-body {
   display: grid;
   gap: 0.625rem;
-  padding-left: 0.25rem;
+  padding-left: 0.125rem;
 }
 
 .quote-list-page__state-card {
   display: grid;
   gap: 1rem;
+  box-shadow: var(--ds-feed-shadow);
 }
 
 .quote-list-page__load-state {
   display: flex;
   justify-content: center;
-  padding: 0.5rem 0 0.75rem;
+  padding: 0.75rem 0 1rem;
 }
 
 .quote-list-page__load-state p {
   margin: 0;
-  color: #6b7280;
-  font-size: 0.8125rem;
+  color: var(--ds-color-text-muted);
+  font-size: 0.78rem;
 }
 
 @media (max-width: 1023px) {
@@ -428,6 +465,13 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 }
 
 @media (max-width: 767px) {
+  .quote-list-page::before,
+  .quote-list-page::after {
+    width: 18rem;
+    height: 18rem;
+    filter: blur(44px);
+  }
+
   .quote-list-page__summary-head {
     align-items: flex-start;
     flex-direction: column;
@@ -441,17 +485,15 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
   .quote-list-page__state-card,
   .quote-list-page__skeleton-card {
     border-radius: 0.875rem;
-    box-shadow:
-      0 8px 24px rgba(15, 23, 42, 0.05),
-      0 1px 2px rgba(15, 23, 42, 0.04);
+    box-shadow: var(--ds-feed-shadow);
   }
 
   .quote-list-page__title {
-    font-size: 1.375rem;
+    font-size: 1.6rem;
   }
 
   .quote-list-page__description {
-    font-size: 0.875rem;
+    font-size: 0.88rem;
   }
 }
 </style>

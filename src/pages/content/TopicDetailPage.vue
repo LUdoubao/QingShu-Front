@@ -237,7 +237,7 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 <style scoped>
 .topic-detail-page {
   min-height: 100vh;
-  background: var(--ds-color-bg-app);
+  background: var(--ds-feed-page-background);
 }
 
 .topic-detail-page__main--mobile {
@@ -246,23 +246,23 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 }
 
 .topic-detail-page__container {
-  width: min(100%, var(--ds-layout-container-content-wide));
+  width: min(100%, 48rem);
   margin: 0 auto;
   display: grid;
-  gap: var(--ds-space-6);
+  gap: clamp(1.25rem, 2vw, 1.75rem);
 }
 
 .topic-detail-page__hero {
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 84%, white);
-  border-radius: var(--ds-radius-2xl);
-  background: var(--ds-color-bg-surface);
-  box-shadow: var(--ds-shadow-md);
+  border: 1px solid var(--ds-feed-border);
+  border-radius: 1rem;
+  background: var(--ds-feed-surface-strong);
+  box-shadow: var(--ds-feed-shadow);
 }
 
 .topic-detail-page__cover {
   position: relative;
-  aspect-ratio: 16 / 6;
+  aspect-ratio: 16 / 5.5;
   background: var(--ds-color-bg-muted);
 }
 
@@ -278,8 +278,8 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
   background:
     linear-gradient(
       180deg,
-      rgba(15, 23, 42, 0.04) 0%,
-      rgba(15, 23, 42, 0.34) 100%
+      rgba(15, 23, 42, 0.02) 0%,
+      rgba(15, 23, 42, 0.28) 100%
     );
 }
 
@@ -292,16 +292,16 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
   min-height: 2rem;
   padding: 0 var(--ds-space-3);
   border-radius: var(--ds-radius-pill);
-  background: color-mix(in srgb, var(--ds-color-brand-secondary) 82%, white);
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 82%, white);
   color: var(--ds-color-text-inverse);
-  font-size: var(--ds-font-size-xs);
-  letter-spacing: var(--ds-letter-spacing-wide);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
 }
 
 .topic-detail-page__hero-body {
   display: grid;
-  gap: var(--ds-space-5);
-  padding: var(--ds-space-6);
+  gap: 1.25rem;
+  padding: clamp(1.125rem, 2vw, 1.5rem);
 }
 
 .topic-detail-page__hero-copy {
@@ -313,19 +313,19 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 .topic-detail-page__section-eyebrow {
   margin: 0;
   color: var(--ds-color-text-muted);
-  font-size: var(--ds-font-size-xs);
-  letter-spacing: var(--ds-letter-spacing-eyebrow);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .topic-detail-page__title {
   margin: 0;
   color: var(--ds-color-text-primary);
-  font-family: var(--ds-font-family-display);
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-family: var(--ds-font-family-body);
+  font-size: clamp(1.9rem, 3vw, 2.5rem);
   font-weight: var(--ds-font-weight-bold);
-  letter-spacing: var(--ds-letter-spacing-tight);
-  line-height: 1.18;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
 }
 
 .topic-detail-page__description,
@@ -333,8 +333,8 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 .topic-detail-page__load-hint {
   margin: 0;
   color: var(--ds-color-text-secondary);
-  font-size: var(--ds-font-size-sm);
-  line-height: var(--ds-line-height-lg);
+  font-size: 0.9rem;
+  line-height: 1.75;
 }
 
 .topic-detail-page__stats {
@@ -347,9 +347,9 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
   display: grid;
   gap: var(--ds-space-1);
   padding: var(--ds-space-4);
-  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 84%, white);
-  border-radius: var(--ds-radius-xl);
-  background: color-mix(in srgb, var(--ds-color-bg-muted) 78%, white);
+  border: 1px solid var(--ds-feed-border);
+  border-radius: 0.875rem;
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 72%, white);
 }
 
 .topic-detail-page__stat strong {
@@ -372,7 +372,7 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 
 .topic-detail-page__content-section {
   display: grid;
-  gap: var(--ds-space-4);
+  gap: 1rem;
 }
 
 .topic-detail-page__section-head {
@@ -385,9 +385,9 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 .topic-detail-page__section-title {
   margin: var(--ds-space-1) 0 0;
   color: var(--ds-color-text-primary);
-  font-size: var(--ds-font-size-2xl);
+  font-size: clamp(1.35rem, 1.6vw, 1.8rem);
   font-weight: var(--ds-font-weight-semibold);
-  letter-spacing: var(--ds-letter-spacing-tight);
+  letter-spacing: -0.02em;
 }
 
 .topic-detail-page__loading,

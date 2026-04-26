@@ -31,7 +31,7 @@
       </template>
 
       <template #sidebar>
-        <DsCard variant="content">
+        <DsCard class="quote-recommend-page__aside-card" variant="content">
           <template #header>
             <h3 class="quote-recommend-page__aside-title">推荐说明</h3>
           </template>
@@ -40,7 +40,7 @@
           </p>
         </DsCard>
 
-        <DsCard variant="content">
+        <DsCard class="quote-recommend-page__aside-card" variant="content">
           <template #header>
             <h3 class="quote-recommend-page__aside-title">当前会话</h3>
           </template>
@@ -162,7 +162,7 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 <style scoped>
 .quote-recommend-page {
   min-height: 100vh;
-  background: var(--ds-color-bg-app);
+  background: var(--ds-feed-page-background);
 }
 
 .quote-recommend-page__hero-shell--mobile,
@@ -171,44 +171,70 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 }
 
 .quote-recommend-page__hero {
-  background:
-    radial-gradient(circle at top left, color-mix(in srgb, var(--ds-color-brand-secondary) 18%, transparent), transparent 30%),
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--ds-color-bg-surface) 94%, white) 0%,
-      color-mix(in srgb, var(--ds-color-brand-primary) 10%, white) 100%
-    );
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  border-color: var(--ds-feed-border);
+  background: linear-gradient(180deg, var(--ds-feed-surface-strong) 0%, rgba(255, 255, 255, 0.9) 100%);
+  box-shadow: var(--ds-feed-shadow);
+}
+
+.quote-recommend-page__hero::after {
+  content: "";
+  position: absolute;
+  inset: auto -4rem -5rem auto;
+  width: 16rem;
+  height: 16rem;
+  border-radius: 999px;
+  background: rgba(23, 104, 255, 0.08);
+  filter: blur(18px);
+  pointer-events: none;
 }
 
 .quote-recommend-page__hero-head,
 .quote-recommend-page__hero-meta,
 .quote-recommend-page__feed {
   display: grid;
-  gap: var(--ds-space-4);
+  gap: 1rem;
 }
 
 .quote-recommend-page__hero-title {
-  margin-top: var(--ds-space-2);
-  font-size: clamp(2rem, 2.4vw, 2.6rem);
-  line-height: 1.1;
+  margin-top: 0.5rem;
+  font-size: clamp(1.8rem, 2vw + 0.5rem, 2.35rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
 }
 
 .quote-recommend-page__hero-description,
 .quote-recommend-page__aside-copy {
-  margin: var(--ds-space-3) 0 0;
+  margin: 0.75rem 0 0;
   color: var(--ds-color-text-secondary);
-  line-height: var(--ds-line-height-lg);
+  line-height: 1.75;
+}
+
+.quote-recommend-page__aside-title {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--ds-color-text-primary);
+}
+
+.quote-recommend-page__aside-card,
+.quote-recommend-page__hero {
+  border-color: var(--ds-feed-border);
+  background: color-mix(in srgb, var(--ds-feed-surface-strong) 94%, white);
+  box-shadow: var(--ds-feed-shadow);
 }
 
 .quote-recommend-page__load-state {
   display: flex;
   justify-content: center;
-  padding-block: var(--ds-space-4);
+  padding-block: 1rem;
 }
 
 .quote-recommend-page__load-state p {
   margin: 0;
   color: var(--ds-color-text-muted);
+  font-size: 0.78rem;
 }
 
 @media (min-width: 768px) {

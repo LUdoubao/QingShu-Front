@@ -54,7 +54,7 @@ withDefaults(
 <style scoped>
 .content-feed-template {
   display: grid;
-  gap: var(--ds-space-6);
+  gap: var(--ds-feed-content-gap);
 }
 
 .content-feed-template--stacked {
@@ -65,18 +65,19 @@ withDefaults(
 .content-feed-template__summary,
 .content-feed-template__content {
   display: grid;
-  gap: var(--ds-space-5);
+  gap: clamp(1rem, 2vw, 1.5rem);
 }
 
 @media (min-width: 1024px) {
   .content-feed-template:not(.content-feed-template--stacked) {
-    grid-template-columns: minmax(0, var(--ds-layout-sidebar-content)) minmax(0, 1fr);
+    grid-template-columns: minmax(14.5rem, var(--ds-feed-sidebar-width)) minmax(0, var(--ds-feed-main-width));
     align-items: start;
+    justify-content: center;
   }
 
   .content-feed-template__sidebar {
     position: sticky;
-    top: var(--ds-top-nav-offset);
+    top: calc(var(--ds-top-nav-height) + 1.5rem);
   }
 }
 </style>

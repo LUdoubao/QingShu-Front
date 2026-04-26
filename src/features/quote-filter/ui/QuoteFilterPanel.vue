@@ -89,10 +89,10 @@ const selectedTagMap = computed(() => new Set(props.selectedTags.map((tag) => St
 .quote-filter-panel {
   gap: 1rem;
   border-radius: 1rem;
-  border-color: color-mix(in srgb, var(--ds-color-border-default) 70%, white);
-  box-shadow:
-    0 8px 24px rgba(15, 23, 42, 0.04),
-    0 1px 2px rgba(15, 23, 42, 0.04);
+  border-color: var(--ds-feed-border);
+  background: color-mix(in srgb, var(--ds-feed-panel-surface) 92%, white);
+  box-shadow: var(--ds-feed-shadow);
+  backdrop-filter: blur(18px);
 }
 
 .quote-filter-panel__head,
@@ -105,7 +105,7 @@ const selectedTagMap = computed(() => new Set(props.selectedTags.map((tag) => St
 
 .quote-filter-panel__title {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.95rem;
   color: var(--ds-color-text-primary);
 }
 
@@ -114,7 +114,7 @@ const selectedTagMap = computed(() => new Set(props.selectedTags.map((tag) => St
 .quote-filter-panel__empty {
   margin: 0.25rem 0 0;
   color: var(--ds-color-text-muted);
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
   line-height: 1.6;
 }
 
@@ -136,7 +136,7 @@ const selectedTagMap = computed(() => new Set(props.selectedTags.map((tag) => St
 .quote-filter-panel__group-title,
 .quote-filter-panel__selected-head span {
   color: var(--ds-color-text-secondary);
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
   font-weight: var(--ds-font-weight-semibold);
 }
 
@@ -146,7 +146,7 @@ const selectedTagMap = computed(() => new Set(props.selectedTags.map((tag) => St
   padding: 0.875rem;
   border-radius: 0.875rem;
   background: color-mix(in srgb, var(--ds-color-brand-primary) 5%, white);
-  border: 1px solid color-mix(in srgb, var(--ds-color-brand-primary) 10%, var(--ds-color-border-default));
+  border: 1px solid color-mix(in srgb, var(--ds-feed-border-strong) 74%, white);
 }
 
 .quote-filter-panel__tag-list {
@@ -160,12 +160,12 @@ const selectedTagMap = computed(() => new Set(props.selectedTags.map((tag) => St
   align-items: center;
   min-height: 1.875rem;
   padding: 0 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 84%, white);
+  border: 1px solid color-mix(in srgb, var(--ds-feed-border) 92%, white);
   border-radius: var(--ds-radius-pill);
-  background: color-mix(in srgb, var(--ds-color-bg-surface) 98%, white);
+  background: color-mix(in srgb, var(--ds-feed-surface-strong) 98%, white);
   color: var(--ds-color-text-secondary);
   cursor: pointer;
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
   transition:
     transform var(--ds-motion-fast) var(--ds-ease-standard),
     border-color var(--ds-motion-fast) var(--ds-ease-standard),
@@ -183,5 +183,18 @@ const selectedTagMap = computed(() => new Set(props.selectedTags.map((tag) => St
   border-color: color-mix(in srgb, var(--ds-color-brand-primary) 22%, var(--ds-color-border-default));
   background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
   color: var(--ds-color-brand-primary);
+}
+
+:deep(.ds-input__field) {
+  min-height: 2.5rem;
+  border-color: color-mix(in srgb, var(--ds-feed-border) 96%, white);
+  border-radius: 0.875rem;
+  background: color-mix(in srgb, var(--ds-feed-surface-strong) 96%, white);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+:deep(.ds-input__label) {
+  font-size: 0.78rem;
+  color: var(--ds-color-text-secondary);
 }
 </style>
