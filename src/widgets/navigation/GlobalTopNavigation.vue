@@ -407,9 +407,10 @@ onUnmounted(() => {
   position: absolute;
   top: calc(100% + 0.5rem);
   right: 0;
-  min-width: 12rem;
-  padding: 0.5rem 0;
-  background: color-mix(in srgb, var(--ds-feed-surface-strong) 96%, white);
+  min-width: 18rem;
+  max-width: 24rem;
+  padding: 0;
+  background: var(--ds-feed-surface-strong);
   border: 1px solid var(--ds-feed-border);
   border-radius: var(--ds-radius-xl);
   box-shadow:
@@ -427,6 +428,30 @@ onUnmounted(() => {
     opacity 0.15s ease-out,
     transform 0.15s ease-out,
     visibility 0.15s;
+}
+
+/* 搜索面板特殊样式：支持内部滚动 */
+.global-top-nav__search-panel {
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+/* 自定义滚动条样式 */
+.global-top-nav__search-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.global-top-nav__search-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.global-top-nav__search-panel::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ds-color-border-default) 50%, transparent);
+  border-radius: 3px;
+}
+
+.global-top-nav__search-panel::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--ds-color-border-default) 70%, transparent);
 }
 
 /* 当菜单被隐藏时的状态（通过 v-if 控制，这里为未来可能的 v-show 做准备） */
