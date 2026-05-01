@@ -1,5 +1,4 @@
 import { getActivePinia, type Pinia } from "pinia";
-import { useAssistantChatStore } from "@/features/assistant-chat/useAssistantChatStore";
 import { useDialogChatStore } from "@/features/chat-session/useDialogChatStore";
 import { clearAuthSession, isAuthenticated, syncAuthSessionFromStorage } from "@/shared/auth/session";
 import { useNotificationStore } from "@/store/notification";
@@ -26,7 +25,6 @@ export const resetClientSessionState = (
   }
 
   useDialogChatStore(resolvedPinia).resetState();
-  useAssistantChatStore(resolvedPinia).resetState();
 
   const notificationStore = useNotificationStore(resolvedPinia);
   notificationStore.setUnreadCount(0);

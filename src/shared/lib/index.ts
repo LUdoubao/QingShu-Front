@@ -1,4 +1,3 @@
-export * from "./assistant-position";
 export * from "./behavior-tracker";
 export * from "./clipboard";
 export * from "./data";
