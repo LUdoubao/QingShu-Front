@@ -14,7 +14,7 @@
     <span class="ds-button__content">
       <span v-if="busy" class="ds-button__spinner" aria-hidden="true"></span>
       <slot name="prefix" />
-      <span>{{ label }}</span>
+      <span class="ds-button__label">{{ label }}</span>
       <slot />
       <slot name="suffix" />
     </span>
@@ -87,20 +87,20 @@ const linkAttrs = computed(() => (props.href ? { href: props.href } : { type: "b
 }
 
 .ds-button--sm {
-  min-height: 2rem;
-  padding: 0 var(--ds-space-3);
+  min-height: 2.25rem;
+  padding: 0 0.95rem;
   font-size: var(--ds-font-size-sm);
 }
 
 .ds-button--md {
-  min-height: 2.5rem;
-  padding: 0 var(--ds-space-4);
+  min-height: 2.75rem;
+  padding: 0 1.15rem;
   font-size: var(--ds-font-size-md);
 }
 
 .ds-button--lg {
-  min-height: 3rem;
-  padding: 0 var(--ds-space-5);
+  min-height: 3.25rem;
+  padding: 0 1.35rem;
   font-size: var(--ds-font-size-md);
 }
 
@@ -109,56 +109,63 @@ const linkAttrs = computed(() => (props.href ? { href: props.href } : { type: "b
 }
 
 .ds-button--primary {
-  background: var(--ds-color-brand-primary);
+  background: linear-gradient(135deg, var(--ds-color-brand-primary) 0%, #ff6b6b 100%);
   color: var(--ds-color-text-inverse);
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--ds-color-brand-primary) 26%, transparent);
+  box-shadow: 0 14px 32px color-mix(in srgb, var(--ds-color-brand-primary) 24%, transparent);
 }
 
 .ds-button--primary:hover {
-  background: var(--ds-color-brand-primary-hover);
+  background: linear-gradient(135deg, var(--ds-color-brand-primary-hover) 0%, #ef5b5b 100%);
 }
 
 .ds-button--secondary {
-  background: var(--ds-color-bg-surface);
+  background: rgba(255, 255, 255, 0.84);
   border-color: var(--ds-color-border-default);
   color: var(--ds-color-text-primary);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
 }
 
 .ds-button--secondary:hover {
   border-color: var(--ds-color-border-strong);
-  background: var(--ds-color-bg-muted);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 72%, white);
 }
 
 .ds-button--ghost {
   background: transparent;
-  color: var(--ds-color-brand-primary);
-  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 14%, transparent);
+  color: var(--ds-color-brand-secondary);
+  border-color: color-mix(in srgb, var(--ds-color-brand-secondary) 16%, transparent);
 }
 
 .ds-button--ghost:hover {
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, var(--ds-color-bg-surface));
+  background: color-mix(in srgb, var(--ds-color-brand-secondary) 8%, white);
 }
 
 .ds-button--danger {
-  background: var(--ds-color-danger);
+  background: linear-gradient(135deg, var(--ds-color-danger) 0%, #ef6666 100%);
   color: var(--ds-color-text-inverse);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--ds-color-danger) 22%, transparent);
 }
 
 .ds-button--danger:hover {
-  filter: brightness(0.95);
+  filter: brightness(0.96);
 }
 
 .ds-button:disabled,
 .ds-button--busy {
-  opacity: 0.56;
+  opacity: 0.6;
   cursor: not-allowed;
   transform: none;
+  box-shadow: none;
 }
 
 .ds-button__content {
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-2);
+}
+
+.ds-button__label {
+  white-space: nowrap;
 }
 
 .ds-button__spinner {

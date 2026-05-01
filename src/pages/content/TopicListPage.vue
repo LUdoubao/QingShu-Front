@@ -67,7 +67,7 @@
       <div v-if="!showEmpty" class="topic-list-page__load-state">
         <DsButton
           v-if="hasMore"
-          :label="loadingMore ? '加载中...' : '加载更多'"
+            :label="loadingMore ? '正在加载…' : '加载更多'"
           variant="secondary"
           :busy="loadingMore"
           @click="fetchTopics(false)"

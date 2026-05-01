@@ -1,199 +1,210 @@
 <template>
-  <div class="min-h-screen bg-slate-50">
-    <!-- Web 端使用全局导航 -->
-    <AppTopNav v-if="!isMobile" />
+  <div class="quote-hot-page">
+    <AppTopNav />
 
-    <!-- 移动端保留自定义头部 -->
-    <header v-else class="fixed left-0 right-0 top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div class="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
-        <button class="flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100" @click="goBack">
-          <i class="iconfont icon-fanhui1 text-lg"></i>
-        </button>
-        <div class="text-center">
-          <h1 class="text-base font-semibold text-slate-900">点赞热榜</h1>
-          <p class="text-[11px] text-slate-500">{{ currentTitle }}</p>
-        </div>
-        <button class="flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100" @click="shareTo">
-          <i class="iconfont icon-a-xianxingfenxiang text-lg"></i>
-        </button>
-      </div>
-    </header>
-
-    <ContentFeedTemplate :wide="true" :page-state="pageState" :state-title="stateTitle" :state-description="stateDescription">
-      <main class="pb-8 pt-20 sm:px-4" :class="{ 'md:pt-6': !isMobile }">
-        <div class="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div class="min-w-0">
-            <section class="overflow-hidden rounded-[28px] bg-gradient-to-br from-orange-500 via-rose-500 to-red-600 px-5 pb-6 pt-5 text-white shadow-lg shadow-orange-200/70">
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <p class="text-xs uppercase tracking-[0.3em] text-white/75">轻书热榜</p>
-                  <h1 class="mt-2 text-3xl font-bold">点赞热榜</h1>
-                  <p class="mt-2 text-sm text-white/85">{{ currentTitle }} · {{ scoreDescription }}</p>
-                </div>
-                <div class="rounded-2xl bg-white/15 px-3 py-2 text-right backdrop-blur">
-                  <div class="text-[11px] text-white/70">最近更新</div>
-                  <div class="mt-1 text-sm font-medium">{{ updateTimeText }}</div>
-                </div>
-              </div>
-            </section>
-
-            <section class="sticky top-[68px] z-30 mt-4 rounded-[28px] bg-white p-2 shadow-sm">
-              <div class="flex gap-2 overflow-x-auto scrollbar-hide">
-                <button
-                  v-for="tab in tabs"
-                  :key="tab.key"
-                  class="whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium transition-all"
-                  :class="activeType === tab.key ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'"
-                  @click="switchTab(tab.key)"
-                >
-                  {{ tab.label }}
-                </button>
-              </div>
-            </section>
-
-            <section class="mt-4 rounded-[28px] bg-white p-5 shadow-sm">
-              <h2 class="text-xl font-semibold text-slate-900">{{ currentTitle }}</h2>
-              <p class="mt-2 text-sm leading-6 text-slate-500">{{ descriptionLine }}</p>
-              <div class="mt-4 flex flex-wrap gap-2 text-xs text-slate-500">
-                <span class="rounded-full bg-slate-100 px-3 py-1">{{ totalText }}</span>
-                <span class="rounded-full bg-slate-100 px-3 py-1">刷新周期 {{ refreshText }}</span>
-                <span v-if="windowText" class="rounded-full bg-slate-100 px-3 py-1">{{ windowText }}</span>
-                <span v-if="risingThresholdText" class="rounded-full bg-slate-100 px-3 py-1">{{ risingThresholdText }}</span>
-              </div>
-            </section>
-
-            <section v-if="pageState === 'ready'" class="mt-6 space-y-4">
-              <article
-                v-for="item in hotContents"
-                :key="item.contentId"
-                class="rounded-[28px] bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md md:p-5"
-              >
-                <div class="flex gap-5">
-                  <div class="flex flex-col items-center">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-2xl text-lg font-bold" :class="rankClass(item.rank)">
-                      {{ item.rank }}
-                    </div>
-                    <span class="mt-2 text-xs font-medium text-slate-400">No.{{ item.rank }}</span>
-                  </div>
-
-                  <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium" :class="trendBadgeClass(item.trend)">
-                        {{ trendText(item.trend) }}
-                      </span>
-                      <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium" :class="rankChangeClass(item.rankChange)">
-                        {{ rankChangeText(item.rankChange) }}
-                      </span>
-                      <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
-                        热度值 {{ formatNumber(item.heatValue) }}
-                      </span>
-                    </div>
-
-                    <router-link :to="`/quotes/${item.contentId}`" class="mt-4 block text-base font-semibold leading-8 text-slate-900 transition-colors hover:text-rose-600 md:text-xl md:leading-9">
-                      {{ item.quoteContent || '内容暂不可用' }}
-                    </router-link>
-
-                    <div class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-slate-500">
-                      <span v-if="item.authorName">作者 {{ item.authorName }}</span>
-                      <span v-if="item.quoteId">内容ID {{ item.quoteId }}</span>
-                      <span v-if="item.authorId">作者ID {{ item.authorId }}</span>
-                    </div>
-
-                    <div class="mt-5 grid gap-3 md:grid-cols-2">
-                      <div class="rounded-3xl bg-slate-50 px-4 py-4">
-                        <div class="text-sm font-medium text-slate-500">{{ primaryMetricLabel }}</div>
-                        <div class="mt-2 text-2xl font-bold text-slate-900">{{ formatNumber(primaryMetricValue(item)) }}</div>
-                      </div>
-                      <div class="rounded-3xl bg-slate-50 px-4 py-4">
-                        <div class="text-sm font-medium text-slate-500">{{ secondaryMetricLabel }}</div>
-                        <div class="mt-2 text-2xl font-bold text-slate-900">{{ formatNumber(secondaryMetricValue(item)) }}</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </article>
-
-              <div v-if="hotContents.length" class="py-4 text-center">
-                <button v-if="hasMore && !loadingMore" class="rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-medium text-slate-700 shadow-sm" @click="fetchContents()">
-                  加载更多
-                </button>
-                <p v-else-if="loadingMore" class="text-sm text-slate-500">正在加载更多内容...</p>
-                <p v-else class="text-sm text-slate-400">已经到底啦</p>
-              </div>
-            </section>
+    <ContentFeedTemplate
+      :wide="true"
+      :page-state="pageState"
+      :state-title="stateTitle"
+      :state-description="stateDescription"
+    >
+      <template #summary>
+        <DsCard class="quote-hot-page__hero" variant="content">
+          <div class="quote-hot-page__hero-copy">
+            <p class="quote-hot-page__eyebrow">内容热榜</p>
+            <h1 class="quote-hot-page__title">点赞热榜</h1>
+            <p class="quote-hot-page__description">
+              围绕点赞热度、增长趋势和刷新周期，持续追踪当前最受关注的内容。
+            </p>
+            <div class="quote-hot-page__hero-actions">
+              <DsButton label="返回上一页" variant="secondary" @click="goBack" />
+              <DsButton label="分享榜单" variant="ghost" @click="shareTo" />
+            </div>
           </div>
 
-          <aside class="hidden space-y-6 lg:block">
-            <section class="rounded-[28px] bg-white p-6 shadow-sm">
-              <h3 class="text-lg font-semibold text-slate-900">榜单说明</h3>
-              <p class="mt-3 text-sm leading-7 text-slate-500">{{ descriptionLine }}</p>
-              <div class="mt-5 space-y-3 text-sm text-slate-600">
-                <div class="rounded-2xl bg-slate-50 px-4 py-3">
-                  <div class="text-xs text-slate-400">统计方式</div>
-                  <div class="mt-1 font-medium text-slate-800">{{ scoreDescription }}</div>
-                </div>
-                <div class="rounded-2xl bg-slate-50 px-4 py-3">
-                  <div class="text-xs text-slate-400">刷新频率</div>
-                  <div class="mt-1 font-medium text-slate-800">{{ refreshText }}</div>
-                </div>
-              </div>
-            </section>
+          <div class="quote-hot-page__metric-grid">
+            <DsMetricCard label="当前榜单" :value="currentTitle" />
+            <DsMetricCard label="最近刷新" :value="updateTimeText" />
+            <DsMetricCard label="已收录内容" :value="`${formatNumber(total)}`" />
+          </div>
+        </DsCard>
 
-            <section class="rounded-[28px] bg-white p-6 shadow-sm">
-              <div class="flex items-center justify-between">
-                <h3 class="text-lg font-semibold text-slate-900">创作中心</h3>
-                <span class="rounded-full bg-orange-50 px-3 py-1 text-xs font-medium text-orange-600">投稿上榜</span>
-              </div>
-              <p class="mt-3 text-sm leading-7 text-slate-500">发布优质内容、积累点赞互动，你的作品也有机会出现在当前热榜。</p>
-              <div class="mt-5 grid gap-3">
-                <button class="rounded-2xl bg-slate-900 px-4 py-3 text-sm font-medium text-white" @click="router.push('/creator/center')">进入创作中心</button>
-                <button class="rounded-2xl bg-orange-50 px-4 py-3 text-sm font-medium text-orange-600" @click="router.push('/quotes/create')">发布新引文</button>
-              </div>
-            </section>
-          </aside>
+        <div class="quote-hot-page__tab-row">
+          <button
+            v-for="tab in tabs"
+            :key="tab.key"
+            class="quote-hot-page__tab"
+            :class="{ 'quote-hot-page__tab--active': activeType === tab.key }"
+            type="button"
+            @click="switchTab(tab.key)"
+          >
+            {{ tab.label }}
+          </button>
         </div>
-      </main>
+
+        <div class="quote-hot-page__info-grid">
+          <DsCard title="榜单说明" description="热榜会根据不同周期展示当下最受关注的内容。">
+            <div class="quote-hot-page__info-stack">
+              <div class="quote-hot-page__info-item">
+                <span>统计方式</span>
+                <strong>{{ scoreDescription }}</strong>
+              </div>
+              <div class="quote-hot-page__info-item">
+                <span>刷新周期</span>
+                <strong>{{ refreshText }}</strong>
+              </div>
+              <div class="quote-hot-page__info-item">
+                <span>当前范围</span>
+                <strong>{{ descriptionLine }}</strong>
+              </div>
+            </div>
+          </DsCard>
+
+          <DsCard title="创作建议" description="优质内容会进入更多用户视野，也更容易被热榜捕捉。">
+            <div class="quote-hot-page__info-stack">
+              <div class="quote-hot-page__info-item">
+                <span>推荐动作</span>
+                <strong>稳定更新并积累互动</strong>
+              </div>
+              <div class="quote-hot-page__info-item">
+                <span>当前窗口</span>
+                <strong>{{ windowText || "按全量热度计算" }}</strong>
+              </div>
+              <div class="quote-hot-page__info-item">
+                <span>上榜门槛</span>
+                <strong>{{ risingThresholdText || "系统自动评估" }}</strong>
+              </div>
+            </div>
+            <template #footer>
+              <div class="quote-hot-page__aside-actions">
+                <DsButton label="进入创作中心" variant="secondary" @click="router.push('/creator/center')" />
+                <DsButton label="发布新引文" @click="router.push('/quotes/create')" />
+              </div>
+            </template>
+          </DsCard>
+        </div>
+      </template>
+
+      <section v-if="pageState === 'ready'" class="quote-hot-page__feed">
+        <DsCard
+          v-for="item in hotContents"
+          :key="item.contentId"
+          class="quote-hot-page__item"
+          variant="content"
+          interactive
+        >
+          <div class="quote-hot-page__item-shell">
+            <div class="quote-hot-page__rank-shell">
+              <div class="quote-hot-page__rank" :class="`quote-hot-page__rank--${rankTone(item.rank)}`">
+                {{ item.rank }}
+              </div>
+              <span class="quote-hot-page__rank-label">No.{{ item.rank }}</span>
+            </div>
+
+            <div class="quote-hot-page__item-main">
+              <div class="quote-hot-page__badge-row">
+                <span class="quote-hot-page__badge" :class="`quote-hot-page__badge--${trendTone(item.trend)}`">
+                  {{ trendText(item.trend) }}
+                </span>
+                <span class="quote-hot-page__badge" :class="`quote-hot-page__badge--${rankChangeTone(item.rankChange)}`">
+                  {{ rankChangeText(item.rankChange) }}
+                </span>
+                <span class="quote-hot-page__badge quote-hot-page__badge--neutral">
+                  热度值 {{ formatNumber(item.heatValue) }}
+                </span>
+              </div>
+
+              <router-link :to="`/quotes/${item.contentId}`" class="quote-hot-page__item-title">
+                {{ item.quoteContent || "内容暂不可用" }}
+              </router-link>
+
+              <div class="quote-hot-page__meta-row">
+                <span v-if="item.authorName">作者 {{ item.authorName }}</span>
+                <span v-if="item.quoteId">内容 ID {{ item.quoteId }}</span>
+                <span v-if="item.authorId">作者 ID {{ item.authorId }}</span>
+              </div>
+
+              <div class="quote-hot-page__stat-grid">
+                <div class="quote-hot-page__stat-card">
+                  <span>{{ primaryMetricLabel }}</span>
+                  <strong>{{ formatNumber(primaryMetricValue(item)) }}</strong>
+                </div>
+                <div class="quote-hot-page__stat-card">
+                  <span>{{ secondaryMetricLabel }}</span>
+                  <strong>{{ formatNumber(secondaryMetricValue(item)) }}</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </DsCard>
+
+        <div class="quote-hot-page__load-state">
+          <DsButton
+            v-if="hasMore && !loadingMore"
+            label="加载更多"
+            variant="secondary"
+            @click="fetchContents()"
+          />
+          <p v-else-if="loadingMore">正在加载更多内容…</p>
+          <p v-else-if="hotContents.length">已经看到全部热榜内容</p>
+        </div>
+      </section>
 
       <template #stateAction>
-        <button class="rounded-full bg-slate-900 px-5 py-2.5 text-sm font-medium text-white" @click="fetchContents(true)">重新加载</button>
+        <DsButton label="重新加载" @click="fetchContents(true)" />
       </template>
     </ContentFeedTemplate>
 
-    <AppBottomNav v-if="isMobile" class="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white lg:hidden" />
+    <AppBottomNav v-if="isMobile" class="quote-hot-page__bottom-nav" />
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
-import ContentFeedTemplate from "@/widgets/layout/ContentFeedTemplate.vue";
-import AppBottomNav from "@/widgets/navigation/AppBottomNav.vue";
-import AppTopNav from "@/widgets/navigation/AppTopNav.vue";
+import { DsButton, DsCard, DsMetricCard } from "@/design-system";
 import { fetchHotRankings } from "@/entities/quote/api";
 import { useResponsiveDevice } from "@/shared/lib/device";
 import { formatDate } from "@/shared/lib/time";
 import { showToast } from "@/shared/lib/toast";
+import ContentFeedTemplate from "@/widgets/layout/ContentFeedTemplate.vue";
+import AppBottomNav from "@/widgets/navigation/AppBottomNav.vue";
+import AppTopNav from "@/widgets/navigation/AppTopNav.vue";
 
 const router = useRouter();
 const { isMobile } = useResponsiveDevice();
 
 const tabs = [
   { key: "all", label: "热门榜" },
-  { key: "daily", label: "24小时榜" },
+  { key: "daily", label: "24 小时榜" },
   { key: "weekly", label: "本周榜" },
   { key: "monthly", label: "本月榜" },
   { key: "rising", label: "飙升榜" }
 ];
 
-const titleMap = { all: "热门榜", daily: "24小时榜", weekly: "本周榜", monthly: "本月榜", rising: "飙升榜" };
+const titleMap = {
+  all: "热门榜",
+  daily: "24 小时榜",
+  weekly: "本周榜",
+  monthly: "本月榜",
+  rising: "飙升榜"
+};
+
 const scoreSourceTextMap = {
-  blended_heat: "综合累计热度与近期热度",
-  recent_likes_24h: "按近24小时点赞热度排序",
-  recent_likes_7d: "按近7天点赞热度排序",
-  recent_likes_30d: "按近30天点赞热度排序",
+  blended_heat: "综合累计热度与近期热度排序",
+  recent_likes_24h: "按近 24 小时点赞热度排序",
+  recent_likes_7d: "按近 7 天点赞热度排序",
+  recent_likes_30d: "按近 30 天点赞热度排序",
   rising_score: "按增长速度与增长量综合排序"
 };
-const trendTextMap = { NEW: "新上榜", UP: "上升", DOWN: "下降", HOT: "持续热门", STABLE: "稳定" };
+
+const trendTextMap = {
+  NEW: "新上榜",
+  UP: "上升",
+  DOWN: "下降",
+  HOT: "持续热门",
+  STABLE: "稳定"
+};
 
 const hotContents = ref([]);
 const activeType = ref("all");
@@ -210,11 +221,14 @@ const rankMeta = ref({});
 const currentTitle = computed(() => titleMap[activeType.value] || "点赞热榜");
 const currentScoreSource = computed(() => rankMeta.value.scoreSource || scoreSource.value);
 const scoreDescription = computed(() => scoreSourceTextMap[currentScoreSource.value] || "按实时热度综合排序");
-const refreshText = computed(() => (rankMeta.value.refreshIntervalMinutes ? `${rankMeta.value.refreshIntervalMinutes} 分钟` : "以服务端刷新为准"));
+const refreshText = computed(() =>
+  rankMeta.value.refreshIntervalMinutes ? `${rankMeta.value.refreshIntervalMinutes} 分钟` : "以服务端刷新为准"
+);
 const windowText = computed(() => (rankMeta.value.windowHours ? `统计窗口 ${rankMeta.value.windowHours} 小时` : ""));
-const risingThresholdText = computed(() => (rankMeta.value.risingMinCurrentLikes != null ? `最低上榜点赞数 ${rankMeta.value.risingMinCurrentLikes}` : ""));
-const totalText = computed(() => `当前已收录 ${formatNumber(total.value)} 条内容`);
-const descriptionLine = computed(() => [currentTitle.value, scoreDescription.value, risingThresholdText.value].filter(Boolean).join(" · "));
+const risingThresholdText = computed(() =>
+  rankMeta.value.risingMinCurrentLikes != null ? `最低上榜点赞数 ${rankMeta.value.risingMinCurrentLikes}` : ""
+);
+const descriptionLine = computed(() => [currentTitle.value, scoreDescription.value, windowText.value].filter(Boolean).join(" · "));
 const updateTimeText = computed(() => (generatedAt.value ? formatDate(generatedAt.value, "YYYY-MM-DD HH:mm") : "刚刚"));
 const hasMore = computed(() => hotContents.value.length < total.value);
 const pageState = computed(() => {
@@ -224,7 +238,7 @@ const pageState = computed(() => {
   return "ready";
 });
 const stateTitle = computed(() => (error.value ? error.value : "当前榜单暂时没有内容"));
-const stateDescription = computed(() => (error.value ? "请稍后重试" : "稍后再来看看，新的热度内容正在生成中。"));
+const stateDescription = computed(() => (error.value ? "请稍后重试" : "新的热榜内容正在生成中。"));
 const primaryMetricLabel = computed(() => (activeType.value === "all" ? "总点赞" : "本周期点赞"));
 const secondaryMetricLabel = computed(() => (activeType.value === "all" ? "近窗口热度" : "总点赞"));
 
@@ -275,8 +289,8 @@ const fetchContents = async (reset = false) => {
     scoreSource.value = payload?.scoreSource || "";
     rankMeta.value = payload?.rankMeta || {};
     hotContents.value = reset ? list : [...hotContents.value, ...list];
-  } catch (err) {
-    error.value = err?.message || "加载失败，请稍后重试";
+  } catch (requestError) {
+    error.value = requestError?.message || "加载失败，请稍后重试";
   } finally {
     loading.value = false;
     loadingMore.value = false;
@@ -290,20 +304,300 @@ const switchTab = async (type) => {
 };
 
 const goBack = () => router.back();
-const shareTo = () => showToast("分享功能开发中...");
+const shareTo = () => showToast("分享功能开发中…");
 const trendText = (trend) => trendTextMap[trend] || "稳定";
-const trendBadgeClass = (trend) => (trend === "UP" ? "bg-emerald-50 text-emerald-600" : trend === "DOWN" ? "bg-slate-100 text-slate-500" : trend === "NEW" ? "bg-amber-50 text-amber-600" : trend === "HOT" ? "bg-rose-50 text-rose-600" : "bg-sky-50 text-sky-600");
-const rankChangeText = (rankChange) => (rankChange == null ? "NEW" : rankChange > 0 ? `+${rankChange}` : rankChange < 0 ? `${rankChange}` : "-");
-const rankChangeClass = (rankChange) => (rankChange == null ? "bg-amber-50 text-amber-600" : rankChange > 0 ? "bg-rose-50 text-rose-600" : "bg-slate-100 text-slate-500");
-const rankClass = (rank) => (rank === 1 ? "bg-yellow-100 text-yellow-700" : rank === 2 ? "bg-slate-200 text-slate-700" : rank === 3 ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-600");
+const rankChangeText = (rankChange) => (rankChange == null ? "NEW" : rankChange > 0 ? `+${rankChange}` : rankChange < 0 ? `${rankChange}` : "持平");
 const formatNumber = (num) => {
   const value = Number(num || 0);
-  if (value >= 10000) return `${(value / 10000).toFixed(value >= 100000 ? 0 : 1)}w`;
-  if (value >= 1000) return `${(value / 1000).toFixed(1)}k`;
+  if (value >= 10000) return `${(value / 10000).toFixed(value >= 100000 ? 0 : 1)} 万`;
+  if (value >= 1000) return `${(value / 1000).toFixed(1)} 千`;
   return `${value}`;
+};
+
+const trendTone = (trend) => {
+  if (trend === "UP") return "up";
+  if (trend === "DOWN") return "down";
+  if (trend === "NEW") return "new";
+  if (trend === "HOT") return "hot";
+  return "neutral";
+};
+
+const rankChangeTone = (rankChange) => {
+  if (rankChange == null) return "new";
+  if (rankChange > 0) return "up";
+  if (rankChange < 0) return "down";
+  return "neutral";
+};
+
+const rankTone = (rank) => {
+  if (rank === 1) return "top";
+  if (rank === 2) return "high";
+  if (rank === 3) return "warm";
+  return "base";
 };
 
 onMounted(() => {
   fetchContents(true);
 });
 </script>
+
+<style scoped>
+.quote-hot-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(255, 129, 66, 0.18), transparent 28rem),
+    radial-gradient(circle at top right, rgba(46, 95, 255, 0.1), transparent 30rem),
+    var(--ds-color-bg-app);
+}
+
+.quote-hot-page__hero,
+.quote-hot-page__hero-copy,
+.quote-hot-page__metric-grid,
+.quote-hot-page__info-grid,
+.quote-hot-page__feed {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+
+.quote-hot-page__hero {
+  gap: var(--ds-space-6);
+  background:
+    linear-gradient(135deg, rgba(255, 243, 235, 0.96), rgba(255, 255, 255, 0.92)),
+    var(--ds-color-bg-surface);
+}
+
+.quote-hot-page__eyebrow {
+  margin: 0;
+  color: #e35b2d;
+  font-size: var(--ds-font-size-xs);
+  font-weight: var(--ds-font-weight-semibold);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.quote-hot-page__title {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+.quote-hot-page__description {
+  margin: var(--ds-space-2) 0 0;
+  max-width: 42rem;
+  color: var(--ds-color-text-secondary);
+  line-height: 1.8;
+}
+
+.quote-hot-page__hero-actions,
+.quote-hot-page__tab-row,
+.quote-hot-page__aside-actions,
+.quote-hot-page__badge-row,
+.quote-hot-page__meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+}
+
+.quote-hot-page__metric-grid {
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+.quote-hot-page__tab-row {
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.quote-hot-page__tab {
+  min-height: 2.5rem;
+  padding: 0 var(--ds-space-4);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-pill);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--ds-color-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    border-color var(--ds-motion-normal) var(--ds-ease-standard),
+    background-color var(--ds-motion-normal) var(--ds-ease-standard),
+    color var(--ds-motion-normal) var(--ds-ease-standard);
+}
+
+.quote-hot-page__tab--active {
+  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 25%, white);
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 10%, white);
+  color: var(--ds-color-brand-primary);
+}
+
+.quote-hot-page__info-grid {
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+}
+
+.quote-hot-page__info-stack {
+  display: grid;
+  gap: var(--ds-space-3);
+}
+
+.quote-hot-page__info-item,
+.quote-hot-page__stat-card {
+  display: grid;
+  gap: 0.35rem;
+  padding: var(--ds-space-4);
+  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 90%, white);
+  border-radius: var(--ds-radius-xl);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 74%, white);
+}
+
+.quote-hot-page__info-item span,
+.quote-hot-page__stat-card span,
+.quote-hot-page__rank-label {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}
+
+.quote-hot-page__info-item strong,
+.quote-hot-page__stat-card strong {
+  color: var(--ds-color-text-primary);
+  font-size: 1.05rem;
+}
+
+.quote-hot-page__item-shell {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+
+.quote-hot-page__rank-shell {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.quote-hot-page__rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.quote-hot-page__rank--top {
+  background: rgba(255, 213, 0, 0.2);
+  color: #b26b00;
+}
+
+.quote-hot-page__rank--high {
+  background: rgba(148, 163, 184, 0.22);
+  color: #475569;
+}
+
+.quote-hot-page__rank--warm {
+  background: rgba(251, 146, 60, 0.18);
+  color: #c2410c;
+}
+
+.quote-hot-page__rank--base {
+  background: rgba(37, 99, 235, 0.08);
+  color: #2951c7;
+}
+
+.quote-hot-page__item-main {
+  display: grid;
+  gap: var(--ds-space-4);
+  min-width: 0;
+}
+
+.quote-hot-page__badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.9rem;
+  padding: 0 var(--ds-space-3);
+  border-radius: var(--ds-radius-pill);
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.quote-hot-page__badge--up {
+  background: rgba(249, 115, 22, 0.12);
+  color: #d9480f;
+}
+
+.quote-hot-page__badge--down {
+  background: rgba(148, 163, 184, 0.18);
+  color: #64748b;
+}
+
+.quote-hot-page__badge--new {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+}
+
+.quote-hot-page__badge--hot {
+  background: rgba(225, 29, 72, 0.12);
+  color: #be123c;
+}
+
+.quote-hot-page__badge--neutral {
+  background: rgba(37, 99, 235, 0.08);
+  color: #2951c7;
+}
+
+.quote-hot-page__item-title {
+  color: var(--ds-color-text-primary);
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  font-weight: 700;
+  line-height: 1.8;
+  text-decoration: none;
+}
+
+.quote-hot-page__item-title:hover {
+  color: var(--ds-color-brand-primary);
+}
+
+.quote-hot-page__meta-row {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}
+
+.quote-hot-page__stat-grid {
+  display: grid;
+  gap: var(--ds-space-3);
+}
+
+.quote-hot-page__load-state {
+  display: flex;
+  justify-content: center;
+  padding-bottom: calc(var(--ds-space-6) + env(safe-area-inset-bottom, 0px));
+}
+
+.quote-hot-page__load-state p {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+}
+
+.quote-hot-page__bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+}
+
+@media (min-width: 768px) {
+  .quote-hot-page__hero {
+    grid-template-columns: minmax(0, 1.4fr) minmax(18rem, 1fr);
+    align-items: end;
+  }
+
+  .quote-hot-page__item-shell {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .quote-hot-page__stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+</style>

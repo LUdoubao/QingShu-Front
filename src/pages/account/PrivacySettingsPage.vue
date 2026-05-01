@@ -10,9 +10,9 @@
 
     <template #summary>
       <WorkspacePageHeader
-        eyebrow="隐私设置"
+        eyebrow="账号中心"
         title="隐私设置"
-        description="在统一表单模板下管理可见性、消息权限和黑名单入口。"
+        description="在统一页面结构下管理可见性、消息权限和黑名单入口。"
       />
     </template>
 

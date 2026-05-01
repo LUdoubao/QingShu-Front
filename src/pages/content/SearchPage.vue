@@ -12,7 +12,7 @@
         <div class="search-page__hero-shell" :class="{ 'search-page__hero-shell--mobile': isMobile }">
           <DsCard class="search-page__hero" variant="content">
             <div class="search-page__hero-copy">
-              <p class="search-page__eyebrow">SEARCH RESULT</p>
+              <p class="search-page__eyebrow">搜索结果</p>
               <h1 class="search-page__title">在内容库里检索值得停留的句子</h1>
               <p class="search-page__description">
                 使用统一的阅读型搜索结果模式，在单一节奏里继续浏览、筛选和打开详情。
@@ -39,7 +39,7 @@
 
             <div v-if="searching" class="search-page__summary">
               <div>
-                <p class="search-page__eyebrow">RESULT SNAPSHOT</p>
+                <p class="search-page__eyebrow">结果概览</p>
                 <h2 class="search-page__summary-title">“{{ keyword }}” 的搜索结果</h2>
                 <p class="search-page__summary-description">共找到 {{ searchResults.total }} 条相关内容</p>
               </div>
@@ -128,7 +128,7 @@
 
         <div v-if="hasMore && searchResults.records.length" class="search-page__load-more">
           <DsButton
-            :label="loadingMore ? '加载中...' : '加载更多'"
+            :label="loadingMore ? '正在加载…' : '加载更多'"
             variant="secondary"
             :busy="loadingMore"
             @click="loadMoreResults"
@@ -378,7 +378,7 @@ onMounted(async () => {
 .search-page__panel,
 .search-page__result-card {
   border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 88%, white);
-  border-radius: 0;
+  border-radius: var(--ds-radius-2xl);
   background: var(--ds-color-bg-surface);
   box-shadow: var(--ds-shadow-sm);
 }

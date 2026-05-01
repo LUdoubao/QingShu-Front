@@ -1,18 +1,8 @@
 <template>
   <div class="auth-layout" data-ui-theme="content">
-    <!-- 背景装饰 -->
-    <div class="auth-layout__bg auth-layout__bg--left"></div>
-    <div class="auth-layout__bg auth-layout__bg--right"></div>
-
     <div class="auth-layout__container">
-      <!-- 品牌区域 -->
       <div class="auth-layout__brand">
-        <button 
-          type="button" 
-          class="auth-layout__logo" 
-          @click="router.push('/')"
-          aria-label="青书首页"
-        >
+        <button type="button" class="auth-layout__logo" @click="router.push('/')" aria-label="青书首页">
           <span>青</span>
         </button>
         <div class="auth-layout__brand-text">
@@ -21,7 +11,20 @@
         </div>
       </div>
 
-      <!-- 表单面板 -->
+      <section class="auth-layout__story">
+        <p class="auth-layout__eyebrow">ACCOUNT CENTER</p>
+        <h2>把登录、注册、找回密码，统一成正式产品体验。</h2>
+        <p class="auth-layout__story-copy">
+          账号中心不再只是临时表单，而是品牌首页之外最重要的入口层。清晰的字段说明、稳定的反馈和统一视觉会贯穿整个认证流程。
+        </p>
+        <div class="auth-layout__story-grid">
+          <article v-for="item in storyCards" :key="item.label" class="auth-layout__story-card">
+            <span>{{ item.label }}</span>
+            <strong>{{ item.value }}</strong>
+          </article>
+        </div>
+      </section>
+
       <section class="auth-layout__panel">
         <header class="auth-layout__header">
           <h2>{{ title }}</h2>
@@ -43,57 +46,30 @@ defineProps<{
 }>();
 
 const router = useRouter();
+const storyCards = [
+  { label: "内容广场", value: "统一入口" },
+  { label: "消息与推荐", value: "完整链路" },
+  { label: "创作工作台", value: "移动可用" }
+];
 </script>
 
 <style scoped>
 .auth-layout {
-  position: relative;
   min-height: 100vh;
   background:
-    radial-gradient(circle at top left, color-mix(in srgb, var(--ds-color-brand-primary) 14%, transparent), transparent 30%),
-    radial-gradient(circle at bottom right, color-mix(in srgb, var(--ds-color-brand-secondary) 16%, transparent), transparent 32%),
-    linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--ds-color-bg-app) 88%, white) 0%,
-      var(--ds-color-bg-app) 100%
-    );
+    radial-gradient(circle at top left, rgba(47, 103, 246, 0.16), transparent 32rem),
+    radial-gradient(circle at bottom right, rgba(18, 62, 154, 0.12), transparent 34rem),
+    linear-gradient(160deg, #f8fbff 0%, #f4f7fb 100%);
   color: var(--ds-color-text-primary);
 }
 
-.auth-layout__bg {
-  position: fixed; /* 改为 fixed，相对于视口定位 */
-  border-radius: 999px;
-  filter: blur(80px);
-  opacity: 0.5;
-  pointer-events: none;
-  z-index: 0; /* 确保在最底层 */
-}
-
-.auth-layout__bg--left {
-  width: 18rem;
-  height: 18rem;
-  top: 10%;
-  left: -4rem;
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 18%, transparent);
-}
-
-.auth-layout__bg--right {
-  width: 24rem;
-  height: 24rem;
-  right: -8rem;
-  bottom: 10%; /* 改为百分比，始终在视口内 */
-  background: color-mix(in srgb, var(--ds-color-brand-secondary) 18%, transparent);
-}
-
 .auth-layout__container {
-  position: relative;
-  z-index: 1;
   display: grid;
   gap: var(--ds-space-8);
-  align-items: start;
-  max-width: var(--ds-layout-container-content);
+  align-items: center;
+  max-width: 82rem;
   margin: 0 auto;
-  padding: var(--ds-space-8) var(--ds-space-4);
+  padding: var(--ds-space-10) var(--ds-space-5);
 }
 
 .auth-layout__brand {
@@ -110,7 +86,7 @@ const router = useRouter();
   height: 3.5rem;
   border: none;
   border-radius: var(--ds-radius-xl);
-  background: var(--ds-color-brand-primary);
+  background: linear-gradient(135deg, var(--ds-color-brand-primary), var(--ds-color-brand-secondary));
   color: white;
   font-family: var(--ds-font-family-display);
   font-size: var(--ds-font-size-2xl);
@@ -139,26 +115,79 @@ const router = useRouter();
 }
 
 .auth-layout__brand-text h1 {
-  font-size: var(--ds-font-size-xl);
+  font-size: 1.35rem;
   font-family: var(--ds-font-family-display);
   font-weight: var(--ds-font-weight-semibold);
   color: var(--ds-color-text-primary);
   letter-spacing: var(--ds-letter-spacing-tight);
 }
 
-.auth-layout__brand-text p {
+.auth-layout__brand-text p,
+.auth-layout__story-copy,
+.auth-layout__header p {
   margin-top: var(--ds-space-1);
   color: var(--ds-color-text-secondary);
+  line-height: 1.8;
+}
+
+.auth-layout__story {
+  display: grid;
+  gap: var(--ds-space-4);
+  max-width: 32rem;
+}
+
+.auth-layout__eyebrow {
+  margin: 0;
+  color: var(--ds-color-brand-primary);
+  font-size: var(--ds-font-size-xs);
+  font-weight: var(--ds-font-weight-semibold);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.auth-layout__story h2 {
+  margin: 0;
+  font-family: var(--ds-font-family-display);
+  font-size: clamp(2.1rem, 5vw, 3.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+.auth-layout__story-grid {
+  display: grid;
+  gap: var(--ds-space-3);
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+.auth-layout__story-card {
+  padding: var(--ds-space-4);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-xl);
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow: var(--ds-shadow-sm);
+}
+
+.auth-layout__story-card span {
+  color: var(--ds-color-text-muted);
   font-size: var(--ds-font-size-sm);
+}
+
+.auth-layout__story-card strong {
+  display: block;
+  margin-top: var(--ds-space-2);
+  font-family: var(--ds-font-family-data);
+  font-size: 1.4rem;
 }
 
 .auth-layout__panel {
   width: min(100%, 480px);
-  padding: var(--ds-space-6);
+  justify-self: end;
+  padding: clamp(1.5rem, 2.2vw, 2rem);
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-2xl);
-  background: var(--ds-color-bg-surface);
+  border-radius: var(--ds-radius-3xl);
+  background: rgba(255, 255, 255, 0.82);
   box-shadow: var(--ds-shadow-lg);
+  backdrop-filter: blur(18px);
 }
 
 .auth-layout__header {
@@ -166,37 +195,30 @@ const router = useRouter();
 }
 
 .auth-layout__header h2 {
-  font-size: var(--ds-font-size-2xl);
+  font-size: clamp(1.8rem, 2vw, 2.3rem);
   font-family: var(--ds-font-family-display);
   font-weight: var(--ds-font-weight-semibold);
   color: var(--ds-color-text-primary);
   letter-spacing: var(--ds-letter-spacing-tight);
 }
 
-.auth-layout__header p {
-  margin-top: var(--ds-space-2);
-  color: var(--ds-color-text-secondary);
-  line-height: var(--ds-line-height-md);
-  font-size: var(--ds-font-size-sm);
-}
-
 @media (min-width: 960px) {
   .auth-layout__container {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     min-height: 100vh;
     padding: var(--ds-space-12) var(--ds-space-6);
   }
 }
 
-/* 移动端优化 */
 @media (max-width: 959px) {
   .auth-layout__brand {
-    justify-content: center;
+    justify-content: flex-start;
   }
 
   .auth-layout__panel {
     margin: 0 auto;
+    justify-self: auto;
   }
 
   .auth-layout__container {
@@ -205,7 +227,6 @@ const router = useRouter();
   }
 }
 
-/* 小屏幕适配 */
 @media (max-width: 640px) {
   .auth-layout__container {
     padding: var(--ds-space-6) var(--ds-space-4);
@@ -213,7 +234,6 @@ const router = useRouter();
 
   .auth-layout__panel {
     padding: var(--ds-space-5);
-    border-radius: var(--ds-radius-xl);
   }
 
   .auth-layout__header h2 {

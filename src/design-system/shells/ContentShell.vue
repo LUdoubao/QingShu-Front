@@ -27,13 +27,9 @@ withDefaults(
 .content-shell {
   min-height: 100vh;
   background:
-    radial-gradient(circle at top left, color-mix(in srgb, var(--ds-color-brand-secondary) 14%, transparent), transparent 34%),
-    radial-gradient(circle at top right, color-mix(in srgb, var(--ds-color-brand-primary) 10%, transparent), transparent 28%),
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--ds-color-bg-app) 82%, white) 0%,
-      var(--ds-color-bg-app) 100%
-    );
+    radial-gradient(circle at top left, rgba(233, 79, 79, 0.1), transparent 30%),
+    radial-gradient(circle at top right, rgba(31, 111, 255, 0.08), transparent 24%),
+    linear-gradient(180deg, #fbfbfd 0%, #f5f7fb 54%, #f8f9fc 100%);
 }
 
 .content-shell__header,
@@ -51,12 +47,9 @@ withDefaults(
   padding:
     var(--ds-space-6)
     clamp(var(--ds-layout-gutter-mobile), 3vw, var(--ds-layout-gutter-desktop))
-    var(--ds-space-10);
-  /* 确保不阻止子元素的 sticky 定位 */
+    var(--ds-space-12);
   overflow: visible;
-  /* 确保 Grid/Flex 子元素可以正确进行 sticky 定位 */
   display: block;
-  /* 确保有足够的高度让 sticky 生效 */
   min-height: 100%;
 }
 
@@ -71,8 +64,9 @@ withDefaults(
   }
 
   .content-shell__main {
+    padding-top: var(--ds-space-4);
     padding-inline: var(--ds-layout-gutter-mobile);
-    padding-bottom: var(--ds-space-8);
+    padding-bottom: calc(var(--ds-space-12) + env(safe-area-inset-bottom, 0px));
   }
 }
 </style>

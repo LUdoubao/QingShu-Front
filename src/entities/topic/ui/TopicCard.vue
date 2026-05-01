@@ -2,25 +2,26 @@
   <DsCard interactive class="topic-card" @click="emit('open')">
     <div class="topic-card__cover">
       <img :src="coverUrl" :alt="topic.name" @error="handleImgError" />
+      <div class="topic-card__cover-overlay"></div>
       <span v-if="topic.isRecommend === 1" class="topic-card__badge">官方推荐</span>
     </div>
 
     <div class="topic-card__body">
-      <div>
+      <div class="topic-card__copy">
         <h3 class="topic-card__title">#{{ topic.name }}</h3>
         <p class="topic-card__description">
-          {{ topic.description || "暂无话题描述" }}
+          {{ topic.description || "暂时还没有专题描述。" }}
         </p>
       </div>
 
       <div class="topic-card__stats">
-        <span>{{ formatCount(topic.quoteCount) }} 文案</span>
-        <span>{{ formatCount(topic.followCount) }} 关注</span>
-        <span>{{ formatCount(topic.viewCount) }} 浏览</span>
+        <span>{{ formatCount(topic.quoteCount) }} 篇内容</span>
+        <span>{{ formatCount(topic.followCount) }} 人关注</span>
+        <span>{{ formatCount(topic.viewCount) }} 次浏览</span>
       </div>
 
       <DsButton
-        :label="loading ? '处理中...' : topic.followed ? '已关注' : '+ 关注'"
+        :label="loading ? '处理中...' : topic.followed ? '已关注' : '关注专题'"
         :variant="topic.followed ? 'secondary' : 'primary'"
         size="sm"
         :disabled="loading"
@@ -53,7 +54,7 @@ const coverUrl = computed(() => props.topic.coverUrl || props.fallbackCover);
 
 const formatCount = (value: number) => {
   if (!value) return "0";
-  if (value >= 10000) return `${(value / 10000).toFixed(1)}万`;
+  if (value >= 10000) return `${(value / 10000).toFixed(1)} 万`;
   return String(value);
 };
 
@@ -71,7 +72,7 @@ const handleImgError = (event: Event) => {
 
 .topic-card__cover {
   position: relative;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
   background: var(--ds-color-bg-muted);
 }
 
@@ -81,16 +82,26 @@ const handleImgError = (event: Event) => {
   object-fit: cover;
 }
 
+.topic-card__cover-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0) 18%, rgba(15, 23, 42, 0.34) 100%);
+}
+
 .topic-card__badge {
   position: absolute;
   left: var(--ds-space-4);
   top: var(--ds-space-4);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.9rem;
   padding: 0 var(--ds-space-3);
   border-radius: var(--ds-radius-pill);
-  background: color-mix(in srgb, var(--ds-color-danger) 92%, white);
-  color: var(--ds-color-text-inverse);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ds-color-brand-primary);
   font-size: var(--ds-font-size-xs);
-  line-height: 1.8;
+  font-weight: 700;
 }
 
 .topic-card__body {
@@ -99,15 +110,20 @@ const handleImgError = (event: Event) => {
   padding: var(--ds-space-5);
 }
 
+.topic-card__copy {
+  display: grid;
+  gap: var(--ds-space-2);
+}
+
 .topic-card__title {
   margin: 0;
-  font-size: var(--ds-font-size-lg);
+  font-size: 1.1rem;
   color: var(--ds-color-text-primary);
 }
 
 .topic-card__description {
   display: -webkit-box;
-  margin: var(--ds-space-2) 0 0;
+  margin: 0;
   overflow: hidden;
   color: var(--ds-color-text-secondary);
   line-height: 1.7;

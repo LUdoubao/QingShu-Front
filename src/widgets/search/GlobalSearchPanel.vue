@@ -25,7 +25,7 @@
     </div>
 
     <div v-else-if="showSuggestions" class="global-search-panel__section">
-      <div v-if="loading" class="global-search-panel__loading">正在获取建议...</div>
+      <div v-if="loading" class="global-search-panel__loading">正在获取搜索建议…</div>
       <div v-else-if="suggestions.length" class="global-search-panel__suggestions">
         <button
           v-for="item in suggestions"
@@ -92,7 +92,6 @@ const getTagClass = (type) => {
 <style scoped>
 .global-search-panel {
   display: grid;
-  gap: 0;
 }
 
 .global-search-panel__section {
@@ -105,8 +104,6 @@ const getTagClass = (type) => {
   justify-content: space-between;
   gap: 0.75rem;
   margin-bottom: 1rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--ds-feed-border);
 }
 
 .global-search-panel__title {
@@ -120,28 +117,19 @@ const getTagClass = (type) => {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.375rem 0.625rem;
+  padding: 0.45rem 0.75rem;
   border: 1px solid transparent;
-  border-radius: var(--ds-radius-md);
+  border-radius: var(--ds-radius-lg);
   background: transparent;
   color: var(--ds-color-text-muted);
   cursor: pointer;
   font-size: 0.75rem;
   font-weight: var(--ds-font-weight-medium);
-  transition:
-    background-color var(--ds-motion-fast) var(--ds-ease-standard),
-    color var(--ds-motion-fast) var(--ds-ease-standard),
-    border-color var(--ds-motion-fast) var(--ds-ease-standard);
 }
 
 .global-search-panel__clear-btn:hover {
   background: color-mix(in srgb, var(--ds-color-danger) 8%, white);
   color: var(--ds-color-danger);
-  border-color: color-mix(in srgb, var(--ds-color-danger) 20%, transparent);
-}
-
-.global-search-panel__clear-btn i {
-  font-size: 0.75rem;
 }
 
 .global-search-panel__tags {
@@ -152,11 +140,11 @@ const getTagClass = (type) => {
 
 .global-search-panel__tag {
   max-width: 100%;
-  min-height: 2rem;
-  padding: 0 0.875rem;
+  min-height: 2.125rem;
+  padding: 0 0.95rem;
   border: 1px solid color-mix(in srgb, var(--ds-feed-border) 80%, white);
   border-radius: var(--ds-radius-pill);
-  background: color-mix(in srgb, var(--ds-color-bg-muted) 60%, white);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 70%, white);
   color: var(--ds-color-text-secondary);
   cursor: pointer;
   font-size: 0.8125rem;
@@ -164,27 +152,16 @@ const getTagClass = (type) => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition:
-    background-color var(--ds-motion-fast) var(--ds-ease-standard),
-    border-color var(--ds-motion-fast) var(--ds-ease-standard),
-    color var(--ds-motion-fast) var(--ds-ease-standard),
-    transform var(--ds-motion-fast) var(--ds-ease-standard);
 }
 
 .global-search-panel__tag:hover {
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
-  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 24%, var(--ds-color-border-default));
-  color: var(--ds-color-brand-primary);
-  transform: translateY(-1px);
-}
-
-.global-search-panel__tag:active {
-  transform: translateY(0);
+  background: color-mix(in srgb, var(--ds-color-brand-secondary) 10%, white);
+  color: var(--ds-color-brand-secondary);
 }
 
 .global-search-panel__suggestions {
   display: grid;
-  gap: 0;
+  gap: 0.5rem;
 }
 
 .global-search-panel__suggestion-item {
@@ -193,20 +170,16 @@ const getTagClass = (type) => {
   justify-content: space-between;
   width: 100%;
   padding: 0.875rem 1rem;
-  border: none;
-  border-bottom: 1px solid var(--ds-feed-border);
-  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--ds-feed-border) 86%, white);
+  border-radius: var(--ds-radius-xl);
+  background: rgba(255, 255, 255, 0.72);
   cursor: pointer;
   text-align: left;
-  transition: background-color var(--ds-motion-fast) var(--ds-ease-standard);
-}
-
-.global-search-panel__suggestion-item:last-child {
-  border-bottom: none;
 }
 
 .global-search-panel__suggestion-item:hover {
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 6%, white);
+  border-color: color-mix(in srgb, var(--ds-color-brand-secondary) 16%, white);
+  background: color-mix(in srgb, var(--ds-color-brand-secondary) 6%, white);
 }
 
 .global-search-panel__suggestion-content {
@@ -219,8 +192,8 @@ const getTagClass = (type) => {
 
 .global-search-panel__type-tag {
   flex-shrink: 0;
-  min-width: 3.5rem;
-  padding: 0.25rem 0.625rem;
+  min-width: 3.75rem;
+  padding: 0.3rem 0.65rem;
   border-radius: var(--ds-radius-pill);
   font-size: 0.6875rem;
   font-weight: var(--ds-font-weight-semibold);
@@ -228,22 +201,22 @@ const getTagClass = (type) => {
 }
 
 .global-search-panel__type-tag--quote {
-  background: color-mix(in srgb, var(--ds-color-danger) 10%, white);
-  color: var(--ds-color-danger);
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 10%, white);
+  color: var(--ds-color-brand-primary);
 }
 
 .global-search-panel__type-tag--tag {
-  background: color-mix(in srgb, #0ea5e9 10%, white);
-  color: #0ea5e9;
+  background: color-mix(in srgb, var(--ds-color-brand-secondary) 10%, white);
+  color: var(--ds-color-brand-secondary);
 }
 
 .global-search-panel__type-tag--category {
-  background: color-mix(in srgb, #f59e0b 10%, white);
-  color: #d97706;
+  background: color-mix(in srgb, var(--ds-color-warning) 12%, white);
+  color: var(--ds-color-warning);
 }
 
 .global-search-panel__type-tag--default {
-  background: color-mix(in srgb, var(--ds-color-bg-muted) 80%, white);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 86%, white);
   color: var(--ds-color-text-muted);
 }
 
@@ -259,7 +232,7 @@ const getTagClass = (type) => {
 
 .global-search-panel__highlight {
   font-weight: var(--ds-font-weight-semibold);
-  color: var(--ds-color-danger);
+  color: var(--ds-color-brand-primary);
 }
 
 .global-search-panel__arrow {
@@ -267,16 +240,11 @@ const getTagClass = (type) => {
   margin-left: 0.5rem;
   color: var(--ds-color-text-muted);
   font-size: 0.875rem;
-  transition: color var(--ds-motion-fast) var(--ds-ease-standard);
-}
-
-.global-search-panel__suggestion-item:hover .global-search-panel__arrow {
-  color: var(--ds-color-brand-primary);
 }
 
 .global-search-panel__loading,
 .global-search-panel__empty {
-  padding: 2rem 1rem;
+  padding: 1.75rem 1rem;
   text-align: center;
   color: var(--ds-color-text-muted);
   font-size: 0.8125rem;

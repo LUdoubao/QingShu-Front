@@ -43,19 +43,31 @@ withDefaults(
   gap: var(--ds-space-2);
 }
 
-.ds-select__label,
+.ds-select__label {
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-text-primary);
+}
+
 .ds-select__hint {
   font-size: var(--ds-font-size-sm);
-  color: var(--ds-color-text-secondary);
+  color: var(--ds-color-text-muted);
 }
 
 .ds-select__control {
-  min-height: 2.75rem;
+  min-height: 3rem;
   padding: 0 var(--ds-space-4);
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-lg);
-  background: var(--ds-color-bg-surface);
+  border-radius: var(--ds-radius-xl);
+  background: rgba(255, 255, 255, 0.9);
   color: var(--ds-color-text-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+.ds-select__control:focus-visible {
+  outline: none;
+  border-color: var(--ds-color-brand-secondary);
+  box-shadow: 0 0 0 4px var(--ds-color-focus-ring);
 }
 
 .ds-select__control--error {

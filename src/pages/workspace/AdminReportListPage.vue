@@ -29,7 +29,7 @@
     </template>
 
     <WorkspacePageHeader
-      eyebrow="举报管理"
+      eyebrow="风控处理"
       title="举报管理"
       description="管理员列表开放状态、对象类型、风险、分类和时间筛选，结果统一通过 Apply / Clear 驱动。"
     />

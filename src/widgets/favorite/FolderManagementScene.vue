@@ -36,7 +36,7 @@
       </section>
 
       <section class="folder-management-scene__content">
-        <div v-if="folder.loading.value" class="folder-management-scene__state">加载中...</div>
+        <div v-if="folder.loading.value" class="folder-management-scene__state">正在加载收藏夹内容…</div>
         <DsEmptyState
           v-else-if="!folder.items.value.length"
           title="收藏夹为空"
@@ -219,13 +219,14 @@ const handleDeleteFolder = async () => {
   min-height: 100%;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
-  background: white;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(16px);
 }
 
 .folder-management-scene--modal .folder-management-scene__container {
   max-height: 88vh;
   min-height: auto;
-  border-radius: var(--ds-radius-2xl);
+  border-radius: var(--ds-radius-3xl);
   overflow: hidden;
 }
 
@@ -255,7 +256,7 @@ const handleDeleteFolder = async () => {
   gap: 1rem;
   padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--ds-color-border-default);
-  background: white;
+  background: rgba(255, 255, 255, 0.92);
 }
 
 .folder-management-scene__header h1,

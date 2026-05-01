@@ -17,7 +17,7 @@
         :status-items="statusItems"
         :active-status="activeStatus"
         :keyword="keyword"
-        placeholder="请输入内容关键字"
+        placeholder="搜索文章标题、正文或来源"
         @changeStatus="changeStatus"
         @update:keyword="keyword = $event"
         @search="submitSearch"
@@ -26,9 +26,9 @@
     </template>
 
     <WorkspacePageHeader
-      eyebrow="文章管理"
+      eyebrow="内容运营"
       title="文章管理"
-      description="统一管理已发布、审核中、未通过、草稿和已下架内容，并保留单条内容分析入口。"
+      description="统一查看已发布、审核中、未通过、草稿和已下架内容，并保留单条内容分析入口。"
     />
 
     <WorkspaceManagedQuoteList

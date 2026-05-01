@@ -1,9 +1,9 @@
 <template>
   <div v-if="state !== 'ready'" class="page-state-block">
     <div v-if="state === 'loading'" class="page-state-block__skeleton">
-      <DsSkeleton height="1.25rem" width="40%" />
+      <DsSkeleton height="1.25rem" width="36%" />
       <DsSkeleton height="1rem" width="100%" />
-      <DsSkeleton height="1rem" width="80%" />
+      <DsSkeleton height="1rem" width="82%" />
       <DsSkeleton height="12rem" width="100%" />
     </div>
     <DsEmptyState v-else-if="state === 'empty'" :title="title" :description="description">
@@ -46,6 +46,11 @@ const tone = computed(() => {
 </script>
 
 <style scoped>
+.page-state-block {
+  width: min(100%, 56rem);
+  margin: 0 auto;
+}
+
 .page-state-block__skeleton {
   display: grid;
   gap: var(--ds-space-3);

@@ -22,7 +22,7 @@
           </button>
         </div>
 
-        <p v-if="categoryLoading" class="workspace-quote-filter-sidebar__hint">分类加载中...</p>
+          <p v-if="categoryLoading" class="workspace-quote-filter-sidebar__hint">分类加载中…</p>
         <p v-else-if="!categories.length" class="workspace-quote-filter-sidebar__hint">暂无可选分类。</p>
 
         <div v-if="selectedCategoryId != null" class="workspace-quote-filter-sidebar__selected">
@@ -54,7 +54,7 @@
           </button>
         </div>
 
-        <p v-if="tagLoading" class="workspace-quote-filter-sidebar__hint">标签加载中...</p>
+          <p v-if="tagLoading" class="workspace-quote-filter-sidebar__hint">标签加载中…</p>
         <p v-else-if="!tags.length" class="workspace-quote-filter-sidebar__hint">暂无可选标签。</p>
 
         <div v-if="selectedTagIds.length" class="workspace-quote-filter-sidebar__selected">
@@ -110,11 +110,11 @@ const selectedTagSet = computed(() => new Set(props.selectedTagIds.map((item) =>
 
 .workspace-quote-filter-sidebar__block input {
   width: 100%;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding: 0 var(--ds-space-4);
   border: 1px solid var(--ds-color-border-default);
   border-radius: var(--ds-radius-pill);
-  background: var(--ds-color-bg-muted);
+  background: rgba(255, 255, 255, 0.84);
 }
 
 .workspace-quote-filter-sidebar__options {
@@ -134,9 +134,9 @@ const selectedTagSet = computed(() => new Set(props.selectedTagIds.map((item) =>
 }
 
 .workspace-quote-filter-sidebar__chip--active {
-  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 32%, white);
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 10%, white);
-  color: var(--ds-color-brand-primary);
+  border-color: color-mix(in srgb, var(--ds-color-brand-secondary) 32%, white);
+  background: color-mix(in srgb, var(--ds-color-brand-secondary) 10%, white);
+  color: var(--ds-color-brand-secondary);
 }
 
 .workspace-quote-filter-sidebar__hint,

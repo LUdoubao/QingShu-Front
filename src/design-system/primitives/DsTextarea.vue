@@ -45,27 +45,35 @@ withDefaults(
   gap: var(--ds-space-2);
 }
 
-.ds-textarea__label,
+.ds-textarea__label {
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-text-primary);
+}
+
 .ds-textarea__hint {
   font-size: var(--ds-font-size-sm);
-  color: var(--ds-color-text-secondary);
+  color: var(--ds-color-text-muted);
 }
 
 .ds-textarea__control {
-  min-height: 8rem;
+  min-height: 8.5rem;
   width: 100%;
-  padding: var(--ds-space-3) var(--ds-space-4);
+  padding: var(--ds-space-4);
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-lg);
-  background: var(--ds-color-bg-surface);
+  border-radius: var(--ds-radius-xl);
+  background: rgba(255, 255, 255, 0.9);
   color: var(--ds-color-text-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
   resize: vertical;
-  transition: border-color var(--ds-motion-fast) var(--ds-ease-standard), box-shadow var(--ds-motion-fast) var(--ds-ease-standard);
+  transition:
+    border-color var(--ds-motion-fast) var(--ds-ease-standard),
+    box-shadow var(--ds-motion-fast) var(--ds-ease-standard);
 }
 
 .ds-textarea__control:focus-visible {
   outline: none;
-  border-color: var(--ds-color-brand-primary);
+  border-color: var(--ds-color-brand-secondary);
   box-shadow: 0 0 0 4px var(--ds-color-focus-ring);
 }
 

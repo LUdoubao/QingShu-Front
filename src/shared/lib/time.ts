@@ -35,9 +35,9 @@ export const formatRelativeTime = (date: Date | string | number) => {
   const day = 24 * hour;
 
   if (diff < minute) return "刚刚";
-  if (diff < hour) return `${Math.floor(diff / minute)}分钟前`;
-  if (diff < day) return `${Math.floor(diff / hour)}小时前`;
-  if (diff < 7 * day) return `${Math.floor(diff / day)}天前`;
+  if (diff < hour) return `${Math.floor(diff / minute)} 分钟前`;
+  if (diff < day) return `${Math.floor(diff / hour)} 小时前`;
+  if (diff < 7 * day) return `${Math.floor(diff / day)} 天前`;
   return formatStandardDate(target);
 };
 
@@ -55,11 +55,11 @@ export const formatDateTime = (date: Date | string | number) => {
   const dayDiff = Math.floor(diff / day);
 
   if (diff < minute) return "刚刚";
-  if (diff < hour) return `${Math.floor(diff / minute)}分钟前`;
-  if (diff < day) return `${Math.floor(diff / hour)}小时前`;
-  if (dayDiff === 1) return "一天前";
-  if (dayDiff === 2) return "两天前";
-  if (dayDiff === 3) return "三天前";
+  if (diff < hour) return `${Math.floor(diff / minute)} 分钟前`;
+  if (diff < day) return `${Math.floor(diff / hour)} 小时前`;
+  if (dayDiff === 1) return "1 天前";
+  if (dayDiff === 2) return "2 天前";
+  if (dayDiff === 3) return "3 天前";
 
   const targetDate = new Date(target);
   const currentDate = new Date(now);

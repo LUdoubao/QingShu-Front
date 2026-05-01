@@ -41,15 +41,19 @@ const shouldShow = computed(() => route.path !== "/");
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
   z-index: 50;
   display: flex;
   align-items: center;
   justify-content: space-around;
-  height: 4rem;
-  border-top: 1px solid color-mix(in srgb, var(--ds-color-border-default) 88%, white);
-  background: color-mix(in srgb, var(--ds-color-bg-surface) 94%, white);
-  backdrop-filter: blur(12px);
+  width: min(calc(100% - 1rem), 28rem);
+  height: 4.75rem;
+  margin: 0 auto;
+  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 88%, white);
+  border-radius: var(--ds-radius-2xl);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: var(--ds-shadow-md);
+  backdrop-filter: blur(18px);
 }
 
 .global-bottom-nav__item {
@@ -58,7 +62,7 @@ const shouldShow = computed(() => route.path !== "/");
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.125rem;
+  gap: 0.18rem;
   color: var(--ds-color-text-secondary);
   font-size: var(--ds-font-size-xs);
 }
@@ -71,13 +75,13 @@ const shouldShow = computed(() => route.path !== "/");
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  margin-top: -1.5rem;
-  border-radius: 999px;
-  background: var(--ds-color-brand-secondary);
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-top: -1.75rem;
+  border-radius: 1.35rem;
+  background: linear-gradient(135deg, var(--ds-color-brand-primary) 0%, var(--ds-color-brand-secondary) 100%);
   color: white;
-  box-shadow: var(--ds-shadow-md);
+  box-shadow: 0 18px 34px rgba(47, 103, 246, 0.22);
 }
 
 .global-bottom-nav__badge {

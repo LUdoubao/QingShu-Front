@@ -4,7 +4,7 @@
       <div class="quote-filter-panel__head">
         <div>
           <h3 class="quote-filter-panel__title">标签筛选</h3>
-          <p class="quote-filter-panel__description">用更少的标签，找到更贴近当下心境的文案。</p>
+          <p class="quote-filter-panel__description">用更少的标签，找到更贴近当前心境的内容。</p>
         </div>
         <button v-if="closable" class="quote-filter-panel__close" type="button" @click="$emit('close')">
           <i class="iconfont icon-guanbi"></i>
@@ -88,44 +88,6 @@ const selectedTagMap = computed(() => new Set(props.selectedTags.map((tag) => St
 <style scoped>
 .quote-filter-panel {
   gap: 1rem;
-  border-radius: 0;
-  border-color: var(--ds-feed-border);
-  /* 使用更强的背景色，确保在滚动时有良好的视觉层次 */
-  background: color-mix(in srgb, var(--ds-feed-surface-strong) 98%, white);
-  box-shadow: 
-    0 4px 6px -1px rgba(15, 23, 42, 0.08),
-    0 12px 24px -4px rgba(15, 23, 42, 0.12);
-  backdrop-filter: blur(20px) saturate(160%);
-  /* 确保在 sticky 定位时有足够的层级 */
-  z-index: 10;
-  /* 添加过渡效果，使固定定位更平滑 */
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
-}
-
-/* 当侧边栏滚动时，为筛选面板添加平滑滚动效果 */
-.quote-filter-panel::-webkit-scrollbar {
-  width: 4px;
-}
-
-.quote-filter-panel::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.quote-filter-panel::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--ds-color-border-default) 50%, transparent);
-  border-radius: 2px;
-}
-
-.quote-filter-panel::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--ds-color-border-default) 70%, transparent);
-}
-
-/* 悬停时增强阴影，提供更好的视觉反馈 */
-.quote-filter-panel:hover {
-  box-shadow: 
-    0 8px 12px -2px rgba(15, 23, 42, 0.1),
-    0 16px 32px -6px rgba(15, 23, 42, 0.15);
-  transform: translateY(-1px);
 }
 
 .quote-filter-panel__head,
@@ -147,15 +109,15 @@ const selectedTagMap = computed(() => new Set(props.selectedTags.map((tag) => St
 .quote-filter-panel__empty {
   margin: 0.25rem 0 0;
   color: var(--ds-color-text-muted);
-  font-size: 0.78rem;
-  line-height: 1.6;
+  font-size: 0.82rem;
+  line-height: 1.65;
 }
 
 .quote-filter-panel__close,
 .quote-filter-panel__clear {
   border: none;
   background: transparent;
-  color: var(--ds-color-brand-primary);
+  color: var(--ds-color-brand-secondary);
   cursor: pointer;
   font-size: 0.8125rem;
   font-weight: var(--ds-font-weight-medium);
@@ -176,10 +138,10 @@ const selectedTagMap = computed(() => new Set(props.selectedTags.map((tag) => St
 .quote-filter-panel__selected {
   display: grid;
   gap: 0.75rem;
-  padding: 0.875rem;
-  border-radius: 0;
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 5%, white);
-  border: 1px solid color-mix(in srgb, var(--ds-feed-border-strong) 74%, white);
+  padding: 0.95rem;
+  border-radius: var(--ds-radius-xl);
+  background: color-mix(in srgb, var(--ds-color-brand-secondary) 5%, white);
+  border: 1px solid color-mix(in srgb, var(--ds-feed-border-strong) 72%, white);
 }
 
 .quote-filter-panel__tag-list {
@@ -191,14 +153,14 @@ const selectedTagMap = computed(() => new Set(props.selectedTags.map((tag) => St
 .quote-filter-panel__tag {
   display: inline-flex;
   align-items: center;
-  min-height: 1.875rem;
-  padding: 0 0.75rem;
+  min-height: 1.95rem;
+  padding: 0 0.8rem;
   border: 1px solid color-mix(in srgb, var(--ds-feed-border) 92%, white);
   border-radius: var(--ds-radius-pill);
-  background: color-mix(in srgb, var(--ds-feed-surface-strong) 98%, white);
+  background: rgba(255, 255, 255, 0.88);
   color: var(--ds-color-text-secondary);
   cursor: pointer;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   transition:
     transform var(--ds-motion-fast) var(--ds-ease-standard),
     border-color var(--ds-motion-fast) var(--ds-ease-standard),
@@ -208,26 +170,13 @@ const selectedTagMap = computed(() => new Set(props.selectedTags.map((tag) => St
 
 .quote-filter-panel__tag:hover {
   transform: translateY(-1px);
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 4%, white);
-  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 14%, var(--ds-color-border-default));
+  background: color-mix(in srgb, var(--ds-color-brand-secondary) 5%, white);
+  border-color: color-mix(in srgb, var(--ds-color-brand-secondary) 14%, var(--ds-color-border-default));
 }
 
 .quote-filter-panel__tag--selected {
-  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 22%, var(--ds-color-border-default));
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
-  color: var(--ds-color-brand-primary);
-}
-
-:deep(.ds-input__field) {
-  min-height: 2.5rem;
-  border-color: color-mix(in srgb, var(--ds-feed-border) 96%, white);
-  border-radius: 0.875rem;
-  background: color-mix(in srgb, var(--ds-feed-surface-strong) 96%, white);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
-}
-
-:deep(.ds-input__label) {
-  font-size: 0.78rem;
-  color: var(--ds-color-text-secondary);
+  border-color: color-mix(in srgb, var(--ds-color-brand-secondary) 22%, var(--ds-color-border-default));
+  background: color-mix(in srgb, var(--ds-color-brand-secondary) 8%, white);
+  color: var(--ds-color-brand-secondary);
 }
 </style>

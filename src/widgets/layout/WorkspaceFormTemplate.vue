@@ -57,7 +57,7 @@ withDefaults(
 .workspace-form-template {
   display: grid;
   gap: var(--ds-space-5);
-  max-width: 56rem;
+  max-width: 62rem;
   margin: 0 auto;
 }
 

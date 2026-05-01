@@ -174,11 +174,13 @@ watch(
 <style scoped>
 .chat-workspace-scene {
   min-height: 100vh;
-  background: var(--ds-color-bg-app);
+  background:
+    radial-gradient(circle at top right, rgba(47, 103, 246, 0.08), transparent 24rem),
+    var(--ds-color-bg-app);
 }
 
 .chat-workspace-scene__main {
-  padding: 1.5rem;
+  padding: 1.5rem 1rem 2rem;
 }
 
 .chat-workspace-scene__layout {
@@ -195,9 +197,10 @@ watch(
   min-height: 0;
   padding: 1rem;
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-2xl);
-  background: white;
-  box-shadow: var(--ds-shadow-sm);
+  border-radius: var(--ds-radius-3xl);
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: var(--ds-shadow-md);
+  backdrop-filter: blur(16px);
 }
 
 .chat-workspace-scene__thread {

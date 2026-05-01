@@ -34,7 +34,7 @@ withDefaults(
   {
     modelValue: "",
     title: "发表评论",
-    placeholder: "分享你的看法吧～",
+    placeholder: "分享你的看法吧",
     replyName: "",
     isReplyMode: false,
     submitting: false,
@@ -49,8 +49,8 @@ withDefaults(
   gap: var(--ds-space-3);
   padding: var(--ds-space-4);
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-xl);
-  background: var(--ds-color-bg-surface);
+  border-radius: var(--ds-radius-2xl);
+  background: color-mix(in srgb, var(--ds-color-bg-surface) 94%, white);
 }
 
 .comment-composer__header,
@@ -66,7 +66,7 @@ withDefaults(
 .comment-composer__cancel {
   border: none;
   background: transparent;
-  color: var(--ds-color-brand-primary);
+  color: var(--ds-color-brand-secondary);
   cursor: pointer;
 }
 </style>

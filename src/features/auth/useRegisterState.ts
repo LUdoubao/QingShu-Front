@@ -68,11 +68,11 @@ export const useRegisterState = () => {
         password: password.value
       });
       startCountdown();
-      showToast("Verification code sent");
+      showToast("验证码已发送");
       return true;
     } catch (sendError: any) {
       console.error("requestRegistrationCode failed", sendError);
-      error.value = sendError?.message || "Send verification code failed";
+      error.value = sendError?.message || "发送验证码失败";
       showToast(error.value);
       return false;
     } finally {
@@ -92,12 +92,12 @@ export const useRegisterState = () => {
         password: password.value,
         code: verificationCode.value.trim()
       });
-      showToast("Registration successful. Please log in.");
+      showToast("注册成功，请登录");
       await router.push("/login");
       return true;
     } catch (submitError: any) {
       console.error("registerUser failed", submitError);
-      error.value = submitError?.message || "Register failed";
+      error.value = submitError?.message || "注册失败";
       showToast(error.value);
       return false;
     } finally {

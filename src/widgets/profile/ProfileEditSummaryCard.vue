@@ -8,7 +8,7 @@
       <img :src="avatarUrl" :alt="displayName" class="profile-edit-summary-card__avatar" />
       <div>
         <h3>{{ displayName || "未命名用户" }}</h3>
-        <p>@{{ username || "unknown_user" }}</p>
+        <p>@{{ username || "未设置账号名" }}</p>
         <span>{{ signature || "暂无个性签名" }}</span>
       </div>
     </div>

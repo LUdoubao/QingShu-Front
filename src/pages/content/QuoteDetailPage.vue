@@ -3,7 +3,7 @@
     <AppTopNav />
 
     <ContentDetailTemplate :wide="true" :page-state="pageState" :state-title="stateTitle" :state-description="stateDescription">
-      <main class="mx-auto max-w-7xl px-4 py-6" :class="{ 'pb-32': isMobile }">
+      <main class="quote-detail-page__container" :class="{ 'quote-detail-page__container--mobile': isMobile }">
         <div class="quote-detail-page__layout">
           <section class="quote-detail-page__main">
             <DsCard v-if="quote">
@@ -383,6 +383,16 @@ onMounted(async () => {
 .quote-detail-page {
   min-height: 100vh;
   background: var(--ds-color-bg-app);
+}
+
+.quote-detail-page__container {
+  width: min(100%, 78rem);
+  margin: 0 auto;
+  padding: var(--ds-space-6) var(--ds-space-4);
+}
+
+.quote-detail-page__container--mobile {
+  padding-bottom: 8rem;
 }
 
 .quote-detail-page__layout {

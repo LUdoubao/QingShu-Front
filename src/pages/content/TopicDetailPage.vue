@@ -19,7 +19,7 @@
 
             <div class="topic-detail-page__hero-body">
               <div class="topic-detail-page__hero-copy">
-                <p class="topic-detail-page__eyebrow">Topic Chronicle</p>
+                <p class="topic-detail-page__eyebrow">话题专题</p>
                 <h1 class="topic-detail-page__title">{{ topic.name }}</h1>
                 <p class="topic-detail-page__description">
                   {{ topic.description || "暂无话题描述" }}
@@ -56,7 +56,7 @@
           <section class="topic-detail-page__content-section">
             <div class="topic-detail-page__section-head">
               <div>
-                <p class="topic-detail-page__section-eyebrow">Topic Feed</p>
+                <p class="topic-detail-page__section-eyebrow">话题内容流</p>
                 <h2 class="topic-detail-page__section-title">话题内容</h2>
                 <p class="topic-detail-page__section-description">浏览该话题下的公开引文内容。</p>
               </div>
@@ -255,7 +255,7 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 .topic-detail-page__hero {
   overflow: hidden;
   border: 1px solid var(--ds-feed-border);
-  border-radius: 0;
+  border-radius: var(--ds-radius-3xl);
   background: var(--ds-feed-surface-strong);
   box-shadow: var(--ds-feed-shadow);
 }
@@ -348,7 +348,7 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
   gap: var(--ds-space-1);
   padding: var(--ds-space-4);
   border: 1px solid var(--ds-feed-border);
-  border-radius: 0;
+  border-radius: var(--ds-radius-xl);
   background: color-mix(in srgb, var(--ds-color-bg-muted) 72%, white);
 }
 

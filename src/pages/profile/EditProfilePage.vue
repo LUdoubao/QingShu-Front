@@ -14,9 +14,9 @@
 
     <template #summary>
       <WorkspacePageHeader
-        eyebrow="资料编辑"
+        eyebrow="个人资料"
         title="编辑资料"
-        description="资料编辑页已经收敛为标准表单模式，不再使用旧的大图式编辑页结构。"
+        description="资料编辑页已收敛为标准表单模式，用统一壳层管理头像、背景与个人介绍。"
       />
       <ProfileEditSummaryCard
         v-if="profile"

@@ -113,9 +113,17 @@ const props = withDefaults(
 const emit = defineEmits(["openDetail", "like", "favorite", "follow", "openTopic", "comment", "share"]);
 const expanded = ref(false);
 
+const normalizeText = (value: unknown) => String(value ?? "").trim();
+
 const sourceLine = computed(() => {
-  const titleSegment = props.quote.source || (props.quote.title ? `《${props.quote.title}》` : "");
-  return [props.quote.dynasty, props.quote.author, titleSegment].filter(Boolean).join(" / ");
+  const segments = [props.quote.dynasty, props.quote.author].map(normalizeText).filter(Boolean);
+  const workTitle = [props.quote.title, props.quote.source].map(normalizeText).find(Boolean);
+
+  if (workTitle) {
+    segments.push(`《${workTitle}》`);
+  }
+
+  return segments.join(" / ");
 });
 
 const expandable = computed(() => {

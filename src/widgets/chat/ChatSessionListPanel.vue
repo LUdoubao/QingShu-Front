@@ -24,7 +24,7 @@
       />
     </div>
 
-    <div v-if="loading" class="chat-session-panel__state">加载中...</div>
+    <div v-if="loading" class="chat-session-panel__state">正在加载会话…</div>
     <DsEmptyState
       v-else-if="!sessions.length"
       title="暂无会话"
@@ -55,7 +55,7 @@
         </button>
 
         <div class="chat-session-panel__actions">
-          <button type="button" @click="toggleMenu(item.id)">...</button>
+          <button type="button" @click="toggleMenu(item.id)">···</button>
           <div v-if="menuSessionId === item.id" class="chat-session-panel__menu">
             <button type="button" @click="handleMenuAction('toggle-top', item)">
               {{ item.isTop === 1 ? "取消置顶" : "置顶" }}
@@ -181,11 +181,11 @@ const buildPreview = (item: any) => {
 
 .chat-session-panel__search input {
   width: 100%;
-  min-height: 2.5rem;
-  padding: 0 0.875rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
   border: 1px solid var(--ds-color-border-default);
-  border-radius: 999px;
-  background: var(--ds-color-bg-muted);
+  border-radius: var(--ds-radius-pill);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 76%, white);
 }
 
 .chat-session-panel__state {
@@ -204,15 +204,15 @@ const buildPreview = (item: any) => {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.5rem;
-  padding: 0.75rem;
+  padding: 0.85rem;
   border: 1px solid var(--ds-color-border-default);
   border-radius: var(--ds-radius-xl);
-  background: var(--ds-color-bg-surface);
+  background: rgba(255, 255, 255, 0.84);
 }
 
 .chat-session-panel__item--active {
-  border-color: var(--ds-color-brand-primary);
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 6%, white);
+  border-color: var(--ds-color-brand-secondary);
+  background: color-mix(in srgb, var(--ds-color-brand-secondary) 6%, white);
 }
 
 .chat-session-panel__main {
@@ -224,8 +224,8 @@ const buildPreview = (item: any) => {
 }
 
 .chat-session-panel__main img {
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.9rem;
+  height: 2.9rem;
   border-radius: 999px;
   object-fit: cover;
 }
@@ -271,8 +271,8 @@ const buildPreview = (item: any) => {
 }
 
 .chat-session-panel__actions > button {
-  min-width: 2rem;
-  height: 2rem;
+  min-width: 2.1rem;
+  height: 2.1rem;
   border: none;
   border-radius: 999px;
   background: var(--ds-color-bg-muted);
@@ -284,19 +284,19 @@ const buildPreview = (item: any) => {
   right: 0;
   top: calc(100% + 0.25rem);
   display: grid;
-  min-width: 8rem;
+  min-width: 8.5rem;
   padding: 0.25rem;
   border: 1px solid var(--ds-color-border-default);
-  border-radius: 0.875rem;
+  border-radius: var(--ds-radius-xl);
   background: white;
   box-shadow: var(--ds-shadow-md);
   z-index: 10;
 }
 
 .chat-session-panel__menu button {
-  padding: 0.625rem 0.75rem;
+  padding: 0.65rem 0.8rem;
   border: none;
-  border-radius: 0.625rem;
+  border-radius: var(--ds-radius-lg);
   background: transparent;
   text-align: left;
   color: var(--ds-color-text-secondary);

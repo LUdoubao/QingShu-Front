@@ -31,45 +31,52 @@ withDefaults(
   padding: 0 var(--ds-space-3);
   font-weight: var(--ds-font-weight-semibold);
   letter-spacing: var(--ds-letter-spacing-base);
+  border: 1px solid transparent;
 }
 
 .ds-tag--sm {
-  min-height: 1.5rem;
+  min-height: 1.625rem;
   font-size: var(--ds-font-size-xs);
 }
 
 .ds-tag--md {
-  min-height: 1.875rem;
+  min-height: 2rem;
   font-size: var(--ds-font-size-sm);
 }
 
 .ds-tag--neutral {
-  background: var(--ds-color-bg-muted);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 70%, white);
+  border-color: color-mix(in srgb, var(--ds-color-border-default) 72%, white);
   color: var(--ds-color-text-secondary);
 }
 
 .ds-tag--brand {
   background: color-mix(in srgb, var(--ds-color-brand-primary) 12%, white);
+  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 18%, white);
   color: var(--ds-color-brand-primary);
 }
 
 .ds-tag--info {
-  background: color-mix(in srgb, var(--ds-color-info) 12%, white);
-  color: var(--ds-color-info);
+  background: color-mix(in srgb, var(--ds-color-brand-secondary) 12%, white);
+  border-color: color-mix(in srgb, var(--ds-color-brand-secondary) 18%, white);
+  color: var(--ds-color-brand-secondary);
 }
 
 .ds-tag--success {
   background: color-mix(in srgb, var(--ds-color-success) 12%, white);
+  border-color: color-mix(in srgb, var(--ds-color-success) 18%, white);
   color: var(--ds-color-success);
 }
 
 .ds-tag--warning {
-  background: color-mix(in srgb, var(--ds-color-warning) 14%, white);
+  background: color-mix(in srgb, var(--ds-color-warning) 12%, white);
+  border-color: color-mix(in srgb, var(--ds-color-warning) 18%, white);
   color: var(--ds-color-warning);
 }
 
 .ds-tag--danger {
   background: color-mix(in srgb, var(--ds-color-danger) 12%, white);
+  border-color: color-mix(in srgb, var(--ds-color-danger) 18%, white);
   color: var(--ds-color-danger);
 }
 </style>

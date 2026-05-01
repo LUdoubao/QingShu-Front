@@ -39,15 +39,16 @@ withDefaults(
 }
 
 .ds-metric-card__value {
-  font-size: var(--ds-font-size-3xl);
+  font-size: clamp(1.75rem, 1.5rem + 0.8vw, 2.6rem);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.05;
   color: var(--ds-color-text-primary);
 }
 
 .ds-metric-card__meta {
   margin: 0;
   font-size: var(--ds-font-size-sm);
+  line-height: 1.6;
   color: var(--ds-color-text-secondary);
 }
 </style>

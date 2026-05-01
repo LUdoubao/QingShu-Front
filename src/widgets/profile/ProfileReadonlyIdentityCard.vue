@@ -3,7 +3,7 @@
     <div class="profile-readonly-identity-card">
       <div class="profile-readonly-identity-card__row">
         <span>账号</span>
-        <strong>@{{ username || "unknown_user" }}</strong>
+        <strong>@{{ username || "未设置账号名" }}</strong>
       </div>
       <div class="profile-readonly-identity-card__row">
         <span>邮箱</span>

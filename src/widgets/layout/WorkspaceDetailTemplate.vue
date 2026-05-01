@@ -53,7 +53,7 @@ withDefaults(
 .workspace-detail-template {
   display: grid;
   gap: var(--ds-space-5);
-  max-width: 64rem;
+  max-width: 68rem;
   margin: 0 auto;
 }
 

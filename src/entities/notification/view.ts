@@ -15,17 +15,17 @@ export const buildNotificationTitle = (notification: NotificationModel) => {
   if (notification.title) return notification.title;
 
   const content = parseNotificationContent(notification.content);
-  const actor = content.operatorUserName || content.userName || "Someone";
+  const actor = content.operatorUserName || content.userName || "有人";
   const actionMap: Record<string, string> = {
-    QUOTE_COMMENT: `${actor} commented on your quote`,
-    REPLY_COMMENT: `${actor} replied to your comment`,
-    LIKE_QUOTE: `${actor} liked your quote`,
-    LIKE_COMMENT: `${actor} liked your comment`,
-    VERIFY_QUOTE: "Quote verification",
-    AUDIT_QUOTE: "Quote audit result"
+    QUOTE_COMMENT: `${actor} 评论了你的引文`,
+    REPLY_COMMENT: `${actor} 回复了你的评论`,
+    LIKE_QUOTE: `${actor} 点赞了你的引文`,
+    LIKE_COMMENT: `${actor} 点赞了你的评论`,
+    VERIFY_QUOTE: "引文审核通知",
+    AUDIT_QUOTE: "引文审核结果"
   };
 
-  return actionMap[notification.action || ""] || notification.type || "Notification";
+  return actionMap[notification.action || ""] || notification.type || "通知";
 };
 
 export const buildNotificationPreview = (notification: NotificationModel) => {
@@ -62,25 +62,25 @@ const buildNotificationFields = (notification: NotificationModel, content: Recor
   const fields: Array<{ label: string; value: string }> = [];
 
   if (notification.sourceId) {
-    fields.push({ label: "Source ID", value: stringifyValue(notification.sourceId) });
+    fields.push({ label: "来源 ID", value: stringifyValue(notification.sourceId) });
   }
   if (notification.sourceType) {
-    fields.push({ label: "Source Type", value: stringifyValue(notification.sourceType) });
+    fields.push({ label: "来源类型", value: stringifyValue(notification.sourceType) });
   }
   if (content.submitterName) {
-    fields.push({ label: "Submitter", value: stringifyValue(content.submitterName) });
+    fields.push({ label: "提交人", value: stringifyValue(content.submitterName) });
   }
   if (content.operatorUserName) {
-    fields.push({ label: "Actor", value: stringifyValue(content.operatorUserName) });
+    fields.push({ label: "触发用户", value: stringifyValue(content.operatorUserName) });
   }
   if (content.result) {
-    fields.push({ label: "Result", value: stringifyValue(content.result) });
+    fields.push({ label: "处理结果", value: stringifyValue(content.result) });
   }
   if (content.reason) {
-    fields.push({ label: "Reason", value: stringifyValue(content.reason) });
+    fields.push({ label: "原因", value: stringifyValue(content.reason) });
   }
   if (content.commentType != null) {
-    fields.push({ label: "Comment Type", value: stringifyValue(content.commentType) });
+    fields.push({ label: "评论类型", value: stringifyValue(content.commentType) });
   }
 
   Object.entries(content).forEach(([key, value]) => {
@@ -115,25 +115,25 @@ export const buildNotificationDetailViewModel = (
   const preview = buildNotificationPreview(notification);
 
   let summary = preview || title;
-  let description = preview || "Open the linked content for more details.";
-  let primaryTargetLabel = "Open Related Content";
+  let description = preview || "打开关联内容查看更多详情。";
+  let primaryTargetLabel = "打开关联内容";
 
   if (action === "AUDIT_QUOTE") {
-    summary = content.result ? `Audit Result: ${stringifyValue(content.result)}` : title;
+    summary = content.result ? `审核结果：${stringifyValue(content.result)}` : title;
     description = content.reason || content.quoteContent || preview;
-    primaryTargetLabel = "Open Quote";
+    primaryTargetLabel = "打开引文";
   } else if (action === "VERIFY_QUOTE") {
     summary = content.quoteContent || preview || title;
-    description = content.reason || "This notification requires a review decision.";
-    primaryTargetLabel = "Open Review";
+    description = content.reason || "这条通知需要你进行审核处理。";
+    primaryTargetLabel = "打开审核页";
   } else if (action === "LIKE_QUOTE" || action === "LIKE_COMMENT") {
-    summary = preview || `${content.operatorUserName || "Someone"} reacted to your content.`;
+    summary = preview || `${content.operatorUserName || "有人"}与你的内容产生了互动。`;
     description = content.content || content.quoteContent || preview;
-    primaryTargetLabel = "Open Quote";
+    primaryTargetLabel = "打开引文";
   } else if (action === "QUOTE_COMMENT" || action === "REPLY_COMMENT") {
-    summary = preview || `${content.operatorUserName || "Someone"} replied to you.`;
+    summary = preview || `${content.operatorUserName || "有人"}回复了你。`;
     description = content.commentContent || content.replyContent || content.content || preview;
-    primaryTargetLabel = "Open Quote";
+    primaryTargetLabel = "打开引文";
   }
 
   return {

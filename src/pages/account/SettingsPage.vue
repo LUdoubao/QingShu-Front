@@ -10,9 +10,9 @@
 
     <template #summary>
       <WorkspacePageHeader
-        eyebrow="账号设置"
-        title="设置"
-        description="统一管理账户入口、隐私规则和安全设置，保持工作台内一致的表单壳层。"
+        eyebrow="账号中心"
+        title="设置中心"
+        description="统一管理账户入口、隐私规则和安全设置，保持账号页与工作台页同一套品牌层级。"
       />
     </template>
 

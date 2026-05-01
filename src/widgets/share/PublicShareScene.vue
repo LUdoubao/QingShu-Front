@@ -6,19 +6,19 @@
           <div class="public-share-scene__author">
             <img
               :src="quote.userInfo?.avatarUrl || '/images/default-avatar.jpg'"
-              :alt="quote.userInfo?.nickname || 'Shared author'"
+              :alt="quote.userInfo?.nickname || '分享作者'"
             />
             <div>
               <p class="public-share-scene__eyebrow">{{ accessLabel }}</p>
-              <h1>{{ quote.title || "Shared quote" }}</h1>
+              <h1>{{ quote.title || "分享引文" }}</h1>
               <p class="public-share-scene__description">
-                Shared by {{ quote.userInfo?.nickname || "Anonymous" }}
+                由 {{ quote.userInfo?.nickname || "匿名作者" }} 分享
               </p>
             </div>
           </div>
 
           <span class="public-share-scene__pill">
-            {{ quote.createdTime ? formatDateTime(quote.createdTime) : "No publish time" }}
+            {{ quote.createdTime ? formatDateTime(quote.createdTime) : "暂无发布时间" }}
           </span>
         </div>
       </DsCard>
@@ -30,9 +30,9 @@
           <div class="public-share-scene__stack">
             <div>
               <p class="public-share-scene__eyebrow">{{ accessLabel }}</p>
-              <h1>Password required</h1>
+              <h1>需要输入访问密码</h1>
               <p class="public-share-scene__description">
-                This shared quote is password protected. Enter the password to continue.
+                这条分享已开启密码保护，请先输入访问密码。
               </p>
             </div>
 
@@ -40,9 +40,9 @@
               <DsInput
                 id="share-password"
                 v-model="password"
-                label="Password"
+                label="访问密码"
                 type="password"
-                placeholder="Enter the share password"
+                placeholder="输入分享密码"
                 :error-text="passwordError"
                 :invalid="Boolean(passwordError)"
               />
@@ -50,7 +50,7 @@
             </div>
 
             <div class="public-share-scene__actions">
-              <DsButton label="Unlock share" :busy="submittingPassword" @click="submitPassword" />
+              <DsButton label="验证并查看" :busy="submittingPassword" @click="submitPassword" />
             </div>
           </div>
         </DsCard>
@@ -59,22 +59,22 @@
           <div class="public-share-scene__stack">
             <div>
               <p class="public-share-scene__eyebrow">{{ accessLabel }}</p>
-              <h1>Sign in required</h1>
+              <h1>需要登录后查看</h1>
               <p class="public-share-scene__description">
-                This shared quote is limited to specific users. Sign in first and then return to this link.
+                这条分享仅对指定用户开放，请先登录后再返回当前链接。
               </p>
             </div>
 
             <div class="public-share-scene__actions">
-              <DsButton label="Go to sign in" @click="goToLogin" />
+              <DsButton label="前往登录" @click="goToLogin" />
             </div>
           </div>
         </DsCard>
 
         <DsCard v-else-if="viewMode === 'forbidden'" class="public-share-scene__card" variant="content">
           <DsStatusBlock
-            title="Access denied"
-            description="Your account is not included in the authorized users for this shared quote."
+            title="无权访问这条分享"
+            description="当前账号不在这条分享的授权用户范围内。"
             tone="danger"
           />
         </DsCard>
@@ -103,7 +103,7 @@
     </div>
 
     <template #stateAction>
-      <DsButton label="Retry" @click="reload" />
+      <DsButton label="重试" @click="reload" />
     </template>
   </ContentDetailTemplate>
 </template>

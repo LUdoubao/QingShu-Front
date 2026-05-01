@@ -66,7 +66,7 @@ function onInput(event: Event) {
 
 .ds-input__label {
   font-size: var(--ds-font-size-sm);
-  font-weight: 600;
+  font-weight: var(--ds-font-weight-semibold);
   color: var(--ds-color-text-primary);
 }
 
@@ -74,11 +74,12 @@ function onInput(event: Event) {
   display: flex;
   align-items: center;
   gap: var(--ds-space-2);
-  min-height: 2.75rem;
+  min-height: 3rem;
   padding: 0 var(--ds-space-4);
-  background: var(--ds-color-bg-surface);
+  background: rgba(255, 255, 255, 0.88);
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-lg);
+  border-radius: var(--ds-radius-xl);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
   transition:
     border-color var(--ds-motion-normal) var(--ds-ease-standard),
     box-shadow var(--ds-motion-normal) var(--ds-ease-standard),
@@ -86,11 +87,12 @@ function onInput(event: Event) {
 }
 
 .ds-input__field:hover {
-  border-color: color-mix(in srgb, var(--ds-color-border-strong) 74%, var(--ds-color-border-default));
+  border-color: color-mix(in srgb, var(--ds-color-border-strong) 70%, var(--ds-color-border-default));
 }
 
 .ds-input__field:focus-within {
-  border-color: var(--ds-color-brand-primary);
+  border-color: var(--ds-color-brand-secondary);
+  background: #ffffff;
   box-shadow: 0 0 0 4px var(--ds-color-focus-ring);
 }
 
@@ -126,6 +128,7 @@ function onInput(event: Event) {
 
 .ds-input--invalid .ds-input__field {
   border-color: var(--ds-color-danger);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-color-danger) 12%, transparent);
 }
 
 .ds-input:has(input:disabled) .ds-input__field {

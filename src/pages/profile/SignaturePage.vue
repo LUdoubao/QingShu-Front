@@ -14,9 +14,9 @@
 
     <template #summary>
       <WorkspacePageHeader
-        eyebrow="资料编辑"
+        eyebrow="个人资料"
         title="修改个性签名"
-        description="个性签名支持为空，最长 100 个字符，提交成功后返回上一页。"
+        description="个性签名会展示在个人主页摘要区，适合用一句话介绍你的阅读取向。"
       />
       <ProfileEditSummaryCard :display-name="'个性签名'" :signature="signature || currentSignature || '暂无个性签名'" />
     </template>
@@ -31,6 +31,13 @@
         @update:modelValue="signature = $event"
       />
       <p v-if="signatureError" class="signature-page__error">{{ signatureError }}</p>
+    </DsCard>
+
+    <DsCard title="展示建议" description="个性签名会直接影响主页第一印象。">
+      <div class="signature-page__notes">
+        <p>适合描述你的阅读偏好、写作方向或一句稳定的自我介绍，不建议堆叠过多标签。</p>
+        <p>保持简洁会让个人主页在桌面端和移动端都更易读。</p>
+      </div>
     </DsCard>
 
     <template #footer>
@@ -88,5 +95,16 @@ const {
   margin: 0;
   color: var(--ds-color-danger);
   font-size: var(--ds-font-size-sm);
+}
+
+.signature-page__notes {
+  display: grid;
+  gap: var(--ds-space-3);
+  color: var(--ds-color-text-secondary);
+  line-height: var(--ds-line-height-lg);
+}
+
+.signature-page__notes p {
+  margin: 0;
 }
 </style>

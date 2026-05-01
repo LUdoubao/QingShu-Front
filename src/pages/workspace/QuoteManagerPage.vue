@@ -16,16 +16,16 @@
       <DsCard class="quote-manager-page__toolbar">
         <div>
           <strong>当前筛选</strong>
-          <p>{{ selectedFilterSummary || "未应用筛选条件，正在展示全部结果。" }}</p>
+          <p>{{ selectedFilterSummary || "未应用筛选条件，当前展示全部引文内容。" }}</p>
         </div>
-        <DsButton label="打开筛选" variant="secondary" size="sm" class="quote-manager-page__drawer-trigger" @click="filterDrawerOpen = true" />
+        <DsButton label="打开筛选面板" variant="secondary" size="sm" class="quote-manager-page__drawer-trigger" @click="filterDrawerOpen = true" />
       </DsCard>
     </template>
 
     <WorkspacePageHeader
-      eyebrow="引文管理"
+      eyebrow="内容运营"
       title="引文管理"
-      description="按分类和标签筛选引文内容，集中处理编辑与删除等管理操作。"
+      description="按分类和标签筛选引文内容，集中处理编辑、删除和状态维护等管理操作。"
     />
 
     <section class="quote-manager-page__layout">
@@ -60,7 +60,7 @@
           :pending-action-type="actionBusyType"
           :show-empty-action="Boolean(selectedCategoryId) || selectedTagIds.length > 0"
           empty-title="没有匹配的引文内容"
-          empty-description="当前分类和标签组合下没有结果，试试清空筛选后重新查看。"
+          empty-description="当前分类与标签组合下没有结果，试试清空筛选后重新查看。"
           @edit="goToEdit"
           @delete="requestDelete"
           @clearFilters="clearAll"

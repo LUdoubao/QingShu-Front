@@ -151,7 +151,9 @@ const developing = () => {
 <style scoped>
 .settings-scene {
   min-height: 100vh;
-  background: var(--ds-color-bg-app);
+  background:
+    radial-gradient(circle at top left, rgba(47, 103, 246, 0.08), transparent 24rem),
+    var(--ds-color-bg-app);
 }
 
 .settings-scene--modal {
@@ -165,17 +167,18 @@ const developing = () => {
 }
 
 .settings-scene__container {
-  width: min(100%, 720px);
+  width: min(100%, 760px);
   min-height: 100%;
   padding: 1rem;
-  background: white;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
 }
 
 .settings-scene--modal .settings-scene__container {
   min-height: auto;
   max-height: 88vh;
   overflow-y: auto;
-  border-radius: var(--ds-radius-2xl);
+  border-radius: var(--ds-radius-3xl);
   box-shadow: var(--ds-shadow-lg);
 }
 
@@ -238,8 +241,8 @@ const developing = () => {
   gap: 1rem;
   padding: 1rem;
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-xl);
-  background: var(--ds-color-bg-surface);
+  border-radius: var(--ds-radius-2xl);
+  background: rgba(255, 255, 255, 0.84);
   text-align: left;
 }
 

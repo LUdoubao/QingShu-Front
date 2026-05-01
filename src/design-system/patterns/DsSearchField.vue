@@ -46,9 +46,9 @@ const props = withDefaults(
   {
     modelValue: "",
     label: "",
-    placeholder: "Search",
+    placeholder: "搜索内容",
     hint: "",
-    actionText: "Search",
+    actionText: "搜索",
     size: "md",
     clearable: false,
     leadingIcon: ""
@@ -89,7 +89,7 @@ const handleClear = () => {
 .ds-search-field__action {
   border: 0;
   background: transparent;
-  color: var(--ds-color-brand-primary);
+  color: var(--ds-color-brand-secondary);
   font-size: var(--ds-font-size-sm);
   font-weight: 700;
   cursor: pointer;
@@ -105,10 +105,10 @@ const handleClear = () => {
 }
 
 :deep(.ds-search-field__input--sm .ds-input__field) {
-  min-height: 2.5rem;
+  min-height: 2.625rem;
 }
 
 :deep(.ds-search-field__input--lg .ds-input__field) {
-  min-height: 3rem;
+  min-height: 3.4rem;
 }
 </style>

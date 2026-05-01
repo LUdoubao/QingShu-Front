@@ -15,7 +15,7 @@
     <WorkspacePageHeader
       eyebrow="审核中心"
       title="内容审核"
-      description="集中查看待审核引文，基于当前真实数据完成通过或拒绝操作。"
+      description="集中查看待审核引文，基于真实数据完成通过或拒绝操作。"
     />
 
     <WorkspaceMetricCards :items="summaryCards" />

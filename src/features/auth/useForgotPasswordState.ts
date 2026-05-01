@@ -53,11 +53,11 @@ export const useForgotPasswordState = () => {
     try {
       await requestPasswordResetCode({ email: email.value.trim() });
       startCountdown();
-      showToast("Verification code sent");
+      showToast("验证码已发送");
       return true;
     } catch (sendError: any) {
       console.error("requestPasswordResetCode failed", sendError);
-      error.value = sendError?.message || "Send verification code failed";
+      error.value = sendError?.message || "发送验证码失败";
       showToast(error.value);
       return false;
     } finally {
@@ -67,7 +67,7 @@ export const useForgotPasswordState = () => {
 
   const verify = async () => {
     if (!isEmailValid.value || !code.value.trim()) {
-      error.value = "Enter email and verification code";
+      error.value = "请输入邮箱和验证码";
       return false;
     }
     loading.value = true;
@@ -78,11 +78,11 @@ export const useForgotPasswordState = () => {
         code: code.value.trim()
       });
       step.value = 2;
-      showToast("Verification successful");
+      showToast("验证成功");
       return true;
     } catch (verifyError: any) {
       console.error("verifyPasswordResetCode failed", verifyError);
-      error.value = verifyError?.message || "Verification failed";
+      error.value = verifyError?.message || "验证码校验失败";
       showToast(error.value);
       return false;
     } finally {
@@ -92,7 +92,7 @@ export const useForgotPasswordState = () => {
 
   const submit = async () => {
     if (!isPasswordValid.value || !passwordsMatch.value) {
-      error.value = "Confirm the new password";
+      error.value = "请确认新的登录密码";
       return false;
     }
     loading.value = true;
@@ -103,12 +103,12 @@ export const useForgotPasswordState = () => {
         code: code.value.trim(),
         newPassword: newPassword.value
       });
-      showToast("Password reset successful. Please log in.");
+      showToast("密码重置成功，请重新登录");
       await router.push("/login");
       return true;
     } catch (submitError: any) {
       console.error("resetPassword failed", submitError);
-      error.value = submitError?.message || "Reset password failed";
+      error.value = submitError?.message || "密码重置失败";
       showToast(error.value);
       return false;
     } finally {

@@ -2,6 +2,7 @@
   <div class="profile-favorite-panel">
     <div class="profile-favorite-panel__header">
       <div>
+        <p class="profile-favorite-panel__eyebrow">收藏资产</p>
         <h3>收藏夹</h3>
         <p>在个人主页内切换收藏夹、加载更多内容和重命名收藏夹。</p>
       </div>
@@ -52,7 +53,7 @@
       </article>
 
       <div v-if="hasMore" class="profile-favorite-panel__load-more">
-        <DsButton :label="loadingMore ? '加载中...' : '加载更多'" variant="secondary" :busy="loadingMore" @click="handleLoadMore" />
+          <DsButton :label="loadingMore ? '正在加载…' : '加载更多'" variant="secondary" :busy="loadingMore" @click="handleLoadMore" />
       </div>
     </div>
 
@@ -223,6 +224,7 @@ const handleLoadMore = async () => {
   margin-bottom: var(--ds-space-4);
 }
 
+.profile-favorite-panel__eyebrow,
 .profile-favorite-panel__header h3,
 .profile-favorite-panel__header p,
 .profile-favorite-panel__item-main p,
@@ -230,7 +232,15 @@ const handleLoadMore = async () => {
   margin: 0;
 }
 
+.profile-favorite-panel__eyebrow {
+  color: var(--ds-color-brand-secondary);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
 .profile-favorite-panel__header h3 {
+  margin-top: 0.45rem;
   color: var(--ds-color-text-primary);
   font-size: var(--ds-font-size-lg);
 }
@@ -256,7 +266,7 @@ const handleLoadMore = async () => {
   min-height: 2rem;
   padding: 0 var(--ds-space-3);
   border-radius: var(--ds-radius-pill);
-  background: var(--ds-color-bg-muted);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 74%, white);
   color: var(--ds-color-text-secondary);
   font-size: var(--ds-font-size-sm);
 }
@@ -267,7 +277,7 @@ const handleLoadMore = async () => {
   padding: var(--ds-space-4);
   border: 1px solid var(--ds-color-border-default);
   border-radius: var(--ds-radius-xl);
-  background: var(--ds-color-bg-surface);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 66%, white);
 }
 
 .profile-favorite-panel__item-main {
@@ -306,14 +316,14 @@ const handleLoadMore = async () => {
   padding: var(--ds-space-3) var(--ds-space-4);
   border: 1px solid var(--ds-color-border-default);
   border-radius: var(--ds-radius-xl);
-  background: var(--ds-color-bg-surface);
+  background: rgba(255, 255, 255, 0.84);
   text-align: left;
   cursor: pointer;
 }
 
 .profile-favorite-panel__folder-item--active {
-  border-color: var(--ds-color-brand-primary);
-  box-shadow: 0 0 0 1px var(--ds-color-brand-primary);
+  border-color: var(--ds-color-brand-secondary);
+  box-shadow: 0 0 0 1px var(--ds-color-brand-secondary);
 }
 
 .profile-favorite-panel__folder-item strong {
@@ -330,7 +340,7 @@ const handleLoadMore = async () => {
 .profile-favorite-panel__rename-button {
   border: none;
   background: transparent;
-  color: var(--ds-color-brand-primary);
+  color: var(--ds-color-brand-secondary);
   cursor: pointer;
 }
 

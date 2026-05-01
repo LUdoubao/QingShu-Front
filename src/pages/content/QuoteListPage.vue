@@ -20,7 +20,7 @@
           <DsCard class="quote-list-page__summary-card" density="compact">
             <div class="quote-list-page__summary-head">
               <div class="quote-list-page__summary-copy">
-                <p class="quote-list-page__eyebrow">QINGSHU FEED</p>
+                <p class="quote-list-page__eyebrow">内容广场</p>
                 <h1 class="quote-list-page__title">发现值得停留的句子</h1>
                 <p class="quote-list-page__description">在更轻的阅读节奏里浏览、点赞、收藏与评论。</p>
               </div>
@@ -309,7 +309,7 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
 .quote-list-page__summary-card,
 .quote-list-page__state-card,
 .quote-list-page__skeleton-card {
-  border-radius: 0;
+  border-radius: var(--ds-radius-2xl);
   border-color: var(--ds-feed-border);
   background: var(--ds-feed-surface-strong);
   box-shadow: var(--ds-feed-shadow);
@@ -495,7 +495,7 @@ const handleFavoriteFolderCreateFromPanel = async (folderName: string) => {
   .quote-list-page__summary-card,
   .quote-list-page__state-card,
   .quote-list-page__skeleton-card {
-    border-radius: 0;
+    border-radius: var(--ds-radius-2xl);
     box-shadow: var(--ds-feed-shadow);
   }
 

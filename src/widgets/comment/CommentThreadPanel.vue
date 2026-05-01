@@ -61,7 +61,7 @@
       </div>
     </div>
 
-    <div v-if="loading" class="comment-thread-panel__loading">加载中...</div>
+      <div v-if="loading" class="comment-thread-panel__loading">正在加载评论…</div>
     <button v-if="hasMore && !loading" type="button" class="comment-thread-panel__load-more" @click="$emit('load-more-comments')">加载更多评论</button>
   </div>
 </template>
@@ -114,8 +114,8 @@ withDefaults(
 }
 
 .comment-thread-panel__avatar {
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 999px;
   object-fit: cover;
 }
@@ -143,13 +143,14 @@ withDefaults(
   margin: var(--ds-space-2) 0;
   white-space: pre-wrap;
   color: var(--ds-color-text-primary);
+  line-height: 1.7;
 }
 
 .comment-thread-panel__actions button,
 .comment-thread-panel__load-more {
   border: none;
   background: transparent;
-  color: var(--ds-color-brand-primary);
+  color: var(--ds-color-brand-secondary);
   cursor: pointer;
   padding: 0;
 }
@@ -158,8 +159,8 @@ withDefaults(
   margin-top: var(--ds-space-3);
   display: grid;
   gap: var(--ds-space-3);
-  padding-left: var(--ds-space-3);
-  border-left: 1px solid var(--ds-color-border-default);
+  padding-left: var(--ds-space-4);
+  border-left: 1px solid color-mix(in srgb, var(--ds-color-brand-secondary) 12%, white);
 }
 
 .comment-thread-panel__empty,

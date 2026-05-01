@@ -10,9 +10,9 @@
 
     <template #summary>
       <WorkspacePageHeader
-        eyebrow="账号安全"
+        eyebrow="账号中心"
         title="账户安全"
-        description="集中管理邮箱与密码入口，确保安全设置使用统一的表单壳层。"
+        description="集中管理邮箱与密码入口，确保安全设置使用统一的账号壳层。"
       />
     </template>
 

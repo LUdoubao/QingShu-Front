@@ -3,8 +3,8 @@
     <template #header>
       <div class="topic-filter-panel__head">
         <div>
-          <h3 class="topic-filter-panel__title">话题筛选</h3>
-          <p class="topic-filter-panel__description">按关键词和官方推荐条件筛选你想浏览的话题。</p>
+          <h3 class="topic-filter-panel__title">专题筛选</h3>
+          <p class="topic-filter-panel__description">按关键词和官方推荐条件，快速找到值得持续关注的专题。</p>
         </div>
         <button v-if="closable" class="topic-filter-panel__close" type="button" @click="$emit('close')">
           <i class="iconfont icon-guanbi"></i>
@@ -16,7 +16,7 @@
       <DsInput
         :model-value="keyword"
         label="关键词"
-        placeholder="搜索话题名称或描述"
+        placeholder="搜索专题名称或描述"
         @update:modelValue="$emit('update:keyword', $event)"
       />
       <div class="topic-filter-panel__actions">
@@ -36,7 +36,7 @@
           type="button"
           @click="$emit('switchRecommend', -1)"
         >
-          全部
+          全部专题
         </button>
         <button
           class="topic-filter-panel__chip"
@@ -44,7 +44,7 @@
           type="button"
           @click="$emit('switchRecommend', 1)"
         >
-          官方推荐
+          仅看官方推荐
         </button>
       </div>
     </div>
@@ -93,13 +93,13 @@ defineEmits(["update:keyword", "search", "clearKeyword", "switchRecommend", "clo
   margin: var(--ds-space-1) 0 0;
   color: var(--ds-color-text-muted);
   font-size: var(--ds-font-size-sm);
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .topic-filter-panel__close {
   border: none;
   background: transparent;
-  color: var(--ds-color-brand-primary);
+  color: var(--ds-color-brand-secondary);
   cursor: pointer;
 }
 
@@ -125,18 +125,14 @@ defineEmits(["update:keyword", "search", "clearKeyword", "switchRecommend", "clo
   padding: 0 var(--ds-space-3);
   border: 1px solid var(--ds-color-border-default);
   border-radius: var(--ds-radius-pill);
-  background: var(--ds-color-bg-surface);
+  background: rgba(255, 255, 255, 0.84);
   color: var(--ds-color-text-secondary);
   cursor: pointer;
-  transition:
-    border-color var(--ds-motion-fast) var(--ds-ease-standard),
-    background-color var(--ds-motion-fast) var(--ds-ease-standard),
-    color var(--ds-motion-fast) var(--ds-ease-standard);
 }
 
 .topic-filter-panel__chip--active {
-  border-color: var(--ds-color-brand-primary);
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
-  color: var(--ds-color-brand-primary);
+  border-color: var(--ds-color-brand-secondary);
+  background: color-mix(in srgb, var(--ds-color-brand-secondary) 8%, white);
+  color: var(--ds-color-brand-secondary);
 }
 </style>

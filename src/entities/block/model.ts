@@ -8,7 +8,7 @@ export interface BlockedUserModel {
 
 export const normalizeBlockedUser = (user: any): BlockedUserModel => ({
   id: user?.id,
-  nickname: user?.nickname || user?.username || "Unknown User",
+  nickname: user?.nickname || user?.username || "未知用户",
   avatarUrl: user?.avatarUrl || "/images/default-avatar.jpg",
   blockTime: user?.blockTime || user?.createdTime || "",
   rawData: user

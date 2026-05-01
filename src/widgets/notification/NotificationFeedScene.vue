@@ -27,7 +27,7 @@
         </button>
       </div>
 
-      <div v-if="state.loading.value" class="notification-feed-scene__state">加载中...</div>
+      <div v-if="state.loading.value" class="notification-feed-scene__state">正在加载通知…</div>
       <DsEmptyState
         v-else-if="!state.notifications.value.length"
         title="暂无通知"
@@ -112,22 +112,24 @@ const formatTime = (value?: string) => {
 };
 
 const readPreview = (content: any) => {
-  if (!content) return "打开查看详情。";
+  if (!content) return "打开查看详情";
   if (typeof content === "string") return content;
-  return content.message || content.reason || content.commentContent || content.replyContent || content.content || "打开查看详情。";
+  return content.message || content.reason || content.commentContent || content.replyContent || content.content || "打开查看详情";
 };
 </script>
 
 <style scoped>
 .notification-feed-scene {
   min-height: 100vh;
-  background: var(--ds-color-bg-app);
+  background:
+    radial-gradient(circle at top left, rgba(47, 103, 246, 0.08), transparent 24rem),
+    var(--ds-color-bg-app);
 }
 
 .notification-feed-scene__main {
-  max-width: 860px;
+  max-width: 60rem;
   margin: 0 auto;
-  padding: 1.5rem 1rem 5rem;
+  padding: 1.75rem 1rem 6rem;
 }
 
 .notification-feed-scene__header,
@@ -169,17 +171,17 @@ const readPreview = (content: any) => {
 }
 
 .notification-feed-scene__filter {
-  padding: 0.625rem 0.875rem;
+  padding: 0.625rem 0.95rem;
   border: 1px solid var(--ds-color-border-default);
   border-radius: 999px;
-  background: var(--ds-color-bg-surface);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 72%, white);
   color: var(--ds-color-text-secondary);
 }
 
 .notification-feed-scene__filter--active {
-  border-color: var(--ds-color-brand-primary);
-  color: var(--ds-color-brand-primary);
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
+  border-color: var(--ds-color-brand-secondary);
+  color: var(--ds-color-brand-secondary);
+  background: color-mix(in srgb, var(--ds-color-brand-secondary) 8%, white);
 }
 
 .notification-feed-scene__state,
@@ -196,20 +198,21 @@ const readPreview = (content: any) => {
 
 .notification-feed-scene__card {
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-xl);
-  background: var(--ds-color-bg-surface);
-  box-shadow: var(--ds-shadow-sm);
+  border-radius: var(--ds-radius-2xl);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: var(--ds-shadow-md);
 }
 
 .notification-feed-scene__card--unread {
-  border-color: color-mix(in srgb, var(--ds-color-danger) 40%, var(--ds-color-border-default));
+  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 28%, var(--ds-color-border-default));
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 4%, white);
 }
 
 .notification-feed-scene__card-button {
   display: grid;
   gap: 0.75rem;
   width: 100%;
-  padding: 1rem;
+  padding: 1.1rem;
   border: none;
   background: transparent;
   text-align: left;

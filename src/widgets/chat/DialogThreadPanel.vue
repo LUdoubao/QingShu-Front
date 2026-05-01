@@ -170,7 +170,7 @@ const handleMessageContainerRef = (element: Element | null) => {
   justify-content: space-between;
   padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--ds-color-border-default);
-  background: var(--ds-color-bg-surface);
+  background: color-mix(in srgb, var(--ds-color-bg-surface) 96%, white);
 }
 
 .dialog-thread-panel__header-main {
@@ -180,8 +180,8 @@ const handleMessageContainerRef = (element: Element | null) => {
 
 .dialog-thread-panel__header-main img,
 .dialog-thread-panel__message img {
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.4rem;
+  height: 2.4rem;
   border-radius: 999px;
   object-fit: cover;
 }
@@ -201,8 +201,8 @@ const handleMessageContainerRef = (element: Element | null) => {
 }
 
 .dialog-thread-panel__icon {
-  min-width: 2.25rem;
-  height: 2.25rem;
+  min-width: 2.35rem;
+  height: 2.35rem;
   border: none;
   border-radius: 999px;
   background: var(--ds-color-bg-muted);
@@ -218,7 +218,7 @@ const handleMessageContainerRef = (element: Element | null) => {
 .dialog-thread-panel__messages {
   overflow-y: auto;
   padding: 1rem 1.25rem;
-  background: var(--ds-color-bg-app);
+  background: linear-gradient(180deg, #f7f9fd 0%, #f3f6fb 100%);
 }
 
 .dialog-thread-panel__message {
@@ -236,9 +236,9 @@ const handleMessageContainerRef = (element: Element | null) => {
 }
 
 .dialog-thread-panel__bubble {
-  padding: 0.75rem 0.875rem;
-  border-radius: 1rem 1rem 1rem 0.25rem;
-  background: var(--ds-color-bg-surface);
+  padding: 0.85rem 1rem;
+  border-radius: 1.2rem 1.2rem 1.2rem 0.4rem;
+  background: rgba(255, 255, 255, 0.96);
   box-shadow: var(--ds-shadow-sm);
   color: var(--ds-color-text-primary);
   white-space: pre-wrap;
@@ -246,13 +246,13 @@ const handleMessageContainerRef = (element: Element | null) => {
 }
 
 .dialog-thread-panel__bubble--self {
-  border-radius: 1rem 1rem 0.25rem 1rem;
-  background: var(--ds-color-brand-primary);
+  border-radius: 1.2rem 1.2rem 0.4rem 1.2rem;
+  background: linear-gradient(135deg, var(--ds-color-brand-secondary) 0%, #4f9dff 100%);
   color: var(--ds-color-text-inverse);
 }
 
 .dialog-thread-panel__bubble--failed {
-  background: color-mix(in srgb, var(--ds-color-danger) 18%, white);
+  background: color-mix(in srgb, var(--ds-color-danger) 16%, white);
   color: var(--ds-color-text-primary);
 }
 
@@ -282,17 +282,17 @@ const handleMessageContainerRef = (element: Element | null) => {
   gap: 0.75rem;
   padding: 1rem 1.25rem;
   border-top: 1px solid var(--ds-color-border-default);
-  background: var(--ds-color-bg-surface);
+  background: color-mix(in srgb, var(--ds-color-bg-surface) 96%, white);
 }
 
 .dialog-thread-panel__composer textarea {
   flex: 1;
-  min-height: 2.75rem;
+  min-height: 2.95rem;
   max-height: 8rem;
-  padding: 0.75rem 0.875rem;
+  padding: 0.85rem 1rem;
   border: 1px solid var(--ds-color-border-default);
-  border-radius: 1rem;
+  border-radius: 1.1rem;
   resize: vertical;
-  background: var(--ds-color-bg-muted);
+  background: rgba(255, 255, 255, 0.94);
 }
 </style>

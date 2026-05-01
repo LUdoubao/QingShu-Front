@@ -14,8 +14,9 @@
       <section class="notification-center-scene__content">
         <header class="notification-center-scene__section-head">
           <div>
-            <h2>通知中心</h2>
-            <p>统一查看通知列表、未读数量和消息入口。</p>
+            <p class="notification-center-scene__eyebrow">消息中心</p>
+            <h2>统一查看通知与会话更新</h2>
+            <p>在一个界面里处理系统通知、互动提醒和最近会话。</p>
           </div>
           <DsButton
             v-if="desktop"
@@ -83,7 +84,7 @@
 
       <aside class="notification-center-scene__sidebar">
         <ChatSessionListPanel
-          title="最近聊天"
+          title="最近会话"
           description="通知和聊天共享同一套未读状态来源。"
           :loading="chatSessions.loading.value"
           :action-loading="chatSessions.actionLoading.value"
@@ -134,12 +135,12 @@ const chatSessions = useChatSessions({
 });
 
 const readContent = (content: any) => {
-  if (!content) return "打开查看详情。";
+  if (!content) return "打开查看详情";
   if (typeof content === "string") return content;
   if (typeof content === "object") {
-    return content.message || content.content || content.commentContent || "打开查看详情。";
+    return content.message || content.content || content.commentContent || "打开查看详情";
   }
-  return "打开查看详情。";
+  return "打开查看详情";
 };
 
 const formatTime = (value?: string) => {
@@ -186,7 +187,9 @@ const handleToggleBlock = async (session: any) => {
 <style scoped>
 .notification-center-scene {
   min-height: 100vh;
-  background: var(--ds-color-bg-app);
+  background:
+    radial-gradient(circle at top left, rgba(47, 103, 246, 0.08), transparent 26rem),
+    var(--ds-color-bg-app);
 }
 
 .notification-center-scene__mobile-head {
@@ -199,7 +202,8 @@ const handleToggleBlock = async (session: any) => {
   gap: 0.75rem;
   padding: 0.875rem 1rem;
   border-bottom: 1px solid var(--ds-color-border-default);
-  background: var(--ds-color-bg-surface);
+  background: rgba(248, 251, 255, 0.9);
+  backdrop-filter: blur(16px);
 }
 
 .notification-center-scene__mobile-head h1 {
@@ -219,16 +223,17 @@ const handleToggleBlock = async (session: any) => {
   gap: 1rem;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 1.5rem 1rem 5rem;
+  padding: 1.5rem 1rem 6rem;
 }
 
 .notification-center-scene__content,
 .notification-center-scene__sidebar {
-  padding: 1rem;
+  padding: 1.125rem;
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-2xl);
-  background: var(--ds-color-bg-surface);
-  box-shadow: var(--ds-shadow-sm);
+  border-radius: var(--ds-radius-3xl);
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: var(--ds-shadow-md);
+  backdrop-filter: blur(16px);
 }
 
 .notification-center-scene__section-head,
@@ -243,6 +248,14 @@ const handleToggleBlock = async (session: any) => {
   gap: 1rem;
 }
 
+.notification-center-scene__eyebrow {
+  margin: 0;
+  color: var(--ds-color-brand-secondary);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
 .notification-center-scene__section-head h2,
 .notification-center-scene__section-head p,
 .notification-center-scene__group h3,
@@ -250,8 +263,12 @@ const handleToggleBlock = async (session: any) => {
   margin: 0;
 }
 
+.notification-center-scene__section-head h2 {
+  margin-top: 0.4rem;
+}
+
 .notification-center-scene__section-head p {
-  margin-top: 0.25rem;
+  margin-top: 0.4rem;
   color: var(--ds-color-text-muted);
 }
 
@@ -264,17 +281,17 @@ const handleToggleBlock = async (session: any) => {
 
 .notification-center-scene__tab {
   gap: 0.5rem;
-  padding: 0.625rem 0.875rem;
+  padding: 0.625rem 0.95rem;
   border: 1px solid var(--ds-color-border-default);
   border-radius: 999px;
-  background: var(--ds-color-bg-muted);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 72%, white);
   color: var(--ds-color-text-secondary);
 }
 
 .notification-center-scene__tab--active {
-  border-color: var(--ds-color-brand-primary);
-  color: var(--ds-color-brand-primary);
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
+  border-color: var(--ds-color-brand-secondary);
+  color: var(--ds-color-brand-secondary);
+  background: color-mix(in srgb, var(--ds-color-brand-secondary) 8%, white);
 }
 
 .notification-center-scene__tab em {
@@ -313,16 +330,16 @@ const handleToggleBlock = async (session: any) => {
   display: grid;
   gap: 0.5rem;
   width: 100%;
-  padding: 1rem;
+  padding: 1.1rem;
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-xl);
-  background: var(--ds-color-bg-surface);
+  border-radius: var(--ds-radius-2xl);
+  background: rgba(255, 255, 255, 0.88);
   text-align: left;
 }
 
 .notification-center-scene__card--unread {
-  border-color: color-mix(in srgb, var(--ds-color-danger) 40%, var(--ds-color-border-default));
-  background: color-mix(in srgb, var(--ds-color-danger) 4%, white);
+  border-color: color-mix(in srgb, var(--ds-color-brand-primary) 28%, var(--ds-color-border-default));
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 5%, white);
 }
 
 .notification-center-scene__card-top {

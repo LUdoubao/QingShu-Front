@@ -2,6 +2,7 @@
   <div class="profile-header">
     <div class="profile-header__hero">
       <img :src="bgUrl" :alt="displayName" class="profile-header__cover" />
+      <div class="profile-header__overlay"></div>
       <button v-if="showBack" class="profile-header__back" type="button" @click="$emit('back')">
         <i class="iconfont icon-fanhui1"></i>
       </button>
@@ -15,9 +16,10 @@
         <img :src="avatarUrl" :alt="displayName" class="profile-header__avatar" />
       </div>
       <div class="profile-header__info">
+        <p class="profile-header__eyebrow">个人主页</p>
         <h1>{{ displayName }}</h1>
-        <p>@{{ username || "unknown_user" }}</p>
-        <div class="profile-header__signature">{{ signature || "暂无个性签名" }}</div>
+        <p class="profile-header__handle">@{{ username || "qing_user" }}</p>
+        <div class="profile-header__signature">{{ signature || "这个人还没有留下个人签名。" }}</div>
       </div>
       <div class="profile-header__actions">
         <slot />
@@ -53,15 +55,16 @@ withDefaults(
 
 <style scoped>
 .profile-header {
-  background: var(--ds-color-bg-surface);
-  border-radius: var(--ds-radius-xl);
   overflow: hidden;
-  box-shadow: var(--ds-shadow-sm);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-2xl);
+  background: var(--ds-color-bg-surface);
+  box-shadow: var(--ds-shadow-md);
 }
 
 .profile-header__hero {
   position: relative;
-  height: 220px;
+  height: 240px;
 }
 
 .profile-header__cover {
@@ -70,54 +73,78 @@ withDefaults(
   object-fit: cover;
 }
 
+.profile-header__overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.12) 0%, rgba(15, 23, 42, 0.56) 100%);
+}
+
 .profile-header__back,
 .profile-header__settings {
   position: absolute;
   top: 1rem;
-  width: 2rem;
-  height: 2rem;
-  border: none;
+  z-index: 1;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--ds-color-bg-overlay) 60%, transparent);
+  background: rgba(15, 23, 42, 0.34);
   color: var(--ds-color-text-inverse);
 }
 
-.profile-header__back { left: 1rem; }
-.profile-header__settings { right: 1rem; }
+.profile-header__back {
+  left: 1rem;
+}
+
+.profile-header__settings {
+  right: 1rem;
+}
 
 .profile-header__content {
   display: grid;
   gap: 1rem;
-  padding: 1.25rem;
+  padding: 1.5rem;
 }
 
 .profile-header__avatar-wrap {
-  margin-top: -4rem;
+  margin-top: -4.5rem;
+  position: relative;
+  z-index: 1;
 }
 
 .profile-header__avatar {
-  width: 6rem;
-  height: 6rem;
+  width: 6.5rem;
+  height: 6.5rem;
   border-radius: 999px;
-  border: 4px solid var(--ds-color-bg-surface);
+  border: 4px solid var(--ds-color-bg-elevated);
   object-fit: cover;
-  box-shadow: var(--ds-shadow-sm);
+  box-shadow: var(--ds-shadow-md);
+}
+
+.profile-header__eyebrow {
+  margin: 0;
+  color: var(--ds-color-brand-secondary);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .profile-header__info h1 {
-  margin: 0;
-  font-size: 1.5rem;
+  margin: 0.4rem 0 0;
+  font-size: clamp(1.8rem, 1.6rem + 0.8vw, 2.5rem);
   color: var(--ds-color-text-primary);
 }
 
-.profile-header__info p {
-  margin: 0.25rem 0 0;
+.profile-header__handle {
+  margin: 0.4rem 0 0;
   color: var(--ds-color-text-muted);
 }
 
 .profile-header__signature {
-  margin-top: 0.75rem;
+  margin-top: 0.9rem;
   color: var(--ds-color-text-secondary);
+  line-height: 1.7;
 }
 
 .profile-header__actions {

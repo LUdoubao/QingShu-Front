@@ -5,7 +5,7 @@
         <img :src="state.avatarUrl.value" :alt="state.displayName.value" />
         <div>
           <h2>{{ state.displayName.value }}</h2>
-          <p>@{{ state.username.value || "unknown_user" }}</p>
+          <p>@{{ state.username.value || "未设置账号名" }}</p>
         </div>
       </div>
     </header>
@@ -96,8 +96,8 @@ onMounted(() => {
   gap: 1rem;
   padding: 1rem;
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-xl);
-  background: var(--ds-color-bg-surface);
+  border-radius: var(--ds-radius-2xl);
+  background: rgba(255, 255, 255, 0.84);
   text-align: left;
 }
 

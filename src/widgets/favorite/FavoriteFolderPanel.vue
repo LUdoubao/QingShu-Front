@@ -2,14 +2,14 @@
   <DsModal :open="open" title="收藏管理" @close="$emit('close')">
     <div class="favorite-folder-panel">
       <DsStatusBlock
-        title="已加入收藏"
-        description="你可以继续加入其他收藏夹，或直接前往当前收藏夹。"
+        title="内容已加入收藏"
+        description="你可以继续加入其他收藏夹，或直接前往当前收藏夹查看。"
         tone="success"
       >
         <template #action>
           <DsButton
             v-if="selectedFolderId"
-            label="去看看"
+            label="查看收藏夹"
             size="sm"
             @click="$emit('goToFavorites', selectedFolderId)"
           />
@@ -154,14 +154,14 @@ const createFolder = () => {
   width: 100%;
   padding: var(--ds-space-3) var(--ds-space-4);
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-lg);
-  background: var(--ds-color-bg-surface);
+  border-radius: var(--ds-radius-xl);
+  background: rgba(255, 255, 255, 0.8);
   cursor: pointer;
 }
 
 .favorite-folder-panel__item--active {
   border-color: var(--ds-color-brand-primary);
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 6%, white);
+  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, white);
 }
 
 .favorite-folder-panel__create {

@@ -34,22 +34,25 @@ withDefaults(
 
 <style scoped>
 .profile-stats-bar {
-  display: flex;
-  gap: 1rem;
-  padding: 1rem 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.875rem;
+  padding: 0.5rem 0 1rem;
 }
 
 .profile-stats-bar__item {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  border: none;
-  background: transparent;
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+  padding: 1rem;
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-xl);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 72%, white);
   color: var(--ds-color-text-secondary);
 }
 
 .profile-stats-bar__item span:first-child {
-  font-size: 1.125rem;
+  font-size: 1.35rem;
   font-weight: 700;
   color: var(--ds-color-text-primary);
 }

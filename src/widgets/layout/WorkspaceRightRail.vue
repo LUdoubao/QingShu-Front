@@ -1,10 +1,10 @@
 <template>
   <aside class="workspace-right-rail">
-    <DsCard title="工作台提示" description="统一展示当前工作台的辅助信息和快捷入口。">
+    <DsCard title="运营提示" description="统一展示当前工作台的辅助信息与快捷入口。">
       <div class="workspace-right-rail__content">
         <section class="workspace-right-rail__section">
           <h3>本期重点</h3>
-          <p>优先处理举报、审核和内容数据，先看状态，再决定是否深入到具体条目。</p>
+          <p>优先处理举报、审核与内容数据，先看状态，再决定是否深入到具体条目。</p>
         </section>
 
         <section class="workspace-right-rail__section">
@@ -52,14 +52,14 @@ const router = useRouter();
 
 .workspace-right-rail__section p {
   color: var(--ds-color-text-secondary);
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 .workspace-right-rail__actions button {
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-pill);
-  background: var(--ds-color-bg-surface);
+  border-radius: var(--ds-radius-xl);
+  background: rgba(255, 255, 255, 0.84);
   color: var(--ds-color-text-primary);
   cursor: pointer;
 }

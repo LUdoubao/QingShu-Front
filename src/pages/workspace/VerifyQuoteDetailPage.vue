@@ -1,85 +1,73 @@
 <template>
-  <div class="min-h-screen bg-slate-50">
-    <header class="fixed left-0 right-0 top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-        <button class="flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100" @click="goBack">
-          <i class="iconfont icon-fanhui1 text-lg"></i>
-        </button>
-        <div class="text-center">
-          <h1 class="text-base font-semibold text-slate-900">引文审核详情</h1>
-          <p class="text-[11px] text-slate-500">{{ pageSubtitle }}</p>
+  <div class="verify-quote-detail-page">
+    <WorkspaceDetailTemplate
+      :page-state="pageState"
+      :state-title="stateTitle"
+      :state-description="stateDescription"
+    >
+      <template #summary>
+        <DsCard class="verify-quote-detail-page__hero" variant="workspace">
+          <div class="verify-quote-detail-page__hero-copy">
+            <p class="verify-quote-detail-page__eyebrow">审核详情</p>
+            <h1 class="verify-quote-detail-page__title">引文审核详情</h1>
+            <p class="verify-quote-detail-page__description">
+              审核结果会同步影响内容可见性与后续推荐分发，请在核对内容后完成处理。
+            </p>
+          </div>
+
+          <div class="verify-quote-detail-page__metric-grid">
+            <DsMetricCard label="当前状态" :value="statusLabel" />
+            <DsMetricCard label="通知时间" :value="formatDateTime(notification.createdTime) || '暂无记录'" />
+            <DsMetricCard label="内容类型" :value="notification.sourceType || 'quote'" />
+          </div>
+        </DsCard>
+      </template>
+
+      <DsCard v-if="pageState === 'ready'" title="引文内容" description="提交内容与通知信息会在此完整展示。">
+        <div class="verify-quote-detail-page__content-card">
+          <p>{{ displayContent }}</p>
         </div>
-        <div class="w-10"></div>
-      </div>
-    </header>
 
-    <WorkspaceDetailTemplate :page-state="pageState" :state-title="stateTitle" :state-description="stateDescription">
-      <main class="px-4 pb-8 pt-20">
-        <div class="mx-auto max-w-4xl">
-          <section class="overflow-hidden rounded-[28px] bg-white shadow-sm">
-            <div class="flex items-center justify-between border-b border-amber-100 bg-amber-50 px-6 py-4">
-              <span class="inline-flex items-center rounded-full px-3 py-1 text-sm font-medium" :class="statusClass">
-                {{ statusLabel }}
-              </span>
-              <span class="text-sm text-slate-500">{{ formatDateTime(notification.createdTime) }}</span>
-            </div>
-
-            <div class="px-6 py-6">
-              <section class="mb-8">
-                <h3 class="mb-3 text-sm font-medium text-slate-500">引文内容</h3>
-                <div class="rounded-2xl border border-slate-100 bg-slate-50 p-5">
-                  <p class="whitespace-pre-line text-lg leading-9 text-slate-800">
-                    {{ displayContent }}
-                  </p>
-                </div>
-              </section>
-
-              <section class="grid gap-4 border-t border-slate-100 pt-6 md:grid-cols-2">
-                <div class="flex justify-between gap-4">
-                  <span class="text-slate-500">引文ID</span>
-                  <span class="font-medium text-slate-900">{{ notification.sourceId }}</span>
-                </div>
-                <div class="flex justify-between gap-4">
-                  <span class="text-slate-500">通知ID</span>
-                  <span class="font-medium text-slate-900">{{ notification.id }}</span>
-                </div>
-                <div class="flex justify-between gap-4">
-                  <span class="text-slate-500">提交用户ID</span>
-                  <span class="font-medium text-slate-900">{{ notification.userId }}</span>
-                </div>
-                <div class="flex justify-between gap-4">
-                  <span class="text-slate-500">数据类型</span>
-                  <span class="font-medium text-slate-900">{{ notification.sourceType || "quote" }}</span>
-                </div>
-              </section>
-            </div>
-
-            <footer v-if="canReview" class="flex flex-col gap-3 border-t border-slate-100 bg-slate-50 px-6 py-5 sm:flex-row sm:justify-end">
-              <button
-                class="rounded-2xl border border-slate-300 bg-white px-5 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
-                :disabled="submitting"
-                @click="handleReview(0)"
-              >
-                <span v-if="submitting && submittingType === 0">处理中...</span>
-                <span v-else>拒绝</span>
-              </button>
-              <button
-                class="rounded-2xl bg-green-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
-                :disabled="submitting"
-                @click="handleReview(1)"
-              >
-                <span v-if="submitting && submittingType === 1">处理中...</span>
-                <span v-else>通过</span>
-              </button>
-            </footer>
-          </section>
+        <div class="verify-quote-detail-page__meta-grid">
+          <div class="verify-quote-detail-page__meta-item">
+            <span>引文 ID</span>
+            <strong>{{ notification.sourceId }}</strong>
+          </div>
+          <div class="verify-quote-detail-page__meta-item">
+            <span>通知 ID</span>
+            <strong>{{ notification.id }}</strong>
+          </div>
+          <div class="verify-quote-detail-page__meta-item">
+            <span>提交用户 ID</span>
+            <strong>{{ notification.userId }}</strong>
+          </div>
+          <div class="verify-quote-detail-page__meta-item">
+            <span>当前状态</span>
+            <strong>{{ statusLabel }}</strong>
+          </div>
         </div>
-      </main>
+      </DsCard>
+
+      <template v-if="pageState === 'ready' && canReview" #footer>
+        <DsCard title="审核操作" description="审核操作提交后会立即生效。">
+          <div class="verify-quote-detail-page__action-row">
+            <DsButton
+              :label="submitting && submittingType === 0 ? '处理中…' : '拒绝'"
+              variant="secondary"
+              :busy="submitting && submittingType === 0"
+              @click="handleReview(0)"
+            />
+            <DsButton
+              :label="submitting && submittingType === 1 ? '处理中…' : '通过'"
+              :busy="submitting && submittingType === 1"
+              @click="handleReview(1)"
+            />
+          </div>
+        </DsCard>
+      </template>
 
       <template #stateAction>
-        <button class="rounded-full bg-slate-900 px-5 py-2.5 text-sm font-medium text-white" @click="loadPage">
-          重新加载
-        </button>
+        <DsButton label="重新加载" @click="loadPage" />
       </template>
     </WorkspaceDetailTemplate>
   </div>
@@ -88,12 +76,13 @@
 <script setup>
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import WorkspaceDetailTemplate from "@/widgets/layout/WorkspaceDetailTemplate.vue";
+import { DsButton, DsCard, DsMetricCard } from "@/design-system";
 import { fetchNotificationDetail } from "@/entities/notification/api";
 import { fetchQuoteDetail, fetchQuoteUpdateDetail, verifyQuote } from "@/entities/quote/api";
 import { useNotificationRead } from "@/features/notification-read/useNotificationRead";
 import { formatDateTime } from "@/shared/lib/time";
 import { showToast } from "@/shared/lib/toast";
+import WorkspaceDetailTemplate from "@/widgets/layout/WorkspaceDetailTemplate.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -125,22 +114,21 @@ const pageState = computed(() => {
   if (!notification.value.sourceId) return "empty";
   return "ready";
 });
+
 const stateTitle = computed(() => (error.value ? error.value : "没有找到审核数据"));
 const stateDescription = computed(() => (error.value ? "请稍后重试" : "当前通知不存在或已失效"));
 const quoteStatus = computed(() => quote.value?.status);
 const statusLabel = computed(() => (quoteStatus.value === 0 || quoteStatus.value == null ? "待审核" : "已审核"));
-const statusClass = computed(() => (quoteStatus.value === 0 || quoteStatus.value == null ? "bg-amber-100 text-amber-800" : "bg-green-100 text-green-800"));
 const canReview = computed(() => quoteStatus.value === 0 || quoteStatus.value == null);
-const pageSubtitle = computed(() => statusLabel.value);
 const displayContent = computed(() => notification.value.content?.quoteContent || quote.value?.content || "内容暂不可用");
 
 const loadQuote = async (sourceId) => {
   try {
     quote.value = await fetchQuoteUpdateDetail(sourceId);
-  } catch (updateError) {
+  } catch (_updateError) {
     try {
       quote.value = await fetchQuoteDetail(sourceId, true);
-    } catch (detailError) {
+    } catch (_detailError) {
       quote.value = null;
     }
   }
@@ -187,7 +175,7 @@ const handleReview = async (status) => {
 
     showToast(status === 1 ? "审核通过成功" : "审核拒绝成功");
     await loadPage();
-    setTimeout(() => goBack(), 1200);
+    setTimeout(() => router.back(), 1200);
   } catch (reviewError) {
     showToast(reviewError?.message || "审核操作失败");
   } finally {
@@ -196,9 +184,103 @@ const handleReview = async (status) => {
   }
 };
 
-const goBack = () => router.back();
-
 onMounted(() => {
   loadPage();
 });
 </script>
+
+<style scoped>
+.verify-quote-detail-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(251, 191, 36, 0.14), transparent 24rem),
+    radial-gradient(circle at top left, rgba(59, 130, 246, 0.08), transparent 28rem),
+    var(--ds-color-bg-app);
+}
+
+.verify-quote-detail-page__hero,
+.verify-quote-detail-page__metric-grid {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+
+.verify-quote-detail-page__eyebrow {
+  margin: 0;
+  color: #c67a07;
+  font-size: var(--ds-font-size-xs);
+  font-weight: var(--ds-font-weight-semibold);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.verify-quote-detail-page__title {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+
+.verify-quote-detail-page__description {
+  margin: var(--ds-space-2) 0 0;
+  max-width: 42rem;
+  color: var(--ds-color-text-secondary);
+  line-height: 1.8;
+}
+
+.verify-quote-detail-page__metric-grid,
+.verify-quote-detail-page__meta-grid {
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+.verify-quote-detail-page__content-card {
+  padding: clamp(1.25rem, 2vw, 1.5rem);
+  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 90%, white);
+  border-radius: var(--ds-radius-xl);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 72%, white);
+}
+
+.verify-quote-detail-page__content-card p {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 1.05rem;
+  line-height: 1.95;
+  color: var(--ds-color-text-primary);
+}
+
+.verify-quote-detail-page__meta-grid,
+.verify-quote-detail-page__action-row {
+  display: grid;
+  gap: var(--ds-space-3);
+  margin-top: var(--ds-space-4);
+}
+
+.verify-quote-detail-page__meta-item {
+  display: grid;
+  gap: 0.35rem;
+  padding: var(--ds-space-4);
+  border: 1px solid color-mix(in srgb, var(--ds-color-border-default) 90%, white);
+  border-radius: var(--ds-radius-xl);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.verify-quote-detail-page__meta-item span {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}
+
+.verify-quote-detail-page__meta-item strong {
+  color: var(--ds-color-text-primary);
+}
+
+@media (min-width: 768px) {
+  .verify-quote-detail-page__hero {
+    grid-template-columns: minmax(0, 1.3fr) minmax(18rem, 1fr);
+    align-items: end;
+  }
+
+  .verify-quote-detail-page__action-row {
+    grid-template-columns: repeat(2, auto);
+    justify-content: end;
+  }
+}
+</style>

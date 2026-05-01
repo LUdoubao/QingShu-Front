@@ -57,21 +57,21 @@ export const useEmailUpdateState = () => {
       return true;
     }
     if (!emailRegex.test(value)) {
-      emailError.value = "Enter a valid email address";
+      emailError.value = "请输入正确的邮箱地址";
       return false;
     }
     if (value === currentEmail.value) {
-      emailError.value = "New email must be different from the current email";
+      emailError.value = "新邮箱不能与当前邮箱相同";
       return false;
     }
     checkingEmail.value = true;
     try {
       const available = await checkEmailAvailable(value);
-      emailError.value = available ? "" : "This email is already registered";
+      emailError.value = available ? "" : "该邮箱已被注册";
       return available;
     } catch (checkError) {
       console.error("validateEmail failed", checkError);
-      emailError.value = "Email availability check failed";
+      emailError.value = "邮箱可用性校验失败";
       return false;
     } finally {
       checkingEmail.value = false;
@@ -84,11 +84,11 @@ export const useEmailUpdateState = () => {
     try {
       await sendEmailVerificationCode(newEmail.value.trim());
       startCountdown();
-      showToast("Verification code sent");
+      showToast("验证码已发送");
       return true;
     } catch (sendError: any) {
       console.error("sendEmailVerificationCode failed", sendError);
-      showToast(sendError?.message || "Send verification code failed");
+      showToast(sendError?.message || "发送验证码失败");
       return false;
     } finally {
       sendingCode.value = false;
@@ -105,14 +105,14 @@ export const useEmailUpdateState = () => {
         code: verificationCode.value.trim()
       });
       patchAuthSessionUser({ email: newEmail.value.trim() });
-      showToast("Email updated");
+      showToast("邮箱更新成功");
       currentEmail.value = newEmail.value.trim();
       newEmail.value = "";
       verificationCode.value = "";
       return true;
     } catch (submitError: any) {
       console.error("updateEmail failed", submitError);
-      showToast(submitError?.message || "Update email failed");
+      showToast(submitError?.message || "邮箱更新失败");
       return false;
     } finally {
       loading.value = false;

@@ -123,13 +123,15 @@ const formatTime = (value?: string) => {
 <style scoped>
 .notification-detail-scene {
   min-height: 100vh;
-  background: var(--ds-color-bg-app);
+  background:
+    radial-gradient(circle at top left, rgba(47, 103, 246, 0.08), transparent 24rem),
+    var(--ds-color-bg-app);
 }
 
 .notification-detail-scene__main {
-  max-width: 960px;
+  max-width: 64rem;
   margin: 0 auto;
-  padding: 1.5rem 1rem 5rem;
+  padding: 1.75rem 1rem 6rem;
 }
 
 .notification-detail-scene__header,
@@ -167,11 +169,12 @@ const formatTime = (value?: string) => {
 .notification-detail-scene__card {
   display: grid;
   gap: 1.5rem;
-  padding: 1.5rem;
+  padding: clamp(1.5rem, 2vw, 2rem);
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-2xl);
-  background: var(--ds-color-bg-surface);
-  box-shadow: var(--ds-shadow-sm);
+  border-radius: var(--ds-radius-3xl);
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: var(--ds-shadow-md);
+  backdrop-filter: blur(16px);
 }
 
 .notification-detail-scene__card-head {
@@ -221,7 +224,7 @@ const formatTime = (value?: string) => {
 }
 
 .notification-detail-scene__status--read {
-  color: var(--ds-color-brand-primary);
+  color: var(--ds-color-brand-secondary);
 }
 
 .notification-detail-scene__status--audit {
@@ -244,9 +247,9 @@ const formatTime = (value?: string) => {
 
 .notification-detail-scene__quote blockquote {
   margin: 0;
-  padding: 1rem 1.125rem;
-  border-left: 4px solid var(--ds-color-brand-primary);
-  border-radius: 0.75rem;
+  padding: 1.125rem 1.25rem;
+  border-left: 4px solid var(--ds-color-brand-secondary);
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-color-bg-muted);
   color: var(--ds-color-text-primary);
   line-height: 1.7;
@@ -264,7 +267,7 @@ const formatTime = (value?: string) => {
   padding: 1rem;
   border: 1px solid var(--ds-color-border-default);
   border-radius: var(--ds-radius-xl);
-  background: var(--ds-color-bg-surface);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 72%, white);
 }
 
 .notification-detail-scene__field strong {

@@ -35,6 +35,13 @@
 
         <div class="profile-scene__content">
           <section class="profile-scene__main-panel">
+            <div class="profile-scene__panel-head">
+              <div>
+                <p class="profile-scene__eyebrow">内容资产</p>
+                <h2>{{ isCurrentUser ? "我的内容" : "TA 的内容" }}</h2>
+              </div>
+            </div>
+
             <ProfileStatsBar
               :work-count="workCount"
               :follower-count="followerCount"
@@ -57,7 +64,7 @@
               </button>
             </div>
 
-            <div v-if="loading" class="profile-scene__empty">加载中...</div>
+            <div v-if="loading" class="profile-scene__empty">正在加载主页内容…</div>
 
             <div v-else-if="activeTab === 'works'" class="profile-scene__grid">
               <div v-if="workLoading" class="profile-scene__empty">加载作品中...</div>
@@ -69,11 +76,11 @@
                 type="button"
                 @click="handleWorkClick(work.id)"
               >
-                <div class="profile-scene__card-content">{{ work.content || '无内容' }}</div>
+                <div class="profile-scene__card-content">{{ work.content || "无内容" }}</div>
                 <div class="profile-scene__card-meta">♥ {{ work.likeCount || 0 }}</div>
               </button>
               <div v-if="!workLoading && workPermission && !works.length" class="profile-scene__empty">
-                {{ isCurrentUser ? '快去发布你的第一条作品吧' : '该用户尚未发布作品' }}
+                {{ isCurrentUser ? "快去发布你的第一条作品吧" : "该用户尚未发布作品" }}
               </div>
             </div>
 
@@ -90,11 +97,11 @@
                 type="button"
                 @click="handleWorkClick(item.quote?.id)"
               >
-                <div class="profile-scene__card-content">{{ item.quote?.content || '该内容已失效' }}</div>
+                <div class="profile-scene__card-content">{{ item.quote?.content || "该内容已失效" }}</div>
                 <div class="profile-scene__card-meta">♥ {{ item.likeCount || 0 }}</div>
               </button>
               <div v-if="!likedLoading && !likedList.length" class="profile-scene__empty">
-                {{ isCurrentUser ? '去点赞喜欢的内容吧' : '该用户暂无点赞内容' }}
+                {{ isCurrentUser ? "去点赞喜欢的内容吧" : "该用户暂无点赞内容" }}
               </div>
             </div>
           </section>
@@ -180,11 +187,13 @@ const goToFollowing = () => router.push(`/user/following/${user.value.id}`);
 <style scoped>
 .profile-scene {
   min-height: 100vh;
-  background: var(--ds-color-bg-app);
+  background:
+    radial-gradient(circle at top left, rgba(47, 103, 246, 0.08), transparent 26rem),
+    var(--ds-color-bg-app);
 }
 
 .profile-scene__main {
-  padding: 1.5rem 1rem 5rem;
+  padding: 1.5rem 1rem 6rem;
 }
 
 .profile-scene__container {
@@ -199,10 +208,29 @@ const goToFollowing = () => router.push(`/user/following/${user.value.id}`);
 }
 
 .profile-scene__main-panel {
-  background: var(--ds-color-bg-surface);
-  border-radius: var(--ds-radius-2xl);
   padding: 1.5rem;
-  box-shadow: var(--ds-shadow-sm);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-3xl);
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: var(--ds-shadow-md);
+  backdrop-filter: blur(16px);
+}
+
+.profile-scene__panel-head {
+  margin-bottom: 1rem;
+}
+
+.profile-scene__eyebrow {
+  margin: 0;
+  color: var(--ds-color-brand-secondary);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.profile-scene__panel-head h2 {
+  margin: 0.4rem 0 0;
+  color: var(--ds-color-text-primary);
 }
 
 .profile-scene__tabs {
@@ -220,8 +248,8 @@ const goToFollowing = () => router.push(`/user/following/${user.value.id}`);
 }
 
 .profile-scene__tab--active {
-  color: var(--ds-color-brand-primary);
-  border-bottom: 2px solid var(--ds-color-brand-primary);
+  color: var(--ds-color-brand-secondary);
+  border-bottom: 2px solid var(--ds-color-brand-secondary);
 }
 
 .profile-scene__grid {
@@ -233,10 +261,10 @@ const goToFollowing = () => router.push(`/user/following/${user.value.id}`);
 .profile-scene__card {
   position: relative;
   aspect-ratio: 1;
-  padding: 0.75rem;
+  padding: 1rem;
   border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-lg);
-  background: var(--ds-color-bg-surface);
+  border-radius: var(--ds-radius-2xl);
+  background: color-mix(in srgb, var(--ds-color-bg-muted) 68%, white);
   text-align: left;
 }
 
@@ -246,13 +274,13 @@ const goToFollowing = () => router.push(`/user/following/${user.value.id}`);
   -webkit-box-orient: vertical;
   overflow: hidden;
   color: var(--ds-color-text-primary);
-  font-size: 0.75rem;
+  line-height: 1.75;
 }
 
 .profile-scene__card-meta {
   position: absolute;
-  right: 0.5rem;
-  bottom: 0.5rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
   color: var(--ds-color-brand-primary);
   font-size: 0.75rem;
 }

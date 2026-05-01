@@ -12,7 +12,7 @@
       <WorkspacePageHeader
         eyebrow="收藏夹管理"
         title="收藏夹管理"
-        description="收藏夹业务逻辑保持不变，本页只统一到表单模板壳层并隐藏 scene 内部页头。"
+        description="收藏夹业务逻辑保持不变，本页统一到标准管理壳层并隐藏 scene 内部页头。"
       />
     </template>
 

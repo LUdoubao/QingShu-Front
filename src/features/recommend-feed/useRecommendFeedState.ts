@@ -47,8 +47,9 @@ export const useRecommendFeedState = () => {
     if (!records.value.length) return "empty";
     return "ready";
   });
-  const stateTitle = computed(() => (error.value ? error.value : "No recommendations yet"));
-  const stateDescription = computed(() => (error.value ? "Please try again later" : "Fresh recommendations are still being prepared"));
+
+  const stateTitle = computed(() => (error.value ? error.value : "暂时还没有推荐内容"));
+  const stateDescription = computed(() => (error.value ? "请稍后重试" : "新的推荐内容正在准备中"));
 
   const fetchFeed = async (reset = false) => {
     if (!reset && (loading.value || loadingMore.value || !hasMore.value)) return;
@@ -83,7 +84,7 @@ export const useRecommendFeedState = () => {
       await syncItemsState(reset ? records.value : payload.records);
     } catch (requestError: any) {
       if (requestId !== activeRequestId.value) return;
-      error.value = requestError?.message || "Failed to load recommendations";
+      error.value = requestError?.message || "推荐加载失败";
       if (reset) {
         records.value = [];
         nextCursor.value = null;
@@ -125,14 +126,11 @@ export const useRecommendFeedState = () => {
     unbindScroll = null;
   };
 
-  watch(
-    currentUserId,
-    async () => {
-      if (records.value.length) {
-        await syncItemsState(records.value);
-      }
+  watch(currentUserId, async () => {
+    if (records.value.length) {
+      await syncItemsState(records.value);
     }
-  );
+  });
 
   onMounted(async () => {
     attachScrollListener();

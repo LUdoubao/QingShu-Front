@@ -1,251 +1,237 @@
 <template>
-  <div class="homepage" data-ui-theme="content">
-    <!-- 全局导航 -->
-    <header class="homepage__nav">
-      <div class="homepage__nav-inner">
-        <button class="homepage__brand" @click="scrollToTop" aria-label="青书首页">
-          <span class="homepage__brand-icon" aria-hidden="true">青</span>
-          <span class="homepage__brand-text">青书</span>
+  <div class="home-page-route" data-ui-theme="content">
+    <header class="home-page-route__nav" :class="{ 'home-page-route__nav--scrolled': navScrolled }">
+      <div class="home-page-route__nav-inner">
+        <button class="home-page-route__brand" type="button" @click="scrollToTop" aria-label="青书首页">
+          <span class="home-page-route__brand-mark">青</span>
+          <span class="home-page-route__brand-copy">
+            <strong>青书</strong>
+            <small>QINGSHU READING</small>
+          </span>
         </button>
 
-        <nav class="homepage__menu" aria-label="主导航">
-          <button class="homepage__menu-item" @click="scrollToSection('featured')">精选</button>
-          <button class="homepage__menu-item" @click="scrollToSection('categories')">分类</button>
-          <button class="homepage__menu-item" @click="scrollToSection('community')">社区</button>
+        <nav class="home-page-route__menu" aria-label="主导航">
+          <button class="home-page-route__menu-item" type="button" @click="scrollToSection('brand')">品牌</button>
+          <button class="home-page-route__menu-item" type="button" @click="scrollToSection('featured')">精选</button>
+          <button class="home-page-route__menu-item" type="button" @click="scrollToSection('topics')">专题</button>
+          <button class="home-page-route__menu-item" type="button" @click="scrollToSection('creator')">创作</button>
         </nav>
 
-        <div class="homepage__actions">
+        <div class="home-page-route__nav-actions">
           <template v-if="!authenticated">
-            <DsButton label="登录" variant="ghost" size="sm" @click="router.push('/login')" />
-            <DsButton label="注册" variant="primary" size="sm" @click="router.push('/register')" />
+            <DsButton label="登录" variant="secondary" size="sm" @click="router.push('/login')" />
+            <DsButton label="注册" size="sm" @click="router.push('/register')" />
           </template>
           <template v-else>
-            <DsButton label="进入书房" variant="primary" size="sm" @click="router.push('/quotes')" />
+            <DsButton label="进入内容广场" size="sm" @click="router.push('/quotes')" />
           </template>
         </div>
       </div>
     </header>
 
-    <!-- Hero 区：全屏沉浸式引用 -->
-    <section class="homepage__hero" id="hero">
-      <div class="homepage__hero-content">
-        <p class="homepage__eyebrow">每日精选</p>
-        
-        <blockquote class="homepage__quote">
-          <p class="homepage__quote-text">
-            阅读不是为了逃避生活，而是为了更深刻地理解它。
+    <main class="home-page-route__main">
+      <section id="brand" class="home-page-route__hero">
+        <div class="home-page-route__hero-copy">
+          <p class="home-page-route__eyebrow">品牌阅读首页</p>
+          <h1>让阅读、摘录与创作，回到更沉稳也更高级的节奏里。</h1>
+          <p class="home-page-route__hero-description">
+            青书面向长期阅读者与内容创作者，重构句子、专题、热榜、收藏与创作管理的完整体验，让每一次停留都更有秩序。
           </p>
-          <footer class="homepage__quote-source">
-            <cite>赫尔曼·黑塞</cite>
-            <span class="homepage__quote-meta">《德米安》</span>
-          </footer>
-        </blockquote>
 
-        <div class="homepage__hero-actions">
-          <DsButton 
-            label="开始阅读" 
-            variant="primary" 
-            size="lg"
-            @click="router.push('/quotes')" 
-          />
-          <DsButton 
-            label="浏览专题" 
-            variant="secondary" 
-            size="lg"
-            @click="scrollToSection('categories')" 
-          />
+          <div class="home-page-route__hero-actions">
+            <DsButton label="开始浏览内容" size="lg" @click="router.push('/quotes')" />
+            <DsButton label="查看专题目录" size="lg" variant="secondary" @click="router.push('/topicList')" />
+          </div>
+
+          <div class="home-page-route__hero-pills">
+            <span>品牌展示优先</span>
+            <span>内容社区体验</span>
+            <span>创作者工作台</span>
+          </div>
         </div>
-      </div>
 
-      <!-- 滚动提示 -->
-      <button 
-        class="homepage__scroll-hint" 
-        @click="scrollToSection('featured')"
-        aria-label="向下滚动查看精选内容"
-      >
-        <span>向下探索</span>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 5V19M12 19L5 12M12 19L19 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </button>
-    </section>
+        <div class="home-page-route__hero-panel">
+          <article class="home-page-route__quote-showcase">
+            <p class="home-page-route__quote-kicker">今日推荐句子</p>
+            <blockquote>
+              阅读不是为了逃离现实，而是为了建立理解现实的能力。
+            </blockquote>
+            <footer>赫尔曼·黑塞 · 《德米安》</footer>
+          </article>
 
-    <!-- 精选内容流 -->
-    <section class="homepage__section" id="featured">
-      <header class="homepage__section-header">
-        <h2 class="homepage__section-title">本周精选</h2>
-        <p class="homepage__section-desc">编辑团队精心挑选的深度阅读内容</p>
-      </header>
-
-      <div class="homepage__featured-grid">
-        <article 
-          v-for="(item, index) in featuredItems" 
-          :key="index"
-          class="homepage__featured-card"
-          :class="`homepage__featured-card--${item.tone}`"
-        >
-          <div class="homepage__featured-tag">{{ item.category }}</div>
-          <h3 class="homepage__featured-title">{{ item.title }}</h3>
-          <p class="homepage__featured-excerpt">{{ item.excerpt }}</p>
-          <footer class="homepage__featured-footer">
-            <span class="homepage__featured-author">{{ item.author }}</span>
-            <span class="homepage__featured-stats">{{ item.reads }} 次阅读</span>
-          </footer>
-        </article>
-      </div>
-    </section>
-
-    <!-- 内容分类 -->
-    <section class="homepage__section homepage__section--alt" id="categories">
-      <header class="homepage__section-header">
-        <h2 class="homepage__section-title">探索主题</h2>
-        <p class="homepage__section-desc">按兴趣发现属于你的阅读空间</p>
-      </header>
-
-      <div class="homepage__categories-grid">
-        <button 
-          v-for="category in categories" 
-          :key="category.name"
-          class="homepage__category-card"
-          @click="navigateToCategory(category.slug)"
-        >
-          <span class="homepage__category-icon" aria-hidden="true">{{ category.icon }}</span>
-          <strong class="homepage__category-name">{{ category.name }}</strong>
-          <span class="homepage__category-count">{{ category.count }} 篇内容</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- 社区数据 -->
-    <section class="homepage__section" id="community">
-      <div class="homepage__stats-panel">
-        <div class="homepage__stats-content">
-          <h2 class="homepage__stats-title">加入阅读社区</h2>
-          <p class="homepage__stats-desc">与数千名热爱文字的人一起，构建深度阅读的习惯</p>
-          
-          <div class="homepage__stats-grid">
-            <div v-for="stat in communityStats" :key="stat.label" class="homepage__stat-item">
-              <strong class="homepage__stat-value">{{ stat.value }}</strong>
-              <span class="homepage__stat-label">{{ stat.label }}</span>
+          <div class="home-page-route__hero-metrics">
+            <div v-for="item in heroMetrics" :key="item.label" class="home-page-route__hero-metric">
+              <span>{{ item.label }}</span>
+              <strong>{{ item.value }}</strong>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div class="homepage__stats-actions">
-            <DsButton 
-              label="立即加入" 
-              variant="primary" 
-              size="lg"
-              @click="router.push('/register')" 
-            />
+      <section id="featured" class="home-page-route__section">
+        <div class="home-page-route__section-head">
+          <div>
+            <p class="home-page-route__eyebrow">精选内容</p>
+            <h2>以编辑秩序组织阅读入口</h2>
+            <p>首页不再只是内容堆叠，而是以品牌感和精选模块引导进入深阅读路径。</p>
+          </div>
+          <DsButton label="进入内容广场" variant="secondary" @click="router.push('/quotes')" />
+        </div>
+
+        <div class="home-page-route__feature-grid">
+          <article v-for="item in featuredItems" :key="item.title" class="home-page-route__feature-card">
+            <span class="home-page-route__feature-tag">{{ item.category }}</span>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.excerpt }}</p>
+            <footer>
+              <strong>{{ item.author }}</strong>
+              <span>{{ item.reads }} 次阅读</span>
+            </footer>
+          </article>
+        </div>
+      </section>
+
+      <section id="topics" class="home-page-route__section home-page-route__section--soft">
+        <div class="home-page-route__section-head">
+          <div>
+            <p class="home-page-route__eyebrow">专题浏览</p>
+            <h2>从主题而不是碎片进入阅读</h2>
+            <p>将专题作为首页第二入口，帮助用户更快进入稳定的内容上下文。</p>
+          </div>
+          <DsButton label="浏览全部专题" variant="secondary" @click="router.push('/topicList')" />
+        </div>
+
+        <div class="home-page-route__topic-grid">
+          <button
+            v-for="topic in topics"
+            :key="topic.name"
+            class="home-page-route__topic-card"
+            type="button"
+            @click="navigateToCategory(topic.slug)"
+          >
+            <span class="home-page-route__topic-icon">{{ topic.icon }}</span>
+            <strong>{{ topic.name }}</strong>
+            <small>{{ topic.count }} 篇内容</small>
+          </button>
+        </div>
+      </section>
+
+      <section class="home-page-route__section">
+        <div class="home-page-route__section-head">
+          <div>
+            <p class="home-page-route__eyebrow">站内路径</p>
+            <h2>四条主路径，一套统一界面语言</h2>
+            <p>内容消费、专题浏览、推荐阅读、创作者管理共享同一视觉秩序。</p>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- 页脚 -->
-    <footer class="homepage__footer">
-      <div class="homepage__footer-content">
-        <p class="homepage__footer-brand">青书 · 专注阅读与创作</p>
-        <nav class="homepage__footer-links" aria-label="页脚导航">
-          <a href="/about">关于</a>
-          <a href="/privacy">隐私</a>
-          <a href="/terms">条款</a>
-          <a href="/contact">联系</a>
-        </nav>
-        <p class="homepage__footer-copy">© 2026 青书. All rights reserved.</p>
+        <div class="home-page-route__path-grid">
+          <article v-for="path in pathCards" :key="path.title" class="home-page-route__path-card">
+            <span>{{ path.eyebrow }}</span>
+            <h3>{{ path.title }}</h3>
+            <p>{{ path.description }}</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="creator" class="home-page-route__section home-page-route__creator-band">
+        <div class="home-page-route__creator-copy">
+          <p class="home-page-route__eyebrow home-page-route__eyebrow--inverse">创作者入口</p>
+          <h2>把发布、审核、数据与管理收进同一工作台。</h2>
+          <p>创作中心、内容数据、审核链路和举报管理都采用统一工作台语言，移动端也能完成主要操作。</p>
+        </div>
+        <div class="home-page-route__creator-actions">
+          <DsButton label="进入创作者中心" size="lg" @click="router.push('/creator/center')" />
+          <DsButton label="发布新引文" size="lg" variant="secondary" @click="router.push('/quotes/create')" />
+        </div>
+      </section>
+    </main>
+
+    <footer class="home-page-route__footer">
+      <div class="home-page-route__footer-inner">
+        <div>
+          <strong>青书</strong>
+          <p>专注阅读、摘录与创作的内容社区。</p>
+        </div>
+        <div class="home-page-route__footer-links">
+          <router-link to="/quotes">内容广场</router-link>
+          <router-link to="/quoteRecommend">推荐</router-link>
+          <router-link to="/topicList">专题</router-link>
+          <router-link to="/creator/center">工作台</router-link>
+        </div>
       </div>
     </footer>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { DsButton } from "@/design-system";
 import { useAuthSession } from "@/shared/auth/useAuthSession";
 
 const router = useRouter();
 const { authenticated } = useAuthSession();
+const navScrolled = ref(false);
 
-// 平滑滚动到顶部
+const heroMetrics = [
+  { label: "精选内容", value: "8,500+" },
+  { label: "专题目录", value: "320+" },
+  { label: "活跃创作者", value: "3,200+" }
+];
+
+const featuredItems = [
+  {
+    category: "文学",
+    title: "在孤独中建立秩序",
+    excerpt: "真正值得反复阅读的句子，不是情绪的闪光，而是认知结构的生成。",
+    author: "编辑精选",
+    reads: "3.2k"
+  },
+  {
+    category: "哲思",
+    title: "把存在感拉回日常经验",
+    excerpt: "当内容产品具备秩序感，阅读本身就会重新变得高级。",
+    author: "专题策划",
+    reads: "2.7k"
+  },
+  {
+    category: "生活",
+    title: "慢下来之后才能真正读进去",
+    excerpt: "不是把信息读完，而是让句子在你心里停留并继续生长。",
+    author: "阅读笔记",
+    reads: "4.1k"
+  }
+];
+
+const topics = [
+  { name: "文学随笔", slug: "literature", icon: "文", count: "1,234" },
+  { name: "哲学思辨", slug: "philosophy", icon: "思", count: "856" },
+  { name: "生活感悟", slug: "life", icon: "生", count: "2,103" },
+  { name: "诗歌散文", slug: "poetry", icon: "诗", count: "923" }
+];
+
+const pathCards = [
+  { eyebrow: "01", title: "内容广场", description: "适合高频浏览、点赞、收藏与评论的统一内容流。" },
+  { eyebrow: "02", title: "专题目录", description: "以专题分组替代零散入口，让阅读上下文更稳定。" },
+  { eyebrow: "03", title: "个性推荐", description: "将推荐内容组织为更安静、持续刷新的沉浸式流。" },
+  { eyebrow: "04", title: "创作者工作台", description: "把数据、管理和审核入口收敛到统一后台结构。" }
+];
+
 const scrollToTop = () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
-// 平滑滚动到指定区域
 const scrollToSection = (id: string) => {
-  document.getElementById(id)?.scrollIntoView({ 
-    behavior: "smooth", 
-    block: "start" 
-  });
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
-// 导航到分类
 const navigateToCategory = (slug: string) => {
   router.push(`/quotes?category=${slug}`);
 };
 
-// 精选内容数据
-const featuredItems = [
-  {
-    category: "文学",
-    title: "在孤独中寻找自由",
-    excerpt: "真正的自由不是逃离束缚，而是在内心建立秩序。当我们学会与自己相处，才能找到真正的平静。",
-    author: "林清玄",
-    reads: "3.2k",
-    tone: "warm"
-  },
-  {
-    category: "哲学",
-    title: "存在的勇气",
-    excerpt: "面对虚无的勇气，恰恰是生命最深刻的肯定。每一次选择，都是对存在意义的重新确认。",
-    author: "保罗·蒂利希",
-    reads: "2.8k",
-    tone: "deep"
-  },
-  {
-    category: "生活",
-    title: "慢下来的艺术",
-    excerpt: "在快节奏的时代，慢下来成为一种反抗。给自己留白，让思考有空间生长。",
-    author: "卡尔·奥诺雷",
-    reads: "4.1k",
-    tone: "light"
-  }
-];
-
-// 分类数据
-const categories = [
-  { name: "文学随笔", slug: "literature", icon: "📖", count: "1,234" },
-  { name: "哲学思考", slug: "philosophy", icon: "💭", count: "856" },
-  { name: "生活感悟", slug: "life", icon: "🌱", count: "2,103" },
-  { name: "读书笔记", slug: "reading", icon: "📚", count: "1,567" },
-  { name: "诗歌散文", slug: "poetry", icon: "✍️", count: "923" },
-  { name: "历史人文", slug: "history", icon: "🏛️", count: "678" }
-];
-
-// 社区统计数据
-const communityStats = [
-  { label: "活跃读者", value: "12,000+" },
-  { label: "精选内容", value: "8,500+" },
-  { label: "创作者", value: "3,200+" },
-  { label: "每日新增", value: "150+" }
-];
-
-// 监听滚动，添加导航栏样式
-let lastScrollY = 0;
 const handleScroll = () => {
-  const nav = document.querySelector(".homepage__nav");
-  if (!nav) return;
-
-  const currentScrollY = window.scrollY;
-  
-  if (currentScrollY > 100) {
-    nav.classList.add("homepage__nav--scrolled");
-  } else {
-    nav.classList.remove("homepage__nav--scrolled");
-  }
-
-  lastScrollY = currentScrollY;
+  navScrolled.value = window.scrollY > 20;
 };
 
 onMounted(() => {
@@ -258,549 +244,388 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-/* ============================================
-   基础布局
-   ============================================ */
-.homepage {
+.home-page-route {
   min-height: 100vh;
-  background: var(--ds-color-bg-app);
+  background:
+    radial-gradient(circle at top left, rgba(47, 103, 246, 0.12), transparent 30rem),
+    radial-gradient(circle at top right, rgba(18, 62, 154, 0.08), transparent 28rem),
+    linear-gradient(180deg, #f8fbff 0%, #f4f7fb 48%, #f8fafe 100%);
   color: var(--ds-color-text-primary);
 }
 
-/* ============================================
-   导航栏 - 极简透明风格
-   ============================================ */
-.homepage__nav {
+.home-page-route__nav {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: var(--ds-z-nav);
-  padding: var(--ds-space-4) var(--ds-space-6);
-  transition: all var(--ds-motion-normal) var(--ds-ease-standard);
-  background: transparent;
+  padding: var(--ds-space-4) var(--ds-space-5);
+  transition:
+    background-color var(--ds-motion-normal) var(--ds-ease-standard),
+    box-shadow var(--ds-motion-normal) var(--ds-ease-standard),
+    backdrop-filter var(--ds-motion-normal) var(--ds-ease-standard);
 }
 
-.homepage__nav--scrolled {
-  background: color-mix(in srgb, var(--ds-color-bg-surface) 95%, transparent);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 1px 0 var(--ds-color-border-default);
+.home-page-route__nav--scrolled {
+  background: rgba(248, 251, 255, 0.86);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 1px 0 rgba(21, 32, 51, 0.08);
 }
 
-.homepage__nav-inner {
-  max-width: var(--ds-layout-container-content-wide);
+.home-page-route__nav-inner,
+.home-page-route__section,
+.home-page-route__footer-inner {
+  width: min(100%, 88rem);
   margin: 0 auto;
+}
+
+.home-page-route__nav-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--ds-space-4);
 }
 
-/* 品牌标识 */
-.homepage__brand {
-  display: flex;
+.home-page-route__brand {
+  display: inline-flex;
   align-items: center;
-  gap: var(--ds-space-2);
+  gap: var(--ds-space-3);
   border: none;
   background: transparent;
   cursor: pointer;
   padding: 0;
 }
 
-.homepage__brand-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  background: var(--ds-color-brand-primary);
-  color: white;
-  border-radius: var(--ds-radius-sm);
+.home-page-route__brand-mark {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, var(--ds-color-brand-primary), var(--ds-color-brand-secondary));
+  color: var(--ds-color-text-inverse);
   font-family: var(--ds-font-family-display);
-  font-size: var(--ds-font-size-lg);
-  font-weight: var(--ds-font-weight-bold);
+  font-size: 1.15rem;
+  font-weight: 700;
 }
 
-.homepage__brand-text {
-  font-family: var(--ds-font-family-display);
-  font-size: var(--ds-font-size-xl);
-  font-weight: var(--ds-font-weight-semibold);
-  color: var(--ds-color-text-primary);
+.home-page-route__brand-copy {
+  display: grid;
 }
 
-/* 导航菜单 */
-.homepage__menu {
+.home-page-route__brand-copy strong {
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+}
+
+.home-page-route__brand-copy small {
+  color: var(--ds-color-text-muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+}
+
+.home-page-route__menu,
+.home-page-route__nav-actions,
+.home-page-route__hero-actions,
+.home-page-route__hero-pills,
+.home-page-route__creator-actions,
+.home-page-route__footer-links {
   display: flex;
-  gap: var(--ds-space-6);
-}
-
-.homepage__menu-item {
-  border: none;
-  background: transparent;
-  color: var(--ds-color-text-secondary);
-  font-size: var(--ds-font-size-sm);
-  font-weight: var(--ds-font-weight-medium);
-  cursor: pointer;
-  padding: var(--ds-space-2) 0;
-  position: relative;
-  transition: color var(--ds-motion-fast) var(--ds-ease-standard);
-}
-
-.homepage__menu-item::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--ds-color-brand-primary);
-  transform: scaleX(0);
-  transition: transform var(--ds-motion-normal) var(--ds-ease-standard);
-}
-
-.homepage__menu-item:hover {
-  color: var(--ds-color-text-primary);
-}
-
-.homepage__menu-item:hover::after {
-  transform: scaleX(1);
-}
-
-.homepage__actions {
-  display: flex;
+  flex-wrap: wrap;
   gap: var(--ds-space-3);
 }
 
-/* ============================================
-   Hero 区 - 全屏沉浸式引用
-   ============================================ */
-.homepage__hero {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--ds-space-16) var(--ds-space-6);
-  position: relative;
-  background: 
-    radial-gradient(circle at 20% 50%, color-mix(in srgb, var(--ds-color-brand-primary) 8%, transparent), transparent 50%),
-    radial-gradient(circle at 80% 80%, color-mix(in srgb, var(--ds-color-brand-secondary) 6%, transparent), transparent 50%);
+.home-page-route__menu-item {
+  min-height: 2.5rem;
+  padding: 0 var(--ds-space-3);
+  border: none;
+  border-radius: var(--ds-radius-pill);
+  background: transparent;
+  color: var(--ds-color-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--ds-motion-fast) var(--ds-ease-standard),
+    color var(--ds-motion-fast) var(--ds-ease-standard);
 }
 
-.homepage__hero-content {
-  max-width: 800px;
-  text-align: center;
-  animation: fadeInUp 800ms var(--ds-ease-standard) both;
+.home-page-route__menu-item:hover {
+  background: rgba(47, 103, 246, 0.08);
+  color: var(--ds-color-brand-primary);
 }
 
-.homepage__eyebrow {
+.home-page-route__main {
+  padding-top: calc(var(--ds-top-nav-height) + 1rem);
+}
+
+.home-page-route__hero,
+.home-page-route__creator-band {
+  width: min(100%, 88rem);
+  margin: 0 auto;
+}
+
+.home-page-route__hero {
+  display: grid;
+  gap: var(--ds-space-6);
+  padding: clamp(3rem, 8vw, 7rem) var(--ds-space-5) var(--ds-space-12);
+}
+
+.home-page-route__eyebrow {
+  margin: 0 0 var(--ds-space-3);
+  color: var(--ds-color-brand-primary);
   font-size: var(--ds-font-size-xs);
-  letter-spacing: var(--ds-letter-spacing-eyebrow);
+  font-weight: var(--ds-font-weight-semibold);
+  letter-spacing: 0.18em;
   text-transform: uppercase;
+}
+
+.home-page-route__eyebrow--inverse {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.home-page-route__hero h1,
+.home-page-route__section-head h2,
+.home-page-route__creator-copy h2 {
+  margin: 0;
+  font-family: var(--ds-font-family-display);
+  letter-spacing: -0.04em;
+}
+
+.home-page-route__hero h1 {
+  font-size: clamp(2.8rem, 8vw, 5.4rem);
+  line-height: 1.03;
+  max-width: 12ch;
+}
+
+.home-page-route__hero-description,
+.home-page-route__section-head p,
+.home-page-route__creator-copy p,
+.home-page-route__feature-card p,
+.home-page-route__path-card p,
+.home-page-route__footer-inner p {
+  margin: 0;
+  color: var(--ds-color-text-secondary);
+  line-height: 1.8;
+}
+
+.home-page-route__hero-description {
+  max-width: 42rem;
+  margin-top: var(--ds-space-4);
+}
+
+.home-page-route__hero-pills span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0 var(--ds-space-3);
+  border-radius: var(--ds-radius-pill);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ds-color-text-secondary);
+  font-size: var(--ds-font-size-sm);
+}
+
+.home-page-route__hero-panel,
+.home-page-route__creator-band {
+  padding: clamp(1.5rem, 2vw, 2rem);
+  border: 1px solid rgba(21, 32, 51, 0.08);
+  border-radius: var(--ds-radius-3xl);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: var(--ds-shadow-md);
+  backdrop-filter: blur(18px);
+}
+
+.home-page-route__quote-showcase {
+  padding-bottom: var(--ds-space-5);
+  border-bottom: 1px solid rgba(21, 32, 51, 0.08);
+}
+
+.home-page-route__quote-kicker {
+  margin: 0 0 var(--ds-space-3);
   color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}
+
+.home-page-route__quote-showcase blockquote {
+  margin: 0;
+  font-family: var(--ds-font-family-display);
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+  line-height: 1.7;
+}
+
+.home-page-route__quote-showcase footer {
+  margin-top: var(--ds-space-4);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}
+
+.home-page-route__hero-metrics,
+.home-page-route__feature-grid,
+.home-page-route__topic-grid,
+.home-page-route__path-grid {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+
+.home-page-route__hero-metric,
+.home-page-route__feature-card,
+.home-page-route__topic-card,
+.home-page-route__path-card {
+  padding: var(--ds-space-5);
+  border: 1px solid rgba(21, 32, 51, 0.08);
+  border-radius: var(--ds-radius-2xl);
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.home-page-route__hero-metric span,
+.home-page-route__path-card span {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}
+
+.home-page-route__hero-metric strong {
+  display: block;
+  margin-top: var(--ds-space-2);
+  font-family: var(--ds-font-family-data);
+  font-size: clamp(1.8rem, 2vw, 2.5rem);
+}
+
+.home-page-route__section {
+  padding: 0 var(--ds-space-5) var(--ds-space-12);
+}
+
+.home-page-route__section--soft {
+  padding-top: var(--ds-space-8);
+  padding-bottom: var(--ds-space-12);
+}
+
+.home-page-route__section-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--ds-space-5);
   margin-bottom: var(--ds-space-6);
 }
 
-/* 引用块 - 核心视觉焦点 */
-.homepage__quote {
-  margin: 0 0 var(--ds-space-8);
-  padding: 0;
-  border: none;
+.home-page-route__section-head h2,
+.home-page-route__creator-copy h2 {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1.08;
 }
 
-.homepage__quote-text {
-  font-family: var(--ds-font-family-display);
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  line-height: 1.4;
-  color: var(--ds-color-text-primary);
-  font-weight: var(--ds-font-weight-medium);
-  margin: 0 0 var(--ds-space-4);
+.home-page-route__feature-grid,
+.home-page-route__path-grid {
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 }
 
-.homepage__quote-source {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-space-1);
-  font-size: var(--ds-font-size-md);
-  color: var(--ds-color-text-secondary);
+.home-page-route__topic-grid {
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
 }
 
-.homepage__quote-source cite {
-  font-style: normal;
-  font-weight: var(--ds-font-weight-semibold);
-}
-
-.homepage__quote-meta {
-  font-size: var(--ds-font-size-sm);
-  color: var(--ds-color-text-muted);
-}
-
-/* Hero 操作按钮 */
-.homepage__hero-actions {
-  display: flex;
-  gap: var(--ds-space-4);
-  justify-content: center;
-  margin-top: var(--ds-space-8);
-}
-
-/* 滚动提示 */
-.homepage__scroll-hint {
-  position: absolute;
-  bottom: var(--ds-space-8);
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
+.home-page-route__feature-tag {
+  display: inline-flex;
   align-items: center;
-  gap: var(--ds-space-2);
-  color: var(--ds-color-text-muted);
-  font-size: var(--ds-font-size-xs);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: var(--ds-space-3);
+  min-height: 1.9rem;
+  padding: 0 var(--ds-space-3);
   border-radius: var(--ds-radius-pill);
-  transition: all var(--ds-motion-normal) var(--ds-ease-standard);
-  animation: bounce 2s infinite;
-}
-
-.homepage__scroll-hint:hover {
+  background: rgba(47, 103, 246, 0.08);
   color: var(--ds-color-brand-primary);
-  background: color-mix(in srgb, var(--ds-color-brand-primary) 8%, transparent);
-  animation-play-state: paused;
-}
-
-@keyframes bounce {
-  0%, 100% { transform: translateX(-50%) translateY(0); }
-  50% { transform: translateX(-50%) translateY(-8px); }
-}
-
-/* ============================================
-   通用区块样式
-   ============================================ */
-.homepage__section {
-  padding: var(--ds-space-16) var(--ds-space-6);
-  max-width: var(--ds-layout-container-content-wide);
-  margin: 0 auto;
-}
-
-.homepage__section--alt {
-  background: color-mix(in srgb, var(--ds-color-bg-muted) 50%, transparent);
-  max-width: 100%;
-  padding-left: 0;
-  padding-right: 0;
-}
-
-.homepage__section--alt > * {
-  max-width: var(--ds-layout-container-content-wide);
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: var(--ds-space-6);
-  padding-right: var(--ds-space-6);
-}
-
-.homepage__section-header {
-  text-align: center;
-  margin-bottom: var(--ds-space-10);
-}
-
-.homepage__section-title {
-  font-family: var(--ds-font-family-display);
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: var(--ds-font-weight-semibold);
-  color: var(--ds-color-text-primary);
-  margin: 0 0 var(--ds-space-3);
-  letter-spacing: var(--ds-letter-spacing-tight);
-}
-
-.homepage__section-desc {
-  font-size: var(--ds-font-size-md);
-  color: var(--ds-color-text-secondary);
-  line-height: 1.6;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-/* ============================================
-   精选内容网格
-   ============================================ */
-.homepage__featured-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: var(--ds-space-6);
-}
-
-.homepage__featured-card {
-  padding: var(--ds-space-6);
-  border-radius: 0;
-  border: 1px solid var(--ds-color-border-default);
-  background: var(--ds-color-bg-surface);
-  transition: all var(--ds-motion-normal) var(--ds-ease-standard);
-  cursor: pointer;
-}
-
-.homepage__featured-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--ds-shadow-md);
-  border-color: var(--ds-color-border-strong);
-}
-
-.homepage__featured-tag {
-  display: inline-block;
-  padding: var(--ds-space-1) var(--ds-space-3);
-  background: var(--ds-color-bg-muted);
-  color: var(--ds-color-text-secondary);
-  font-size: var(--ds-font-size-xs);
-  border-radius: var(--ds-radius-pill);
-  margin-bottom: var(--ds-space-4);
-}
-
-.homepage__featured-title {
-  font-size: var(--ds-font-size-lg);
-  font-weight: var(--ds-font-weight-semibold);
-  color: var(--ds-color-text-primary);
-  margin: 0 0 var(--ds-space-3);
-  line-height: 1.4;
-}
-
-.homepage__featured-excerpt {
   font-size: var(--ds-font-size-sm);
-  color: var(--ds-color-text-secondary);
-  line-height: 1.7;
-  margin: 0 0 var(--ds-space-4);
+  font-weight: var(--ds-font-weight-semibold);
 }
 
-.homepage__featured-footer {
+.home-page-route__feature-card h3,
+.home-page-route__path-card h3,
+.home-page-route__topic-card strong {
+  margin: var(--ds-space-4) 0 var(--ds-space-3);
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+
+.home-page-route__feature-card footer {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  font-size: var(--ds-font-size-xs);
-  color: var(--ds-color-text-muted);
-}
-
-.homepage__featured-author {
-  font-weight: var(--ds-font-weight-medium);
-}
-
-/* ============================================
-   分类网格
-   ============================================ */
-.homepage__categories-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--ds-space-4);
-}
-
-.homepage__category-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   gap: var(--ds-space-3);
-  padding: var(--ds-space-6);
-  border: 1px solid var(--ds-color-border-default);
-  border-radius: 0;
-  background: var(--ds-color-bg-surface);
-  cursor: pointer;
-  transition: all var(--ds-motion-normal) var(--ds-ease-standard);
-}
-
-.homepage__category-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--ds-shadow-md);
-  border-color: var(--ds-color-brand-primary);
-}
-
-.homepage__category-icon {
-  font-size: 2.5rem;
-  line-height: 1;
-}
-
-.homepage__category-name {
-  font-size: var(--ds-font-size-md);
-  font-weight: var(--ds-font-weight-semibold);
-  color: var(--ds-color-text-primary);
-}
-
-.homepage__category-count {
-  font-size: var(--ds-font-size-xs);
+  margin-top: var(--ds-space-4);
   color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
 }
 
-/* ============================================
-   社区统计面板
-   ============================================ */
-.homepage__stats-panel {
-  background: linear-gradient(135deg, var(--ds-color-brand-primary) 0%, #1a3a5c 100%);
-  border-radius: 0;
-  padding: var(--ds-space-12) var(--ds-space-6);
-  color: white;
-}
-
-.homepage__stats-content {
-  max-width: 800px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-.homepage__stats-title {
-  font-family: var(--ds-font-family-display);
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: var(--ds-font-weight-semibold);
-  margin: 0 0 var(--ds-space-3);
-}
-
-.homepage__stats-desc {
-  font-size: var(--ds-font-size-md);
-  opacity: 0.9;
-  line-height: 1.6;
-  margin: 0 0 var(--ds-space-8);
-}
-
-.homepage__stats-grid {
+.home-page-route__topic-card {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: var(--ds-space-6);
-  margin-bottom: var(--ds-space-8);
-}
-
-.homepage__stat-item {
-  display: flex;
-  flex-direction: column;
+  justify-items: start;
   gap: var(--ds-space-2);
+  text-align: left;
+  cursor: pointer;
 }
 
-.homepage__stat-value {
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: var(--ds-font-weight-bold);
-  line-height: 1;
+.home-page-route__topic-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.95rem;
+  background: rgba(18, 62, 154, 0.08);
+  color: var(--ds-color-brand-secondary);
+  font-weight: 700;
 }
 
-.homepage__stat-label {
-  font-size: var(--ds-font-size-sm);
-  opacity: 0.8;
-}
-
-.homepage__stats-actions {
-  display: flex;
-  justify-content: center;
-}
-
-/* ============================================
-   页脚
-   ============================================ */
-.homepage__footer {
-  padding: var(--ds-space-10) var(--ds-space-6);
-  border-top: 1px solid var(--ds-color-border-default);
-  background: var(--ds-color-bg-surface);
-}
-
-.homepage__footer-content {
-  max-width: var(--ds-layout-container-content-wide);
-  margin: 0 auto;
-  text-align: center;
-}
-
-.homepage__footer-brand {
-  font-family: var(--ds-font-family-display);
-  font-size: var(--ds-font-size-lg);
-  font-weight: var(--ds-font-weight-semibold);
-  color: var(--ds-color-text-primary);
-  margin: 0 0 var(--ds-space-4);
-}
-
-.homepage__footer-links {
-  display: flex;
-  justify-content: center;
-  gap: var(--ds-space-6);
-  margin-bottom: var(--ds-space-4);
-}
-
-.homepage__footer-links a {
-  color: var(--ds-color-text-secondary);
-  text-decoration: none;
-  font-size: var(--ds-font-size-sm);
-  transition: color var(--ds-motion-fast) var(--ds-ease-standard);
-}
-
-.homepage__footer-links a:hover {
-  color: var(--ds-color-text-primary);
-}
-
-.homepage__footer-copy {
-  font-size: var(--ds-font-size-xs);
+.home-page-route__topic-card small {
   color: var(--ds-color-text-muted);
-  margin: 0;
 }
 
-/* ============================================
-   动画
-   ============================================ */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
+.home-page-route__creator-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--ds-space-6);
+  margin-bottom: var(--ds-space-12);
+  background: linear-gradient(135deg, #123e9a 0%, #2f67f6 100%);
+}
+
+.home-page-route__creator-copy h2,
+.home-page-route__creator-copy p {
+  color: var(--ds-color-text-inverse);
+}
+
+.home-page-route__footer {
+  border-top: 1px solid rgba(21, 32, 51, 0.08);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.home-page-route__footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-4);
+  padding: var(--ds-space-8) var(--ds-space-5);
+}
+
+.home-page-route__footer-inner strong {
+  font-family: var(--ds-font-family-display);
+  font-size: 1.2rem;
+}
+
+@media (min-width: 1024px) {
+  .home-page-route__hero {
+    grid-template-columns: minmax(0, 1.2fr) minmax(22rem, 0.8fr);
+    align-items: center;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  .home-page-route__hero-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-/* ============================================
-   响应式设计
-   ============================================ */
-@media (max-width: 768px) {
-  .homepage__nav {
-    padding: var(--ds-space-3) var(--ds-space-4);
+@media (max-width: 767px) {
+  .home-page-route__menu {
+    display: none;
   }
 
-  .homepage__menu {
-    display: none; /* 移动端可改为汉堡菜单 */
-  }
-
-  .homepage__hero {
-    padding: var(--ds-space-12) var(--ds-space-4);
-    min-height: 90vh;
-  }
-
-  .homepage__hero-actions {
+  .home-page-route__section-head,
+  .home-page-route__footer-inner {
     flex-direction: column;
-    width: 100%;
-    max-width: 300px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .homepage__section {
-    padding: var(--ds-space-10) var(--ds-space-4);
-  }
-
-  .homepage__featured-grid,
-  .homepage__categories-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .homepage__stats-panel {
-    padding: var(--ds-space-8) var(--ds-space-4);
-  }
-
-  .homepage__stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .homepage__footer-links {
-    flex-wrap: wrap;
-    gap: var(--ds-space-3);
-  }
-}
-
-/* 减少动画模式 */
-@media (prefers-reduced-motion: reduce) {
-  .homepage__scroll-hint,
-  .homepage__featured-card,
-  .homepage__category-card {
-    animation: none;
-    transition: none;
+    align-items: stretch;
   }
 }
 </style>

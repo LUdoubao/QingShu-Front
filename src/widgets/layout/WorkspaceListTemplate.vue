@@ -63,7 +63,7 @@ withDefaults(
 .workspace-list-template {
   display: grid;
   gap: var(--ds-space-5);
-  max-width: 72rem;
+  max-width: 76rem;
   margin: 0 auto;
 }
 
@@ -77,7 +77,7 @@ withDefaults(
 .workspace-list-template__toolbar--sticky {
   position: sticky;
   top: var(--ds-top-nav-offset-compact);
-  z-index: 1;
+  z-index: 8;
 }
 
 .workspace-list-template__content {

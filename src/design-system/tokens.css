@@ -2,8 +2,22 @@
 [data-ui-theme="content"] {
   color-scheme: light;
 
-  --ds-font-family-body: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  --ds-font-family-display: "Source Han Serif SC", "Songti SC", "STSong", serif;
+  --ds-font-family-body:
+    "Noto Sans SC",
+    "PingFang SC",
+    "Microsoft YaHei",
+    "Helvetica Neue",
+    sans-serif;
+  --ds-font-family-display:
+    "Noto Serif SC",
+    "Songti SC",
+    "STSong",
+    serif;
+  --ds-font-family-data:
+    "Manrope",
+    "Inter",
+    "SF Pro Display",
+    sans-serif;
   --ds-font-family-mono: "JetBrains Mono", "Cascadia Code", monospace;
 
   --ds-font-weight-regular: 400;
@@ -11,19 +25,19 @@
   --ds-font-weight-semibold: 600;
   --ds-font-weight-bold: 700;
 
-  --ds-letter-spacing-tight: -0.01em;
+  --ds-letter-spacing-tight: -0.02em;
   --ds-letter-spacing-base: 0;
   --ds-letter-spacing-wide: 0.08em;
-  --ds-letter-spacing-eyebrow: 0.28em;
+  --ds-letter-spacing-eyebrow: 0.22em;
 
   --ds-font-size-xs: 0.75rem;
   --ds-font-size-sm: 0.875rem;
   --ds-font-size-md: 1rem;
   --ds-font-size-lg: 1.125rem;
-  --ds-font-size-xl: 1.25rem;
-  --ds-font-size-2xl: 1.5rem;
-  --ds-font-size-3xl: 1.875rem;
-  --ds-font-size-4xl: 2.25rem;
+  --ds-font-size-xl: 1.375rem;
+  --ds-font-size-2xl: 1.75rem;
+  --ds-font-size-3xl: 2.25rem;
+  --ds-font-size-4xl: 3rem;
 
   --ds-line-height-sm: 1.4;
   --ds-line-height-md: 1.6;
@@ -39,76 +53,79 @@
   --ds-space-10: 2.5rem;
   --ds-space-12: 3rem;
   --ds-space-16: 4rem;
+  --ds-space-20: 5rem;
 
   --ds-layout-gutter-mobile: 1rem;
   --ds-layout-gutter-tablet: 1.5rem;
   --ds-layout-gutter-desktop: 2rem;
-  --ds-layout-container-content: 72rem;
-  --ds-layout-container-content-wide: 80rem;
-  --ds-layout-container-workspace: 90rem;
-  --ds-layout-sidebar-content: 17.5rem;
-  --ds-layout-sidebar-workspace: 16rem;
-  --ds-top-nav-height: 4rem;
+  --ds-layout-container-content: 76rem;
+  --ds-layout-container-content-wide: 88rem;
+  --ds-layout-container-workspace: 96rem;
+  --ds-layout-sidebar-content: 19rem;
+  --ds-layout-sidebar-workspace: 17rem;
+  --ds-top-nav-height: 4.5rem;
   --ds-top-nav-offset: calc(var(--ds-top-nav-height) + var(--ds-space-6));
   --ds-top-nav-offset-compact: calc(var(--ds-top-nav-height) + var(--ds-space-4));
   --ds-grid-columns-mobile: 4;
   --ds-grid-columns-tablet: 8;
   --ds-grid-columns-desktop: 12;
 
-  --ds-radius-sm: 0.5rem;
-  --ds-radius-md: 0.75rem;
-  --ds-radius-lg: 1rem;
-  --ds-radius-xl: 1.5rem;
-  --ds-radius-2xl: 2rem;
+  --ds-radius-sm: 0.875rem;
+  --ds-radius-md: 1.125rem;
+  --ds-radius-lg: 1.5rem;
+  --ds-radius-xl: 1.875rem;
+  --ds-radius-2xl: 2.25rem;
+  --ds-radius-3xl: 2.75rem;
   --ds-radius-pill: 999px;
 
-  --ds-shadow-sm: 0 8px 20px rgba(15, 23, 42, 0.05), 0 2px 6px rgba(15, 23, 42, 0.04);
-  --ds-shadow-md: 0 18px 42px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.06);
-  --ds-shadow-lg: 0 32px 72px rgba(15, 23, 42, 0.14), 0 10px 30px rgba(15, 23, 42, 0.08);
+  --ds-shadow-sm: 0 16px 34px rgba(15, 23, 42, 0.05), 0 4px 16px rgba(15, 23, 42, 0.03);
+  --ds-shadow-md: 0 24px 58px rgba(15, 23, 42, 0.09), 0 10px 28px rgba(15, 23, 42, 0.05);
+  --ds-shadow-lg: 0 38px 96px rgba(15, 23, 42, 0.14), 0 18px 44px rgba(15, 23, 42, 0.08);
 
-  --ds-motion-fast: 120ms;
-  --ds-motion-normal: 180ms;
-  --ds-motion-slow: 280ms;
-  --ds-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ds-motion-fast: 140ms;
+  --ds-motion-normal: 220ms;
+  --ds-motion-slow: 320ms;
+  --ds-ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  --ds-color-bg-app: #f5f7fb;
-  --ds-color-bg-surface: #ffffff;
-  --ds-color-bg-elevated: #fcfdff;
-  --ds-color-bg-muted: #f1f5f9;
-  --ds-color-bg-overlay: rgba(15, 23, 42, 0.52);
+  --ds-color-bg-app: #f4f7fb;
+  --ds-color-bg-surface: rgba(255, 255, 255, 0.94);
+  --ds-color-bg-elevated: #ffffff;
+  --ds-color-bg-muted: #edf3fa;
+  --ds-color-bg-overlay: rgba(15, 23, 42, 0.58);
 
-  --ds-color-text-primary: #0f172a;
-  --ds-color-text-secondary: #344054;
-  --ds-color-text-muted: #667085;
-  --ds-color-text-inverse: #f8fafc;
+  --ds-color-text-primary: #152033;
+  --ds-color-text-secondary: #4b5b73;
+  --ds-color-text-muted: #7d8ba1;
+  --ds-color-text-inverse: #f8fbff;
 
-  --ds-color-border-default: #e4e7ec;
-  --ds-color-border-strong: #cdd5df;
+  --ds-color-border-default: rgba(21, 32, 51, 0.08);
+  --ds-color-border-strong: rgba(21, 32, 51, 0.16);
 
-  --ds-color-brand-primary: #1768ff;
-  --ds-color-brand-primary-hover: #0f57d4;
-  --ds-color-brand-secondary: #5b6c82;
-  --ds-color-brand-secondary-hover: #49586c;
+  --ds-color-brand-primary: #2f67f6;
+  --ds-color-brand-primary-hover: #2457dd;
+  --ds-color-brand-secondary: #123e9a;
+  --ds-color-brand-secondary-hover: #0d327f;
 
-  --ds-color-success: #18794e;
-  --ds-color-warning: #b7791f;
-  --ds-color-danger: #c24137;
-  --ds-color-info: #2b6cb0;
-  --ds-color-focus-ring: rgba(23, 104, 255, 0.16);
+  --ds-color-success: #198754;
+  --ds-color-warning: #ca8a04;
+  --ds-color-danger: #d34b4b;
+  --ds-color-info: #2f67f6;
+  --ds-color-focus-ring: rgba(47, 103, 246, 0.16);
+
   --ds-feed-page-background:
-    radial-gradient(circle at top left, rgba(23, 104, 255, 0.09), transparent 28%),
-    radial-gradient(circle at top right, rgba(15, 23, 42, 0.05), transparent 24%),
-    linear-gradient(180deg, #f7f9fc 0%, #f3f6fa 48%, #f6f8fb 100%);
-  --ds-feed-surface: rgba(255, 255, 255, 0.84);
+    radial-gradient(circle at top left, rgba(47, 103, 246, 0.1), transparent 30%),
+    radial-gradient(circle at top right, rgba(18, 62, 154, 0.08), transparent 24%),
+    linear-gradient(180deg, #f8fbff 0%, #f4f7fb 52%, #f7f9fc 100%);
+  --ds-feed-surface: rgba(255, 255, 255, 0.82);
   --ds-feed-surface-strong: rgba(255, 255, 255, 0.96);
-  --ds-feed-panel-surface: rgba(255, 255, 255, 0.74);
-  --ds-feed-border: rgba(15, 23, 42, 0.08);
-  --ds-feed-border-strong: rgba(15, 23, 42, 0.14);
-  --ds-feed-shadow: 0 20px 40px rgba(15, 23, 42, 0.06), 0 2px 8px rgba(15, 23, 42, 0.04);
-  --ds-feed-shadow-hover: 0 30px 60px rgba(15, 23, 42, 0.1), 0 8px 18px rgba(15, 23, 42, 0.06);
-  --ds-feed-main-width: 46rem;
-  --ds-feed-sidebar-width: 15.75rem;
-  --ds-feed-content-gap: clamp(1.5rem, 3vw, 2.5rem);
+  --ds-feed-panel-surface: rgba(255, 255, 255, 0.8);
+  --ds-feed-border: rgba(21, 32, 51, 0.08);
+  --ds-feed-border-strong: rgba(21, 32, 51, 0.16);
+  --ds-feed-shadow: 0 24px 60px rgba(21, 32, 51, 0.07), 0 10px 26px rgba(21, 32, 51, 0.04);
+  --ds-feed-shadow-hover: 0 32px 76px rgba(21, 32, 51, 0.12), 0 16px 36px rgba(21, 32, 51, 0.06);
+  --ds-feed-main-width: 48rem;
+  --ds-feed-sidebar-width: 18rem;
+  --ds-feed-content-gap: clamp(1.25rem, 2vw, 2rem);
 
   --ds-z-nav: 40;
   --ds-z-dropdown: 50;
@@ -119,88 +136,70 @@
 
 [data-ui-theme="workspace"] {
   --ds-color-bg-app: #f4f7fb;
-  --ds-color-bg-surface: #ffffff;
-  --ds-color-bg-elevated: #fcfdff;
-  --ds-color-bg-muted: #eef3f9;
-  --ds-color-bg-overlay: rgba(15, 23, 42, 0.46);
-
-  --ds-color-text-primary: #0f172a;
-  --ds-color-text-secondary: #334155;
-  --ds-color-text-muted: #64748b;
-  --ds-color-text-inverse: #f8fafc;
-
-  --ds-color-border-default: #d9e2ec;
-  --ds-color-border-strong: #94a3b8;
-
-  --ds-color-brand-primary: #2563eb;
-  --ds-color-brand-primary-hover: #1d4ed8;
-  --ds-color-brand-secondary: #0f3d73;
-  --ds-color-brand-secondary-hover: #0d3360;
-
-  --ds-color-success: #15803d;
-  --ds-color-warning: #ca8a04;
-  --ds-color-danger: #dc2626;
-  --ds-color-info: #2563eb;
-  --ds-color-focus-ring: rgba(37, 99, 235, 0.16);
+  --ds-color-bg-surface: rgba(255, 255, 255, 0.94);
+  --ds-color-bg-elevated: #ffffff;
+  --ds-color-bg-muted: #edf3fa;
+  --ds-color-bg-overlay: rgba(15, 23, 42, 0.52);
 }
 
 [data-ui-color-scheme="dark"][data-ui-theme="content"] {
   color-scheme: dark;
 
-  --ds-color-bg-app: #0d1626;
-  --ds-color-bg-surface: #121c2d;
-  --ds-color-bg-elevated: #162235;
-  --ds-color-bg-muted: #1f2c40;
-  --ds-color-bg-overlay: rgba(15, 23, 37, 0.78);
+  --ds-color-bg-app: #0e1320;
+  --ds-color-bg-surface: rgba(17, 24, 39, 0.92);
+  --ds-color-bg-elevated: #151c2b;
+  --ds-color-bg-muted: #1d2637;
+  --ds-color-bg-overlay: rgba(2, 6, 23, 0.78);
 
   --ds-color-text-primary: #f8fafc;
-  --ds-color-text-secondary: #cbd5e1;
+  --ds-color-text-secondary: #d0d8e5;
   --ds-color-text-muted: #94a3b8;
-  --ds-color-text-inverse: #0f1725;
+  --ds-color-text-inverse: #0b1220;
 
   --ds-color-border-default: rgba(148, 163, 184, 0.18);
-  --ds-color-border-strong: rgba(148, 163, 184, 0.3);
+  --ds-color-border-strong: rgba(148, 163, 184, 0.28);
 
-  --ds-color-brand-primary: #6ea7ff;
-  --ds-color-brand-primary-hover: #8ab8ff;
-  --ds-color-brand-secondary: #a7b5c8;
-  --ds-color-brand-secondary-hover: #c0cada;
-  --ds-color-focus-ring: rgba(110, 167, 255, 0.24);
+  --ds-color-brand-primary: #ff7b7b;
+  --ds-color-brand-primary-hover: #ff9292;
+  --ds-color-brand-secondary: #7ab1ff;
+  --ds-color-brand-secondary-hover: #92c0ff;
+  --ds-color-focus-ring: rgba(122, 177, 255, 0.22);
+
   --ds-feed-page-background:
-    radial-gradient(circle at top left, rgba(110, 167, 255, 0.12), transparent 28%),
-    radial-gradient(circle at top right, rgba(255, 255, 255, 0.03), transparent 24%),
-    linear-gradient(180deg, #0d1626 0%, #0f1929 48%, #121d2d 100%);
-  --ds-feed-surface: rgba(18, 28, 45, 0.84);
-  --ds-feed-surface-strong: rgba(18, 28, 45, 0.96);
-  --ds-feed-panel-surface: rgba(18, 28, 45, 0.74);
+    radial-gradient(circle at top left, rgba(255, 123, 123, 0.12), transparent 28%),
+    radial-gradient(circle at top right, rgba(122, 177, 255, 0.12), transparent 24%),
+    linear-gradient(180deg, #0d1320 0%, #101827 48%, #121b2b 100%);
+  --ds-feed-surface: rgba(18, 27, 43, 0.82);
+  --ds-feed-surface-strong: rgba(18, 27, 43, 0.96);
+  --ds-feed-panel-surface: rgba(18, 27, 43, 0.74);
   --ds-feed-border: rgba(148, 163, 184, 0.18);
-  --ds-feed-border-strong: rgba(148, 163, 184, 0.3);
-  --ds-feed-shadow: 0 20px 40px rgba(2, 6, 23, 0.4), 0 2px 8px rgba(2, 6, 23, 0.28);
-  --ds-feed-shadow-hover: 0 30px 60px rgba(2, 6, 23, 0.48), 0 8px 18px rgba(2, 6, 23, 0.34);
+  --ds-feed-border-strong: rgba(148, 163, 184, 0.28);
+  --ds-feed-shadow: 0 20px 44px rgba(2, 6, 23, 0.44), 0 8px 20px rgba(2, 6, 23, 0.28);
+  --ds-feed-shadow-hover: 0 28px 64px rgba(2, 6, 23, 0.54), 0 12px 30px rgba(2, 6, 23, 0.34);
 }
 
 [data-ui-color-scheme="dark"][data-ui-theme="workspace"] {
   color-scheme: dark;
 
-  --ds-color-bg-app: #0b1220;
-  --ds-color-bg-surface: #111b2e;
-  --ds-color-bg-elevated: #182437;
-  --ds-color-bg-muted: #1e2c40;
-  --ds-color-bg-overlay: rgba(2, 6, 23, 0.74);
+  --ds-color-bg-app: #0c1220;
+  --ds-color-bg-surface: rgba(16, 24, 40, 0.94);
+  --ds-color-bg-elevated: #121b2b;
+  --ds-color-bg-muted: #1a2538;
+  --ds-color-bg-overlay: rgba(2, 6, 23, 0.76);
 
   --ds-color-text-primary: #f8fafc;
-  --ds-color-text-secondary: #cbd5e1;
+  --ds-color-text-secondary: #d3dbea;
   --ds-color-text-muted: #94a3b8;
-  --ds-color-text-inverse: #0b1220;
+  --ds-color-text-inverse: #0c1220;
 
-  --ds-color-border-default: rgba(148, 163, 184, 0.2);
-  --ds-color-border-strong: rgba(96, 165, 250, 0.34);
+  --ds-color-border-default: rgba(148, 163, 184, 0.18);
+  --ds-color-border-strong: rgba(148, 163, 184, 0.3);
 
-  --ds-color-brand-primary: #60a5fa;
-  --ds-color-brand-primary-hover: #7ab3fb;
-  --ds-color-brand-secondary: #7cb3f2;
-  --ds-color-brand-secondary-hover: #95c1f5;
-  --ds-color-focus-ring: rgba(96, 165, 250, 0.26);
+  --ds-color-brand-primary: #7ab1ff;
+  --ds-color-brand-primary-hover: #92c0ff;
+  --ds-color-brand-secondary: #88c7f8;
+  --ds-color-brand-secondary-hover: #a4d3fb;
+  --ds-color-focus-ring: rgba(122, 177, 255, 0.24);
 }
 
 [data-ui-density="compact"] {
@@ -208,6 +207,16 @@
   --ds-space-4: 0.875rem;
   --ds-space-5: 1rem;
   --ds-space-6: 1.25rem;
+}
+
+html {
+  color: var(--ds-color-text-primary);
+}
+
+body {
+  font-family: var(--ds-font-family-body);
+  background: var(--ds-color-bg-app);
+  color: var(--ds-color-text-primary);
 }
 
 .ds-focus-ring {

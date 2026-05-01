@@ -14,9 +14,9 @@
 
     <template #summary>
       <WorkspacePageHeader
-        eyebrow="资料编辑"
+        eyebrow="个人资料"
         title="修改昵称"
-        description="昵称会展示在你的主页和作品中，提交成功后返回上一页。"
+        description="昵称会展示在你的主页、互动信息和作品卡片中，请保持简洁清晰。"
       />
       <ProfileEditSummaryCard :display-name="nickname || currentNickname" :signature="'当前正在编辑昵称'" />
     </template>
@@ -31,6 +31,13 @@
         :error-text="nicknameError"
         @update:modelValue="nickname = $event"
       />
+    </DsCard>
+
+    <DsCard title="修改建议" description="好的昵称应该易读、稳定并便于识别。">
+      <div class="nickname-page__notes">
+        <p>避免频繁变更昵称，以便读者在评论、通知和个人主页中持续识别你。</p>
+        <p>尽量不要使用难以搜索的特殊符号，保持昵称在内容页和工作台中都清晰可读。</p>
+      </div>
     </DsCard>
 
     <template #footer>
@@ -71,5 +78,16 @@ const { nickname, currentNickname, loading, saving, pageState, stateTitle, state
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--ds-space-3);
+}
+
+.nickname-page__notes {
+  display: grid;
+  gap: var(--ds-space-3);
+  color: var(--ds-color-text-secondary);
+  line-height: var(--ds-line-height-lg);
+}
+
+.nickname-page__notes p {
+  margin: 0;
 }
 </style>
